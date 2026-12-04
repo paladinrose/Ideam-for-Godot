@@ -1,0 +1,30 @@
+{
+    "configurations": [
+        {
+            "name": "Ideam for Godot 4.7 (Windows MSVC, C++26)",
+            "compileCommands": "${workspaceFolder}/compile_commands.json",
+            "includePath": [
+                "${workspaceFolder}/src/external",
+                "${workspaceFolder}/src/ideam_foundation",
+                "${workspaceFolder}/src/ideam_spatial",
+                "${workspaceFolder}/src/ideam_presentation",
+                "${workspaceFolder}/src/ideam_runtime_sim",
+                "${workspaceFolder}/src/ideam_worldgen",
+                "${workspaceFolder}/src/ideam_narrative_ai",
+                "${workspaceFolder}/godot-cpp/include/**",
+                "${workspaceFolder}/godot-cpp/gen/include/**",
+                "${workspaceFolder}/godot-cpp/gdextension/**"
+            ],
+            "defines": [
+                "DEBUG_ENABLED",
+                "TOOLS_ENABLED",
+                "HOT_RELOAD_ENABLED",
+                "_ENABLE_EXTENDED_ALIGNED_STORAGE"
+            ],
+            "cStandard": "c17",
+            "cppStandard": "c++26",
+            "intelliSenseMode": "${default}"
+        }
+    ],
+    "version": 4
+}

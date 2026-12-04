@@ -1,0 +1,8 @@
+"""SConscript for ideam_narrative_ai (Tier 3)."""
+
+Import("env", "built_packs")
+
+from scripts.scons_pack_helpers import build_ideam_pack
+
+library = build_ideam_pack(env, "ideam_narrative_ai", built_packs)
+Return("library")

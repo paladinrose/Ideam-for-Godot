@@ -1,0 +1,41 @@
+# 1. Deny everything by default
+/*
+
+# 2. Whitelist Pack-First Source & Build Architecture
+!SConstruct
+!Doxyfile
+!scripts/
+!docs/
+!src/
+!src/ideam_*/
+!src/ideam_*/**
+
+# 3. Whitelist GDExtension manifests (but ignore compiled binaries)
+!godot-project/
+!godot-project/addons/
+!godot-project/addons/ideam_*/
+!godot-project/addons/ideam_*/*.gdextension
+
+# 4. Block heavy third-party, build, and binary folders
+src/external/
+src/*/gen/
+executable/
+godot-cpp/
+godot-project/.godot/
+godot-project/addons/*/lib/
+docs/reference/doxygen/
+bin/
+build/
+
+# 5. Block binary/non-code artifacts
+*.dll
+*.so
+*.dylib
+*.lib
+*.exe
+*.obj
+*.o
+*.pdb
+*.import
+*.res
+*.tscn

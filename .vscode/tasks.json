@@ -1,0 +1,199 @@
+{
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "ideamPack",
+            "type": "pickString",
+            "description": "Select which Ideam pack(s) to build (upstream dependencies are resolved automatically):",
+            "options": [
+                "all",
+                "ideam_foundation",
+                "ideam_spatial",
+                "ideam_presentation",
+                "ideam_runtime_sim",
+                "ideam_worldgen",
+                "ideam_narrative_ai"
+            ],
+            "default": "ideam_foundation"
+        }
+    ],
+    "tasks": [
+        {
+            "label": "Ideam: Fast Dev Build (All Packs, No Docs)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "platform=windows",
+                "target=template_debug",
+                "packs=all",
+                "build_docs=no",
+                "fast_link=yes",
+                "-j8"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Fast Dev Build (Pick Pack)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "platform=windows",
+                "target=template_debug",
+                "packs=${input:ideamPack}",
+                "build_docs=no",
+                "fast_link=yes",
+                "-j8"
+            ],
+            "group": "build",
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Full Dev Build (With Docs + CompileDB)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "platform=windows",
+                "target=template_debug",
+                "packs=all",
+                "build_docs=yes",
+                "fast_link=yes",
+                "compiledb=yes",
+                "-j8"
+            ],
+            "group": "build",
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Release Build (AVX2 + LTO)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "platform=windows",
+                "target=template_release",
+                "packs=all",
+                "build_docs=no",
+                "fast_link=no",
+                "simd=avx2",
+                "lto=yes",
+                "-j8"
+            ],
+            "group": "build",
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Release Build (SSE2 Portable)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "platform=windows",
+                "target=template_release",
+                "packs=all",
+                "build_docs=no",
+                "fast_link=no",
+                "simd=sse2",
+                "lto=yes",
+                "-j8"
+            ],
+            "group": "build",
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: SIMD Vectorization Audit (AVX2 + Qvec-report)",
+            "type": "shell",
+            "command": "scons",
+            "args": [
+                "platform=windows",
+                "target=template_release",
+                "packs=${input:ideamPack}",
+                "build_docs=no",
+                "fast_link=yes",
+                "simd=avx2",
+                "vec_report=yes",
+                "-j8"
+            ],
+            "group": "build",
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Check Documentation Sync",
+            "type": "shell",
+            "command": "python",
+            "args": [
+                "scripts/check_docs_sync.py",
+                "--pack",
+                "all"
+            ],
+            "group": "test",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Generate Task Registries (Dry Run)",
+            "type": "shell",
+            "command": "python",
+            "args": [
+                "scripts/generate_registries.py",
+                "--pack",
+                "all",
+                "--dry-run"
+            ],
+            "group": "none",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
+        }
+    ]
+}

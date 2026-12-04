@@ -1,0 +1,38 @@
+# --- Submodules & Local Binaries ---
+godot-cpp/
+executable/*
+!executable/.gitkeep
+
+# --- Godot Project Local Cache & Compiled Addon Libraries ---
+godot-project/.godot/
+godot-project/addons/*/lib/*
+!godot-project/addons/*/lib/.gitkeep
+
+# --- Build Artifacts ---
+bin/
+build/
+obj/
+src/*/gen/
+*.obj
+*.o
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exp
+*.pdb
+*.ilk
+compile_commands.json
+
+# --- SCons Internal ---
+.sconsign.dblite
+.sconf_temp/
+
+# --- Generated Doxygen Output ---
+docs/reference/doxygen/
+
+# --- OS & Editor Junk ---
+.DS_Store
+Thumbs.db
+*.swp

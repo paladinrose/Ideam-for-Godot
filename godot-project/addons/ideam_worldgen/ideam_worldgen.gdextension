@@ -1,0 +1,37 @@
+[configuration]
+
+entry_symbol = "ideam_worldgen_library_init"
+compatibility_minimum = "4.7"
+reloadable = true
+
+[libraries]
+
+windows.debug.x86_64 = "res://addons/ideam_worldgen/lib/ideam_worldgen.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/ideam_worldgen/lib/ideam_worldgen.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "res://addons/ideam_worldgen/lib/ideam_worldgen.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://addons/ideam_worldgen/lib/ideam_worldgen.linux.template_release.x86_64.so"
+macos.debug = "res://addons/ideam_worldgen/lib/ideam_worldgen.macos.template_debug.framework"
+macos.release = "res://addons/ideam_worldgen/lib/ideam_worldgen.macos.template_release.framework"
+
+[dependencies]
+
+windows.debug.x86_64 = {
+    "res://addons/ideam_foundation/lib/ideam_foundation.windows.template_debug.x86_64.dll" : "",
+    "res://addons/ideam_spatial/lib/ideam_spatial.windows.template_debug.x86_64.dll" : ""
+}
+windows.release.x86_64 = {
+    "res://addons/ideam_foundation/lib/ideam_foundation.windows.template_release.x86_64.dll" : "",
+    "res://addons/ideam_spatial/lib/ideam_spatial.windows.template_release.x86_64.dll" : ""
+}
+linux.debug.x86_64 = {
+    "res://addons/ideam_foundation/lib/ideam_foundation.linux.template_debug.x86_64.so" : "",
+    "res://addons/ideam_spatial/lib/ideam_spatial.linux.template_debug.x86_64.so" : ""
+}
+linux.release.x86_64 = {
+    "res://addons/ideam_foundation/lib/ideam_foundation.linux.template_release.x86_64.so" : "",
+    "res://addons/ideam_spatial/lib/ideam_spatial.linux.template_release.x86_64.so" : ""
+}
+macos.debug = {
+    "res://addons/ideam_foundation/lib/ideam_foundation.macos.template_debug.framework" : "",
+    "res://addons/ideam_spatial/lib/ideam_spatial.macos.template_debug.framework" : ""
+}

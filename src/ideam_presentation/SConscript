@@ -1,0 +1,8 @@
+"""SConscript for ideam_presentation (Tier 2)."""
+
+Import("env", "built_packs")
+
+from scripts.scons_pack_helpers import build_ideam_pack
+
+library = build_ideam_pack(env, "ideam_presentation", built_packs)
+Return("library")

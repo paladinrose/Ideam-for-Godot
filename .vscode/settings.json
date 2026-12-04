@@ -1,0 +1,27 @@
+{
+    "git.autofetch": true,
+    "git.enableSmartCommit": true,
+    "git.ignoreLimitWarning": true,
+    "C_Cpp.clang_format_style": "file",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
+    "editor.formatOnSave": false,
+    "python.analysis.ignore": [
+        "SConstruct",
+        "SConscript",
+        "**/SConscript",
+        "**/*/SCsub"
+    ],
+    "files.exclude": {
+        "**/.sconsign*": true,
+        "**/.sconf_temp": true,
+        "**/*.obj": true,
+        "**/*.pdb": true
+    },
+    "search.exclude": {
+        "godot-cpp/**": true,
+        "executable/**": true,
+        "godot-project/.godot/**": true,
+        "src/*/gen/**": true,
+        "compile_commands.json": true
+    }
+}

@@ -1,0 +1,16 @@
+# Doxygen configuration for Ideam for Godot (Layer 1 In-File C++ Documentation)
+PROJECT_NAME           = "Ideam for Godot"
+PROJECT_NUMBER         = "4.7"
+PROJECT_BRIEF          = "DOD-First Multi-DLL GDExtension Ecosystem for Godot 4.7"
+OUTPUT_DIRECTORY       = docs/reference/doxygen
+INPUT                  = src/ideam_foundation src/ideam_spatial src/ideam_presentation src/ideam_runtime_sim src/ideam_worldgen src/ideam_narrative_ai
+EXCLUDE_PATTERNS       = */gen/* */external/*
+FILE_PATTERNS          = *.h *.hpp
+RECURSIVE              = YES
+EXTRACT_ALL            = NO
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+GENERATE_HTML          = YES
+GENERATE_XML           = YES
+GENERATE_LATEX         = NO
+QUIET                  = YES

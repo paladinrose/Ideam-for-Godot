@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SignalConnector" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative resource that batch-connects and disconnects signals between two scene subtrees.
+	</brief_description>
+	<description>
+		[SignalConnector] stores parallel node path, callback method, and signal name arrays so modular scenes and UI widgets can wire and tear down signal subscriptions cleanly without hard-coded scripts. Use [code]"root"[/code] as a path entry to reference the supplied root node directly.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_signal_connection">
+			<return type="void" />
+			<param index="0" name="source" type="String" />
+			<param index="1" name="source_function" type="String" />
+			<param index="2" name="destination" type="String" />
+			<param index="3" name="destination_signal" type="String" />
+			<description>
+				Appends a signal wiring rule connecting [param destination_signal] on the node at [param destination] to [param source_function] on the node at [param source].
+			</description>
+		</method>
+		<method name="connect_signals">
+			<return type="void" />
+			<param index="0" name="source_root" type="Node" />
+			<param index="1" name="destination_root" type="Node" />
+			<description>
+				Connects all valid signal mappings between listener nodes under [param source_root] and emitter nodes under [param destination_root], skipping entries that are already connected.
+			</description>
+		</method>
+		<method name="disconnect_signals">
+			<return type="void" />
+			<param index="0" name="source_root" type="Node" />
+			<param index="1" name="destination_root" type="Node" />
+			<description>
+				Disconnects all currently connected signal mappings between listener nodes under [param source_root] and emitter nodes under [param destination_root].
+			</description>
+		</method>
+		<method name="remove_signal_connection_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the signal connection entry at zero-based index [param id] across all parallel arrays.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="destination_signals" type="String[]" setter="set_destination_signals" getter="get_destination_signals" default="[]">
+			Names of signals emitted by the corresponding nodes in [member destinations].
+		</member>
+		<member name="destinations" type="String[]" setter="set_destinations" getter="get_destinations" default="[]">
+			Relative paths to signal-emitting nodes under [code]destination_root[/code] (or [code]"root"[/code] for [code]destination_root[/code] itself).
+		</member>
+		<member name="source_target_functions" type="String[]" setter="set_source_target_functions" getter="get_source_target_functions" default="[]">
+			Names of callback methods on the corresponding listener nodes in [member source_targets].
+		</member>
+		<member name="source_targets" type="String[]" setter="set_source_targets" getter="get_source_targets" default="[]">
+			Relative paths to listener nodes under [code]source_root[/code] (or [code]"root"[/code] for [code]source_root[/code] itself).
+		</member>
+	</members>
+</class>

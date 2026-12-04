@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamUndoRedo" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified Undo/Redo facade bridging Godot's EditorUndoRedoManager and runtime UndoRedo.
+	</brief_description>
+	<description>
+		[IdeamUndoRedo] provides a single undo/redo interface shared across editor plugins, runtime authoring tools, and interactive tutorials in [code]ideam_foundation[/code]. When running inside the Godot editor with an attached [EditorUndoRedoManager], actions delegate directly to the editor's history stack; in exported runtime builds (or when detached), actions automatically fall back to an owned [UndoRedo] instance.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_history">
+			<return type="void" />
+			<param index="0" name="increase_version" type="bool" default="true" />
+			<description>
+				Clears all recorded actions from the active history stack and emits [signal history_changed]. When [param increase_version] is [code]true[/code], Godot's internal history version counter is incremented.
+			</description>
+		</method>
+		<method name="get_current_action_name" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the human-readable name of the current action at the top of the active undo stack, or an empty [String] if the stack is empty.
+			</description>
+		</method>
+		<method name="has_redo" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if at least one redoable action is available on the active history stack.
+			</description>
+		</method>
+		<method name="has_undo" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if at least one undoable action is available on the active history stack.
+			</description>
+		</method>
+		<method name="is_using_editor_undo_redo" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when running inside the Godot editor with a valid attached [EditorUndoRedoManager]; otherwise returns [code]false[/code] (using the internal runtime [UndoRedo]).
+			</description>
+		</method>
+		<method name="redo">
+			<return type="bool" />
+			<description>
+				Redoes the next action on the active history stack and emits [signal history_changed] on success. Returns [code]true[/code] if an action was redone.
+			</description>
+		</method>
+		<method name="undo">
+			<return type="bool" />
+			<description>
+				Undoes the most recent action on the active history stack and emits [signal history_changed] on success. Returns [code]true[/code] if an action was undone.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="action_committed">
+			<param index="0" name="action_name" type="String" />
+			<param index="1" name="executed" type="bool" />
+			<description>
+				Emitted whenever an action is committed via [IdeamUndoRedo], carrying the committed [param action_name] and whether its do-operations were [param executed].
+			</description>
+		</signal>
+		<signal name="history_changed">
+			<description>
+				Emitted whenever the active undo/redo stack changes due to a commit, undo, redo, or history clear.
+			</description>
+		</signal>
+	</signals>
+</class>

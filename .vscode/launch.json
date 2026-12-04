@@ -1,0 +1,53 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Godot 4.7 Editor (Windows MSVC)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/executable/Godot_v4.7_win64.exe",
+            "args": [
+                "--editor",
+                "--path",
+                "${workspaceFolder}/godot-project"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/godot-project",
+            "console": "internalConsole",
+            "visualizerFile": "${workspaceFolder}/godot-cpp/natvis/godot-cpp.natvis",
+            "preLaunchTask": "Ideam: Fast Dev Build (All Packs, No Docs)"
+        },
+        {
+            "name": "Debug Godot 4.7 Editor Console (Windows MSVC)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/executable/Godot_v4.7_win64_console.exe",
+            "args": [
+                "--editor",
+                "--verbose",
+                "--path",
+                "${workspaceFolder}/godot-project"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/godot-project",
+            "console": "integratedTerminal",
+            "visualizerFile": "${workspaceFolder}/godot-cpp/natvis/godot-cpp.natvis",
+            "preLaunchTask": "Ideam: Fast Dev Build (All Packs, No Docs)"
+        },
+        {
+            "name": "Debug Godot 4.7 Game Scene (Windows MSVC)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/executable/Godot_v4.7_win64.exe",
+            "args": [
+                "--path",
+                "${workspaceFolder}/godot-project"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/godot-project",
+            "console": "internalConsole",
+            "visualizerFile": "${workspaceFolder}/godot-cpp/natvis/godot-cpp.natvis",
+            "preLaunchTask": "Ideam: Fast Dev Build (All Packs, No Docs)"
+        }
+    ]
+}

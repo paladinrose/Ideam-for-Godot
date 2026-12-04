@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NodeRetargeter" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative resource that binds source nodes onto reflected properties of destination nodes.
+	</brief_description>
+	<description>
+		[NodeRetargeter] stores parallel arrays of relative node paths and property names so reusable scene prefabs can automatically wire node references across two scene subtrees at runtime. Use [code]"root"[/code] as a path entry to reference the supplied root node directly.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_retarget">
+			<return type="void" />
+			<param index="0" name="source" type="String" />
+			<param index="1" name="destination" type="String" />
+			<param index="2" name="destination_property" type="String" />
+			<description>
+				Appends a new mapping assigning the node at [param source] (relative to [code]source_root[/code]) to [param destination_property] on the node at [param destination] (relative to [code]destination_root[/code]).
+			</description>
+		</method>
+		<method name="clear_set_targets">
+			<return type="void" />
+			<param index="0" name="source_root" type="Node" />
+			<param index="1" name="destination_root" type="Node" />
+			<description>
+				For each valid mapping, clears the destination property to [code]null[/code] if and only if it currently references the corresponding resolved source node.
+			</description>
+		</method>
+		<method name="remove_retarget_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the retarget mapping entry at zero-based index [param id] across all parallel arrays.
+			</description>
+		</method>
+		<method name="retarget">
+			<return type="void" />
+			<param index="0" name="source_root" type="Node" />
+			<param index="1" name="destination_root" type="Node" />
+			<description>
+				Resolves each mapping against [param source_root] and [param destination_root] and assigns the resolved source [Node] to the destination node's reflected property when present.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="destination_retarget_properties" type="String[]" setter="set_destination_retarget_properties" getter="get_destination_retarget_properties" default="[]">
+			Reflected property names on the destination nodes that will receive the resolved source [Node] references.
+		</member>
+		<member name="destinations" type="String[]" setter="set_destinations" getter="get_destinations" default="[]">
+			Relative paths to destination nodes under [code]destination_root[/code] (or [code]"root"[/code] for [code]destination_root[/code] itself).
+		</member>
+		<member name="source_targets" type="String[]" setter="set_source_targets" getter="get_source_targets" default="[]">
+			Relative paths to source nodes under [code]source_root[/code] (or [code]"root"[/code] for [code]source_root[/code] itself).
+		</member>
+	</members>
+</class>

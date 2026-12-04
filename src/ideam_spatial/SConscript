@@ -1,0 +1,8 @@
+"""SConscript for ideam_spatial (Tier 1)."""
+
+Import("env", "built_packs")
+
+from scripts.scons_pack_helpers import build_ideam_pack
+
+library = build_ideam_pack(env, "ideam_spatial", built_packs)
+Return("library")
