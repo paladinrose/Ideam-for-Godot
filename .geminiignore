@@ -20,6 +20,7 @@
 src/external/
 src/*/gen/
 src/legacy/
+legacy_doc_classes/
 executable/
 godot-cpp/
 godot-project/.godot/

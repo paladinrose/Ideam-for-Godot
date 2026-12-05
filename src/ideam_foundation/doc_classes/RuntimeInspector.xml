@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RuntimeInspector" inherits="ScrollContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment property inspector for DOD task schemas and live Godot Objects.
+	</brief_description>
+	<description>
+		[RuntimeInspector] dynamically generates editable Godot UI rows for both DOD logic property schemas (via C++ [code]build_inspector()[/code]) and reflected [Object] property lists (via [method inspect_object]). It supports scalars, enums, bitfields, vectors, colors, packed hex colors, nested structs, arrays of structs, and resource pickers (dispatching to [EditorFileDialog] in editor builds or [RuntimeResourcePicker] at runtime), optionally recording live mutations through [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_inspector">
+			<return type="void" />
+			<description>
+				Queues all generated property rows inside the inspector container for deletion.
+			</description>
+		</method>
+		<method name="inspect_object">
+			<return type="void" />
+			<param index="0" name="target" type="Object" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Introspects [param target] using [method Object.get_property_list] and builds editable controls for all editor-visible properties. When [param undo_redo] is valid, property edits are committed as undoable actions; passing [code]null[/code] for [param target] clears the inspector.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="property_changed">
+			<param index="0" name="property_name" type="StringName" />
+			<param index="1" name="new_value" type="Variant" />
+			<description>
+				Emitted whenever an inspected field changes, carrying the top-level [param property_name] and updated [param new_value].
+			</description>
+		</signal>
+	</signals>
+</class>

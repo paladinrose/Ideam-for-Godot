@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SelectionList" inherits="HBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Labeled dropdown selector widget backed by a PopupPanel and ItemList.
+	</brief_description>
+	<description>
+		[SelectionList] is a composite [HBoxContainer] control in [code]ideam_foundation[/code] that pairs a prefix [Label] with a trigger [Button] and a floating [PopupPanel] containing an [ItemList]. A leading [code]"&lt;None&gt;"[/code] sentinel item is automatically prepended; selecting it emits [signal selection_changed] with [code]-1[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_list">
+			<return type="void" />
+			<param index="0" name="entries" type="String[]" />
+			<description>
+				Replaces the stored entry list with a copy of [param entries] and rebuilds the backing [ItemList].
+			</description>
+		</method>
+		<method name="open_list">
+			<return type="void" />
+			<description>
+				Opens [member list_popup] aligned immediately beneath the control.
+			</description>
+		</method>
+		<method name="rebuild_list">
+			<return type="void" />
+			<description>
+				Clears and repopulates [member list] with [code]"&lt;None&gt;"[/code] followed by all stored entries.
+			</description>
+		</method>
+		<method name="set_selection">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Programmatically selects zero-based entry [param id] (or [code]-1[/code] for [code]"&lt;None&gt;"[/code]), updates [member selection_button], and emits [signal selection_changed].
+			</description>
+		</method>
+		<method name="validate_list_elements">
+			<return type="void" />
+			<description>
+				Creates or binds any missing internal child nodes ([member label], [member selection_button], [member list_popup], [member list]) and connects internal UI signals.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="close_on_select" type="bool" setter="set_close_on_select" getter="get_close_on_select" default="true">
+			If [code]true[/code], hides [member list_popup] automatically after an item is selected.
+		</member>
+		<member name="label" type="Label" setter="set_label" getter="get_label">
+			Prefix [Label] child node displaying [member text].
+		</member>
+		<member name="list" type="ItemList" setter="set_list" getter="get_list">
+			Internal [ItemList] child inside [member list_popup] displaying selectable entries.
+		</member>
+		<member name="list_popup" type="PopupPanel" setter="set_list_popup" getter="get_list_popup">
+			Floating [PopupPanel] hosting [member list].
+		</member>
+		<member name="selection_button" type="Button" setter="set_selection_button" getter="get_selection_button">
+			Trigger [Button] displaying the active selection and opening [member list_popup] when pressed.
+		</member>
+		<member name="text" type="String" setter="set_text" getter="get_text" default="&quot;&quot;">
+			Text displayed in the prefix [member label].
+		</member>
+	</members>
+	<signals>
+		<signal name="selection_changed">
+			<param index="0" name="id" type="int" />
+			<description>
+				Emitted when the active selection changes. Passes the zero-based index into the entries array passed to [method build_list], or [code]-1[/code] when [code]"&lt;None&gt;"[/code] is selected.
+			</description>
+		</signal>
+	</signals>
+</class>

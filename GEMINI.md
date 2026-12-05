@@ -6,10 +6,18 @@
 3. DRY: Consolidate shared utilities instead of duplicating helpers across packs.
 
 ## Strict Context & Token Discipline (MANDATORY)
-- NEVER scan or bulk-read `src/legacy/` (2,072 files). Only read the exact legacy file(s) needed for the current porting slice, using targeted search/grep first and reading specific line ranges.
+- NEVER scan or bulk-read `src/legacy/` (1,782 files) or `legacy_doc_classes/` (368 XML files). Only read the exact legacy source/XML file(s) needed for the current porting slice, using targeted path lookups or grep first and reading specific line ranges.
+- Treat `src/legacy/` and `legacy_doc_classes/` as read-only reference inputs. Consult `legacy_doc_classes/<Class>.xml` for legacy Godot-facing APIs, properties, signals, and `DOD NOTE` design intent, but NEVER copy legacy XMLs verbatim into `src/<pack>/doc_classes/` (modernize types, descriptions, BBCode, and pack/class names to match the refactored code).
 - NEVER read `godot-cpp/`, `src/external/`, `compile_commands.json`, or `docs/reference/doxygen/`.
 - When tracing cross-pack dependencies, read headers (`.h`/`.hpp`) first; only open `.cpp` implementations when a header contract is insufficient.
 - Keep edits scoped to the active milestone slice. Do not opportunistically refactor unrelated files.
+
+## Milestone Tracking (MANDATORY)
+- Active and upcoming milestone IDs (e.g., `B1.1`, `C2.3`, `D2.4`) are defined in `docs/REBUILD_TRACKER.md`.
+- Whenever the user references a milestone ID (or asks to proceed with the next milestone), read `docs/REBUILD_TRACKER.md` FIRST to confirm its exact target pack, scope, cycle-break requirements, and deliverables before inspecting code or editing files.
+- For milestones tagged `Arch-Heavy`, present a brief file-by-file plan and header/ABI contract before editing source files.
+- After a milestone passes both `agy_build.ps1` and `check_docs_sync.py`, update its status in `docs/REBUILD_TRACKER.md` (and note any follow-ups or deferred items) as the final step of the slice.
+- In ambiguous conversion situations, reference already-converted files from completed milestones for architectural, DOD, and binding clarity.
 
 ## Build & Loop Guardrails (MANDATORY)
 - Never run raw `scons` directly. Always build a single pack via:

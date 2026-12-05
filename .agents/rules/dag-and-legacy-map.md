@@ -1,8 +1,10 @@
 ---
 trigger: model_decision
-description: "Load when porting files from src/legacy/, resolving cross-pack #includes, or breaking circular dependencies across the 6 Ideam DLL packs."
+description: "Load when porting files from src/legacy/ or referencing legacy_doc_classes/, resolving cross-pack #includes, or breaking circular dependencies across the 6 Ideam DLL packs."
 ---
 # 6-Pack DAG & Circular Dependency Breaks
+> **Legacy Reference Layout (read-only):** `src/legacy/` (`core/` + `godot/`, 1,782 files) and `legacy_doc_classes/` (368 XML class docs) reflect the old monolithic layout. Treat domain/module labels in legacy XMLs (e.g., `IdeamUtilities`, `IdeamControls`) as historical context only—always place ported classes and XML docs in their target pack below.
+
 - **Tier 0:** `ideam_foundation` (memory, graphs, ~30 core tasks, compute `rd_*`, utilities+security, ui, controls, tools, gizmos, vr, tutorials, editor, project_tools)
 - **Tier 1:** `ideam_spatial` -> `ideam_foundation` (geometry, mesh, splines, surfaces, tiles, design, images, animation, characters)
 - **Tier 2:** `ideam_presentation`, `ideam_runtime_sim`, `ideam_worldgen` -> `ideam_foundation`, `ideam_spatial`

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RuntimeResourcePicker" inherits="ConfirmationDialog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Runtime-safe resource browser, .pck/.zip mounter, and external asset picker dialog.
+	</brief_description>
+	<description>
+		[RuntimeResourcePicker] provides a standalone [ConfirmationDialog] in [code]ideam_foundation[/code] for browsing [code]res://[/code] assets, filtering by resource type and search query, previewing textures, mounting Godot [code].pck[/code]/[code].zip[/code] resource packs, and importing allowlisted external media formats in exported runtime builds without editor dependencies.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_target_hint_string" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the resource class hint string currently used to filter selectable and importable files.
+			</description>
+		</method>
+		<method name="get_target_property_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the target property identifier configured via [method set_target_property].
+			</description>
+		</method>
+		<method name="open_picker">
+			<return type="void" />
+			<description>
+				Scans [code]res://[/code], rebuilds the source folder tree and filtered item list, resets the preview footer, and displays the dialog centered.
+			</description>
+		</method>
+		<method name="set_target_property">
+			<return type="void" />
+			<param index="0" name="prop_name" type="StringName" />
+			<param index="1" name="hint_string" type="String" />
+			<description>
+				Configures the target [param prop_name] emitted by [signal resource_selected] and sets the type filter from [param hint_string] (for example [code]"Image"[/code] or [code]"Texture2D"[/code]).
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="resource_selected">
+			<param index="0" name="path" type="String" />
+			<param index="1" name="property_name" type="StringName" />
+			<description>
+				Emitted when the user confirms or activates a resource selection, passing the selected [param path] and configured [param property_name].
+			</description>
+		</signal>
+	</signals>
+</class>

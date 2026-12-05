@@ -33,6 +33,10 @@ compile_commands.json
 # --- Generated Doxygen Output ---
 docs/reference/doxygen/
 
+# --- Local Legacy Reference (Read-Only) ---
+src/legacy/
+legacy_doc_classes/
+
 # --- OS & Editor Junk ---
 .DS_Store
 Thumbs.db

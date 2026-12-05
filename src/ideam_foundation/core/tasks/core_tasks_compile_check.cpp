@@ -1,7 +1,7 @@
 /**
  * @file core_tasks_compile_check.cpp
  * @brief Compile-time verification unit ensuring the lean `ideam_foundation/core/tasks`
- *        runtime and all 42 domain-agnostic core task logic headers parse cleanly under C++26.
+ *        runtime and all 43 domain-agnostic core task logic headers parse cleanly under C++26.
  */
 
 #include "core/tasks/entry_fill_task.h"
@@ -18,6 +18,7 @@
 #include "core/tasks/transform_logic/graph_shortest_path_wavefront_transform_logic.h"
 #include "core/tasks/transform_logic/graph_state_transition_transform_logic.h"
 #include "core/tasks/transform_logic/half_float_pack_transform_logic.h"
+#include "core/tasks/transform_logic/heatmap_grid_buffer_sync_transform_logic.h"
 #include "core/tasks/transform_logic/noise_injection_transform_logic.h"
 #include "core/tasks/transform_logic/packed_array_export_transform_logic.h"
 #include "core/tasks/transform_logic/signal_and_retarget_flush_transform_logic.h"

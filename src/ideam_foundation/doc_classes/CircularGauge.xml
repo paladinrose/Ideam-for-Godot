@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CircularGauge" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Configurable radial gauge and ring-buffer telemetry visualizer control.
+	</brief_description>
+	<description>
+		[CircularGauge] renders single-value dials, two-marker range arcs, or multi-layer concentric ring-buffer occupancy bands in [code]ideam_foundation[/code]. It supports optional [Curve]-modulated band thickness, slot subdivision tick marks, hazard overflow striping, and accessible read-tail / write-head markers.
+		Theme overrides under the [code]"CircularGauge"[/code] type are supported for [code]background_color[/code], [code]fill_color[/code], [code]overflow_color[/code], [code]tick_color[/code], [code]head_color[/code], [code]tail_color[/code], [code]margin[/code], and [code]band_thickness[/code] whenever the corresponding custom color override has an alpha of [code]0.0[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="direction" type="int" setter="set_direction" getter="get_direction" enum="CircularGauge.GaugeDirection" default="0">
+			Angular sweep direction used when drawing gauge segments (see [enum GaugeDirection]).
+		</member>
+		<member name="marker_count" type="int" setter="set_marker_count" getter="get_marker_count" default="2">
+			Number of active markers ([code]1[/code] for single-value progress from [member start_angle] to [member value_1], or [code]2[/code] for a span/ring between [member value_1] and [member value_2]). Clamped to [code][1, 2][/code].
+		</member>
+		<member name="start_angle" type="float" setter="set_start_angle" getter="get_start_angle" default="0.0">
+			Starting angle of the gauge arc in degrees.
+		</member>
+		<member name="end_angle" type="float" setter="set_end_angle" getter="get_end_angle" default="360.0">
+			Ending angle of the gauge arc in degrees.
+		</member>
+		<member name="min_value" type="float" setter="set_min_value" getter="get_min_value" default="0.0">
+			Minimum scalar value mapped to [member start_angle].
+		</member>
+		<member name="max_value" type="float" setter="set_max_value" getter="get_max_value" default="100.0">
+			Maximum scalar value mapped to [member end_angle].
+		</member>
+		<member name="value_1" type="float" setter="set_value_1" getter="get_value_1" default="0.0">
+			Primary marker value (or ring-buffer read tail), clamped to [code][min_value, max_value][/code].
+		</member>
+		<member name="value_2" type="float" setter="set_value_2" getter="get_value_2" default="0.0">
+			Secondary marker value (or ring-buffer write head) when [member marker_count] is [code]2[/code], clamped to [code][min_value, max_value][/code].
+		</member>
+		<member name="draw_as_band" type="bool" setter="set_draw_as_band" getter="get_draw_as_band" default="true">
+			If [code]true[/code], draws an annular ring band; if [code]false[/code], draws a solid pie sector from the control center.
+		</member>
+		<member name="width_curve" type="Curve" setter="set_width_curve" getter="get_width_curve">
+			Optional [Curve] sampling normalized angular progress to modulate band thickness when [member draw_as_band] is [code]true[/code].
+		</member>
+		<member name="is_wrapped" type="bool" setter="set_is_wrapped" getter="get_is_wrapped" default="false">
+			When [code]true[/code] in two-marker mode, renders a wrapped ring fill across the seam ([code][value_1, end_angle][/code] and [code][start_angle, value_2][/code]).
+		</member>
+		<member name="is_full" type="bool" setter="set_is_full" getter="get_is_full" default="false">
+			When [code]true[/code], fills the entire span between [member start_angle] and [member end_angle] across all concentric layers.
+		</member>
+		<member name="is_overflowing" type="bool" setter="set_is_overflowing" getter="get_is_overflowing" default="false">
+			When [code]true[/code], overlays diagonal hazard stripes across the gauge band to signal ring overflow.
+		</member>
+		<member name="slot_count" type="int" setter="set_slot_count" getter="get_slot_count" default="0">
+			Number of discrete ring slots represented by the gauge. Values greater than [code]0[/code] enable radial tick marks when [member draw_slot_ticks] is [code]true[/code].
+		</member>
+		<member name="draw_slot_ticks" type="bool" setter="set_draw_slot_ticks" getter="get_draw_slot_ticks" default="true">
+			If [code]true[/code] and [member slot_count] is greater than [code]0[/code], draws radial slot subdivision ticks (automatically decimated at high slot counts).
+		</member>
+		<member name="draw_head_tail_markers" type="bool" setter="set_draw_head_tail_markers" getter="get_draw_head_tail_markers" default="true">
+			If [code]true[/code] and [member marker_count] is at least [code]2[/code], renders an outward write-head triangle and inward read-tail diamond.
+		</member>
+		<member name="layer_colors" type="PackedColorArray" setter="set_layer_colors" getter="get_layer_colors" default="PackedColorArray()">
+			Optional per-layer colors subdividing the band into concentric rings for multi-column buffer telemetry.
+		</member>
+		<member name="custom_bg_color" type="Color" setter="set_custom_bg_color" getter="get_custom_bg_color" default="Color(0, 0, 0, 0)">
+			Custom background arc color override. When alpha is [code]0.0[/code], falls back to the [code]background_color[/code] theme color.
+		</member>
+		<member name="custom_fill_color" type="Color" setter="set_custom_fill_color" getter="get_custom_fill_color" default="Color(0, 0, 0, 0)">
+			Custom active fill color override. When alpha is [code]0.0[/code], falls back to the [code]fill_color[/code] theme color.
+		</member>
+		<member name="custom_overflow_color" type="Color" setter="set_custom_overflow_color" getter="get_custom_overflow_color" default="Color(0, 0, 0, 0)">
+			Custom overflow hazard stripe color override. When alpha is [code]0.0[/code], falls back to the [code]overflow_color[/code] theme color.
+		</member>
+	</members>
+	<constants>
+		<constant name="DIRECTION_CLOCKWISE" value="0" enum="GaugeDirection">
+			Sweeps clockwise from [member start_angle] toward [member end_angle].
+		</constant>
+		<constant name="DIRECTION_COUNTER_CLOCKWISE" value="1" enum="GaugeDirection">
+			Sweeps counter-clockwise by negating the angular step direction.
+		</constant>
+	</constants>
+</class>

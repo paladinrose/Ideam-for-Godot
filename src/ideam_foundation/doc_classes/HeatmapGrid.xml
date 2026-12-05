@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="HeatmapGrid" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		High-capacity 2D byte-grid heatmap and DOD selection bitset visualizer control.
+	</brief_description>
+	<description>
+		[HeatmapGrid] visualizes a flat [PackedByteArray] as a culled 2D grid of cells in [code]ideam_foundation[/code]. When [member color_gradient] is unset, byte values [code]0..3[/code] map to semantic [enum CellState] theme colors (useful for inspecting DOD selection bitsets), and higher byte values map to a warm intensity ramp.
+		From C++, [code]HeatmapGridBufferSyncTransformLogic[/code] pushes raw DOD buffers directly into [HeatmapGrid] via [code]set_grid_data()[/code] without per-cell [Variant] boxing.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_data">
+			<return type="void" />
+			<description>
+				Clears all cell bytes, resets [member selected_index] and the hovered cell index to [code]-1[/code], and updates minimum control sizing.
+			</description>
+		</method>
+		<method name="get_hovered_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the zero-based cell index currently under the pointer, or [code]-1[/code] if no cell is hovered.
+			</description>
+		</method>
+		<method name="get_value" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the byte value stored at cell [param index], or [code]0[/code] if [param index] is out of bounds.
+			</description>
+		</method>
+		<method name="resize_data">
+			<return type="void" />
+			<param index="0" name="size" type="int" />
+			<description>
+				Resizes [member data] to [param size] cells (ignoring negative sizes), updates minimum size, and queues a redraw.
+			</description>
+		</method>
+		<method name="set_hovered_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Programmatically sets the hovered cell index highlight and queues a redraw when changed.
+			</description>
+		</method>
+		<method name="set_value">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="int" />
+			<description>
+				Writes [param value] (truncated to [code]uint8_t[/code]) to cell [param index] when in bounds and queues a redraw.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="data" type="PackedByteArray" setter="set_data" getter="get_data" default="PackedByteArray()">
+			Contiguous array of cell byte values rendered row-major using [member columns].
+		</member>
+		<member name="color_gradient" type="Gradient" setter="set_gradient" getter="get_gradient">
+			Optional [Gradient] mapping normalized cell values ([code]value / 255.0[/code]) to colors. When unset, semantic [enum CellState] and theme colors are used.
+		</member>
+		<member name="columns" type="int" setter="set_columns" getter="get_columns" default="64">
+			Number of cells per row. Must be greater than [code]0[/code].
+		</member>
+		<member name="square_cells" type="bool" setter="set_square_cells" getter="get_square_cells" default="true">
+			If [code]true[/code], forces equal cell width and height to preserve square cells within the control rect.
+		</member>
+		<member name="selected_index" type="int" setter="set_selected_index" getter="get_selected_index" default="-1">
+			Zero-based index of the currently selected cell highlighted with a border, or [code]-1[/code] for none.
+		</member>
+	</members>
+	<signals>
+		<signal name="cell_clicked">
+			<param index="0" name="index" type="int" />
+			<param index="1" name="button_index" type="int" />
+			<description>
+				Emitted when a mouse button is pressed over cell [param index] with Godot mouse button identifier [param button_index].
+			</description>
+		</signal>
+		<signal name="cell_hovered">
+			<param index="0" name="index" type="int" />
+			<description>
+				Emitted when the hovered cell changes, passing the new cell [param index] or [code]-1[/code] when the pointer leaves the grid.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="STATE_UNSELECTED" value="0" enum="CellState">
+			Free or unselected element state.
+		</constant>
+		<constant name="STATE_SELECTED" value="1" enum="CellState">
+			Selected or active write-claim element state.
+		</constant>
+		<constant name="STATE_HOVERED" value="2" enum="CellState">
+			Hovered cell highlight state.
+		</constant>
+		<constant name="STATE_PENDING" value="3" enum="CellState">
+			Pending or queued selection state.
+		</constant>
+	</constants>
+</class>
