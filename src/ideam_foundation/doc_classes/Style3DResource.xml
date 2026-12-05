@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Style3DResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base 3D cascade style rule resource pairing semantic role selectors with mesh, material, and scale overrides.
+	</brief_description>
+	<description>
+		[Style3DResource] defines a single CSS-like style rule in [code]ideam_foundation[/code], evaluated by [Theme3DResource] using [code]!important > layer > priority > specificity[/code] precedence. Rules match 32-bit hierarchical semantic role bitpaths ([member semantic_role_id] and optional [member parent_role_selector]) as well as explicit seme bitmasks ([member nuclear_seme_mask], [member peripheral_seme_mask]) or an opaque [member semantic_tags] resource. Downstream packs such as [code]ideam_spatial[/code] and [code]ideam_presentation[/code] may subclass [Style3DResource] to add domain-specific layout or material parameters while remaining compatible with [Theme3DResource] and 3D gizmo style resolution.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_set_material_override">
+			<return type="void" />
+			<param index="0" name="material" type="Material" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Sets [member material_override] to [param material], recording an undoable action on [param undo_redo] when valid or applying immediately otherwise.
+			</description>
+		</method>
+		<method name="commit_set_mesh_asset">
+			<return type="void" />
+			<param index="0" name="mesh" type="Mesh" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Sets [member mesh_asset] to [param mesh], recording an undoable action on [param undo_redo] when valid or applying immediately otherwise.
+			</description>
+		</method>
+		<method name="commit_set_semantic_role_id">
+			<return type="void" />
+			<param index="0" name="role_id" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Sets [member semantic_role_id] to [param role_id], recording an undoable action on [param undo_redo] when valid or applying immediately otherwise.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cascade_layer" type="int" setter="set_cascade_layer" getter="get_cascade_layer" default="0">
+			CSS-style [code]@layer[/code] cascade precedence ([code]0[/code] ArchetypeDefault, [code]1[/code] BlueprintRoom, [code]2[/code] ThemeEra, [code]3[/code] DamageOrWear, [code]4[/code] DreamSurrealism, [code]5[/code] UserCustomization). Clamped to [code][0, 5][/code].
+		</member>
+		<member name="is_important" type="bool" setter="set_is_important" getter="get_is_important" default="false">
+			When [code]true[/code], gives this rule [code]!important[/code] precedence over rules without [member is_important] regardless of [member cascade_layer].
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] override applied to styled 3D meshes or diegetic gizmo handles.
+		</member>
+		<member name="mesh_asset" type="Mesh" setter="set_mesh_asset" getter="get_mesh_asset">
+			Optional replacement [Mesh] asset applied to styled 3D nodes or diegetic gizmo handles.
+		</member>
+		<member name="nuclear_seme_mask" type="int" setter="set_nuclear_seme_mask" getter="get_nuclear_seme_mask" default="0">
+			Explicit 32-bit nuclear seme bitmask required on candidate tags in addition to any bits extracted from [member semantic_tags].
+		</member>
+		<member name="parent_role_selector" type="int" setter="set_parent_role_selector" getter="get_parent_role_selector" default="0">
+			Optional 32-bit parent semantic role bitpath selector. A value of [code]0[/code] matches any parent.
+		</member>
+		<member name="peripheral_seme_mask" type="int" setter="set_peripheral_seme_mask" getter="get_peripheral_seme_mask" default="0">
+			Explicit 32-bit peripheral seme bitmask required on candidate tags in addition to any bits extracted from [member semantic_tags].
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Intra-layer tie-breaking priority evaluated before specificity. Clamped to [code][-32768, 32767][/code].
+		</member>
+		<member name="semantic_role_id" type="int" setter="set_semantic_role_id" getter="get_semantic_role_id" default="0">
+			32-bit hierarchical semantic role selector ([code][Category:8][Role:8][SubRole:8][Variant:8][/code]). A value of [code]0[/code] acts as a wildcard.
+		</member>
+		<member name="semantic_tags" type="Resource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional opaque semantic tag [Resource] evaluated through the neutral extractor hook registered on [Theme3DResource].
+		</member>
+		<member name="target_extents_scale" type="Vector3" setter="set_target_extents_scale" getter="get_target_extents_scale" default="Vector3(1, 1, 1)">
+			3D scale multiplier applied to styled meshes or gizmo handles matched by this rule.
+		</member>
+	</members>
+</class>

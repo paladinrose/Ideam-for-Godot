@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Theme3DResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D theme resource resolving CSS-like specificity cascades across Style3DResource rules.
+	</brief_description>
+	<description>
+		[Theme3DResource] aggregates an ordered collection of [Style3DResource] rules in [code]ideam_foundation[/code] and evaluates CSS-style cascade precedence ([code]!important > layer > priority > specificity[/code]) for 3D gizmos, diegetic workspaces, and downstream spatial/material domains. Ties in specificity are resolved in favor of later rules in [member cascade_rules].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_style_rule">
+			<return type="void" />
+			<param index="0" name="style" type="Style3DResource" />
+			<description>
+				Appends [param style] to [member cascade_rules], caches its [member Style3DResource.semantic_role_id] mapping, and emits [signal Resource.changed]. Ignored if [param style] is [code]null[/code].
+			</description>
+		</method>
+		<method name="clear_style_rules">
+			<return type="void" />
+			<description>
+				Removes all rules from [member cascade_rules], clears cached role lookups, and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="get_style_for_role" qualifiers="const">
+			<return type="Style3DResource" />
+			<param index="0" name="semantic_role_id" type="int" />
+			<description>
+				Returns a directly mapped [Style3DResource] for [param semantic_role_id], or falls back to [method resolve_cascaded_style] when no direct entry is cached.
+			</description>
+		</method>
+		<method name="resolve_cascaded_style" qualifiers="const">
+			<return type="Style3DResource" />
+			<param index="0" name="candidate_role_id" type="int" />
+			<param index="1" name="parent_role_id" type="int" default="0" />
+			<param index="2" name="candidate_tags" type="Resource" default="null" />
+			<description>
+				Evaluates all entries in [member cascade_rules] matching [param candidate_role_id], optional [param parent_role_id], and optional [param candidate_tags], returning the highest-precedence [Style3DResource] or [code]null[/code] if none match.
+			</description>
+		</method>
+		<method name="set_style_for_role">
+			<return type="void" />
+			<param index="0" name="semantic_role_id" type="int" />
+			<param index="1" name="style" type="Style3DResource" />
+			<description>
+				Assigns a direct lookup entry for [param semantic_role_id] and, when [param style] is valid, updates its [member Style3DResource.semantic_role_id] and ensures it is present in [member cascade_rules].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cascade_rules" type="Style3DResource[]" setter="set_cascade_rules" getter="get_cascade_rules" default="[]">
+			Ordered array of [Style3DResource] rules evaluated by [method resolve_cascaded_style].
+		</member>
+		<member name="default_layer" type="int" setter="set_default_layer" getter="get_default_layer" default="2">
+			Default cascade layer index for this theme ([code]0[/code] ArchetypeDefault, [code]1[/code] BlueprintRoom, [code]2[/code] ThemeEra, [code]3[/code] DamageOrWear, [code]4[/code] DreamSurrealism, [code]5[/code] UserCustomization). Clamped to [code][0, 5][/code].
+		</member>
+	</members>
+</class>

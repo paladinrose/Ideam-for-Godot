@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Labeller3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Priority-ranked world-space callout and billboard manager backed by Control3DPool.
+	</brief_description>
+	<description>
+		[Labeller3D] tracks 3D target nodes in [code]ideam_foundation[/code], waits an optional dwell time ([member prelabel_time]), acquires pooled [Control3D] panels from a [Control3DPool], evicts lower-priority callouts when [member max_labels] is reached, and keeps active labels positioned and billboarded relative to the [Labeller3D] viewer origin.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_all_targets">
+			<return type="void" />
+			<description>
+				Stops tracking all registered targets and returns every active [Control3D] label to the pool.
+			</description>
+		</method>
+		<method name="get_control_pool" qualifiers="const">
+			<return type="Control3DPool" />
+			<description>
+				Returns the [Control3DPool] currently assigned to this labeller, or [code]null[/code].
+			</description>
+		</method>
+		<method name="set_control_pool">
+			<return type="void" />
+			<param index="0" name="pool" type="Control3DPool" />
+			<description>
+				Assigns the [Control3DPool] used to allocate and recycle callout [Control3D] panels.
+			</description>
+		</method>
+		<method name="target_enter">
+			<return type="void" />
+			<param index="0" name="target" type="Node3D" />
+			<param index="1" name="on_show" type="Callable" default="Callable()" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="delay" type="float" default="-1.0" />
+			<description>
+				Registers [param target] for callout display. After [param delay] seconds (or [member prelabel_time] when negative), a label is requested from the pool and [param on_show] is invoked with [code](label_control, target)[/code]. Higher [param priority] values can evict lower-priority visible labels when [member max_labels] is full.
+			</description>
+		</method>
+		<method name="target_exit">
+			<return type="void" />
+			<param index="0" name="target" type="Node3D" />
+			<description>
+				Unregisters [param target] and immediately returns its active [Control3D] label to the pool, if shown.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_position_from_target" type="bool" setter="set_default_position_from_target" getter="get_default_position_from_target" default="true">
+			When [code]true[/code], offsets labels backward from the target toward the viewer; when [code]false[/code], offsets outward from the viewer toward the target.
+		</member>
+		<member name="default_priority" type="int" setter="set_default_priority" getter="get_default_priority" default="0">
+			Baseline priority value exposed for scene configuration and external callers.
+		</member>
+		<member name="label_distance" type="float" setter="set_label_distance" getter="get_label_distance" default="0.35">
+			Offset distance in meters (or fraction of viewer-to-target distance when [member use_label_distance_as_percentage] is [code]true[/code]). Clamped to [code]&gt;= 0.0[/code].
+		</member>
+		<member name="max_labels" type="int" setter="set_max_labels" getter="get_max_labels" default="12">
+			Maximum number of concurrently visible labels before priority-based eviction triggers ([code]0[/code] disables eviction cap). Clamped to [code]&gt;= 0[/code].
+		</member>
+		<member name="prelabel_time" type="float" setter="set_prelabel_time" getter="get_prelabel_time" default="0.05">
+			Default dwell delay in seconds before a newly entered target shows its callout label. Clamped to [code]&gt;= 0.0[/code].
+		</member>
+		<member name="use_label_distance_as_percentage" type="bool" setter="set_use_label_distance_as_percentage" getter="get_use_label_distance_as_percentage" default="false">
+			When [code]true[/code], treats [member label_distance] as a normalized multiplier along the viewer-to-target vector rather than a fixed distance in meters.
+		</member>
+	</members>
+</class>

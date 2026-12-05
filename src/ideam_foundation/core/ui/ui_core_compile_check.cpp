@@ -5,3 +5,4 @@
  */
 
 #include "core/ui/rect_atlas_packer.h"
+#include "core/ui/style_3d_cascade.h"

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Control3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Diegetic 3D UI panel projecting a 2D Control from a shared UIAtlasSubViewport.
+	</brief_description>
+	<description>
+		[Control3D] projects any Godot 2D [Control] (including [RuntimeInspector]) onto a flat quad, a curved cylindrical VR arc ([member curvature_radians]), or a custom [Mesh] provided by [Control3DTheme]. It updates GPU [code]instance uniform vec4 atlas_uv_rect[/code] on atlas repacks without rebuilding geometry and translates 3D pointer interactions from [SpatialPointer3D] into 2D input events.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_atlas_viewport" qualifiers="const">
+			<return type="UIAtlasSubViewport" />
+			<description>
+				Returns the [UIAtlasSubViewport] currently bound to this panel, or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_bound_control" qualifiers="const">
+			<return type="Control" />
+			<description>
+				Returns the 2D [Control] currently projected onto this panel, or [code]null[/code].
+			</description>
+		</method>
+		<method name="handle_pointer_event">
+			<return type="void" />
+			<param index="0" name="event_type" type="int" enum="UIAtlasSubViewport.SpatialPointerEventType" />
+			<param index="1" name="world_hit" type="Vector3" />
+			<param index="2" name="world_origin" type="Vector3" />
+			<param index="3" name="button_index" type="int" default="1" />
+			<description>
+				Converts [param world_hit] into normalized panel UV coordinates, updates hover/press shader parameters and signals, and dispatches the event to the bound [UIAtlasSubViewport].
+			</description>
+		</method>
+		<method name="set_atlas_viewport">
+			<return type="void" />
+			<param index="0" name="atlas" type="UIAtlasSubViewport" />
+			<description>
+				Binds [param atlas] as the texture atlas source for this panel and registers any currently bound [Control].
+			</description>
+		</method>
+		<method name="set_bound_control">
+			<return type="void" />
+			<param index="0" name="control" type="Control" />
+			<description>
+				Binds [param control] to this 3D panel and registers it with the active [UIAtlasSubViewport].
+			</description>
+		</method>
+		<method name="sync_atlas_uv_uniform">
+			<return type="void" />
+			<description>
+				Queries the bound control's UV rect from the active [UIAtlasSubViewport] and uploads it to the mesh's [code]atlas_uv_rect[/code] instance shader parameter.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="curvature_radians" type="float" setter="set_curvature_radians" getter="get_curvature_radians" default="0.0">
+			Cylindrical arc curvature in radians. Values above [code]0.01[/code] generate a curved VR cockpit panel mesh; [code]0.0[/code] uses a flat quad. Clamped to [code][0.0, PI][/code].
+		</member>
+		<member name="panel_size" type="Vector2" setter="set_panel_size" getter="get_panel_size" default="Vector2(0.8, 0.5)">
+			Physical width and height of the 3D panel in meters (clamped to at least [code]0.05[/code] per axis).
+		</member>
+		<member name="restore_control_on_release" type="bool" setter="set_restore_control_on_release" getter="get_restore_control_on_release" default="false">
+			If [code]true[/code], restores the bound 2D [Control] to its original parent node when unbound or when this [Control3D] is freed.
+		</member>
+		<member name="theme_3d" type="Control3DTheme" setter="set_theme_3d" getter="get_theme_3d">
+			Optional [Control3DTheme] configuring a 2D [Theme], custom panel mesh, override material, state tints, and blend-shape weights.
+		</member>
+		<member name="ui_collision_layer" type="int" setter="set_ui_collision_layer" getter="get_ui_collision_layer" default="524288">
+			3D physics collision layer bitmask assigned to this panel's internal [Area3D] hit receiver (defaults to layer 20).
+		</member>
+	</members>
+	<signals>
+		<signal name="pointer_entered">
+			<description>
+				Emitted when a [SpatialPointer3D] begins hovering this panel.
+			</description>
+		</signal>
+		<signal name="pointer_exited">
+			<description>
+				Emitted when a [SpatialPointer3D] stops hovering this panel.
+			</description>
+		</signal>
+		<signal name="pointer_moved">
+			<param index="0" name="local_uv" type="Vector2" />
+			<description>
+				Emitted as a pointer moves across this panel, carrying normalized [param local_uv] coordinates in [code][0, 1][/code].
+			</description>
+		</signal>
+		<signal name="pointer_pressed">
+			<param index="0" name="button_index" type="int" />
+			<description>
+				Emitted when a pointer button is pressed on this panel.
+			</description>
+		</signal>
+		<signal name="pointer_released">
+			<param index="0" name="button_index" type="int" />
+			<description>
+				Emitted when a pointer button is released from this panel.
+			</description>
+		</signal>
+	</signals>
+</class>

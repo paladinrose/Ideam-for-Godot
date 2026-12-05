@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Control3DPool" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared-atlas pool of Control3D panels for world-space callouts and labels.
+	</brief_description>
+	<description>
+		[Control3DPool] manages a reusable collection of [Control3D] child panels sharing a single [UIAtlasSubViewport] and [member default_theme] in [code]ideam_foundation[/code]. It backs [Labeller3D] and floating scene annotations without creating per-callout viewports.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of pooled [Control3D] panels currently checked out via [method request_control].
+			</description>
+		</method>
+		<method name="get_atlas_viewport" qualifiers="const">
+			<return type="UIAtlasSubViewport" />
+			<description>
+				Returns the shared [UIAtlasSubViewport] assigned to this pool, or [code]null[/code].
+			</description>
+		</method>
+		<method name="request_control">
+			<return type="Control3D" />
+			<description>
+				Returns an available [Control3D] panel (or instantiates a new one if below [member max_pool_size]), makes it visible, refreshes its atlas UV uniform, and emits [signal control_sent]. Returns [code]null[/code] when [member max_pool_size] is reached.
+			</description>
+		</method>
+		<method name="return_control">
+			<return type="void" />
+			<param index="0" name="control" type="Control3D" />
+			<description>
+				Marks [param control] as available, hides it, and emits [signal control_returned].
+			</description>
+		</method>
+		<method name="set_atlas_viewport">
+			<return type="void" />
+			<param index="0" name="atlas" type="UIAtlasSubViewport" />
+			<description>
+				Assigns the shared [UIAtlasSubViewport] bound to newly created pooled [Control3D] instances.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_panel_size" type="Vector2" setter="set_default_panel_size" getter="get_default_panel_size" default="Vector2(0.32, 0.12)">
+			Default physical panel dimensions in meters assigned to newly created pooled [Control3D] instances.
+		</member>
+		<member name="default_theme" type="Control3DTheme" setter="set_default_theme" getter="get_default_theme">
+			Optional [Control3DTheme] applied to newly created pooled [Control3D] instances.
+		</member>
+		<member name="max_pool_size" type="int" setter="set_max_pool_size" getter="get_max_pool_size" default="32">
+			Maximum number of [Control3D] panels allocated by the pool ([code]0[/code] disables the upper cap). Clamped to [code]&gt;= 0[/code].
+		</member>
+	</members>
+	<signals>
+		<signal name="control_returned">
+			<param index="0" name="control" type="Control3D" />
+			<description>
+				Emitted when a [Control3D] is returned to the pool via [method return_control].
+			</description>
+		</signal>
+		<signal name="control_sent">
+			<param index="0" name="control" type="Control3D" />
+			<description>
+				Emitted when a [Control3D] is checked out from the pool via [method request_control].
+			</description>
+		</signal>
+	</signals>
+</class>

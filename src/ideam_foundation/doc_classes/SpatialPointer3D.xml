@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialPointer3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified trans-environment 3D laser and fingertip poke pointer for Control3D panels.
+	</brief_description>
+	<description>
+		[SpatialPointer3D] casts a 3D physics ray along its local [code]-Z[/code] axis (or from a desktop [Camera3D] screen coordinate via [method update_from_camera_mouse]) against [Control3D] [Area3D] surfaces in [code]ideam_foundation[/code]. It locks onto the pressed [Control3D] until [method release_button] so sliders do not drop mid-drag, supports short-range fingertip poke interaction ([member enable_direct_poke]), and exposes [method is_hitting_ui] so 3D gizmo sessions can yield to UI panels.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_hovered_control" qualifiers="const">
+			<return type="Control3D" />
+			<description>
+				Returns the [Control3D] currently under the pointer ray, or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_last_hit_point" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the world-space intersection point from the most recent pointer raycast.
+			</description>
+		</method>
+		<method name="is_hitting_ui" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while hovering over a [Control3D] surface or holding a locked drag target.
+			</description>
+		</method>
+		<method name="press_button">
+			<return type="void" />
+			<param index="0" name="button_id" type="int" default="1" />
+			<description>
+				Dispatches a pointer press event to the currently hovered [Control3D] and locks it as the active drag target until [method release_button].
+			</description>
+		</method>
+		<method name="release_button">
+			<return type="void" />
+			<param index="0" name="button_id" type="int" default="1" />
+			<description>
+				Dispatches a pointer release event to the locked (or hovered) [Control3D] and clears the drag lock.
+			</description>
+		</method>
+		<method name="update_from_camera_mouse">
+			<return type="void" />
+			<param index="0" name="camera" type="Camera3D" />
+			<param index="1" name="screen_pos" type="Vector2" />
+			<description>
+				Projects a ray from [param camera] at [param screen_pos] and processes hover/move events against [Control3D] surfaces.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="enable_direct_poke" type="bool" setter="set_enable_direct_poke" getter="get_enable_direct_poke" default="false">
+			When [code]true[/code], limits raycast range to [member poke_radius] for direct fingertip or stylus contact on wrist panels.
+		</member>
+		<member name="max_distance" type="float" setter="set_max_distance" getter="get_max_distance" default="12.0">
+			Maximum laser raycast reach in meters when [member enable_direct_poke] is [code]false[/code]. Clamped to [code][0.2, 100.0][/code].
+		</member>
+		<member name="pointer_enabled" type="bool" setter="set_pointer_enabled" getter="get_pointer_enabled" default="true">
+			Enables or disables pointer raycasting and visual beam/reticle rendering.
+		</member>
+		<member name="poke_radius" type="float" setter="set_poke_radius" getter="get_poke_radius" default="0.025">
+			Short-range raycast reach in meters used when [member enable_direct_poke] is [code]true[/code]. Clamped to [code][0.005, 0.15][/code].
+		</member>
+		<member name="show_laser_beam" type="bool" setter="set_show_laser_beam" getter="get_show_laser_beam" default="true">
+			When [code]true[/code] and [member pointer_enabled] is [code]true[/code], displays the laser beam and hit reticle meshes.
+		</member>
+		<member name="ui_collision_mask" type="int" setter="set_ui_collision_mask" getter="get_ui_collision_mask" default="524288">
+			3D physics collision mask queried against [Control3D] [Area3D] surfaces (defaults to layer 20).
+		</member>
+	</members>
+	<signals>
+		<signal name="ui_pointer_entered">
+			<param index="0" name="control_3d" type="Control3D" />
+			<description>
+				Emitted when the pointer ray enters a [Control3D] surface.
+			</description>
+		</signal>
+		<signal name="ui_pointer_exited">
+			<description>
+				Emitted when the pointer ray leaves the previously hovered [Control3D] surface.
+			</description>
+		</signal>
+	</signals>
+</class>

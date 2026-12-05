@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ThemeSelector" inherits="HBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Toolbar widget for selecting, loading, and persisting 2D Godot Theme presets.
+	</brief_description>
+	<description>
+		[ThemeSelector] pairs an [OptionButton] dropdown backed by a [ThemeRegistry] with a [Button] and [FileDialog] for adding new [Theme] resources at runtime or in the editor. Selecting or loading a theme emits [signal theme_applied] so parent workspaces can update their active UI theme.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="select_theme">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Programmatically selects the dropdown item at [param index], loads the associated [Theme], and emits [signal theme_applied].
+			</description>
+		</method>
+		<method name="setup">
+			<return type="void" />
+			<param index="0" name="registry_path" type="String" />
+			<description>
+				Loads or creates the [ThemeRegistry] at [param registry_path] and populates the theme dropdown with all existing theme resources.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="theme_applied">
+			<param index="0" name="theme" type="Theme" />
+			<param index="1" name="index" type="int" />
+			<description>
+				Emitted when a theme preset is selected from the dropdown or loaded through the file dialog, carrying the loaded [param theme] (or [code]null[/code] if loading failed) and dropdown [param index].
+			</description>
+		</signal>
+	</signals>
+</class>

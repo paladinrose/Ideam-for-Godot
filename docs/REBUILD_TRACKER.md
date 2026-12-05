@@ -38,7 +38,7 @@ Living implementation tracker for the clean-room, Pack-First 6-DLL rebuild of **
 | ID | Sub-Milestone | Pack | Profile | Scope, Legacy Sources & Cycle Breaks | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **B1.1** | Core UI & 2D Controls | `ideam_foundation` | `Standard` | Port `src/legacy/core/ui/` & 2D widgets from `src/legacy/godot/controls/` (`HeatmapGrid`, `CircularGauge`, `SelectionList`, base control helpers); restore `heatmap_grid_buffer_sync`; wire registration + XML docs. | Complete |
-| **B1.2** | 3D Controls & Base Styling Interface | `ideam_foundation` | `Arch-Heavy` | Port remaining 3D controls, `ThemeRegistry`, `ThemeSelector`, and hoist minimal base `Theme3DResource` / `Style3DResource` interface into `godot/controls/` (breaks `gizmos <-> design` cycle); wire registration + XML docs. | Not Started |
+| **B1.2** | 3D Controls & Base Styling Interface | `ideam_foundation` | `Arch-Heavy` | Port remaining 3D controls, `ThemeRegistry`, `ThemeSelector`, and hoist minimal base `Theme3DResource` / `Style3DResource` interface into `godot/controls/` (breaks `gizmos <-> design` cycle); wire registration + XML docs. | Complete |
 
 ### B2 — 5-Tier Tools Framework & Gizmos
 | ID | Sub-Milestone | Pack | Profile | Scope, Legacy Sources & Cycle Breaks | Status |
@@ -147,5 +147,5 @@ Living implementation tracker for the clean-room, Pack-First 6-DLL rebuild of **
 ---
 
 ## Active Notes & Session Handoffs
-- **Next up:** `B1.2` (3D Controls & Base Styling Interface in `ideam_foundation` — `Arch-Heavy`).
+- **Next up:** `B2.1` (5-Tier Tool Contracts & Registry in `ideam_foundation` — `Arch-Heavy`).
 - **Deferred (Post-Stage E):** Stages 5 (Hard/Soft Edges & Digital Inking) and 6 (Unified 4-Domain SDF Integration) from the prior plan remain intentionally deferred until `E2.2` is complete.

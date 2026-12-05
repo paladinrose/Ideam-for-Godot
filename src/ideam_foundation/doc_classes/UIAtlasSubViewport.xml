@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="UIAtlasSubViewport" inherits="SubViewport" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Single-SubViewport dynamic 2D UI texture atlas packing multiple Control trees for 3D projection.
+	</brief_description>
+	<description>
+		[UIAtlasSubViewport] packs multiple Godot 2D [Control] hierarchies into a single shared [SubViewport] texture using a pure C++26 MaxRects Best-Short-Side-Fit packer in [code]ideam_foundation[/code]. It exposes a shared GPU-instanced [ShaderMaterial] driven by [code]instance uniform vec4 atlas_uv_rect[/code] so atlas repacks require zero mesh rebuilds, renders on demand ([constant SubViewport.UPDATE_ONCE]) to preserve VR frame budgets, and routes 3D pointer events into [method Viewport.push_input].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="dispatch_pointer_event">
+			<return type="void" />
+			<param index="0" name="control" type="Control" />
+			<param index="1" name="event_type" type="int" enum="UIAtlasSubViewport.SpatialPointerEventType" />
+			<param index="2" name="local_uv" type="Vector2" />
+			<param index="3" name="prev_local_uv" type="Vector2" />
+			<param index="4" name="button_index" type="int" default="1" />
+			<description>
+				Translates normalized panel coordinates ([param local_uv] and [param prev_local_uv] in [code][0, 1][/code]) into viewport-space [InputEventMouseMotion] or [InputEventMouseButton] events for [param control] and schedules an atlas redraw.
+			</description>
+		</method>
+		<method name="get_control_pixel_rect" qualifiers="const">
+			<return type="Rect2i" />
+			<param index="0" name="control" type="Control" />
+			<description>
+				Returns the packed pixel rectangle assigned to [param control] inside this viewport, or an empty [Rect2i] if not registered.
+			</description>
+		</method>
+		<method name="get_control_uv_rect" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="control" type="Control" />
+			<description>
+				Returns normalized atlas UV bounds [code](u0, v0, du, dv)[/code] for [param control], or [code]Vector4(0, 0, 1, 1)[/code] if not registered.
+			</description>
+		</method>
+		<method name="get_shared_atlas_material">
+			<return type="ShaderMaterial" />
+			<description>
+				Returns the shared GPU-instanced [ShaderMaterial] sampling this viewport's [ViewportTexture], lazily creating it if needed.
+			</description>
+		</method>
+		<method name="mark_dirty">
+			<return type="void" />
+			<description>
+				Requests a single-frame viewport redraw ([constant SubViewport.UPDATE_ONCE]) unless [member always_update] is [code]true[/code].
+			</description>
+		</method>
+		<method name="register_control">
+			<return type="bool" />
+			<param index="0" name="control" type="Control" />
+			<param index="1" name="restore_on_release" type="bool" default="false" />
+			<description>
+				Reparents [param control] into this viewport and repacks the atlas. When [param restore_on_release] is [code]true[/code], [method unregister_control] restores [param control] to its original parent. Returns [code]true[/code] if all registered controls fit within the viewport.
+			</description>
+		</method>
+		<method name="repack_atlas">
+			<return type="bool" />
+			<description>
+				Prunes freed controls, runs MaxRects rectangle packing across all registered controls, updates their layout rectangles, marks the viewport dirty, and emits [signal atlas_repacked]. Returns [code]true[/code] if every control fit.
+			</description>
+		</method>
+		<method name="unregister_control">
+			<return type="void" />
+			<param index="0" name="control" type="Control" />
+			<description>
+				Removes [param control] from the atlas, optionally restoring its original parent if registered with [code]restore_on_release = true[/code], and repacks remaining entries.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="always_update" type="bool" setter="set_always_update" getter="get_always_update" default="false">
+			When [code]true[/code], sets update mode to [constant SubViewport.UPDATE_ALWAYS]; otherwise renders on demand via [constant SubViewport.UPDATE_ONCE].
+		</member>
+		<member name="atlas_padding_px" type="int" setter="set_atlas_padding_px" getter="get_atlas_padding_px" default="4">
+			Inter-control padding in pixels inserted during packing to prevent bilinear texture bleeding across adjacent panels. Clamped to [code][0, 32][/code].
+		</member>
+	</members>
+	<signals>
+		<signal name="atlas_repacked">
+			<description>
+				Emitted after [method repack_atlas] finishes updating packed control UV rectangles so bound [Control3D] panels can refresh their shader instance parameters.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="POINTER_EVENT_ENTERED" value="0" enum="SpatialPointerEventType">
+			Pointer ray entered the [Control3D] hit area.
+		</constant>
+		<constant name="POINTER_EVENT_EXITED" value="1" enum="SpatialPointerEventType">
+			Pointer ray exited the [Control3D] hit area.
+		</constant>
+		<constant name="POINTER_EVENT_MOVED" value="2" enum="SpatialPointerEventType">
+			Pointer moved across the [Control3D] surface.
+		</constant>
+		<constant name="POINTER_EVENT_PRESSED" value="3" enum="SpatialPointerEventType">
+			Pointer button was pressed while targeting the [Control3D] surface.
+		</constant>
+		<constant name="POINTER_EVENT_RELEASED" value="4" enum="SpatialPointerEventType">
+			Pointer button was released from the [Control3D] surface.
+		</constant>
+	</constants>
+</class>

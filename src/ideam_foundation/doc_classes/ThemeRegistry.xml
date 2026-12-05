@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ThemeRegistry" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Persistent catalog of Godot Theme resource paths for tool workspaces.
+	</brief_description>
+	<description>
+		[ThemeRegistry] stores an array of [Theme] resource paths in [code]ideam_foundation[/code] and provides static loading and instance saving helpers via [ResourceLoader] and [ResourceSaver]. It is consumed by [ThemeSelector] to persist user-loaded 2D UI themes across sessions.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_theme_path">
+			<return type="void" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Appends [param path] to [member theme_paths] if non-empty and not already present, then emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="load_registry" qualifiers="static">
+			<return type="ThemeRegistry" />
+			<param index="0" name="registry_path" type="String" />
+			<description>
+				Loads a [ThemeRegistry] resource from [param registry_path] if it exists, or instantiates and returns a fresh empty [ThemeRegistry].
+			</description>
+		</method>
+		<method name="save_registry">
+			<return type="void" />
+			<param index="0" name="registry_path" type="String" />
+			<description>
+				Saves this [ThemeRegistry] instance to [param registry_path] using [ResourceSaver].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="theme_paths" type="String[]" setter="set_theme_paths" getter="get_theme_paths" default="[]">
+			Ordered list of Godot resource paths pointing to saved [Theme] files.
+		</member>
+	</members>
+</class>

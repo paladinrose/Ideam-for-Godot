@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 /**
- * @brief Registers `ideam_foundation` 2D/runtime control classes at `MODULE_INITIALIZATION_LEVEL_SCENE`.
+ * @brief Registers `ideam_foundation` 2D/3D/runtime control and styling classes at `MODULE_INITIALIZATION_LEVEL_SCENE`.
  * @param p_level Active GDExtension initialization level.
  */
 void register_controls_types(godot::ModuleInitializationLevel p_level);
