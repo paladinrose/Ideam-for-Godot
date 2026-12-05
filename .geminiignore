@@ -19,6 +19,7 @@
 # 4. Block heavy third-party, build, and binary folders
 src/external/
 src/*/gen/
+src/legacy/
 executable/
 godot-cpp/
 godot-project/.godot/
@@ -26,6 +27,10 @@ godot-project/addons/*/lib/
 docs/reference/doxygen/
 bin/
 build/
+scripts/__pycache__/
+
+compile_commands.json
+.scons_last_build.log
 
 # 5. Block binary/non-code artifacts
 *.dll

@@ -22,6 +22,11 @@
         "executable/**": true,
         "godot-project/.godot/**": true,
         "src/*/gen/**": true,
+        "src/legacy/**": true,
         "compile_commands.json": true
+    },
+    "files.watcherExclude": {
+        "**/src/legacy/**": true,
+        "**/godot-cpp/**": true
     }
 }

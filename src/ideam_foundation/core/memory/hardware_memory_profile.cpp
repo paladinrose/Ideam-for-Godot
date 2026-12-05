@@ -1,6 +1,8 @@
 #include "core/memory/hardware_memory_profile.h"
 
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/rendering_device.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
 
 #include <algorithm>
 #include <new>
@@ -62,6 +64,25 @@ void query_os_memory(uint64_t &r_total_bytes, uint64_t &r_avail_bytes) noexcept 
         r_avail_bytes = static_cast<uint64_t>(vm_stat.free_count + vm_stat.inactive_count) * static_cast<uint64_t>(page_size);
     }
 #endif
+
+    // Cross-platform Godot OS fallback if native OS query failed or was partial
+    if (r_total_bytes == 0 || r_avail_bytes == 0) {
+        if (godot::OS *os = godot::OS::get_singleton()) {
+            const godot::Dictionary mem_info = os->get_memory_info();
+            if (r_total_bytes == 0) {
+                const int64_t physical = static_cast<int64_t>(mem_info.get("physical", 0));
+                if (physical > 0) {
+                    r_total_bytes = static_cast<uint64_t>(physical);
+                }
+            }
+            if (r_avail_bytes == 0) {
+                const int64_t free_mem = static_cast<int64_t>(mem_info.get("free", 0));
+                if (free_mem > 0) {
+                    r_avail_bytes = static_cast<uint64_t>(free_mem);
+                }
+            }
+        }
+    }
 
     // Safe fallback if OS query failed
     if (r_total_bytes == 0) {
