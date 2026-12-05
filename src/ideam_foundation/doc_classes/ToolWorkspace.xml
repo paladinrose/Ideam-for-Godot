@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ToolWorkspace" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reusable 3-pane orchestration workspace shell for Tier 2 BridgeTools and embedded Tier 4 workflows.
+	</brief_description>
+	<description>
+		[ToolWorkspace] is the shared [VBoxContainer] shell in [code]ideam_foundation[/code] for multi-asset authoring workspaces. It provides a top command bar ([ThemeSelector], Save / Save All, [enum ToolContext.UpdateCommitPolicy] selector, custom actions container, and contextual Help button), an optional dirty-pipeline banner slot, a tabbed open-asset sidebar with context-menu actions, a central host that lazily instantiates Tier 1 DomainTool controls via [code]ToolRegistry[/code], and a right-hand [RuntimeInspector] pane. Chrome visibility can be toggled via [method set_chrome_visibility] for seamless embedding inside higher-tier workflows.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_all_assets">
+			<return type="void" />
+			<description>
+				Closes every open asset, frees its instantiated DomainTool control, and resets the center and inspector panes.
+			</description>
+		</method>
+		<method name="close_asset">
+			<return type="void" />
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Closes [param asset], emits [signal asset_closed], and selects another open asset if [param asset] was active.
+			</description>
+		</method>
+		<method name="configure_theme_registry">
+			<return type="void" />
+			<param index="0" name="registry_path" type="String" />
+			<description>
+				Binds the workspace's [ThemeSelector] to the [ThemeRegistry] resource at [param registry_path] and selects the first preset.
+			</description>
+		</method>
+		<method name="ensure_sidebar_tab">
+			<return type="void" />
+			<param index="0" name="tab_name" type="String" />
+			<description>
+				Ensures an [ItemList] sidebar tab named [param tab_name] exists in the left-hand [TabContainer].
+			</description>
+		</method>
+		<method name="get_active_asset" qualifiers="const">
+			<return type="Resource" />
+			<description>
+				Returns the currently focused [Resource] asset, or [code]null[/code] if no asset is selected.
+			</description>
+		</method>
+		<method name="get_command_bar">
+			<return type="HBoxContainer" />
+			<description>
+				Returns the top command bar [HBoxContainer], initializing workspace UI controls if needed.
+			</description>
+		</method>
+		<method name="get_custom_actions_box">
+			<return type="HBoxContainer" />
+			<description>
+				Returns the [HBoxContainer] slot inside the command bar reserved for subclass action buttons.
+			</description>
+		</method>
+		<method name="get_inspector_vbox">
+			<return type="VBoxContainer" />
+			<description>
+				Returns the right-hand inspector pane's [VBoxContainer] host for appending domain-specific inspector widgets.
+			</description>
+		</method>
+		<method name="get_ribbon_slot">
+			<return type="PanelContainer" />
+			<description>
+				Returns the optional Row 2 [PanelContainer] hosting ribbons and the dirty-pipeline rebuild banner.
+			</description>
+		</method>
+		<method name="get_runtime_inspector">
+			<return type="RuntimeInspector" />
+			<description>
+				Returns the embedded [RuntimeInspector] widget inside the right-hand inspector pane.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the shared [ToolContext] driving theme, undo/redo, commit policy, dirty flags, and help dispatch for this workspace.
+			</description>
+		</method>
+		<method name="open_asset">
+			<return type="bool" />
+			<param index="0" name="asset" type="Resource" />
+			<param index="1" name="tab_override" type="String" default="&quot;&quot;" />
+			<description>
+				Opens [param asset] under [param tab_override] (or the sidebar tab declared in [code]ToolRegistry[/code]), emits [signal asset_opened], and selects it. Returns [code]false[/code] if [param asset] is [code]null[/code].
+			</description>
+		</method>
+		<method name="request_workspace_help">
+			<return type="bool" />
+			<param index="0" name="ui_selector" type="String" default="&quot;&quot;" />
+			<description>
+				Emits [signal help_requested] and dispatches contextual help for [member help_topic_id] (or [member workspace_id]) targeting [param ui_selector]. Returns [code]true[/code] if consumed by a registered help handler.
+			</description>
+		</method>
+		<method name="save_active_asset">
+			<return type="bool" />
+			<description>
+				Saves the currently active asset via [method save_asset].
+			</description>
+		</method>
+		<method name="save_all_assets">
+			<return type="int" />
+			<description>
+				Saves all open assets and returns the number of assets successfully saved or dispatched.
+			</description>
+		</method>
+		<method name="save_asset">
+			<return type="bool" />
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Persists [param asset] directly via [ResourceSaver] when running inside the Godot editor, or emits [signal runtime_save_requested] in exported runtime builds, and clears its dirty flag.
+			</description>
+		</method>
+		<method name="select_asset">
+			<return type="void" />
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Switches focus to an open [param asset] (or clears the active selection when [code]null[/code]), updating the center DomainTool control, inspector pane, [ToolContext], and [signal active_asset_changed].
+			</description>
+		</method>
+		<method name="set_chrome_visibility">
+			<return type="void" />
+			<param index="0" name="show_command_bar" type="bool" />
+			<param index="1" name="show_sidebar" type="bool" default="true" />
+			<param index="2" name="show_inspector" type="bool" default="true" />
+			<param index="3" name="show_ribbon" type="bool" default="false" />
+			<description>
+				Shows or hides surrounding workspace chrome (command bar, sidebar tabs, inspector pane, and ribbon slot) for embedded hosting.
+			</description>
+		</method>
+		<method name="set_dirty_banner">
+			<return type="void" />
+			<param index="0" name="visible" type="bool" />
+			<param index="1" name="message" type="String" default="&quot;&quot;" />
+			<param index="2" name="action_label" type="String" default="&quot;Rebuild&quot;" />
+			<description>
+				Shows or hides the Row 2 dirty-pipeline banner with optional [param message] and [param action_label] button text.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Attaches a shared [ToolContext] session to this workspace (instantiating a fresh one if [param context] is [code]null[/code]) and synchronizes theme and commit policy state.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_inspect_active_asset" type="bool" setter="set_auto_inspect_active_asset" getter="get_auto_inspect_active_asset" default="false">
+			If [code]true[/code], switching the active asset automatically populates the embedded [RuntimeInspector] with the asset's properties.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional documentation and tutorial topic identifier used by [method request_workspace_help]; falls back to [member workspace_id] when empty.
+		</member>
+		<member name="workspace_id" type="StringName" setter="set_workspace_id" getter="get_workspace_id" default="&amp;&quot;ToolWorkspace&quot;">
+			Canonical workspace identifier used for [code]ToolRegistry[/code] control lookups and tutorial UI selector metadata.
+		</member>
+	</members>
+	<signals>
+		<signal name="active_asset_changed">
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Emitted when the active focused [param asset] changes via [method select_asset] or closing the active asset.
+			</description>
+		</signal>
+		<signal name="asset_closed">
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Emitted when [param asset] is removed from the workspace session via [method close_asset].
+			</description>
+		</signal>
+		<signal name="asset_opened">
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Emitted when a new [param asset] is added to the workspace session via [method open_asset].
+			</description>
+		</signal>
+		<signal name="explicit_rebuild_triggered">
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Emitted when the user triggers the dirty-pipeline banner action button for [param asset].
+			</description>
+		</signal>
+		<signal name="help_requested">
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="ui_selector" type="String" />
+			<description>
+				Emitted when contextual help is requested via [method request_workspace_help] or pressing [kbd]F1[/kbd].
+			</description>
+		</signal>
+		<signal name="runtime_save_requested">
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Emitted instead of direct disk saving when [method save_asset] runs outside the Godot editor.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="CTX_SAVE_ASSET" value="0" enum="SidebarContextAction">
+			Context menu action to save the right-clicked sidebar asset.
+		</constant>
+		<constant name="CTX_CLOSE_ASSET" value="1" enum="SidebarContextAction">
+			Context menu action to close the right-clicked sidebar asset.
+		</constant>
+		<constant name="CTX_COPY_PATH" value="2" enum="SidebarContextAction">
+			Context menu action to copy the asset's resource path to the system clipboard.
+		</constant>
+		<constant name="CTX_COPY_UID" value="3" enum="SidebarContextAction">
+			Context menu action to copy the asset's [code]uid://[/code] string to the system clipboard.
+		</constant>
+	</constants>
+</class>

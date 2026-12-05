@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SmartToolBase" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3 SmartTool base class resolving layered SmartToolProfile preferences across workflow and user scopes.
+	</brief_description>
+	<description>
+		[SmartToolBase] provides the preference resolution contract for Tier 3 SmartTools in [code]ideam_foundation[/code] and downstream packs. Calling [method resolve_effective_profile] non-destructively merges profiles in strict precedence order: an active Tier 4 [WorkflowProfile] override pushed onto [ToolContext] for [member tool_id], followed by [member user_profile], falling back to [member default_profile].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="resolve_effective_profile" qualifiers="const">
+			<return type="SmartToolProfile" />
+			<param index="0" name="context" type="ToolContext" default="null" />
+			<description>
+				Resolves and returns the effective [SmartToolProfile] by layering [member default_profile], [member user_profile], and any scoped preference override registered for [member tool_id] inside [param context].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_profile" type="SmartToolProfile" setter="set_default_profile" getter="get_default_profile">
+			Built-in fallback [SmartToolProfile] used when no user customization or workflow override is active.
+		</member>
+		<member name="tool_id" type="StringName" setter="set_tool_id" getter="get_tool_id" default="&amp;&quot;&quot;">
+			Canonical SmartTool identifier used when looking up scoped overrides in [ToolContext].
+		</member>
+		<member name="user_profile" type="SmartToolProfile" setter="set_user_profile" getter="get_user_profile">
+			User-customized [SmartToolProfile] layered atop [member default_profile].
+		</member>
+	</members>
+</class>
