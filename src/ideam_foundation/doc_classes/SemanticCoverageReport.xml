@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SemanticCoverageReport" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Coverage heatmap resource comparing local project assets against a SemanticStyleRubric.
+	</brief_description>
+	<description>
+		[SemanticCoverageReport] captures per-tag coverage scores produced by a [WorkflowOrchestrator] when evaluating a [SemanticStyleRubric], identifies [member deficit_tags] falling below their required [member tag_thresholds], and exports normalized float arrays via [method to_heatmap_values] for direct display inside [HeatmapGrid].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="meets_all_thresholds" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [member deficit_tags] is empty, indicating every evaluated tag meets or exceeds its threshold.
+			</description>
+		</method>
+		<method name="recompute_deficits">
+			<return type="void" />
+			<description>
+				Rebuilds [member deficit_tags] and recalculates [member overall_coverage] across [member ordered_tags] using [member tag_scores] and [member tag_thresholds].
+			</description>
+		</method>
+		<method name="record_tag_coverage">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<param index="1" name="score" type="float" />
+			<param index="2" name="threshold" type="float" />
+			<param index="3" name="matched_assets" type="PackedStringArray" default="PackedStringArray()" />
+			<description>
+				Records clamped [code][0.0, 1.0][/code] coverage [param score] and [param threshold] for [param tag], updates [member matched_assets_by_tag], and triggers [method recompute_deficits].
+			</description>
+		</method>
+		<method name="to_heatmap_values" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns normalized coverage scores ordered to match [member ordered_tags], suitable for feeding directly into [HeatmapGrid].
+			</description>
+		</method>
+		<method name="to_summary_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Exports a summary [Dictionary] containing [code]rubric_id[/code], [code]overall_coverage[/code], [code]meets_all_thresholds[/code], [code]deficit_tags[/code], [code]tag_scores[/code], and [code]tag_thresholds[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="deficit_tags" type="PackedStringArray" setter="set_deficit_tags" getter="get_deficit_tags" default="PackedStringArray()">
+			Ordered list of tags whose recorded coverage score is strictly below their required threshold.
+		</member>
+		<member name="matched_assets_by_tag" type="Dictionary" setter="set_matched_assets_by_tag" getter="get_matched_assets_by_tag" default="{}">
+			Dictionary mapping each tag ([String]) to a [PackedStringArray] of matching [code]res://[/code] asset paths.
+		</member>
+		<member name="ordered_tags" type="PackedStringArray" setter="set_ordered_tags" getter="get_ordered_tags" default="PackedStringArray()">
+			Canonical tag ordering defining cell alignment for [method to_heatmap_values].
+		</member>
+		<member name="overall_coverage" type="float" setter="set_overall_coverage" getter="get_overall_coverage" default="0.0">
+			Arithmetic mean coverage score across all entries in [member ordered_tags] within [code][0.0, 1.0][/code].
+		</member>
+		<member name="rubric_id" type="StringName" setter="set_rubric_id" getter="get_rubric_id" default="&amp;&quot;&quot;">
+			Identifier of the [SemanticStyleRubric] evaluated by this report.
+		</member>
+		<member name="tag_scores" type="Dictionary" setter="set_tag_scores" getter="get_tag_scores" default="{}">
+			Dictionary mapping each evaluated tag ([String]) to its normalized coverage score ([float] in [code][0.0, 1.0][/code]).
+		</member>
+		<member name="tag_thresholds" type="Dictionary" setter="set_tag_thresholds" getter="get_tag_thresholds" default="{}">
+			Dictionary mapping each evaluated tag ([String]) to its minimum required threshold ([float] in [code][0.0, 1.0][/code]).
+		</member>
+	</members>
+</class>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WorkflowProfile" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 4 WorkflowTool bundle storing scoped SmartTool overrides, bridge wiring, and task graph references.
+	</brief_description>
+	<description>
+		[WorkflowProfile] packages all configuration required by a [WorkflowOrchestrator] run, including per-tool [SmartToolProfile] overrides ([member smart_tool_overrides]), cross-plugin [member bridge_wiring] rules, and an optional [member task_graph_path]. Calling [method apply_overrides_to_context] and [method release_overrides_from_context] scopes overrides strictly to a [ToolContext] execution without modifying saved user preferences.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_overrides_to_context" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Pushes every valid [SmartToolProfile] in [member smart_tool_overrides] onto [param context] via [method ToolContext.push_preference_override].
+			</description>
+		</method>
+		<method name="get_smart_tool_override" qualifiers="const">
+			<return type="SmartToolProfile" />
+			<param index="0" name="tool_id" type="StringName" />
+			<description>
+				Returns the [SmartToolProfile] override assigned to [param tool_id], or [code]null[/code] if absent.
+			</description>
+		</method>
+		<method name="release_overrides_from_context" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Pops all [SmartToolProfile] overrides previously pushed for [member smart_tool_overrides] from [param context].
+			</description>
+		</method>
+		<method name="set_smart_tool_override">
+			<return type="void" />
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="profile" type="SmartToolProfile" />
+			<description>
+				Assigns or removes (when [param profile] is [code]null[/code]) a scoped [SmartToolProfile] override for [param tool_id].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="bridge_wiring" type="Dictionary" setter="set_bridge_wiring" getter="get_bridge_wiring" default="{}">
+			Dictionary mapping Tier 2 bridge workspace IDs ([String]) to per-bridge configuration dictionaries.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Documentation and tutorial topic identifier linked to this workflow profile.
+		</member>
+		<member name="profile_name" type="String" setter="set_profile_name" getter="get_profile_name" default="&quot;Default Workflow&quot;">
+			Human-readable display name for this workflow profile.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags describing the domain scope of this workflow profile.
+		</member>
+		<member name="smart_tool_overrides" type="Dictionary" setter="set_smart_tool_overrides" getter="get_smart_tool_overrides" default="{}">
+			Dictionary mapping Tier 3 SmartTool IDs ([String]) to [SmartToolProfile] override resources.
+		</member>
+		<member name="task_graph_path" type="String" setter="set_task_graph_path" getter="get_task_graph_path" default="&quot;&quot;">
+			Optional [code]res://[/code] resource path pointing to a [TaskGraphResource] executed by this workflow.
+		</member>
+		<member name="workflow_id" type="StringName" setter="set_workflow_id" getter="get_workflow_id" default="&amp;&quot;&quot;">
+			Identifier of the Tier 4 [WorkflowOrchestrator] associated with this profile.
+		</member>
+	</members>
+</class>

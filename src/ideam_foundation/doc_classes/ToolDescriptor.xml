@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ToolDescriptor" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable metadata resource describing an Ideam tool across all five tool tiers.
+	</brief_description>
+	<description>
+		[ToolDescriptor] stores catalog metadata for tools registered in [code]ToolRegistry[/code] across the five Ideam architectural tiers ([constant TOOL_TIER_DOMAIN] through [constant TOOL_TIER_AGENT]). It provides class matching ([member handled_classes]), semantic tagging ([member semantic_tags]), help/tutorial routing ([member help_topic_id], [member tutorial_ids]), and JSON-compatible [member input_schema] definitions exported by [AgentToolBridge] for SLM/LLM tool calling.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="tier_to_string" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="tier" type="int" enum="ToolDescriptor.ToolTier" />
+			<description>
+				Converts a [enum ToolTier] constant into its canonical display name ([code]"DomainTool"[/code], [code]"BridgeTool"[/code], [code]"SmartTool"[/code], [code]"WorkflowTool"[/code], [code]"AgentTool"[/code], or [code]"Unknown"[/code]).
+			</description>
+		</method>
+		<method name="to_schema_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this descriptor into a JSON-compatible [Dictionary] containing [code]tool_id[/code], [code]tier[/code], [code]tier_name[/code], [code]plugin_id[/code], [code]display_name[/code], [code]description[/code], [code]handled_classes[/code], [code]semantic_tags[/code], [code]help_topic_id[/code], [code]tutorial_ids[/code], and [code]input_schema[/code] (when non-empty).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="description" type="String" setter="set_description" getter="get_description" default="&quot;&quot;">
+			Detailed human- and agent-facing description of what the tool does and when to invoke it.
+		</member>
+		<member name="display_name" type="String" setter="set_display_name" getter="get_display_name" default="&quot;&quot;">
+			Human-readable UI label for the tool.
+		</member>
+		<member name="handled_classes" type="PackedStringArray" setter="set_handled_classes" getter="get_handled_classes" default="PackedStringArray()">
+			Godot class names that this tool inspects, edits, or orchestrates.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Documentation and tutorial topic identifier dispatched when contextual help is requested.
+		</member>
+		<member name="input_schema" type="Dictionary" setter="set_input_schema" getter="get_input_schema" default="{}">
+			Optional JSON-Schema-compatible parameter dictionary exported to [AgentToolBridge] tool-calling clients.
+		</member>
+		<member name="plugin_id" type="StringName" setter="set_plugin_id" getter="get_plugin_id" default="&amp;&quot;&quot;">
+			Owning pack or plugin identifier used for grouped catalog unregistration on teardown.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags categorizing this tool for rubric matching and tutorial indexing.
+		</member>
+		<member name="tier" type="int" setter="set_tier" getter="get_tier" enum="ToolDescriptor.ToolTier" default="1">
+			Architectural tier of this tool within the 5-tier Ideam tool hierarchy.
+		</member>
+		<member name="tool_id" type="StringName" setter="set_tool_id" getter="get_tool_id" default="&amp;&quot;&quot;">
+			Unique identifier for this tool in the global [code]ToolRegistry[/code] catalog.
+		</member>
+		<member name="tutorial_ids" type="PackedStringArray" setter="set_tutorial_ids" getter="get_tutorial_ids" default="PackedStringArray()">
+			Interactive tutorial identifiers associated with this tool.
+		</member>
+	</members>
+	<constants>
+		<constant name="TOOL_TIER_DOMAIN" value="1" enum="ToolTier">
+			Tier 1: Single-plugin atomic DomainTool control or editor.
+		</constant>
+		<constant name="TOOL_TIER_BRIDGE" value="2" enum="ToolTier">
+			Tier 2: Cross-plugin BridgeTool workspace or pipeline coordinator.
+		</constant>
+		<constant name="TOOL_TIER_SMART" value="3" enum="ToolTier">
+			Tier 3: Stateful SmartTool supporting saved user profiles, templates, and asset banks.
+		</constant>
+		<constant name="TOOL_TIER_WORKFLOW" value="4" enum="ToolTier">
+			Tier 4: Multi-plugin WorkflowTool orchestrating bridges and scoped SmartTool overrides.
+		</constant>
+		<constant name="TOOL_TIER_AGENT" value="5" enum="ToolTier">
+			Tier 5: Cognitive AgentTool bridge for SLM/LLM rubric evaluation and reversible actions.
+		</constant>
+	</constants>
+</class>

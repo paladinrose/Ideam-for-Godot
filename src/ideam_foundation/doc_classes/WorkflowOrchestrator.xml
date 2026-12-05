@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WorkflowOrchestrator" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 4 execution base coordinating BridgeTools and SmartTools under a scoped WorkflowProfile.
+	</brief_description>
+	<description>
+		[WorkflowOrchestrator] executes multi-plugin pipelines in [code]ideam_foundation[/code] and downstream packs. When [method execute_workflow] runs, it pushes [member workflow_profile] overrides onto the active [ToolContext], executes the workflow implementation, releases the overrides on exit so saved user preferences stay untouched, and emits [signal workflow_completed] with the resulting [BridgeHandoffReceipt]. Subclasses also override [method evaluate_semantic_coverage] to score project assets against a [SemanticStyleRubric].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="evaluate_semantic_coverage" qualifiers="const">
+			<return type="SemanticCoverageReport" />
+			<param index="0" name="rubric" type="Resource" />
+			<param index="1" name="local_resource_paths" type="PackedStringArray" default="PackedStringArray()" />
+			<description>
+				Evaluates candidate [param local_resource_paths] against [param rubric] (typically a [SemanticStyleRubric]) and returns a populated [SemanticCoverageReport]. The base implementation initializes deficit entries from the rubric's tags and thresholds for subclasses to score.
+			</description>
+		</method>
+		<method name="execute_workflow">
+			<return type="BridgeHandoffReceipt" />
+			<param index="0" name="context" type="ToolContext" />
+			<param index="1" name="inputs" type="Dictionary" default="{}" />
+			<description>
+				Runs the workflow under [param context] (creating a temporary [ToolContext] if [code]null[/code]), scoping [member workflow_profile] overrides for the duration of the run, emitting [signal workflow_completed], and returning the produced [BridgeHandoffReceipt].
+			</description>
+		</method>
+		<method name="get_last_receipt" qualifiers="const">
+			<return type="BridgeHandoffReceipt" />
+			<description>
+				Returns the [BridgeHandoffReceipt] emitted by the most recent [method execute_workflow] call, or [code]null[/code] if not yet executed.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="workflow_id" type="StringName" setter="set_workflow_id" getter="get_workflow_id" default="&amp;&quot;&quot;">
+			Unique workflow identifier stamped onto emitted [BridgeHandoffReceipt] objects and signals.
+		</member>
+		<member name="workflow_profile" type="WorkflowProfile" setter="set_workflow_profile" getter="get_workflow_profile">
+			Optional [WorkflowProfile] providing scoped SmartTool preference overrides and bridge wiring during [method execute_workflow].
+		</member>
+	</members>
+	<signals>
+		<signal name="workflow_completed">
+			<param index="0" name="workflow_id" type="StringName" />
+			<param index="1" name="receipt" type="BridgeHandoffReceipt" />
+			<description>
+				Emitted when [method execute_workflow] finishes, providing [param workflow_id] and the resulting [param receipt].
+			</description>
+		</signal>
+	</signals>
+</class>

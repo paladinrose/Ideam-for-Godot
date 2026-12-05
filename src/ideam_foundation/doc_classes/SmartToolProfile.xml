@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SmartToolProfile" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3 SmartTool profile storing user preferences, custom templates, and named asset banks.
+	</brief_description>
+	<description>
+		[SmartToolProfile] serializes configuration state for Tier 3 SmartTools in [code]ideam_foundation[/code], including key-value [member preferences], [member custom_template_paths], and named [member custom_asset_banks]. Profiles can be non-destructively layered via [method merged_with] and embedded inside a Tier 4 [WorkflowProfile] so workflows temporarily override user preferences within a scoped [ToolContext].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_asset_to_bank">
+			<return type="void" />
+			<param index="0" name="bank_name" type="String" />
+			<param index="1" name="asset_path" type="String" />
+			<description>
+				Appends a unique [param asset_path] to the named bank [param bank_name] inside [member custom_asset_banks]. Ignored if either string is empty.
+			</description>
+		</method>
+		<method name="get_asset_bank" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="bank_name" type="String" />
+			<description>
+				Returns the [PackedStringArray] of asset paths registered under [param bank_name], or an empty array if absent.
+			</description>
+		</method>
+		<method name="get_preference" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="key" type="String" />
+			<param index="1" name="default_value" type="Variant" default="null" />
+			<description>
+				Returns the value stored for [param key] in [member preferences], or [param default_value] if the key is not present.
+			</description>
+		</method>
+		<method name="merged_with" qualifiers="const">
+			<return type="SmartToolProfile" />
+			<param index="0" name="override_profile" type="SmartToolProfile" />
+			<description>
+				Returns a non-destructive copy of this profile merged with [param override_profile], where keys and non-empty fields from [param override_profile] take precedence.
+			</description>
+		</method>
+		<method name="set_preference">
+			<return type="void" />
+			<param index="0" name="key" type="String" />
+			<param index="1" name="value" type="Variant" />
+			<description>
+				Assigns [param value] to [param key] inside [member preferences].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="custom_asset_banks" type="Dictionary" setter="set_custom_asset_banks" getter="get_custom_asset_banks" default="{}">
+			Dictionary mapping bank names ([String]) to [PackedStringArray] lists of [code]res://[/code] asset paths.
+		</member>
+		<member name="custom_template_paths" type="PackedStringArray" setter="set_custom_template_paths" getter="get_custom_template_paths" default="PackedStringArray()">
+			Ordered list of custom template resource paths used by the SmartTool.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Documentation and tutorial topic identifier linked to this profile.
+		</member>
+		<member name="preferences" type="Dictionary" setter="set_preferences" getter="get_preferences" default="{}">
+			Key-value dictionary of SmartTool preferences.
+		</member>
+		<member name="profile_name" type="String" setter="set_profile_name" getter="get_profile_name" default="&quot;Default&quot;">
+			Human-readable display name for this profile preset.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags describing the style or domain focus of this profile.
+		</member>
+		<member name="tool_id" type="StringName" setter="set_tool_id" getter="get_tool_id" default="&amp;&quot;&quot;">
+			Identifier of the Tier 3 SmartTool targeted by this profile.
+		</member>
+	</members>
+</class>

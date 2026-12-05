@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BridgeHandoffReceipt" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Structured output receipt emitted by Tier 2 BridgeTools and Tier 4 WorkflowOrchestrators.
+	</brief_description>
+	<description>
+		[BridgeHandoffReceipt] records assets produced per downstream workspace, non-fatal warnings, semantic tags, and supplemental metadata emitted when a Tier 2 bridge or Tier 4 [WorkflowOrchestrator] completes execution. Receipts allow post-execute hooks and sibling workspaces to inspect and open generated outputs cleanly without hard cross-pack dependencies.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_warning">
+			<return type="void" />
+			<param index="0" name="warning" type="String" />
+			<description>
+				Appends a non-empty warning message to [member warnings].
+			</description>
+		</method>
+		<method name="add_workspace_asset">
+			<return type="void" />
+			<param index="0" name="workspace_id" type="String" />
+			<param index="1" name="asset_path" type="String" />
+			<description>
+				Registers a unique [param asset_path] under [param workspace_id] inside [member assets_by_workspace]. Ignored if either string is empty.
+			</description>
+		</method>
+		<method name="to_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes all receipt fields ([code]source_bridge_id[/code], [code]assets_by_workspace[/code], [code]warnings[/code], [code]semantic_tags[/code], [code]metadata[/code]) into a JSON-compatible [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="assets_by_workspace" type="Dictionary" setter="set_assets_by_workspace" getter="get_assets_by_workspace" default="{}">
+			Dictionary mapping target workspace IDs ([String]) to [PackedStringArray] lists of generated [code]res://[/code] asset paths.
+		</member>
+		<member name="metadata" type="Dictionary" setter="set_metadata" getter="get_metadata" default="{}">
+			Arbitrary supplemental execution metadata attached by the producing bridge or workflow.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags characterizing the generated assets in this receipt.
+		</member>
+		<member name="source_bridge_id" type="StringName" setter="set_source_bridge_id" getter="get_source_bridge_id" default="&amp;&quot;&quot;">
+			Identifier of the Tier 2 BridgeTool or Tier 4 [WorkflowOrchestrator] that emitted this receipt.
+		</member>
+		<member name="warnings" type="PackedStringArray" setter="set_warnings" getter="get_warnings" default="PackedStringArray()">
+			Non-fatal diagnostic warnings collected during execution.
+		</member>
+	</members>
+</class>

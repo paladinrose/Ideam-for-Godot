@@ -43,7 +43,7 @@ Living implementation tracker for the clean-room, Pack-First 6-DLL rebuild of **
 ### B2 — 5-Tier Tools Framework & Gizmos
 | ID | Sub-Milestone | Pack | Profile | Scope, Legacy Sources & Cycle Breaks | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **B2.1** | 5-Tier Tool Contracts & Registry | `ideam_foundation` | `Arch-Heavy` | Port core abstractions from `src/legacy/godot/tools/` (`ToolDescriptor`, `ToolContext`, `ToolRegistry`, `BridgeContract`, `WorkflowProfile`) with clean cross-DLL `IDEAM_FOUNDATION_API` exports + XML docs. | Not Started |
+| **B2.1** | 5-Tier Tool Contracts & Registry | `ideam_foundation` | `Arch-Heavy` | Port core abstractions from `src/legacy/godot/tools/` (`ToolDescriptor`, `ToolContext`, `ToolRegistry`, `BridgeContract`, `WorkflowProfile`) with clean cross-DLL `IDEAM_FOUNDATION_API` exports + XML docs. | Complete |
 | **B2.2** | `ToolWorkspace` & `SmartToolBase` | `ideam_foundation` | `Standard` | Port `ToolWorkspace`, `SmartToolBase`, and shared inspector/dock slot helpers (DRY consolidation); gate editor-only UI under `#ifdef TOOLS_ENABLED` + XML docs. | Not Started |
 | **B2.3** | Cycle-Free Gizmos & `IdeamGizmoSession` | `ideam_foundation` | `Standard` | Port `src/legacy/godot/gizmos/` against the new base `Style3DResource` interface from `B1.2` (zero `design` includes); consolidate unified `IdeamGizmoSession` redraw invalidation + XML docs. | Not Started |
 
@@ -147,5 +147,6 @@ Living implementation tracker for the clean-room, Pack-First 6-DLL rebuild of **
 ---
 
 ## Active Notes & Session Handoffs
-- **Next up:** `B2.1` (5-Tier Tool Contracts & Registry in `ideam_foundation` — `Arch-Heavy`).
+- **Next up:** `B2.2` (`ToolWorkspace` & `SmartToolBase` in `ideam_foundation` — `Standard`).
+- **Notes:** `B2.1` also ported `SmartToolProfile` (required by `WorkflowProfile`) plus `ToolServiceHook` cross-pack capability slots on `ToolRegistry`. `B2.2` only needs `ToolWorkspace`, `SmartToolBase`, and shared `#ifdef TOOLS_ENABLED` UI/inspector helpers.
 - **Deferred (Post-Stage E):** Stages 5 (Hard/Soft Edges & Digital Inking) and 6 (Unified 4-Domain SDF Integration) from the prior plan remain intentionally deferred until `E2.2` is complete.

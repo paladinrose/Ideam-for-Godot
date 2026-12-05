@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SemanticStyleRubric" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 5 prioritized semantic style rubric specifying weighted tags, thresholds, exclusions, and provenance.
+	</brief_description>
+	<description>
+		[SemanticStyleRubric] captures an SLM/LLM-derived design brief as weighted [member prioritized_tags], required minimum [member coverage_thresholds], [member provenance_notes], negative [member excluded_tags], and [member candidate_external_sources]. Passed through [AgentToolBridge] to a Tier 4 [WorkflowOrchestrator], it drives [SemanticCoverageReport] gap analysis before asset generation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<param index="1" name="priority" type="float" default="0.75" />
+			<param index="2" name="min_threshold" type="float" default="0.5" />
+			<param index="3" name="provenance_note" type="String" default="&quot;&quot;" />
+			<description>
+				Adds or updates [param tag] with clamped [code][0.0, 1.0][/code] [param priority] and [param min_threshold] values, optionally recording [param provenance_note]. Ignored if [param tag] is empty.
+			</description>
+		</method>
+		<method name="to_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes all rubric fields into a JSON-compatible [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="candidate_external_sources" type="Array" setter="set_candidate_external_sources" getter="get_candidate_external_sources" default="[]">
+			Array of external reference source dictionaries (typically containing [code]title[/code], [code]url[/code], [code]license[/code], and [code]target_tags[/code]).
+		</member>
+		<member name="coverage_thresholds" type="Dictionary" setter="set_coverage_thresholds" getter="get_coverage_thresholds" default="{}">
+			Dictionary mapping each tag ([String]) to its minimum required coverage threshold ([float] in [code][0.0, 1.0][/code]).
+		</member>
+		<member name="excluded_tags" type="PackedStringArray" setter="set_excluded_tags" getter="get_excluded_tags" default="PackedStringArray()">
+			Tags explicitly excluded as negative constraints during generation and retrieval.
+		</member>
+		<member name="prioritized_tags" type="Dictionary" setter="set_prioritized_tags" getter="get_prioritized_tags" default="{}">
+			Dictionary mapping each tag ([String]) to its priority weight ([float] in [code][0.0, 1.0][/code]).
+		</member>
+		<member name="prompt_summary" type="String" setter="set_prompt_summary" getter="get_prompt_summary" default="&quot;&quot;">
+			Natural-language summary of the user brief that produced this rubric.
+		</member>
+		<member name="provenance_notes" type="Dictionary" setter="set_provenance_notes" getter="get_provenance_notes" default="{}">
+			Dictionary mapping tags or concepts ([String]) to research rationales or source citations.
+		</member>
+		<member name="rubric_id" type="StringName" setter="set_rubric_id" getter="get_rubric_id" default="&amp;&quot;&quot;">
+			Unique identifier for this semantic style rubric.
+		</member>
+	</members>
+</class>

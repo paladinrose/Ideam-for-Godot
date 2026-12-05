@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ToolContext" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared session state passed across all five Ideam tool tiers.
+	</brief_description>
+	<description>
+		[ToolContext] coordinates session-wide state across Tier 1 through Tier 5 tools in [code]ideam_foundation[/code]. It centralizes the shared [IdeamUndoRedo] bridge, interactive [member update_commit_policy], synchronized 2D [Theme] and 3D [Theme3DResource] styling, active and dirty asset tracking, scoped [SmartToolProfile] preference override stacks pushed by [WorkflowOrchestrator], active semantic rubrics, and the decoupled contextual help bus.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_all_dirty">
+			<return type="void" />
+			<description>
+				Clears all tracked dirty asset flags without emitting per-asset [signal asset_dirty_changed] signals.
+			</description>
+		</method>
+		<method name="clear_preference_overrides">
+			<return type="void" />
+			<description>
+				Clears all scoped preference override stacks for every tool ID.
+			</description>
+		</method>
+		<method name="get_active_asset" qualifiers="const">
+			<return type="Resource" />
+			<description>
+				Returns the currently focused [Resource] asset, or [code]null[/code] if none is active.
+			</description>
+		</method>
+		<method name="get_active_rubric" qualifiers="const">
+			<return type="Resource" />
+			<description>
+				Returns the active semantic rubric [Resource] (for example a [SemanticStyleRubric]), or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_active_theme" qualifiers="const">
+			<return type="Theme" />
+			<description>
+				Returns the active 2D Godot [Theme] applied across workspace UIs.
+			</description>
+		</method>
+		<method name="get_active_theme_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the index of the active 2D [Theme] within the associated [ThemeRegistry].
+			</description>
+		</method>
+		<method name="get_preference_override" qualifiers="const">
+			<return type="Resource" />
+			<param index="0" name="tool_id" type="StringName" />
+			<description>
+				Returns the active top-of-stack preference override [Resource] (typically a [SmartToolProfile]) for [param tool_id], or [code]null[/code] if none is pushed.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the shared [IdeamUndoRedo] instance used by tools in this session.
+			</description>
+		</method>
+		<method name="has_any_dirty_assets" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if at least one asset is currently marked dirty.
+			</description>
+		</method>
+		<method name="has_preference_override" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tool_id" type="StringName" />
+			<description>
+				Returns [code]true[/code] if [param tool_id] currently has at least one active override on its preference stack.
+			</description>
+		</method>
+		<method name="is_asset_dirty" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Returns [code]true[/code] if [param asset] is valid and currently marked dirty.
+			</description>
+		</method>
+		<method name="mark_asset_dirty">
+			<return type="void" />
+			<param index="0" name="asset" type="Resource" />
+			<param index="1" name="dirty" type="bool" default="true" />
+			<description>
+				Marks [param asset] as dirty or clean, emitting [signal asset_dirty_changed] when its dirty state changes.
+			</description>
+		</method>
+		<method name="pop_preference_override">
+			<return type="void" />
+			<param index="0" name="tool_id" type="StringName" />
+			<description>
+				Pops the top preference override for [param tool_id] and emits [signal preference_override_changed] with the new top-of-stack override (or [code]null[/code]).
+			</description>
+		</method>
+		<method name="push_preference_override">
+			<return type="void" />
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="profile" type="Resource" />
+			<description>
+				Pushes a scoped preference override [param profile] onto the stack for [param tool_id] and emits [signal preference_override_changed]. Ignored if [param tool_id] is empty or [param profile] is [code]null[/code].
+			</description>
+		</method>
+		<method name="request_explicit_rebuild">
+			<return type="void" />
+			<param index="0" name="asset" type="Resource" />
+			<param index="1" name="reason" type="String" default="&quot;&quot;" />
+			<description>
+				Emits [signal explicit_rebuild_requested] for heavy downstream pipelines deferred under [constant UPDATE_EXPLICIT_TRIGGER].
+			</description>
+		</method>
+		<method name="request_help">
+			<return type="bool" />
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="ui_selector" type="String" default="&quot;&quot;" />
+			<param index="2" name="context" type="Dictionary" default="{}" />
+			<description>
+				Emits [signal help_requested] and dispatches the request through registered help handlers in [code]ToolRegistry[/code]. Returns [code]true[/code] if a handler consumed the request.
+			</description>
+		</method>
+		<method name="set_active_asset">
+			<return type="void" />
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Updates the focused [Resource] asset and emits [signal active_asset_changed] if changed.
+			</description>
+		</method>
+		<method name="set_active_rubric">
+			<return type="void" />
+			<param index="0" name="rubric" type="Resource" />
+			<description>
+				Sets the active semantic rubric [Resource] and emits [signal active_rubric_changed] if changed.
+			</description>
+		</method>
+		<method name="set_active_theme">
+			<return type="void" />
+			<param index="0" name="theme" type="Theme" />
+			<param index="1" name="index" type="int" default="0" />
+			<description>
+				Sets the active 2D [Theme] and its selector [param index], then emits [signal theme_changed].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Assigns the session's [IdeamUndoRedo] instance, or instantiates a fresh one if [param undo_redo] is [code]null[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_theme_3d" type="Theme3DResource" setter="set_active_theme_3d" getter="get_active_theme_3d">
+			Active 3D [Theme3DResource] used for synchronized reskinning of diegetic 3D gizmos and workspaces.
+		</member>
+		<member name="update_commit_policy" type="int" setter="set_update_commit_policy" getter="get_update_commit_policy" enum="ToolContext.UpdateCommitPolicy" default="1">
+			Controls when interactive DomainTool controls commit edits and trigger heavy downstream rebuilds.
+		</member>
+	</members>
+	<signals>
+		<signal name="active_asset_changed">
+			<param index="0" name="asset" type="Resource" />
+			<description>
+				Emitted when the focused [Resource] asset changes via [method set_active_asset].
+			</description>
+		</signal>
+		<signal name="active_rubric_changed">
+			<param index="0" name="rubric" type="Resource" />
+			<description>
+				Emitted when the active semantic rubric changes via [method set_active_rubric].
+			</description>
+		</signal>
+		<signal name="asset_dirty_changed">
+			<param index="0" name="asset" type="Resource" />
+			<param index="1" name="dirty" type="bool" />
+			<description>
+				Emitted when an asset transitions between clean and dirty state in [method mark_asset_dirty].
+			</description>
+		</signal>
+		<signal name="explicit_rebuild_requested">
+			<param index="0" name="asset" type="Resource" />
+			<param index="1" name="reason" type="String" />
+			<description>
+				Emitted by [method request_explicit_rebuild] to trigger deferred heavy pipeline updates.
+			</description>
+		</signal>
+		<signal name="help_requested">
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="ui_selector" type="String" />
+			<param index="2" name="context" type="Dictionary" />
+			<description>
+				Emitted whenever contextual help or tutorial guidance is requested via [method request_help].
+			</description>
+		</signal>
+		<signal name="preference_override_changed">
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="profile" type="Resource" />
+			<description>
+				Emitted when a scoped preference override for [param tool_id] is pushed or popped.
+			</description>
+		</signal>
+		<signal name="theme_3d_changed">
+			<param index="0" name="theme_3d" type="Theme3DResource" />
+			<description>
+				Emitted when [member active_theme_3d] changes.
+			</description>
+		</signal>
+		<signal name="theme_changed">
+			<param index="0" name="theme" type="Theme" />
+			<param index="1" name="theme_index" type="int" />
+			<description>
+				Emitted when the active 2D [Theme] changes via [method set_active_theme].
+			</description>
+		</signal>
+		<signal name="update_policy_changed">
+			<param index="0" name="policy" type="int" />
+			<description>
+				Emitted when [member update_commit_policy] changes.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="UPDATE_IMMEDIATE" value="0" enum="UpdateCommitPolicy">
+			Mutate the underlying [Resource] live during interactive dragging or editing.
+		</constant>
+		<constant name="UPDATE_ON_COMMIT" value="1" enum="UpdateCommitPolicy">
+			Default policy: preview visually during drag and commit a single Undo/Redo action on release.
+		</constant>
+		<constant name="UPDATE_EXPLICIT_TRIGGER" value="2" enum="UpdateCommitPolicy">
+			Commit local edits on release and mark heavy downstream pipelines dirty until [method request_explicit_rebuild] is triggered.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AgentToolBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 5 transport-agnostic bridge exporting tool schemas, evaluating rubrics, and dispatching undoable edits.
+	</brief_description>
+	<description>
+		[AgentToolBridge] connects cognitive backends ([enum AgentBackendKind]) to the Ideam 5-tier tool framework. It exports registered [ToolDescriptor] and bridge schemas from [code]ToolRegistry[/code], drives rubric-against-workflow coverage evaluation via [WorkflowOrchestrator], and wraps agent property mutations in [IdeamUndoRedo] actions on the active [ToolContext].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="dispatch_reversible_property_change">
+			<return type="bool" />
+			<param index="0" name="context" type="ToolContext" />
+			<param index="1" name="action_name" type="String" />
+			<param index="2" name="target" type="Object" />
+			<param index="3" name="property" type="StringName" />
+			<param index="4" name="new_value" type="Variant" />
+			<description>
+				Mutates [param property] on [param target] to [param new_value] wrapped in an undoable action via [param context]'s [IdeamUndoRedo] when available (or directly otherwise), and emits [signal agent_action_dispatched]. Returns [code]false[/code] if [param target] is [code]null[/code] or [param property] is empty.
+			</description>
+		</method>
+		<method name="evaluate_rubric_against_workflow">
+			<return type="SemanticCoverageReport" />
+			<param index="0" name="rubric" type="SemanticStyleRubric" />
+			<param index="1" name="workflow" type="WorkflowOrchestrator" />
+			<param index="2" name="context" type="ToolContext" default="null" />
+			<param index="3" name="local_resource_paths" type="PackedStringArray" default="PackedStringArray()" />
+			<description>
+				Sets [param rubric] as active on [param context] (when both are valid), runs [method WorkflowOrchestrator.evaluate_semantic_coverage] on [param workflow], emits [signal coverage_evaluated], and returns the computed [SemanticCoverageReport].
+			</description>
+		</method>
+		<method name="export_registered_tool_schemas" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Exports all registered [ToolDescriptor] entries and Tier 2 bridge launchers from [code]ToolRegistry[/code] as an [Array] of JSON-compatible schema dictionaries.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="agent_id" type="StringName" setter="set_agent_id" getter="get_agent_id" default="&amp;&quot;DefaultAgentBridge&quot;">
+			Identifier for this Tier 5 agent bridge instance.
+		</member>
+		<member name="backend_kind" type="int" setter="set_backend_kind" getter="get_backend_kind" enum="AgentToolBridge.AgentBackendKind" default="0">
+			Transport backend used to drive tool calls and rubric synthesis.
+		</member>
+	</members>
+	<signals>
+		<signal name="agent_action_dispatched">
+			<param index="0" name="action_name" type="String" />
+			<param index="1" name="payload" type="Dictionary" />
+			<description>
+				Emitted after [method dispatch_reversible_property_change] mutates a target property, with [param payload] recording [code]target_class[/code], [code]property[/code], [code]old_value[/code], and [code]new_value[/code].
+			</description>
+		</signal>
+		<signal name="coverage_evaluated">
+			<param index="0" name="rubric" type="SemanticStyleRubric" />
+			<param index="1" name="report" type="SemanticCoverageReport" />
+			<description>
+				Emitted when [method evaluate_rubric_against_workflow] completes, carrying the evaluated [param rubric] and resulting [param report].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="AGENT_BACKEND_OFFLINE_SEMEME" value="0" enum="AgentBackendKind">
+			Deterministic offline linguistic/sememe fallback backend.
+		</constant>
+		<constant name="AGENT_BACKEND_LOCAL_SLM_IPC" value="1" enum="AgentBackendKind">
+			Built-in local GGUF/IPC small language model worker.
+		</constant>
+		<constant name="AGENT_BACKEND_EXTERNAL_LLM" value="2" enum="AgentBackendKind">
+			External LLM agent integration hook.
+		</constant>
+	</constants>
+</class>
