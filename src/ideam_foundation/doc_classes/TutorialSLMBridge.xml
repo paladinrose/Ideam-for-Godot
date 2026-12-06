@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialSLMBridge" inherits="AgentToolBridge" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 5 co-pilot query bridge pairing [TutorialContextIndexer] with optional linguistic providers and offline fallback.
+	</brief_description>
+	<description>
+		[TutorialSLMBridge] extends [AgentToolBridge] to answer natural-language tutorial queries via [method query_copilot]. When a higher-tier pack registers an [code]ITutorialSemanticProvider[/code] service in [code]ToolRegistry[/code] (under [code]tutorials.semantic_prompt_provider[/code]) or an explicit provider object is assigned via [method set_semantic_provider_object], it delegates SLM constraint compilation and similarity scoring; otherwise it runs a deterministic built-in lexical tokenization and Jaccard similarity fallback.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_context_indexer" qualifiers="const">
+			<return type="TutorialContextIndexer" />
+			<description>
+				Returns the [TutorialContextIndexer] queried during co-pilot matching.
+			</description>
+		</method>
+		<method name="get_semantic_provider_object" qualifiers="const">
+			<return type="RefCounted" />
+			<description>
+				Returns the optional explicit semantic provider object, or [code]null[/code] when relying on the [code]ToolRegistry[/code] service hook or built-in lexical fallback.
+			</description>
+		</method>
+		<method name="get_tool_dispatcher" qualifiers="const">
+			<return type="TutorialToolDispatcher" />
+			<description>
+				Returns the [TutorialToolDispatcher] paired with this co-pilot bridge.
+			</description>
+		</method>
+		<method name="query_copilot">
+			<return type="Dictionary" />
+			<param index="0" name="user_prompt" type="String" />
+			<description>
+				Compiles constraints and normalized tokens for [param user_prompt], scores indexed tutorials, emits [signal copilot_response_ready], and returns the resulting response [Dictionary].
+			</description>
+		</method>
+		<method name="set_context_indexer">
+			<return type="void" />
+			<param index="0" name="indexer" type="TutorialContextIndexer" />
+			<description>
+				Assigns the [TutorialContextIndexer] queried by [method query_copilot].
+			</description>
+		</method>
+		<method name="set_semantic_provider_object">
+			<return type="void" />
+			<param index="0" name="provider" type="RefCounted" />
+			<description>
+				Assigns an optional [RefCounted] semantic provider implementing [code]compile_prompt_to_slm_constraints[/code], [code]tokenize_and_normalize_prompt[/code], and [code]score_prompt_similarity[/code].
+			</description>
+		</method>
+		<method name="set_tool_dispatcher">
+			<return type="void" />
+			<param index="0" name="dispatcher" type="TutorialToolDispatcher" />
+			<description>
+				Assigns the [TutorialToolDispatcher] used for reversible co-pilot actions.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="slm_ipc_endpoint" type="String" setter="set_slm_ipc_endpoint" getter="get_slm_ipc_endpoint" default="&quot;&quot;">
+			Optional GGUF/IPC endpoint URI for an external local small language model worker.
+		</member>
+	</members>
+	<signals>
+		<signal name="copilot_response_ready">
+			<param index="0" name="response" type="Dictionary" />
+			<description>
+				Emitted when [method query_copilot] finishes compiling constraints and matching indexed tutorials.
+			</description>
+		</signal>
+	</signals>
+</class>

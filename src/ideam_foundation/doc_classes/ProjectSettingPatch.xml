@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectSettingPatch" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Blueprint specification for a ProjectSettings key or Godot Autoload entry.
+	</brief_description>
+	<description>
+		Describes a single [ProjectSettings] mutation applied by [ProjectScaffoldEngine] after scaffolding scripts, resources, and scenes. When [member is_autoload] is [code]true[/code], [member setting_path] is automatically prefixed with [code]autoload/[/code] and string script paths are normalized as enabled singletons.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="from_plan_dictionary" qualifiers="static">
+			<return type="ProjectSettingPatch" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs a [ProjectSettingPatch] from a portable plan [Dictionary].
+			</description>
+		</method>
+		<method name="to_plan_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this setting patch into a portable plan [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			When [code]true[/code], this patch is applied during [method ProjectScaffoldEngine.execute_blueprint].
+		</member>
+		<member name="is_autoload" type="bool" setter="set_is_autoload" getter="get_is_autoload" default="false">
+			When [code]true[/code], registers [member setting_path] under [ProjectSettings] [code]autoload/[/code].
+		</member>
+		<member name="setting_path" type="String" setter="set_setting_path" getter="get_setting_path" default="&quot;&quot;">
+			Target [ProjectSettings] key path or Autoload singleton name.
+		</member>
+		<member name="value" type="Variant" setter="set_value" getter="get_value" default="null">
+			Setting value or Autoload resource path to write into [ProjectSettings].
+		</member>
+	</members>
+</class>

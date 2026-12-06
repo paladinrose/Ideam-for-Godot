@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialCalloutBubble" inherits="PanelContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Floating instructional and value-coaching card anchored beside a [TutorialSpotlightOverlay] cutout.
+	</brief_description>
+	<description>
+		[TutorialCalloutBubble] displays a heading, BBCode-enabled instruction body, optional value-entry coaching hint, and a dismiss button. Child widgets are constructed lazily in [method Node._ready] and populated via [method set_callout_content].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="set_callout_content">
+			<return type="void" />
+			<param index="0" name="title" type="String" />
+			<param index="1" name="body" type="String" />
+			<param index="2" name="coach_hint" type="String" default="&quot;&quot;" />
+			<description>
+				Updates the callout heading, BBCode body text, and optional value-entry [param coach_hint] (hidden when empty).
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="dismiss_requested">
+			<description>
+				Emitted when the user clicks the callout's dismiss button.
+			</description>
+		</signal>
+	</signals>
+</class>

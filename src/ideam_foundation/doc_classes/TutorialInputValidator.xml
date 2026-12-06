@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialInputValidator" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Evaluates live UI selectors, properties, signals, and Undo/Redo actions for automatic tutorial step validation.
+	</brief_description>
+	<description>
+		[TutorialInputValidator] resolves UI controls by [code]ideam_ui_selector[/code] metadata, node name, or [NodePath], checks [constant TutorialStepResource.PROPERTY_EQUALS] and [constant TutorialStepResource.TASK_GRAPH_VALIDATED] criteria, and registers a commit observer on [IdeamUndoRedo] to auto-complete [constant TutorialStepResource.UNDO_REDO_ACTION_MATCH] steps.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_tutorial" qualifiers="const">
+			<return type="TutorialResource" />
+			<description>
+				Returns the [TutorialResource] currently monitored for automatic validation.
+			</description>
+		</method>
+		<method name="get_progress_tracker" qualifiers="const">
+			<return type="TutorialProgressTracker" />
+			<description>
+				Returns the [TutorialProgressTracker] updated when steps auto-validate.
+			</description>
+		</method>
+		<method name="notify_signal_emitted">
+			<return type="void" />
+			<param index="0" name="signal_name" type="StringName" />
+			<param index="1" name="ui_selector" type="String" default="&quot;&quot;" />
+			<description>
+				Notifies the validator that [param signal_name] fired from an optional [param ui_selector], completing matching [constant TutorialStepResource.SIGNAL_EMITTED] steps.
+			</description>
+		</method>
+		<method name="notify_undo_redo_action">
+			<return type="void" />
+			<param index="0" name="action_name" type="String" />
+			<description>
+				Checks [param action_name] against incomplete [constant TutorialStepResource.UNDO_REDO_ACTION_MATCH] steps and marks matches completed.
+			</description>
+		</method>
+		<method name="poll_active_tutorial">
+			<return type="void" />
+			<param index="0" name="search_root" type="Node" default="null" />
+			<description>
+				Evaluates all incomplete [constant TutorialStepResource.PROPERTY_EQUALS] and [constant TutorialStepResource.TASK_GRAPH_VALIDATED] steps in the active tutorial, marking passing steps complete and emitting [signal step_auto_validated].
+			</description>
+		</method>
+		<method name="resolve_ui_selector" qualifiers="static">
+			<return type="Control" />
+			<param index="0" name="search_root" type="Node" />
+			<param index="1" name="selector" type="String" />
+			<description>
+				Searches [param search_root] (or the active [SceneTree] root when [code]null[/code]) for a [Control] matching [param selector] by [NodePath], [code]ideam_ui_selector[/code] metadata, or node name.
+			</description>
+		</method>
+		<method name="set_active_tutorial">
+			<return type="void" />
+			<param index="0" name="tutorial" type="TutorialResource" />
+			<description>
+				Assigns the [TutorialResource] whose steps will be evaluated by this validator.
+			</description>
+		</method>
+		<method name="set_progress_tracker">
+			<return type="void" />
+			<param index="0" name="tracker" type="TutorialProgressTracker" />
+			<description>
+				Assigns the [TutorialProgressTracker] used to record auto-validated steps.
+			</description>
+		</method>
+		<method name="start_listening">
+			<return type="void" />
+			<description>
+				Subscribes to [IdeamUndoRedo] commit notifications for automatic [constant TutorialStepResource.UNDO_REDO_ACTION_MATCH] evaluation.
+			</description>
+		</method>
+		<method name="stop_listening">
+			<return type="void" />
+			<description>
+				Unsubscribes from [IdeamUndoRedo] commit notifications.
+			</description>
+		</method>
+		<method name="validate_step">
+			<return type="bool" />
+			<param index="0" name="step" type="TutorialStepResource" />
+			<param index="1" name="search_root" type="Node" default="null" />
+			<description>
+				Evaluates live property or TaskGraph validation criteria for [param step] against [param search_root] without mutating progress state.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="step_auto_validated">
+			<param index="0" name="tutorial_id" type="StringName" />
+			<param index="1" name="step_id" type="StringName" />
+			<description>
+				Emitted when a step passes automatic validation and is marked complete in the bound [TutorialProgressTracker].
+			</description>
+		</signal>
+	</signals>
+</class>

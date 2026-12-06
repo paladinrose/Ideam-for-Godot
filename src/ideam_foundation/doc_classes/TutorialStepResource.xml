@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialStepResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-layer resource representing a single guided step inside a [TutorialResource].
+	</brief_description>
+	<description>
+		[TutorialStepResource] defines the instructional text, target UI selector ([code]ideam_ui_selector[/code] metadata tag, node name, or [NodePath]), semantic matching tags, and automatic completion criteria ([enum TutorialCompletionMode]) for one step of an interactive tutorial.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_auto_demonstrate_callable" qualifiers="const">
+			<return type="Callable" />
+			<description>
+				Returns the optional [Callable] invoked when the user presses [b]Show Me[/b] in [TutorialChecklistDock].
+			</description>
+		</method>
+		<method name="set_auto_demonstrate_callable">
+			<return type="void" />
+			<param index="0" name="callable" type="Callable" />
+			<description>
+				Assigns an optional [Callable] executed when the user requests an automatic demonstration of this step.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="completion_mode" type="int" setter="set_completion_mode" getter="get_completion_mode" enum="TutorialStepResource.TutorialCompletionMode" default="0">
+			Validation strategy used by [TutorialInputValidator] to detect step completion.
+		</member>
+		<member name="expected_action_name" type="String" setter="set_expected_action_name" getter="get_expected_action_name" default="&quot;&quot;">
+			Expected [IdeamUndoRedo] action title or signal name when [member completion_mode] is [constant UNDO_REDO_ACTION_MATCH] or [constant SIGNAL_EMITTED].
+		</member>
+		<member name="expected_value" type="Variant" setter="set_expected_value" getter="get_expected_value" default="null">
+			Target property value expected when [member completion_mode] is [constant PROPERTY_EQUALS].
+		</member>
+		<member name="markdown_body" type="String" setter="set_markdown_body" getter="get_markdown_body" default="&quot;&quot;">
+			BBCode-formatted instructional body displayed beneath the step title in [TutorialChecklistDock].
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic keywords associated with this step for co-pilot matching and search.
+		</member>
+		<member name="step_id" type="StringName" setter="set_step_id" getter="get_step_id" default="&amp;&quot;&quot;">
+			Unique identifier for this step within its parent [TutorialResource].
+		</member>
+		<member name="target_property" type="StringName" setter="set_target_property" getter="get_target_property" default="&amp;&quot;&quot;">
+			Property name read from the resolved [Control] when [member completion_mode] is [constant PROPERTY_EQUALS] or [constant TASK_GRAPH_VALIDATED].
+		</member>
+		<member name="target_ui_selector" type="String" setter="set_target_ui_selector" getter="get_target_ui_selector" default="&quot;&quot;">
+			Selector ([code]ideam_ui_selector[/code] metadata key, node name, or relative [NodePath]) locating the target [Control] for spotlighting and validation.
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title" default="&quot;&quot;">
+			Human-readable step heading shown on the checklist checkbox.
+		</member>
+	</members>
+	<constants>
+		<constant name="MANUAL_CHECKBOX" value="0" enum="TutorialCompletionMode">
+			The user manually checks off the step in [TutorialChecklistDock].
+		</constant>
+		<constant name="PROPERTY_EQUALS" value="1" enum="TutorialCompletionMode">
+			Completes when [member target_property] on the control matched by [member target_ui_selector] equals [member expected_value].
+		</constant>
+		<constant name="SIGNAL_EMITTED" value="2" enum="TutorialCompletionMode">
+			Completes when [method TutorialInputValidator.notify_signal_emitted] observes [member expected_action_name].
+		</constant>
+		<constant name="UNDO_REDO_ACTION_MATCH" value="3" enum="TutorialCompletionMode">
+			Completes when an [IdeamUndoRedo] commit action matches [member expected_action_name].
+		</constant>
+		<constant name="TASK_GRAPH_VALIDATED" value="4" enum="TutorialCompletionMode">
+			Completes when the control resolved by [member target_ui_selector] passes graph validation.
+		</constant>
+	</constants>
+</class>

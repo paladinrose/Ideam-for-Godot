@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialContextIndexer" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Co-pilot context indexer aggregating active ecosystem plugins, 5-tier tool schemas, and registered tutorials.
+	</brief_description>
+	<description>
+		[TutorialContextIndexer] maintains a searchable catalog of [TutorialResource] assets, resolves tutorials by tutorial ID or help topic ID, reads active plugin flags from [code]res://.ideam_registry.cfg[/code], and exports unified context snapshots including [code]ToolRegistry[/code] tool catalog schemas.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_context_snapshot" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Builds a JSON-compatible [Dictionary] containing [code]active_plugins[/code], [code]tools[/code] (from [code]ToolRegistry[/code]), and [code]tutorials[/code] metadata summaries.
+			</description>
+		</method>
+		<method name="clear_tutorials">
+			<return type="void" />
+			<description>
+				Removes all registered [TutorialResource] entries from the indexer.
+			</description>
+		</method>
+		<method name="find_tutorial_by_id" qualifiers="const">
+			<return type="TutorialResource" />
+			<param index="0" name="tutorial_id" type="StringName" />
+			<description>
+				Returns the registered [TutorialResource] matching [param tutorial_id], or [code]null[/code] if none matches.
+			</description>
+		</method>
+		<method name="find_tutorial_for_help_topic" qualifiers="const">
+			<return type="TutorialResource" />
+			<param index="0" name="help_topic_id" type="StringName" />
+			<description>
+				Finds a registered [TutorialResource] whose [member TutorialResource.tutorial_id] or [member TutorialResource.help_topic_ids] contains [param help_topic_id].
+			</description>
+		</method>
+		<method name="get_active_ecosystem_plugins" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns all plugin names marked active under [code][ActivePlugins][/code] in [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="register_tutorial">
+			<return type="void" />
+			<param index="0" name="tutorial" type="TutorialResource" />
+			<description>
+				Registers or replaces [param tutorial] keyed by its [member TutorialResource.tutorial_id].
+			</description>
+		</method>
+		<method name="unregister_tutorial">
+			<return type="void" />
+			<param index="0" name="tutorial_id" type="StringName" />
+			<description>
+				Removes any registered tutorial matching [param tutorial_id].
+			</description>
+		</method>
+	</methods>
+</class>

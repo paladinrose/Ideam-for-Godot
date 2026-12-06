@@ -17,11 +17,11 @@
 #ifdef TOOLS_ENABLED
 
 #include "export.h"
+#include "godot/editor/ideam_editor_plugin.h"
 #include "godot/vr/ideam_vr_debugger_plugin.h"
 #include "godot/vr/ideam_vr_spatial_rig_3d.h"
 #include "godot/vr/ideam_xr_session_coordinator.h"
 
-#include <godot_cpp/classes/editor_plugin.hpp>
 #include <godot_cpp/classes/window.hpp>
 
 namespace ideam::godot_ext {
@@ -29,8 +29,8 @@ namespace ideam::godot_ext {
 /**
  * @brief EditorPlugin entry point for the Ideam XR/MR/VR workstation and playtest coordinator.
  */
-class IDEAM_FOUNDATION_API IdeamVRPlugin : public godot::EditorPlugin {
-    GDCLASS(IdeamVRPlugin, godot::EditorPlugin)
+class IDEAM_FOUNDATION_API IdeamVRPlugin : public IdeamEditorPlugin {
+    GDCLASS(IdeamVRPlugin, IdeamEditorPlugin)
 
 private:
     static IdeamVRPlugin *singleton_;

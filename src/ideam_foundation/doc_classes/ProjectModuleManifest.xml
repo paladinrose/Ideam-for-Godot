@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectModuleManifest" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Per-plugin project scaffold contribution bundling folders, scripts, resources, scenes, and setting patches.
+	</brief_description>
+	<description>
+		Represents one Ideam plugin or domain module inside a [ProjectBlueprintResource]. Plugins can contribute [ProjectModuleManifest] assets via [code]res://.ideam_registry.cfg[/code] ([code]WizardSettings[/code]) or programmatically through C++ [code]IdeamProjectContributionRegistry[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_folder">
+			<return type="void" />
+			<param index="0" name="folder" type="String" />
+			<description>
+				Appends a unique folder path to [member folders] and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="add_resource_spec">
+			<return type="void" />
+			<param index="0" name="spec" type="ProjectResourceSpec" />
+			<description>
+				Appends a [ProjectResourceSpec] to [member resources].
+			</description>
+		</method>
+		<method name="add_scene_spec">
+			<return type="void" />
+			<param index="0" name="spec" type="ProjectSceneSpec" />
+			<description>
+				Appends a [ProjectSceneSpec] to [member scenes].
+			</description>
+		</method>
+		<method name="add_script_spec">
+			<return type="void" />
+			<param index="0" name="spec" type="ProjectScriptSpec" />
+			<description>
+				Appends a [ProjectScriptSpec] to [member scripts].
+			</description>
+		</method>
+		<method name="add_setting_patch">
+			<return type="void" />
+			<param index="0" name="patch" type="ProjectSettingPatch" />
+			<description>
+				Appends a [ProjectSettingPatch] to [member setting_patches].
+			</description>
+		</method>
+		<method name="from_plan_dictionary" qualifiers="static">
+			<return type="ProjectModuleManifest" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs a [ProjectModuleManifest] and all nested specs from a portable plan [Dictionary].
+			</description>
+		</method>
+		<method name="to_plan_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this manifest and all child specs into a portable plan [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="description" type="String" setter="set_description" getter="get_description" default="&quot;&quot;">
+			Human-readable summary of what this module scaffolds.
+		</member>
+		<member name="display_name" type="String" setter="set_display_name" getter="get_display_name" default="&quot;&quot;">
+			Display title shown in [ProjectBlueprintEditor] and [ProjectWorkspace].
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			When [code]true[/code], all enabled specs in this module are compiled and scaffolded.
+		</member>
+		<member name="folders" type="PackedStringArray" setter="set_folders" getter="get_folders" default="PackedStringArray()">
+			Relative directory paths created under [member ProjectBlueprintResource.project_root].
+		</member>
+		<member name="module_id" type="String" setter="set_module_id" getter="get_module_id" default="&quot;&quot;">
+			Unique identifier used for module deduplication and lookup.
+		</member>
+		<member name="plugin_domain" type="String" setter="set_plugin_domain" getter="get_plugin_domain" default="&quot;&quot;">
+			Owning domain label used as the sidebar tab category in [ProjectWorkspace].
+		</member>
+		<member name="resources" type="ProjectResourceSpec[]" setter="set_resources" getter="get_resources" default="[]">
+			Typed resource specifications scaffolded by this module.
+		</member>
+		<member name="scenes" type="ProjectSceneSpec[]" setter="set_scenes" getter="get_scenes" default="[]">
+			Scene specifications scaffolded by this module.
+		</member>
+		<member name="scripts" type="ProjectScriptSpec[]" setter="set_scripts" getter="get_scripts" default="[]">
+			Script specifications scaffolded by this module.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags exposed for workflow and co-pilot discovery.
+		</member>
+		<member name="setting_patches" type="ProjectSettingPatch[]" setter="set_setting_patches" getter="get_setting_patches" default="[]">
+			[ProjectSettings] and Autoload patches applied by this module.
+		</member>
+	</members>
+</class>

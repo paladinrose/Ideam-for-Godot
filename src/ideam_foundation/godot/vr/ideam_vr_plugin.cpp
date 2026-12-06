@@ -4,7 +4,6 @@
 
 #include "godot/tools/tool_descriptor.h"
 #include "godot/tools/tool_registry.h"
-#include "godot/utilities/ideam_undo_redo.h"
 
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/viewport.hpp>
@@ -77,10 +76,12 @@ void IdeamVRPlugin::_enter_tree() {
 
     desc->set_help_topic_id("IdeamVR");
     reg.register_tool_descriptor(desc);
+    set_plugin_active("IdeamVR", true);
 }
 
 void IdeamVRPlugin::_exit_tree() {
     remove_tool_menu_item("Ideam/Toggle Editor VR Session");
+    set_plugin_active("IdeamVR", false);
 
     if (vr_debugger_plugin_.is_valid()) {
         remove_debugger_plugin(vr_debugger_plugin_);
@@ -99,6 +100,7 @@ void IdeamVRPlugin::_exit_tree() {
     }
 
     ToolRegistry::get_singleton().unregister_all_for_plugin("IdeamVR");
+    IdeamEditorPlugin::_exit_tree();
     if (singleton_ == this) {
         singleton_ = nullptr;
     }
@@ -126,10 +128,7 @@ void IdeamVRPlugin::_ensure_editor_xr_host() {
         editor_vr_rig_ = memnew(IdeamVRSpatialRig3D);
         editor_vr_rig_->set_name("IdeamEditorVRSpatialRig3D");
         editor_xr_window_->add_child(editor_vr_rig_);
-        Ref<IdeamUndoRedo> ur;
-        ur.instantiate();
-        ur->set_editor_undo_redo(get_undo_redo());
-        editor_vr_rig_->set_undo_redo(ur);
+        editor_vr_rig_->set_undo_redo(get_or_create_plugin_tool_context()->get_undo_redo());
     }
     _sync_editor_world_3d();
     if (coordinator_) {

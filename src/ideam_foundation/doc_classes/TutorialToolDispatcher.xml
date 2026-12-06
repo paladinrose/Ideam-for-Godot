@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialToolDispatcher" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Executes bounded, reversible co-pilot guidance actions across [TutorialChecklistDock], [TutorialSpotlightOverlay], and [AgentToolBridge].
+	</brief_description>
+	<description>
+		[TutorialToolDispatcher] exposes five co-pilot tool calls: spotlighting controls ([method point_to_control]), coaching property values ([method coach_value_entry]), synthesizing dynamic checklists ([method generate_dynamic_checklist]), launching registered BridgeTool workspaces ([method launch_smart_tool_or_wizard]), and demonstrating reversible property edits via [AgentToolBridge] ([method demonstrate_step_reversible]). Dock and overlay references are tracked safely via [ObjectID].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="coach_value_entry">
+			<return type="bool" />
+			<param index="0" name="selector" type="String" />
+			<param index="1" name="property_name" type="StringName" />
+			<param index="2" name="recommended_value" type="Variant" />
+			<param index="3" name="rationale" type="String" />
+			<description>
+				Spotlights the control resolved by [param selector] and displays [param rationale] with a coaching hint recommending [param property_name] = [param recommended_value].
+			</description>
+		</method>
+		<method name="demonstrate_step_reversible">
+			<return type="bool" />
+			<param index="0" name="action_name" type="String" />
+			<param index="1" name="target_selector" type="String" />
+			<param index="2" name="property" type="StringName" />
+			<param index="3" name="value" type="Variant" />
+			<description>
+				Resolves the target [Control] for [param target_selector] and applies a reversible [param property] change to [param value] via [method AgentToolBridge.dispatch_reversible_property_change].
+			</description>
+		</method>
+		<method name="generate_dynamic_checklist">
+			<return type="TutorialResource" />
+			<param index="0" name="title" type="String" />
+			<param index="1" name="steps_array" type="Array" />
+			<description>
+				Builds a dynamic [TutorialResource] from [param steps_array] (strings or step dictionaries with [code]title[/code], [code]body[/code], and [code]selector[/code]) and loads it into the bound [TutorialChecklistDock] when present.
+			</description>
+		</method>
+		<method name="get_agent_bridge">
+			<return type="AgentToolBridge" />
+			<description>
+				Returns the [AgentToolBridge] used for reversible step demonstrations, instantiating a default bridge on demand.
+			</description>
+		</method>
+		<method name="get_checklist_dock" qualifiers="const">
+			<return type="TutorialChecklistDock" />
+			<description>
+				Returns the currently attached [TutorialChecklistDock], or [code]null[/code] if unset or freed.
+			</description>
+		</method>
+		<method name="get_spotlight_overlay" qualifiers="const">
+			<return type="TutorialSpotlightOverlay" />
+			<description>
+				Returns the currently attached [TutorialSpotlightOverlay], or [code]null[/code] if unset or freed.
+			</description>
+		</method>
+		<method name="get_tool_context">
+			<return type="ToolContext" />
+			<description>
+				Returns the active [ToolContext], instantiating a default context on demand.
+			</description>
+		</method>
+		<method name="launch_smart_tool_or_wizard">
+			<return type="bool" />
+			<param index="0" name="tool_key" type="StringName" />
+			<param index="1" name="preset_dict" type="Dictionary" default="{}" />
+			<description>
+				Emits [signal tool_launch_requested] and invokes any matching workspace launcher registered in [code]ToolRegistry[/code]. Returns [code]true[/code] when a launcher handles the request.
+			</description>
+		</method>
+		<method name="point_to_control">
+			<return type="bool" />
+			<param index="0" name="selector" type="String" />
+			<param index="1" name="message" type="String" />
+			<description>
+				Resolves [param selector] and highlights the matching [Control] on the attached [TutorialSpotlightOverlay] with [param message].
+			</description>
+		</method>
+		<method name="set_agent_bridge">
+			<return type="void" />
+			<param index="0" name="bridge" type="AgentToolBridge" />
+			<description>
+				Assigns the [AgentToolBridge] used by [method demonstrate_step_reversible].
+			</description>
+		</method>
+		<method name="set_checklist_dock">
+			<return type="void" />
+			<param index="0" name="dock" type="TutorialChecklistDock" />
+			<description>
+				Attaches a [TutorialChecklistDock] (tracked via [ObjectID]) to receive dynamically generated checklists.
+			</description>
+		</method>
+		<method name="set_spotlight_overlay">
+			<return type="void" />
+			<param index="0" name="overlay" type="TutorialSpotlightOverlay" />
+			<description>
+				Attaches a [TutorialSpotlightOverlay] (tracked via [ObjectID]) for spotlight and coaching calls.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns the [ToolContext] forwarded to workspace launchers and [AgentToolBridge].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="tool_launch_requested">
+			<param index="0" name="tool_key" type="StringName" />
+			<param index="1" name="preset_dict" type="Dictionary" />
+			<description>
+				Emitted whenever [method launch_smart_tool_or_wizard] is called.
+			</description>
+		</signal>
+	</signals>
+</class>

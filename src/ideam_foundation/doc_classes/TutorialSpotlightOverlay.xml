@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialSpotlightOverlay" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Full-screen dimmer overlay carving an interactive cutout over a target [Control] or global [Rect2].
+	</brief_description>
+	<description>
+		[TutorialSpotlightOverlay] renders four dimmer quads around an active cutout rectangle with a highlight border and anchored [TutorialCalloutBubble]. Target controls are tracked safely by [ObjectID] so freed targets automatically dismiss the overlay, and clicks inside the cutout pass directly through to the underlying control.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_spotlight">
+			<return type="void" />
+			<description>
+				Hides the spotlight overlay, stops tracking any target control, and emits [signal spotlight_cleared].
+			</description>
+		</method>
+		<method name="spotlight_control">
+			<return type="void" />
+			<param index="0" name="target" type="Control" />
+			<param index="1" name="title" type="String" />
+			<param index="2" name="message" type="String" />
+			<param index="3" name="coach_hint" type="String" default="&quot;&quot;" />
+			<description>
+				Tracks [param target]'s global rectangle every frame and displays [TutorialCalloutBubble] with [param title], [param message], and optional [param coach_hint].
+			</description>
+		</method>
+		<method name="spotlight_rect">
+			<return type="void" />
+			<param index="0" name="global_rect" type="Rect2" />
+			<param index="1" name="title" type="String" />
+			<param index="2" name="message" type="String" />
+			<param index="3" name="coach_hint" type="String" default="&quot;&quot;" />
+			<description>
+				Highlights an explicit [param global_rect] (such as projected 3D gizmo bounds) with [TutorialCalloutBubble].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="border_color" type="Color" setter="set_border_color" getter="get_border_color" default="Color(0.28, 0.68, 1, 0.95)">
+			Outline color drawn around the active spotlight cutout.
+		</member>
+		<member name="dimmer_color" type="Color" setter="set_dimmer_color" getter="get_dimmer_color" default="Color(0.02, 0.03, 0.06, 0.62)">
+			Translucent mask color drawn over the viewport outside the spotlight cutout.
+		</member>
+	</members>
+	<signals>
+		<signal name="spotlight_cleared">
+			<description>
+				Emitted when [method clear_spotlight] hides the overlay or the user dismisses the callout bubble.
+			</description>
+		</signal>
+	</signals>
+</class>

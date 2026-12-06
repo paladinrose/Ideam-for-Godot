@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectSceneSpec" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Blueprint specification for building and saving a PackedScene (.tscn).
+	</brief_description>
+	<description>
+		Pairs a target folder and scene filename with a recursive [ProjectSceneNodeSpec] root so [ProjectScaffoldEngine] can instantiate, wire, pack, and save a [code].tscn[/code] asset.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="from_plan_dictionary" qualifiers="static">
+			<return type="ProjectSceneSpec" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs a [ProjectSceneSpec] from a portable plan [Dictionary].
+			</description>
+		</method>
+		<method name="to_plan_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this scene specification and its [member root_node] into a portable plan [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			When [code]true[/code], this scene is included during blueprint compilation and execution.
+		</member>
+		<member name="root_node" type="ProjectSceneNodeSpec" setter="set_root_node" getter="get_root_node">
+			Root [ProjectSceneNodeSpec] defining the scene tree hierarchy.
+		</member>
+		<member name="scene_name" type="String" setter="set_scene_name" getter="get_scene_name" default="&quot;&quot;">
+			Output filename stem (without [code].tscn[/code]).
+		</member>
+		<member name="target_folder" type="String" setter="set_target_folder" getter="get_target_folder" default="&quot;&quot;">
+			Destination folder relative to [member ProjectBlueprintResource.project_root].
+		</member>
+	</members>
+</class>

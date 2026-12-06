@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialMacroRecorder" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoring utility that records [IdeamUndoRedo] commits into a [TutorialResource].
+	</brief_description>
+	<description>
+		[TutorialMacroRecorder] observes executed [IdeamUndoRedo] actions between [method start_recording] and [method stop_recording], appending sequential [constant TutorialStepResource.UNDO_REDO_ACTION_MATCH] steps to a new [TutorialResource] and emitting [signal step_recorded].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_recorded_tutorial" qualifiers="const">
+			<return type="TutorialResource" />
+			<description>
+				Returns the [TutorialResource] populated by the active or most recent recording session.
+			</description>
+		</method>
+		<method name="is_recording" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while actively observing [IdeamUndoRedo] commits.
+			</description>
+		</method>
+		<method name="start_recording">
+			<return type="void" />
+			<param index="0" name="tutorial_id" type="StringName" />
+			<param index="1" name="title" type="String" default="&quot;Recorded Tutorial&quot;" />
+			<description>
+				Creates a fresh [TutorialResource] with [param tutorial_id] and [param title] and begins recording executed [IdeamUndoRedo] actions.
+			</description>
+		</method>
+		<method name="stop_recording">
+			<return type="TutorialResource" />
+			<description>
+				Unregisters the [IdeamUndoRedo] commit observer and returns the recorded [TutorialResource].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="step_recorded">
+			<param index="0" name="step" type="TutorialStepResource" />
+			<description>
+				Emitted whenever an executed [IdeamUndoRedo] action is appended as a new [TutorialStepResource].
+			</description>
+		</signal>
+	</signals>
+</class>

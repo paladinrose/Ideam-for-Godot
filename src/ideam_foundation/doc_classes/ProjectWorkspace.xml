@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectWorkspace" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only Tier 2 orchestration workspace for project discovery, blueprint validation, and scaffolding.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [ProjectWorkspace] extends [ToolWorkspace] to unify the New Project Wizard, [ProjectBlueprintResource] / [ProjectModuleManifest] authoring, inline spec property inspection with [ClassPickerDialog], and a post-generation handoff strip that opens generated resources in sibling Tier 2 workspaces with shared [ToolContext].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_shared_window" qualifiers="static">
+			<return type="void" />
+			<description>
+				Hides and frees the shared floating [ProjectWorkspace] window if currently open.
+			</description>
+		</method>
+		<method name="discover_and_open_active_blueprint">
+			<return type="void" />
+			<description>
+				Runs [method ProjectScaffoldEngine.discover_active_blueprint], opens the composite blueprint and discovered modules in sidebar tabs, and executes an initial validation pass.
+			</description>
+		</method>
+		<method name="launch_handoff_workspace">
+			<return type="bool" />
+			<param index="0" name="workspace_id" type="String" />
+			<description>
+				Opens all newly generated resources belonging to [param workspace_id] via [code]ToolRegistry::launch_asset_in_workspace()[/code] using the workspace's shared [ToolContext].
+			</description>
+		</method>
+		<method name="open_blueprint" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="blueprint" type="ProjectBlueprintResource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens [param blueprint] in the shared floating [ProjectWorkspace] or embedded inside [param owner].
+			</description>
+		</method>
+		<method name="open_manifest" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="manifest" type="ProjectModuleManifest" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens [param manifest] in the shared floating [ProjectWorkspace] or embedded inside [param owner].
+			</description>
+		</method>
+		<method name="run_generation">
+			<return type="Dictionary" />
+			<description>
+				Executes the active blueprint via [ProjectScaffoldEngine], updates the status banner and handoff strip, and emits [signal project_generated].
+			</description>
+		</method>
+		<method name="run_validation">
+			<return type="Dictionary" />
+			<description>
+				Runs dry-run validation via [ProjectScaffoldEngine], updates tree status badges and banner summary, and emits [signal validation_completed].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="project_generated">
+			<param index="0" name="receipt" type="Dictionary" />
+			<description>
+				Emitted after [method run_generation] finishes executing the active blueprint.
+			</description>
+		</signal>
+		<signal name="validation_completed">
+			<param index="0" name="result" type="Dictionary" />
+			<description>
+				Emitted after [method run_validation] finishes validating the active blueprint.
+			</description>
+		</signal>
+		<signal name="workspace_handoff_launched">
+			<param index="0" name="workspace_id" type="String" />
+			<description>
+				Emitted when [method launch_handoff_workspace] successfully opens generated assets in a sibling Tier 2 workspace.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectBlueprintEditor" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only Tier 1 control for inspecting and authoring ProjectBlueprintResource and ProjectModuleManifest assets.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [ProjectBlueprintEditor] displays an interactive [Tree] of modules, folders, scripts, resources, and scenes with dry-run validation badges, supports Wizard checkbox toggling ([constant MODE_WIZARD]) and Author item addition ([constant MODE_AUTHOR]), and embeds live Tier 1 previews from [code]ToolRegistry[/code] when a [ProjectResourceSpec] is selected.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_validation_result">
+			<return type="void" />
+			<param index="0" name="validation" type="Dictionary" />
+			<description>
+				Applies diagnostic dictionaries from [method ProjectScaffoldEngine.validate_blueprint] to the status column of the scaffold tree.
+			</description>
+		</method>
+		<method name="refresh">
+			<return type="void" />
+			<description>
+				Rebuilds the scaffold tree from the currently bound [member blueprint] or [member manifest].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="blueprint" type="ProjectBlueprintResource" setter="set_blueprint" getter="get_blueprint">
+			Active composite [ProjectBlueprintResource] displayed in this editor.
+		</member>
+		<member name="editor_mode" type="int" setter="set_editor_mode" getter="get_editor_mode" enum="ProjectBlueprintEditor.EditorMode" default="0">
+			Controls whether the authoring toolbar (`+ Folder`, `+ Script`, `+ Resource`, `+ Scene`) is shown.
+		</member>
+		<member name="manifest" type="ProjectModuleManifest" setter="set_manifest" getter="get_manifest">
+			Active single [ProjectModuleManifest] displayed when editing an isolated module.
+		</member>
+	</members>
+	<signals>
+		<signal name="blueprint_modified">
+			<description>
+				Emitted when the user modifies the project root, toggles an item checkbox, or adds a new spec.
+			</description>
+		</signal>
+		<signal name="spec_selected">
+			<param index="0" name="spec" type="Object" />
+			<description>
+				Emitted when a module or spec item is selected in the scaffold tree.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="MODE_WIZARD" value="0" enum="EditorMode">
+			Wizard mode showing module/spec enable checkboxes without authoring buttons.
+		</constant>
+		<constant name="MODE_AUTHOR" value="1" enum="EditorMode">
+			Author mode exposing buttons to add folders, scripts, resources, and scenes.
+		</constant>
+	</constants>
+</class>

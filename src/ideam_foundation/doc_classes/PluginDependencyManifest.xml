@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PluginDependencyManifest" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Central Ideam plugin dependency DAG manifest providing topological sorting, cascade planning, and ecosystem auditing.
+	</brief_description>
+	<description>
+		Stores [PluginDependencyEntry] records for the Ideam 6-pack ecosystem and delegates graph traversals to the C++26 DOD dependency solver in [code]core/project_tools/plugin_dependency_graph.h[/code]. Used by [IdeamProjectPlugin] to compute missing prerequisite enable cascades, affected active dependent disable cascades, and active-set validation audits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="audit_active_plugins" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="active_plugins" type="PackedStringArray" />
+			<description>
+				Audits [param active_plugins] for missing required prerequisites and returns [code]{ valid, missing_dependencies, warnings }[/code].
+			</description>
+		</method>
+		<method name="create_default_manifest" qualifiers="static">
+			<return type="PluginDependencyManifest" />
+			<description>
+				Creates a [PluginDependencyManifest] pre-populated with the canonical Ideam 6-pack dependency DAG across Tiers 0–3.
+			</description>
+		</method>
+		<method name="find_entry" qualifiers="const">
+			<return type="PluginDependencyEntry" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<description>
+				Finds the [PluginDependencyEntry] matching [param plugin_id], or returns [code]null[/code].
+			</description>
+		</method>
+		<method name="find_entry_by_editor_class" qualifiers="const">
+			<return type="PluginDependencyEntry" />
+			<param index="0" name="class_name" type="StringName" />
+			<description>
+				Finds the [PluginDependencyEntry] whose [member PluginDependencyEntry.editor_plugin_class] matches [param class_name], or returns [code]null[/code].
+			</description>
+		</method>
+		<method name="get_all_plugin_ids" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns all registered plugin identifiers in insertion order.
+			</description>
+		</method>
+		<method name="get_topological_enable_order" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns all registered plugin identifiers sorted in topological dependency order (prerequisites before dependents).
+			</description>
+		</method>
+		<method name="plan_disable_cascade" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<param index="1" name="active_plugins" type="PackedStringArray" />
+			<description>
+				Computes active downstream plugins impacted if [param plugin_id] is disabled, returning [code]{ plugin_id, affected_dependents, soft_dependents, has_warnings, warning_message }[/code].
+			</description>
+		</method>
+		<method name="plan_enable_cascade" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<param index="1" name="active_plugins" type="PackedStringArray" />
+			<description>
+				Computes missing transitive required and optional prerequisites when enabling [param plugin_id], returning [code]{ plugin_id, missing_required, missing_optional, enable_order, has_warnings, warning_message }[/code].
+			</description>
+		</method>
+		<method name="register_entry">
+			<return type="void" />
+			<param index="0" name="entry" type="PluginDependencyEntry" />
+			<description>
+				Registers or replaces (by [member PluginDependencyEntry.plugin_id]) a [PluginDependencyEntry] in [member entries].
+			</description>
+		</method>
+		<method name="unregister_entry">
+			<return type="void" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<description>
+				Removes the entry matching [param plugin_id] from [member entries] if present.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="entries" type="PluginDependencyEntry[]" setter="set_entries" getter="get_entries" default="[]">
+			Ordered list of [PluginDependencyEntry] definitions describing plugin dependencies.
+		</member>
+	</members>
+</class>

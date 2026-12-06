@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialChecklistDock" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Collapsible checklist dock rendering [TutorialResource] steps with live progress telemetry and spotlight triggers.
+	</brief_description>
+	<description>
+		[TutorialChecklistDock] presents interactive step checkboxes, [b]Locate[/b] spotlight triggers, [b]Show Me[/b] auto-demonstrate buttons, and a [CircularGauge] progress meter synchronized with [TutorialProgressTracker] and [TutorialInputValidator]. Child widgets are constructed lazily in [method Node._ready].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_progress_tracker">
+			<return type="TutorialProgressTracker" />
+			<description>
+				Returns the [TutorialProgressTracker] bound to this dock, instantiating a default tracker on demand.
+			</description>
+		</method>
+		<method name="get_validator">
+			<return type="TutorialInputValidator" />
+			<description>
+				Returns the [TutorialInputValidator] bound to this dock, instantiating and connecting it on demand.
+			</description>
+		</method>
+		<method name="set_progress_tracker">
+			<return type="void" />
+			<param index="0" name="tracker" type="TutorialProgressTracker" />
+			<description>
+				Replaces the [TutorialProgressTracker] used to persist step states and refreshes the displayed step rows and progress gauge.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="tutorial" type="TutorialResource" setter="set_tutorial" getter="get_tutorial">
+			Active [TutorialResource] displayed in the checklist dock.
+		</member>
+	</members>
+	<signals>
+		<signal name="spotlight_step_requested">
+			<param index="0" name="step" type="TutorialStepResource" />
+			<description>
+				Emitted when the user presses [b]Locate[/b] on a step row that defines [member TutorialStepResource.target_ui_selector].
+			</description>
+		</signal>
+	</signals>
+</class>

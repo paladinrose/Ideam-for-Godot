@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectSceneNodeSpec" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Recursive node specification inside a scaffolded PackedScene.
+	</brief_description>
+	<description>
+		Defines a [Node] instance, optional generated script attachment, initial properties, and child [ProjectSceneNodeSpec] hierarchy used by [ProjectSceneSpec] and [ProjectScaffoldEngine] to pack a [PackedScene] with proper scene ownership.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_sub_node">
+			<return type="void" />
+			<param index="0" name="node" type="ProjectSceneNodeSpec" />
+			<description>
+				Appends a child [ProjectSceneNodeSpec] to [member sub_nodes] and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="from_plan_dictionary" qualifiers="static">
+			<return type="ProjectSceneNodeSpec" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Recursively reconstructs a [ProjectSceneNodeSpec] hierarchy from a plan [Dictionary].
+			</description>
+		</method>
+		<method name="to_plan_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Recursively serializes this node specification and its [member sub_nodes] into a portable plan [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="generated_script_key" type="String" setter="set_generated_script_key" getter="get_generated_script_key" default="&quot;&quot;">
+			Lookup key identifying a generated script in the blueprint when [member use_generated_script] is [code]true[/code].
+		</member>
+		<member name="node_class" type="String" setter="set_node_class" getter="get_node_class" default="&quot;Node&quot;">
+			Instantiable [Node] class or global script [code]class_name[/code].
+		</member>
+		<member name="node_name" type="String" setter="set_node_name" getter="get_node_name" default="&quot;Root&quot;">
+			Godot node name assigned when building the scene tree.
+		</member>
+		<member name="properties" type="Dictionary" setter="set_properties" getter="get_properties" default="{}">
+			Initial properties applied to the instantiated node (supports [code]@ref:[/code] cross-references).
+		</member>
+		<member name="sub_nodes" type="ProjectSceneNodeSpec[]" setter="set_sub_nodes" getter="get_sub_nodes" default="[]">
+			Child [ProjectSceneNodeSpec] entries added beneath this node with the scene root assigned as owner.
+		</member>
+		<member name="use_generated_script" type="bool" setter="set_use_generated_script" getter="get_use_generated_script" default="false">
+			When [code]true[/code], attaches a generated script from the blueprint to the instantiated node.
+		</member>
+	</members>
+</class>

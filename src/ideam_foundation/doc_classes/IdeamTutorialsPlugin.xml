@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamTutorialsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin hosting the Ideam Tutorials checklist dock, spotlight overlay, and co-pilot help handler.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamTutorialsPlugin] registers [code]IdeamTutorials[/code] as a priority help handler and Tier 5 [ToolDescriptor] in [code]ToolRegistry[/code], exposes [b]Ideam/Tutorials Dock[/b] under Project -&gt; Tools, and manages the floating [TutorialChecklistDock] and [TutorialSpotlightOverlay].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_context_indexer">
+			<return type="TutorialContextIndexer" />
+			<description>
+				Returns the [TutorialContextIndexer] owned by this plugin, instantiating services on demand.
+			</description>
+		</method>
+		<method name="get_slm_bridge">
+			<return type="TutorialSLMBridge" />
+			<description>
+				Returns the [TutorialSLMBridge] owned by this plugin, instantiating services on demand.
+			</description>
+		</method>
+		<method name="get_tool_dispatcher">
+			<return type="TutorialToolDispatcher" />
+			<description>
+				Returns the [TutorialToolDispatcher] owned by this plugin, instantiating services on demand.
+			</description>
+		</method>
+		<method name="handle_tool_help_request">
+			<return type="bool" />
+			<param index="0" name="tool_id" type="StringName" />
+			<param index="1" name="ui_selector" type="String" />
+			<param index="2" name="context" type="Dictionary" />
+			<description>
+				Opens the Tutorials dock and either loads a tutorial matching [param tool_id] or spotlights [param ui_selector] when provided.
+			</description>
+		</method>
+		<method name="open_tutorials_dock">
+			<return type="void" />
+			<description>
+				Opens or brings to front the floating [b]Ideam Tutorials[/b] dock window.
+			</description>
+		</method>
+	</methods>
+</class>

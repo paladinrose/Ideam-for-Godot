@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectScaffoldEngine" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Headless discovery, dry-run validation, and topological scaffolding engine for ProjectBlueprintResource.
+	</brief_description>
+	<description>
+		UI-agnostic engine that discovers active plugin contributions from [code]IdeamProjectContributionRegistry[/code] and [code]res://.ideam_registry.cfg[/code], compiles deduplicated scaffold plans, runs non-destructive validation diagnostics, and materializes folders, templated GDScripts, typed [Resource] assets, [PackedScene] trees, and [ProjectSettings] patches in topological order.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compile_plan" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="blueprint" type="ProjectBlueprintResource" />
+			<param index="1" name="overlay" type="ProjectModuleManifest" default="null" />
+			<description>
+				Compiles enabled modules from [param blueprint] and optional [param overlay] into a deduplicated plan [Dictionary].
+			</description>
+		</method>
+		<method name="discover_active_blueprint" qualifiers="const">
+			<return type="ProjectBlueprintResource" />
+			<param index="0" name="project_root" type="String" default="&quot;res://&quot;" />
+			<description>
+				Discovers active C++ plugin contributions and [code]WizardSettings[/code] manifests into a ready-to-validate [ProjectBlueprintResource] rooted at [param project_root].
+			</description>
+		</method>
+		<method name="execute_blueprint">
+			<return type="Dictionary" />
+			<param index="0" name="blueprint" type="ProjectBlueprintResource" />
+			<param index="1" name="allow_overwrite" type="bool" default="false" />
+			<description>
+				Validates and executes [param blueprint] in topological order (folders, scripts, resources, scenes, [ProjectSettings] patches, editor scan, post-generation hooks) and returns a structured receipt [Dictionary].
+			</description>
+		</method>
+		<method name="find_global_script_path" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="class_name" type="String" />
+			<description>
+				Resolves the [code]res://[/code] script path for a global script [param class_name] registered in [ProjectSettings].
+			</description>
+		</method>
+		<method name="is_class_instantiable" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="class_name" type="String" />
+			<param index="1" name="required_base" type="String" default="&quot;&quot;" />
+			<description>
+				Returns [code]true[/code] if [param class_name] exists in [ClassDB] or global script classes, can be instantiated, and inherits [param required_base] when specified.
+			</description>
+		</method>
+		<method name="normalize_res_path" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="root" type="String" />
+			<param index="1" name="relative" type="String" />
+			<description>
+				Resolves and simplifies [param relative] beneath [param root] ([code]res://[/code] or [code]user://[/code]).
+			</description>
+		</method>
+		<method name="sanitize_filename" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="name" type="String" />
+			<description>
+				Sanitizes [param name] for safe filesystem usage by trimming whitespace and replacing spaces and path separators with underscores.
+			</description>
+		</method>
+		<method name="validate_blueprint" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="blueprint" type="ProjectBlueprintResource" />
+			<param index="1" name="allow_overwrite" type="bool" default="false" />
+			<description>
+				Runs a non-destructive dry-run validation over [param blueprint] and returns [code]{ valid, error_count, warning_count, diagnostics, summary }[/code].
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="PROJECT_DIAG_INFO" value="0" enum="ProjectDiagnosticSeverity">
+			Informational diagnostic (for example, an existing folder that will be reused).
+		</constant>
+		<constant name="PROJECT_DIAG_WARNING" value="1" enum="ProjectDiagnosticSeverity">
+			Non-blocking warning (for example, an existing file skipped when overwrite is disabled).
+		</constant>
+		<constant name="PROJECT_DIAG_ERROR" value="2" enum="ProjectDiagnosticSeverity">
+			Blocking validation error preventing blueprint execution.
+		</constant>
+	</constants>
+</class>

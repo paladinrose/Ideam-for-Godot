@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamProjectPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin hosting Ideam Project Tools and central plugin dependency lifecycle cascade checks.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamProjectPlugin] registers [ProjectBlueprintEditor] Tier 1 controls and [code]IdeamProjectTools[/code] metadata in [code]ToolRegistry[/code], exposes [b]Ideam/Project Workspace[/b] and [b]Ideam/Audit Plugin Dependencies[/b] under Project -&gt; Tools, and monitors [SceneTree] plugin activation/deactivation against [PluginDependencyManifest] to emit cascade warnings and offer prerequisite or dependent toggling.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="audit_ecosystem_dependencies" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Audits all currently active Ideam plugins against [PluginDependencyManifest] and returns [code]{ valid, missing_dependencies, warnings }[/code].
+			</description>
+		</method>
+		<method name="check_disable_cascade" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<description>
+				Computes active downstream plugins impacted if [param plugin_id] is disabled.
+			</description>
+		</method>
+		<method name="check_enable_cascade" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<description>
+				Computes missing required and optional prerequisites if [param plugin_id] is enabled.
+			</description>
+		</method>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Instantiates an [IdeamUndoRedo] wrapper connected to [method undo_redo].
+			</description>
+		</method>
+		<method name="get_dependency_manifest" qualifiers="const">
+			<return type="PluginDependencyManifest" />
+			<description>
+				Returns the shared [PluginDependencyManifest] owned by [code]IdeamProjectContributionRegistry[/code].
+			</description>
+		</method>
+		<method name="open_dependency_audit_dialog">
+			<return type="void" />
+			<description>
+				Runs [method audit_ecosystem_dependencies] and presents the findings in a modal confirmation dialog.
+			</description>
+		</method>
+		<method name="open_project_workspace">
+			<return type="void" />
+			<description>
+				Opens or focuses the shared [ProjectWorkspace] and discovers active plugin blueprints when empty.
+			</description>
+		</method>
+		<method name="request_disable_plugin_with_cascade">
+			<return type="Dictionary" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<param index="1" name="auto_disable_dependents" type="bool" default="false" />
+			<description>
+				Evaluates [method check_disable_cascade] for [param plugin_id], emits [signal plugin_disable_cascade_warning] on impact, and optionally disables affected active addons mapped in [PluginDependencyManifest].
+			</description>
+		</method>
+		<method name="request_enable_plugin_with_cascade">
+			<return type="Dictionary" />
+			<param index="0" name="plugin_id" type="StringName" />
+			<param index="1" name="auto_enable_dependencies" type="bool" default="false" />
+			<description>
+				Evaluates [method check_enable_cascade] for [param plugin_id], emits [signal plugin_enable_cascade_warning] on missing prerequisites, and optionally enables missing prerequisite addons mapped in [PluginDependencyManifest].
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [EditorUndoRedoManager] from the singleton [IdeamProjectPlugin], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="plugin_disable_cascade_warning">
+			<param index="0" name="plugin_id" type="StringName" />
+			<param index="1" name="affected_dependents" type="PackedStringArray" />
+			<param index="2" name="plan" type="Dictionary" />
+			<description>
+				Emitted when disabling [param plugin_id] breaks one or more active [param affected_dependents].
+			</description>
+		</signal>
+		<signal name="plugin_ecosystem_changed">
+			<description>
+				Emitted when an [IdeamEditorPlugin] enters or exits the editor scene tree or after cascade toggling completes.
+			</description>
+		</signal>
+		<signal name="plugin_enable_cascade_warning">
+			<param index="0" name="plugin_id" type="StringName" />
+			<param index="1" name="missing_dependencies" type="PackedStringArray" />
+			<param index="2" name="plan" type="Dictionary" />
+			<description>
+				Emitted when enabling [param plugin_id] detects inactive [param missing_dependencies].
+			</description>
+		</signal>
+	</signals>
+</class>

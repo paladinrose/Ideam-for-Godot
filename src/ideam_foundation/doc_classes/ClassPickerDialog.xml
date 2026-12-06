@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClassPickerDialog" inherits="ConfirmationDialog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only searchable dialog for selecting Ideam tool classes, global scripts, or ClassDB types.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [ClassPickerDialog] lazily builds a filterable [Tree] grouping Ideam tool-backed classes from [code]ToolRegistry[/code], project global scripts, and instantiable [ClassDB] classes filtered by [member base_filter].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_selected_class" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the most recently selected class name in the picker tree.
+			</description>
+		</method>
+		<method name="popup_for_base">
+			<return type="void" />
+			<param index="0" name="base_class" type="String" default="&quot;&quot;" />
+			<description>
+				Sets [member base_filter] to [param base_class], clears the search filter, rebuilds the class tree, and opens the dialog centered.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_filter" type="String" setter="set_base_filter" getter="get_base_filter" default="&quot;&quot;">
+			Optional base class name restricting listed classes to subclasses of this type.
+		</member>
+	</members>
+	<signals>
+		<signal name="class_selected">
+			<param index="0" name="class_name" type="String" />
+			<description>
+				Emitted when the user confirms a selection or double-clicks a class entry.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-layer resource describing an ordered guided tutorial and its ecosystem metadata.
+	</brief_description>
+	<description>
+		[TutorialResource] stores an ordered array of [TutorialStepResource] items alongside ecosystem plugin requirements, target execution context ([enum TutorialTargetContext]), optional prerequisite [IdeamGraphResource], help topic bindings for [code]ToolRegistry[/code], and semantic tags for [TutorialSLMBridge].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_step">
+			<return type="void" />
+			<param index="0" name="step" type="TutorialStepResource" />
+			<description>
+				Appends a non-null [TutorialStepResource] to [member steps].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="description" type="String" setter="set_description" getter="get_description" default="&quot;&quot;">
+			Multi-line summary describing the tutorial's goal and workflow.
+		</member>
+		<member name="help_topic_ids" type="PackedStringArray" setter="set_help_topic_ids" getter="get_help_topic_ids" default="PackedStringArray()">
+			Help topic and tool identifiers routed to this tutorial by [TutorialContextIndexer.find_tutorial_for_help_topic].
+		</member>
+		<member name="prerequisite_graph" type="IdeamGraphResource" setter="set_prerequisite_graph" getter="get_prerequisite_graph">
+			Optional [IdeamGraphResource] encoding prerequisite relationships between steps or tutorials.
+		</member>
+		<member name="required_active_plugins" type="PackedStringArray" setter="set_required_active_plugins" getter="get_required_active_plugins" default="PackedStringArray()">
+			Names of Ideam plugins expected to be active when running this tutorial.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic keywords used by [TutorialSLMBridge] during co-pilot prompt matching.
+		</member>
+		<member name="steps" type="TutorialStepResource[]" setter="set_steps" getter="get_steps" default="[]">
+			Ordered list of [TutorialStepResource] entries belonging to this tutorial.
+		</member>
+		<member name="target_context" type="int" setter="set_target_context" getter="get_target_context" enum="TutorialResource.TutorialTargetContext" default="2">
+			Environment applicability controlling whether the tutorial targets the editor, exported runtime builds, or both.
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title" default="&quot;&quot;">
+			Human-readable title displayed in [TutorialChecklistDock].
+		</member>
+		<member name="tutorial_id" type="StringName" setter="set_tutorial_id" getter="get_tutorial_id" default="&amp;&quot;&quot;">
+			Unique identifier used for progress persistence and co-pilot indexing.
+		</member>
+	</members>
+	<constants>
+		<constant name="CONTEXT_EDITOR" value="0" enum="TutorialTargetContext">
+			Intended exclusively for Godot Editor workflows.
+		</constant>
+		<constant name="CONTEXT_RUNTIME" value="1" enum="TutorialTargetContext">
+			Intended exclusively for exported runtime game builds.
+		</constant>
+		<constant name="CONTEXT_BOTH" value="2" enum="TutorialTargetContext">
+			Applicable in both Godot Editor and exported runtime contexts.
+		</constant>
+	</constants>
+</class>

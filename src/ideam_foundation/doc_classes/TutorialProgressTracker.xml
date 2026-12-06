@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TutorialProgressTracker" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Persists tutorial step completion state across Godot Editor and exported runtime sessions.
+	</brief_description>
+	<description>
+		[TutorialProgressTracker] reads and writes step completion booleans to a [ConfigFile] stored at [code]res://.ideam_tutorials_progress.cfg[/code] inside the editor or [code]user://tutorial_progress.cfg[/code] at runtime, emitting [signal step_completion_changed] whenever a step status changes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_completion_ratio" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="tutorial" type="TutorialResource" />
+			<description>
+				Returns the normalized completion fraction in [code][0.0, 1.0][/code] for [param tutorial], or [code]0.0[/code] if [param tutorial] is [code]null[/code] or has no steps.
+			</description>
+		</method>
+		<method name="is_step_completed" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tutorial_id" type="StringName" />
+			<param index="1" name="step_id" type="StringName" />
+			<description>
+				Returns [code]true[/code] if [param step_id] under [param tutorial_id] is recorded as completed.
+			</description>
+		</method>
+		<method name="load_progress">
+			<return type="bool" />
+			<description>
+				Reloads persisted progress from [member storage_path]. Returns [code]false[/code] if the file does not exist or fails to parse.
+			</description>
+		</method>
+		<method name="mark_step_completed">
+			<return type="void" />
+			<param index="0" name="tutorial_id" type="StringName" />
+			<param index="1" name="step_id" type="StringName" />
+			<param index="2" name="completed" type="bool" default="true" />
+			<description>
+				Records [param completed] for [param step_id] under [param tutorial_id], saves to disk, and emits [signal step_completion_changed].
+			</description>
+		</method>
+		<method name="reset_tutorial">
+			<return type="void" />
+			<param index="0" name="tutorial_id" type="StringName" />
+			<description>
+				Erases all persisted completion entries for [param tutorial_id] and saves the configuration file.
+			</description>
+		</method>
+		<method name="save_progress" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Writes the current completion state to [member storage_path].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="storage_path" type="String" setter="set_storage_path" getter="get_storage_path" default="&quot;&quot;">
+			Path to the [ConfigFile] storing step completion entries. Assigning a non-empty path immediately calls [method load_progress].
+		</member>
+	</members>
+	<signals>
+		<signal name="step_completion_changed">
+			<param index="0" name="tutorial_id" type="StringName" />
+			<param index="1" name="step_id" type="StringName" />
+			<param index="2" name="completed" type="bool" />
+			<description>
+				Emitted after [method mark_step_completed] updates a step's state.
+			</description>
+		</signal>
+	</signals>
+</class>

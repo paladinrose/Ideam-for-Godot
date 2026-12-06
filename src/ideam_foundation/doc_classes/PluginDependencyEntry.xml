@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PluginDependencyEntry" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dependency descriptor for a single Ideam plugin within PluginDependencyManifest.
+	</brief_description>
+	<description>
+		Captures an Ideam plugin's canonical identifier, owning GDExtension pack, architectural tier (`0`–`3`), associated [EditorPlugin] class name, optional [code]plugin.cfg[/code] path, and required/optional prerequisite plugin IDs.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="from_dictionary" qualifiers="static">
+			<return type="PluginDependencyEntry" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs a [PluginDependencyEntry] from a [Dictionary] produced by [method to_dictionary].
+			</description>
+		</method>
+		<method name="to_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this plugin dependency record into a portable [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="addon_cfg_path" type="String" setter="set_addon_cfg_path" getter="get_addon_cfg_path" default="&quot;&quot;">
+			Optional [code]res://addons/.../plugin.cfg[/code] path used by [IdeamProjectPlugin] for cascade toggling via [EditorInterface].
+		</member>
+		<member name="display_name" type="String" setter="set_display_name" getter="get_display_name" default="&quot;&quot;">
+			Human-readable plugin name displayed in dependency audit and cascade warning dialogs.
+		</member>
+		<member name="editor_plugin_class" type="StringName" setter="set_editor_plugin_class" getter="get_editor_plugin_class" default="&amp;&quot;&quot;">
+			Godot [EditorPlugin] class name mapped to this plugin for live [SceneTree] detection.
+		</member>
+		<member name="optional_dependencies" type="PackedStringArray" setter="set_optional_dependencies" getter="get_optional_dependencies" default="PackedStringArray()">
+			Optional companion plugin IDs connected through soft registry hooks rather than hard requirements.
+		</member>
+		<member name="pack_id" type="StringName" setter="set_pack_id" getter="get_pack_id" default="&amp;&quot;ideam_foundation&quot;">
+			Owning GDExtension pack identifier (e.g., [code]ideam_foundation[/code], [code]ideam_spatial[/code]).
+		</member>
+		<member name="plugin_id" type="StringName" setter="set_plugin_id" getter="get_plugin_id" default="&amp;&quot;&quot;">
+			Canonical Ideam ecosystem plugin identifier (e.g., [code]IdeamSplines[/code]).
+		</member>
+		<member name="required_dependencies" type="PackedStringArray" setter="set_required_dependencies" getter="get_required_dependencies" default="PackedStringArray()">
+			Required prerequisite plugin IDs that must be active before this plugin operates safely.
+		</member>
+		<member name="tier" type="int" setter="set_tier" getter="get_tier" default="0">
+			Architectural pack tier (`0` = Foundation, `1` = Spatial, `2` = Presentation/RuntimeSim/Worldgen, `3` = Narrative/AI).
+		</member>
+	</members>
+</class>

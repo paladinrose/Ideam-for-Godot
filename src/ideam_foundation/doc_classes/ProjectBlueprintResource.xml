@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectBlueprintResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Root composite blueprint aggregating ProjectModuleManifest entries for project scaffolding.
+	</brief_description>
+	<description>
+		Holds the target [member project_root], optional Tier 3 [member profile_overlay_id], and an ordered list of [ProjectModuleManifest] contributions compiled and executed by [ProjectScaffoldEngine].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_module">
+			<return type="void" />
+			<param index="0" name="module" type="ProjectModuleManifest" />
+			<description>
+				Adds [param module] to [member modules], replacing any existing module with the same non-empty [member ProjectModuleManifest.module_id].
+			</description>
+		</method>
+		<method name="find_module_by_id" qualifiers="const">
+			<return type="ProjectModuleManifest" />
+			<param index="0" name="module_id" type="String" />
+			<description>
+				Returns the first [ProjectModuleManifest] matching [param module_id], or [code]null[/code] if not found.
+			</description>
+		</method>
+		<method name="from_plan_dictionary" qualifiers="static">
+			<return type="ProjectBlueprintResource" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs a [ProjectBlueprintResource] and its nested modules from a portable plan [Dictionary].
+			</description>
+		</method>
+		<method name="remove_module_by_id">
+			<return type="void" />
+			<param index="0" name="module_id" type="String" />
+			<description>
+				Removes all modules from [member modules] whose [member ProjectModuleManifest.module_id] matches [param module_id].
+			</description>
+		</method>
+		<method name="to_plan_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this composite blueprint into a portable plan [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="blueprint_name" type="String" setter="set_blueprint_name" getter="get_blueprint_name" default="&quot;NewIdeamProject&quot;">
+			Human-readable name of this project blueprint.
+		</member>
+		<member name="modules" type="ProjectModuleManifest[]" setter="set_modules" getter="get_modules" default="[]">
+			Contributing [ProjectModuleManifest] modules included in this blueprint.
+		</member>
+		<member name="profile_overlay_id" type="String" setter="set_profile_overlay_id" getter="get_profile_overlay_id" default="&quot;&quot;">
+			Optional Tier 3 user profile overlay identifier.
+		</member>
+		<member name="project_root" type="String" setter="set_project_root" getter="get_project_root" default="&quot;res://&quot;">
+			Root directory ([code]res://[/code] or [code]user://[/code]) under which folders, scripts, resources, and scenes are scaffolded.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProjectResourceSpec" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Blueprint specification for instantiating and saving a typed Resource asset.
+	</brief_description>
+	<description>
+		Describes a typed [Resource] asset scaffolded by [ProjectScaffoldEngine]. Supports instantiating built-in, GDExtension, or global script classes, optionally attaching a script generated earlier in the same blueprint, and applying [member properties] with [code]@ref:&lt;resource_name&gt;[/code] cross-references.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="from_plan_dictionary" qualifiers="static">
+			<return type="ProjectResourceSpec" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs a [ProjectResourceSpec] from a portable plan [Dictionary] produced by [method to_plan_dictionary].
+			</description>
+		</method>
+		<method name="to_plan_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes this resource specification into a portable plan [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			When [code]true[/code], this resource is included during blueprint compilation and execution.
+		</member>
+		<member name="file_extension" type="String" setter="set_file_extension" getter="get_file_extension" default="&quot;tres&quot;">
+			Output file extension used when saving the instantiated resource.
+		</member>
+		<member name="generated_script_key" type="String" setter="set_generated_script_key" getter="get_generated_script_key" default="&quot;&quot;">
+			Lookup key matching a generated script in the same blueprint when [member use_generated_script] is enabled.
+		</member>
+		<member name="properties" type="Dictionary" setter="set_properties" getter="get_properties" default="{}">
+			Initial property assignments applied to the instantiated resource. String values prefixed with [code]@ref:[/code] resolve to previously generated resources.
+		</member>
+		<member name="resource_class" type="String" setter="set_resource_class" getter="get_resource_class" default="&quot;Resource&quot;">
+			Instantiable [Resource] class or global script [code]class_name[/code] to create.
+		</member>
+		<member name="resource_name" type="String" setter="set_resource_name" getter="get_resource_name" default="&quot;&quot;">
+			Output filename stem and [member Resource.resource_name] assigned to the saved asset.
+		</member>
+		<member name="target_folder" type="String" setter="set_target_folder" getter="get_target_folder" default="&quot;&quot;">
+			Destination folder relative to [member ProjectBlueprintResource.project_root].
+		</member>
+		<member name="use_generated_script" type="bool" setter="set_use_generated_script" getter="get_use_generated_script" default="false">
+			When [code]true[/code], attaches a blueprint-generated script resolved via [member generated_script_key] (or [member resource_class]).
+		</member>
+	</members>
+</class>

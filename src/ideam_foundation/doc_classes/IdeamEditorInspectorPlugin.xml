@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamEditorInspectorPlugin" inherits="EditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base EditorInspectorPlugin injecting a shared IdeamUndoRedo stack into inspected objects.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamEditorInspectorPlugin] binds a [ToolContext] and optional [EditorUndoRedoManager] fallback so custom Ideam inspector plugins share one unified [IdeamUndoRedo] history stack with 3D gizmos and tool workspaces. During [method EditorInspectorPlugin._parse_begin], it automatically injects [method resolve_shared_undo_redo] into inspected objects that expose [code]set_undo_redo[/code] or an [code]undo_redo[/code] property.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the bound [ToolContext] supplying shared undo/redo and theme state, or [code]null[/code] when unset.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the assigned [EditorUndoRedoManager] fallback used when [ToolContext] does not yet hold an editor undo/redo manager.
+			</description>
+		</method>
+		<method name="resolve_shared_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the shared [IdeamUndoRedo] from the bound [ToolContext] when valid (attaching [method get_undo_redo] if unset), or instantiates a new [IdeamUndoRedo] backed by [method get_undo_redo].
+			</description>
+		</method>
+		<method name="set_editor_undo_redo">
+			<return type="void" />
+			<param index="0" name="manager" type="EditorUndoRedoManager" />
+			<description>
+				Assigns a non-owning [EditorUndoRedoManager] fallback used by [method resolve_shared_undo_redo].
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns the shared [ToolContext] used to resolve unified undo/redo history for inspected objects.
+			</description>
+		</method>
+	</methods>
+</class>

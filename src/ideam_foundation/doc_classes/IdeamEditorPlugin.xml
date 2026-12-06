@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamEditorPlugin" inherits="EditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base EditorPlugin for Ideam editor plugins providing shared ToolContext, 3D gizmos, spatial toolbars, and ecosystem registry APIs.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamEditorPlugin] serves as the common base class for Ideam editor plugins (such as [IdeamVRPlugin] and [IdeamTutorialsPlugin]). It manages a shared [ToolContext] connected to Godot's [EditorUndoRedoManager], adapts [IdeamGizmo] instances into the 3D editor viewport via [IdeamEditorGizmoAdapter], mounts toolbars in [constant EditorPlugin.CONTAINER_SPATIAL_EDITOR_MENU] with automatic teardown on tree exit, provisions [code]res://script_templates/[/code], and persists cross-plugin discovery and active state in [code]res://.ideam_registry.cfg[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="forward_gizmos_3d_gui_input">
+			<return type="int" />
+			<param index="0" name="camera" type="Camera3D" />
+			<param index="1" name="event" type="InputEvent" />
+			<param index="2" name="selected_node" type="Node3D" />
+			<description>
+				Forwards 3D editor viewport GUI input across all registered [IdeamEditorGizmoAdapter] instances and returns the first non-pass [enum EditorPlugin.AfterGUIInput] status, or [constant EditorPlugin.AFTER_GUI_INPUT_PASS] if unhandled.
+			</description>
+		</method>
+		<method name="get_active_plugins" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns all plugin identifiers currently marked active ([code]true[/code]) in the [code]ActivePlugins[/code] section of [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="get_ecosystem_keys" qualifiers="const">
+			<return type="String[]" />
+			<param index="0" name="section" type="String" />
+			<description>
+				Returns all keys registered under [param section] in [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="get_ecosystem_section" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="section" type="String" />
+			<description>
+				Returns a [Dictionary] containing all key-value pairs stored under [param section] in [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="get_from_ecosystem" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="section" type="String" />
+			<param index="1" name="key" type="String" />
+			<param index="2" name="default_value" type="Variant" default="null" />
+			<description>
+				Reads the value stored at [param section]/[param key] in [code]res://.ideam_registry.cfg[/code], returning [param default_value] when the file, section, or key is absent.
+			</description>
+		</method>
+		<method name="get_or_create_plugin_tool_context">
+			<return type="ToolContext" />
+			<description>
+				Returns this plugin's shared [ToolContext], lazily instantiating it and binding [EditorUndoRedoManager] when inside the scene tree.
+			</description>
+		</method>
+		<method name="is_plugin_active" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="plugin_name" type="String" />
+			<description>
+				Returns [code]true[/code] if [param plugin_name] is marked active in the [code]ActivePlugins[/code] section of [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="register_ideam_gizmo">
+			<return type="void" />
+			<param index="0" name="gizmo" type="IdeamGizmo" />
+			<description>
+				Wraps [param gizmo] in an [IdeamEditorGizmoAdapter], assigns the shared [ToolContext] if unset, and registers it with the 3D editor viewport.
+			</description>
+		</method>
+		<method name="register_script_template">
+			<return type="bool" />
+			<param index="0" name="base_class" type="String" />
+			<param index="1" name="template_name" type="String" />
+			<param index="2" name="source_path" type="String" />
+			<description>
+				Ensures [code]res://script_templates/[/code] exists, copies [param source_path] into [code]res://script_templates/&lt;base_class&gt;/&lt;template_name&gt;.gd[/code] when absent, and records the template in the ecosystem registry.
+			</description>
+		</method>
+		<method name="register_spatial_toolbar">
+			<return type="void" />
+			<param index="0" name="toolbar" type="Control" />
+			<description>
+				Mounts [param toolbar] into [constant EditorPlugin.CONTAINER_SPATIAL_EDITOR_MENU] and tracks it for automatic cleanup on plugin exit.
+			</description>
+		</method>
+		<method name="register_to_ecosystem">
+			<return type="void" />
+			<param index="0" name="section" type="String" />
+			<param index="1" name="key" type="String" />
+			<param index="2" name="value" type="Variant" />
+			<description>
+				Persists [param value] under [param section]/[param key] in [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="register_wizard_manifest">
+			<return type="void" />
+			<param index="0" name="plugin_name" type="String" />
+			<param index="1" name="manifest_path" type="String" />
+			<description>
+				Registers a Project Tools wizard manifest path for [param plugin_name] in the [code]WizardSettings[/code] section of [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="set_plugin_active">
+			<return type="void" />
+			<param index="0" name="plugin_name" type="String" />
+			<param index="1" name="active" type="bool" />
+			<description>
+				Updates the [param active] status for [param plugin_name] in the [code]ActivePlugins[/code] section of [code]res://.ideam_registry.cfg[/code].
+			</description>
+		</method>
+		<method name="unregister_from_ecosystem">
+			<return type="void" />
+			<param index="0" name="section" type="String" />
+			<param index="1" name="key" type="String" />
+			<description>
+				Removes [param key] from [param section] in [code]res://.ideam_registry.cfg[/code] if present.
+			</description>
+		</method>
+		<method name="unregister_ideam_gizmo">
+			<return type="void" />
+			<param index="0" name="gizmo" type="IdeamGizmo" />
+			<description>
+				Removes the [IdeamEditorGizmoAdapter] associated with [param gizmo] from the 3D editor viewport.
+			</description>
+		</method>
+		<method name="unregister_spatial_toolbar">
+			<return type="void" />
+			<param index="0" name="toolbar" type="Control" />
+			<description>
+				Detaches [param toolbar] from [constant EditorPlugin.CONTAINER_SPATIAL_EDITOR_MENU] without freeing it.
+			</description>
+		</method>
+		<method name="validate_script_templates">
+			<return type="void" />
+			<description>
+				Ensures [code]res://script_templates/[/code] exists and contains a [code].gdignore[/code] file so Godot does not import template scripts as project resources.
+			</description>
+		</method>
+	</methods>
+</class>
