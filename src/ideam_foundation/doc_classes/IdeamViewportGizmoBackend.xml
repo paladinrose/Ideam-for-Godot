@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamViewportGizmoBackend" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Runtime-safe [RenderingServer] gizmo renderer and ray picker for 3D viewports.
+	</brief_description>
+	<description>
+		[IdeamViewportGizmoBackend] renders semantic gizmo draw lists into any [World3D] scenario using [RenderingServer] instances and [ImmediateMesh] line batches, and records world-space handle spheres for mouse and spatial ray picking.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_style_resolver">
+			<return type="IdeamGizmoStyleResolver" />
+			<description>
+				Returns the active [IdeamGizmoStyleResolver], lazily instantiating a default resolver if needed.
+			</description>
+		</method>
+		<method name="request_redraw">
+			<return type="void" />
+			<description>
+				Emits [signal redraw_requested] to notify an owning [IdeamGizmoSession] that rendered gizmo geometry should be rebuilt.
+			</description>
+		</method>
+		<method name="set_style_resolver">
+			<return type="void" />
+			<param index="0" name="resolver" type="IdeamGizmoStyleResolver" />
+			<description>
+				Assigns the [IdeamGizmoStyleResolver] used to resolve materials, handle meshes, and scales for draw commands.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="redraw_requested">
+			<description>
+				Emitted by [method request_redraw] when the backend requests a frame rebuild.
+			</description>
+		</signal>
+	</signals>
+</class>

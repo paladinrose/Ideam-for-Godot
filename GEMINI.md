@@ -17,6 +17,7 @@
 - Whenever the user references a milestone ID (or asks to proceed with the next milestone), read `docs/REBUILD_TRACKER.md` FIRST to confirm its exact target pack, scope, cycle-break requirements, and deliverables before inspecting code or editing files.
 - For milestones tagged `Arch-Heavy`, present a brief file-by-file plan and header/ABI contract before editing source files.
 - After a milestone passes both `agy_build.ps1` and `check_docs_sync.py`, update its status in `docs/REBUILD_TRACKER.md` (and note any follow-ups or deferred items) as the final step of the slice.
+- Whenever a milestone is completed, explicitly tell the user in the final handoff response what the next upcoming milestone on `docs/REBUILD_TRACKER.md` is (including its ID, title, target pack, and profile, e.g., `B3.1 — First-Class XR/MR/VR Substrate (ideam_foundation, Standard)`).
 - In ambiguous conversion situations, reference already-converted files from completed milestones for architectural, DOD, and binding clarity.
 
 ## Build & Loop Guardrails (MANDATORY)

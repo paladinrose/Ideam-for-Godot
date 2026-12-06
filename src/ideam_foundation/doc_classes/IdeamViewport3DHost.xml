@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamViewport3DHost" inherits="SubViewportContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Isolated 3D studio [SubViewportContainer] with orbit camera rig and embedded [IdeamGizmoSession].
+	</brief_description>
+	<description>
+		[IdeamViewport3DHost] provides a self-contained 3D preview and editing viewport for [ToolWorkspace] panes and runtime 3D authoring studios. It lazily creates an isolated [SubViewport] with its own [World3D], procedural sky lighting, orbit/pan/zoom [Camera3D] controls, and an embedded [IdeamGizmoSession] synchronized with [ToolContext].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="attach_preview_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node3D" />
+			<param index="1" name="set_as_gizmo_target" type="bool" default="true" />
+			<description>
+				Reparents [param node] under the studio stage root and optionally binds it as the active target of the embedded [IdeamGizmoSession].
+			</description>
+		</method>
+		<method name="get_camera">
+			<return type="Camera3D" />
+			<description>
+				Returns the studio orbit [Camera3D], lazily initializing the internal sub-viewport rig if needed.
+			</description>
+		</method>
+		<method name="get_gizmo_session">
+			<return type="IdeamGizmoSession" />
+			<description>
+				Returns the embedded [IdeamGizmoSession], lazily initializing the internal sub-viewport rig if needed.
+			</description>
+		</method>
+		<method name="get_stage_root">
+			<return type="Node3D" />
+			<description>
+				Returns the [Node3D] stage root inside the studio [SubViewport], lazily initializing the rig if needed.
+			</description>
+		</method>
+		<method name="get_sub_viewport">
+			<return type="SubViewport" />
+			<description>
+				Returns the owned [SubViewport] with an isolated [World3D], lazily initializing the rig if needed.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the shared [ToolContext] bound to this host and its embedded [IdeamGizmoSession].
+			</description>
+		</method>
+		<method name="reset_camera">
+			<return type="void" />
+			<description>
+				Restores the orbit camera target, distance, yaw, and pitch to their default studio values.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Attaches [param context] to this host and forwards it to the embedded [IdeamGizmoSession].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="orbit_distance" type="float" setter="set_orbit_distance" getter="get_orbit_distance" default="3.2">
+			Distance between the orbit camera and [member orbit_target], clamped between [code]0.35[/code] and [code]40.0[/code].
+		</member>
+		<member name="orbit_target" type="Vector3" setter="set_orbit_target" getter="get_orbit_target" default="Vector3(0, 0.9, 0)">
+			World-space focal point orbited and panned around by the studio camera.
+		</member>
+	</members>
+</class>

@@ -12,17 +12,21 @@ from scripts.pack_manifest import resolve_pack_closure
 # Inherit the base environment from godot-cpp v10+, explicitly targeting Godot 4.7
 env = SConscript("godot-cpp/SConstruct", {"api_version": "4.7"})
 
-# --- SCONS INCREMENTAL BUILD SPEEDUPS ---
-# Check file timestamps before MD5-hashing content, and cache #include dependency scans.
-# (Run with `--implicit-deps-changed` if you ever want to force a full header re-scan.)
-Decider("MD5-timestamp")
-SetOption("implicit_cache", 1)
-
-
 # --- BUILD PROFILE ARGUMENTS ---
 def _arg_bool(name: str, default: bool) -> bool:
     val = ARGUMENTS.get(name, "yes" if default else "no").strip().lower()
     return val in ("1", "true", "yes", "on")
+
+
+build_compiledb = _arg_bool("compiledb", False) or bool(env.get("compiledb", False))
+
+# --- SCONS INCREMENTAL BUILD SPEEDUPS ---
+# Check file timestamps before MD5-hashing content, and cache #include dependency scans.
+# Disable implicit_cache during compiledb=yes so SCons's compilation_db target_scanner
+# always discovers newly added .cpp files instead of reusing a stale cached scan.
+Decider("MD5-timestamp")
+if not build_compiledb:
+    SetOption("implicit_cache", 1)
 
 
 # Pack selection: packs=all (default) or comma-separated (e.g. packs=ideam_foundation,spatial)
@@ -137,6 +141,12 @@ if env["platform"] == "windows" and env.get("is_msvc", False):
             ]
         )
 
+# --- COMPILATION DATABASE (compile_commands.json for VS Code / clangd / clang-tidy) ---
+if build_compiledb:
+    if "CompilationDatabase" not in env.get("BUILDERS", {}):
+        env.Tool("compilation_db")
+    env["COMPILATIONDB_PATH_FILTER"] = ""
+
 # --- TOPOLOGICAL MULTI-PACK BUILD ---
 built_packs = {}
 all_targets = []
@@ -149,5 +159,14 @@ for pack_name in target_packs:
     built_packs[pack_name] = pack_lib
     all_targets.append(pack_lib)
     Alias(pack_name, pack_lib)
+
+if build_compiledb:
+    db_node = env.File("#compile_commands.json")
+    if not db_node.has_builder():
+        db_node = env.CompilationDatabase("#compile_commands.json")
+    env.AlwaysBuild(db_node)
+    env.NoCache(db_node)
+    Alias("compiledb", db_node)
+    all_targets.append(db_node)
 
 Default(all_targets)

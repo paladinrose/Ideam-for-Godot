@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamVRSpatialRig3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment OpenXR navigation, gizmo manipulation, and diegetic wrist-inspector rig.
+	</brief_description>
+	<description>
+		[IdeamVRSpatialRig3D] provides a complete VR workstation rig usable identically inside the Godot Editor (via [IdeamVRPlugin]) and runtime 3D scenes. It builds an [XROrigin3D], [XRCamera3D], dual [XRController3D] pointers ([SpatialPointer3D]), a shared [UIAtlasSubViewport], curved wrist-mounted [Control3D] panels hosting [RuntimeInspector] and [RuntimeSceneTreeControl], a trans-environment [IdeamGizmoSession], [Control3DPool]/[Labeller3D] callouts, and [SpatialSceneTreeVisualizer3D]. Locomotion profiles can be driven directly or decoupled via a [ToolRegistry] service hook for [member control_map].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_locomotion_profile">
+			<return type="void" />
+			<param index="0" name="profile" type="Dictionary" />
+			<description>
+				Applies locomotion settings from [param profile] using keys [code]fly_speed[/code], [code]vertical_speed[/code], [code]snap_turn_degrees[/code], [code]smooth_turn_speed_deg[/code], [code]use_snap_turn[/code], and [code]right_hand_dominant[/code].
+			</description>
+		</method>
+		<method name="get_callout_pool" qualifiers="const">
+			<return type="Control3DPool" />
+			<description>
+				Returns the internal [Control3DPool] supplying pooled world-space callout panels.
+			</description>
+		</method>
+		<method name="get_gizmo_session" qualifiers="const">
+			<return type="IdeamGizmoSession" />
+			<description>
+				Returns the internal [IdeamGizmoSession] handling spatial gizmo rendering and ray interaction.
+			</description>
+		</method>
+		<method name="get_labeller_3d" qualifiers="const">
+			<return type="Labeller3D" />
+			<description>
+				Returns the camera-attached [Labeller3D] managing priority-ranked world callouts.
+			</description>
+		</method>
+		<method name="get_runtime_inspector" qualifiers="const">
+			<return type="RuntimeInspector" />
+			<description>
+				Returns the wrist-mounted [RuntimeInspector] inspecting the currently selected node.
+			</description>
+		</method>
+		<method name="get_scene_tree_control" qualifiers="const">
+			<return type="RuntimeSceneTreeControl" />
+			<description>
+				Returns the wrist-mounted [RuntimeSceneTreeControl] displaying the target scene hierarchy.
+			</description>
+		</method>
+		<method name="get_scene_tree_panel" qualifiers="const">
+			<return type="Control3D" />
+			<description>
+				Returns the curved [Control3D] wrist panel hosting [RuntimeSceneTreeControl].
+			</description>
+		</method>
+		<method name="get_scene_tree_visualizer" qualifiers="const">
+			<return type="SpatialSceneTreeVisualizer3D" />
+			<description>
+				Returns the in-scene [SpatialSceneTreeVisualizer3D] rendering hierarchy lines and directional chevrons.
+			</description>
+		</method>
+		<method name="get_selected_node" qualifiers="const">
+			<return type="Node3D" />
+			<description>
+				Returns the currently selected [Node3D], or [code]null[/code] if nothing or a non-3D node is selected.
+			</description>
+		</method>
+		<method name="get_target_scene_root" qualifiers="const">
+			<return type="Node" />
+			<description>
+				Returns the root [Node] tracked by both [SpatialSceneTreeVisualizer3D] and [RuntimeSceneTreeControl].
+			</description>
+		</method>
+		<method name="get_ui_atlas" qualifiers="const">
+			<return type="UIAtlasSubViewport" />
+			<description>
+				Returns the shared [UIAtlasSubViewport] packing all diegetic 2D controls on the rig.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the [IdeamUndoRedo] facade used by the wrist [RuntimeInspector].
+			</description>
+		</method>
+		<method name="get_xr_camera" qualifiers="const">
+			<return type="XRCamera3D" />
+			<description>
+				Returns the internal [XRCamera3D] node.
+			</description>
+		</method>
+		<method name="get_xr_origin" qualifiers="const">
+			<return type="XROrigin3D" />
+			<description>
+				Returns the internal [XROrigin3D] node.
+			</description>
+		</method>
+		<method name="is_scene_tree_panel_visible" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the wrist SceneTree hierarchy panel is visible.
+			</description>
+		</method>
+		<method name="is_scene_tree_visualizer_enabled" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the 3D scene-tree connection visualizer is enabled.
+			</description>
+		</method>
+		<method name="is_wrist_inspector_visible" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the wrist [RuntimeInspector] panel is visible.
+			</description>
+		</method>
+		<method name="select_any_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node" />
+			<description>
+				Selects any [Node] (including non-[Node3D] nodes) for wrist inspection, hierarchy lineage highlighting, and editor selection synchronization, then emits [signal node_selected].
+			</description>
+		</method>
+		<method name="select_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node3D" />
+			<description>
+				Selects [param node] for [IdeamGizmoSession] manipulation, wrist inspection, lineage highlighting, and editor selection synchronization, then emits [signal node_selected].
+			</description>
+		</method>
+		<method name="set_scene_tree_panel_visible">
+			<return type="void" />
+			<param index="0" name="visible" type="bool" />
+			<description>
+				Shows or hides the wrist-mounted [RuntimeSceneTreeControl] panel.
+			</description>
+		</method>
+		<method name="set_scene_tree_visualizer_enabled">
+			<return type="void" />
+			<param index="0" name="enabled" type="bool" />
+			<description>
+				Enables or disables the in-scene [SpatialSceneTreeVisualizer3D].
+			</description>
+		</method>
+		<method name="set_target_scene_root">
+			<return type="void" />
+			<param index="0" name="root" type="Node" />
+			<description>
+				Assigns [param root] to both [SpatialSceneTreeVisualizer3D] and [RuntimeSceneTreeControl].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Assigns the [IdeamUndoRedo] facade used when editing properties in the wrist [RuntimeInspector].
+			</description>
+		</method>
+		<method name="set_wrist_inspector_visible">
+			<return type="void" />
+			<param index="0" name="visible" type="bool" />
+			<description>
+				Shows or hides the wrist-mounted [RuntimeInspector] panel.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="control_map" type="Resource" setter="set_control_map" getter="get_control_map">
+			Optional control-map [Resource] synchronized via the [code]vr.locomotion_profile[/code] [ToolRegistry] service or compatible VR locomotion properties.
+		</member>
+		<member name="fly_speed" type="float" setter="set_fly_speed" getter="get_fly_speed" default="3.5">
+			Free-fly horizontal movement speed in meters per second.
+		</member>
+		<member name="right_hand_dominant" type="bool" setter="set_right_hand_dominant" getter="get_right_hand_dominant" default="true">
+			If [code]true[/code], the right controller drives gizmos and scene picking while wrist panels mount to the left controller.
+		</member>
+		<member name="smooth_turn_speed_deg" type="float" setter="set_smooth_turn_speed_deg" getter="get_smooth_turn_speed_deg" default="90.0">
+			Continuous yaw rotation speed in degrees per second when [member use_snap_turn] is [code]false[/code].
+		</member>
+		<member name="snap_turn_degrees" type="float" setter="set_snap_turn_degrees" getter="get_snap_turn_degrees" default="30.0">
+			Discrete yaw snap-turn increment in degrees when [member use_snap_turn] is [code]true[/code].
+		</member>
+		<member name="use_snap_turn" type="bool" setter="set_use_snap_turn" getter="get_use_snap_turn" default="true">
+			Selects discrete comfort snap turning ([code]true[/code]) or continuous smooth turning ([code]false[/code]).
+		</member>
+		<member name="vertical_speed" type="float" setter="set_vertical_speed" getter="get_vertical_speed" default="2.5">
+			Vertical elevation speed in meters per second driven by the turn thumbstick Y axis.
+		</member>
+	</members>
+	<signals>
+		<signal name="node_selected">
+			<param index="0" name="node" type="Node" />
+			<description>
+				Emitted whenever a node is selected via 3D controller raycast or the wrist [RuntimeSceneTreeControl].
+			</description>
+		</signal>
+	</signals>
+</class>

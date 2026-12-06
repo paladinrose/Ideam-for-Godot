@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamSpatialToolbar" inherits="HBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reusable trans-environment 3D viewport toolbar for exclusive tool modes and persistent toggles.
+	</brief_description>
+	<description>
+		[IdeamSpatialToolbar] provides a compact [HBoxContainer] strip of mutually exclusive mode buttons and independent toggle buttons with [code]ideam_ui_selector[/code] tutorial metadata support. It mounts uniformly in the Godot Editor 3D viewport menu, [ToolWorkspace] ribbon slots, runtime 3D HUDs, and dedicated studio windows.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_mode_button">
+			<return type="void" />
+			<param index="0" name="id" type="StringName" />
+			<param index="1" name="label" type="String" />
+			<param index="2" name="tooltip" type="String" default="&quot;&quot;" />
+			<param index="3" name="ui_selector" type="String" default="&quot;&quot;" />
+			<description>
+				Appends a mutually exclusive mode button identified by [param id] with optional [param tooltip] and tutorial [param ui_selector] metadata.
+			</description>
+		</method>
+		<method name="add_separator">
+			<return type="void" />
+			<description>
+				Appends a [VSeparator] between toolbar button groups.
+			</description>
+		</method>
+		<method name="add_toggle_button">
+			<return type="void" />
+			<param index="0" name="id" type="StringName" />
+			<param index="1" name="label" type="String" />
+			<param index="2" name="tooltip" type="String" default="&quot;&quot;" />
+			<param index="3" name="default_toggled" type="bool" default="true" />
+			<param index="4" name="ui_selector" type="String" default="&quot;&quot;" />
+			<description>
+				Appends an independent persistent toggle button identified by [param id] with initial state [param default_toggled].
+			</description>
+		</method>
+		<method name="clear_tools">
+			<return type="void" />
+			<description>
+				Removes all mode buttons, toggle buttons, and separators and clears the active mode selection.
+			</description>
+		</method>
+		<method name="get_active_mode" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the identifier of the currently active exclusive mode button.
+			</description>
+		</method>
+		<method name="get_toggle_state" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="toggle_id" type="StringName" />
+			<description>
+				Returns the pressed state of the toggle button matching [param toggle_id], or [code]false[/code] if not found.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the attached [ToolContext] session, or [code]null[/code].
+			</description>
+		</method>
+		<method name="set_active_mode">
+			<return type="void" />
+			<param index="0" name="mode_id" type="StringName" />
+			<param index="1" name="emit_signal" type="bool" default="true" />
+			<description>
+				Selects [param mode_id] across exclusive mode buttons and emits [signal mode_changed] when [param emit_signal] is [code]true[/code].
+			</description>
+		</method>
+		<method name="set_toggle_state">
+			<return type="void" />
+			<param index="0" name="toggle_id" type="StringName" />
+			<param index="1" name="pressed" type="bool" />
+			<param index="2" name="emit_signal" type="bool" default="true" />
+			<description>
+				Updates the pressed state of [param toggle_id] and emits [signal toggle_changed] when [param emit_signal] is [code]true[/code].
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Attaches a shared [ToolContext] session to this toolbar.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="mode_changed">
+			<param index="0" name="mode_id" type="StringName" />
+			<description>
+				Emitted when the active exclusive tool mode changes.
+			</description>
+		</signal>
+		<signal name="toggle_changed">
+			<param index="0" name="toggle_id" type="StringName" />
+			<param index="1" name="pressed" type="bool" />
+			<description>
+				Emitted when an independent toolbar toggle button changes state.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGizmo" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D gizmo controller base class emitting semantic draw commands.
+	</brief_description>
+	<description>
+		[IdeamGizmo] decouples domain 3D gizmo logic from Godot's editor-only [EditorNode3DGizmoPlugin] API. Subclasses emit semantic line, mesh, handle, and annotation commands into a backend-agnostic draw list, allowing the exact same gizmo implementation to run inside the Godot Editor 3D viewport via [IdeamEditorGizmoAdapter], custom studio sub-viewports via [IdeamViewport3DHost], and runtime or XR scenes via [IdeamGizmoSession].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_gizmo_name" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the display name reported to [IdeamEditorGizmoAdapter] and [IdeamGizmoSession] diagnostics.
+			</description>
+		</method>
+		<method name="get_priority" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the selection priority of this gizmo when multiple gizmos can handle the same [Node3D] target.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the shared session [ToolContext] providing [IdeamUndoRedo] and [Theme3DResource] state.
+			</description>
+		</method>
+		<method name="request_redraw">
+			<return type="void" />
+			<description>
+				Emits [signal redraw_requested] so attached editor or runtime backends rebuild this gizmo's draw list.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Attaches a shared [ToolContext] session to this gizmo and requests a redraw if the context changed.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_tool_mode" type="StringName" setter="set_active_tool_mode" getter="get_active_tool_mode" default="&amp;&quot;&quot;">
+			Active tool-mode identifier synchronized from an [IdeamSpatialToolbar] or [IdeamGizmoSession].
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			If [code]false[/code], suppresses draw list emission and handle interaction for this gizmo.
+		</member>
+	</members>
+	<signals>
+		<signal name="redraw_requested">
+			<description>
+				Emitted when gizmo state or configuration changes and backends should rebuild the draw list.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamXRSessionCoordinator" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Arbitrates OpenXR headset ownership between the Godot Editor and child playtest sessions.
+	</brief_description>
+	<description>
+		[IdeamXRSessionCoordinator] manages the single-process OpenXR ownership constraint when developing XR/MR/VR workflows inside the Godot Editor and launching playtest child processes. It coordinates synchronous pre-playtest OpenXR teardown, playtest immersive/monitor mode transitions, automatic settle-and-retry OpenXR reclamation upon playtest exit, rig/workspace snapshots, and VR memory budget recommendations.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="begin_editor_vr_session">
+			<return type="bool" />
+			<param index="0" name="override_viewport" type="Viewport" default="null" />
+			<description>
+				Initializes the OpenXR interface, disables desktop VSync on the main window, enables XR on the bound Editor viewport (or [param override_viewport]), and transitions to [constant XR_STATE_EDITOR_VR_ACTIVE]. Returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="clear_saved_editor_vr_snapshot">
+			<return type="void" />
+			<description>
+				Clears any previously stored Editor VR rig transform and workspace panel snapshot.
+			</description>
+		</method>
+		<method name="end_editor_vr_session">
+			<return type="void" />
+			<description>
+				Tears down Editor OpenXR ownership, restores desktop VSync, transitions to [constant XR_STATE_IDLE_DESKTOP], and emits [signal editor_vr_ended].
+			</description>
+		</method>
+		<method name="get_editor_xr_viewport" qualifiers="const">
+			<return type="Viewport" />
+			<description>
+				Returns the [Viewport] currently bound to Editor OpenXR rendering, or [code]null[/code] if unset or freed.
+			</description>
+		</method>
+		<method name="get_saved_editor_vr_snapshot" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a [Dictionary] containing [code]has_snapshot[/code], [code]rig_transform[/code], and [code]workspace_state[/code] captured prior to playtest launch.
+			</description>
+		</method>
+		<method name="get_session_state" qualifiers="const">
+			<return type="int" enum="IdeamXRSessionCoordinator.XRSessionOwnerState" />
+			<description>
+				Returns the current [enum XRSessionOwnerState] of the coordinator state machine.
+			</description>
+		</method>
+		<method name="handle_playtest_headset_request">
+			<return type="bool" />
+			<param index="0" name="session_id" type="int" />
+			<description>
+				Releases Editor OpenXR ownership (if active) when playtest debugger session [param session_id] requests the headset, transitions to [constant XR_STATE_PLAYTEST_OWNED_VR], and emits [signal headset_released_for_playtest].
+			</description>
+		</method>
+		<method name="is_editor_vr_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while the Godot Editor process owns the active OpenXR session.
+			</description>
+		</method>
+		<method name="is_playtest_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while a child playtest session is handing off, running in VR, or running in monitor-only mode.
+			</description>
+		</method>
+		<method name="notify_playtest_session_started">
+			<return type="void" />
+			<param index="0" name="session_id" type="int" />
+			<description>
+				Records that debugger session [param session_id] has started, defaulting to [constant XR_STATE_PLAYTEST_MONITOR_ONLY] until an immersive state change arrives.
+			</description>
+		</method>
+		<method name="notify_playtest_session_stopped">
+			<return type="void" />
+			<param index="0" name="session_id" type="int" />
+			<description>
+				Notifies the coordinator that playtest session [param session_id] exited, scheduling OpenXR reclamation if Editor VR was active before launch.
+			</description>
+		</method>
+		<method name="notify_playtest_xr_state_changed">
+			<return type="void" />
+			<param index="0" name="is_immersive" type="bool" />
+			<description>
+				Updates ownership state when the running playtest switches between immersive OpenXR ([param is_immersive] = [code]true[/code]) and monitor-only mode.
+			</description>
+		</method>
+		<method name="prepare_for_playtest_launch">
+			<return type="bool" />
+			<description>
+				Synchronously snapshots and releases Editor OpenXR before Godot spawns a playtest process. Returns [code]true[/code] if an active Editor VR session was handed off.
+			</description>
+		</method>
+		<method name="reclaim_editor_vr_during_monitor_playtest">
+			<return type="bool" />
+			<description>
+				Manually reclaims Editor OpenXR ownership while a playtest is running in [constant XR_STATE_PLAYTEST_MONITOR_ONLY].
+			</description>
+		</method>
+		<method name="save_editor_vr_snapshot">
+			<return type="void" />
+			<param index="0" name="rig_transform" type="Transform3D" />
+			<param index="1" name="workspace_state" type="Dictionary" default="{}" />
+			<description>
+				Stores [param rig_transform] and optional [param workspace_state] so [IdeamVRSpatialRig3D] can restore pose and panel visibility after playtest exit.
+			</description>
+		</method>
+		<method name="set_editor_xr_viewport">
+			<return type="void" />
+			<param index="0" name="viewport" type="Viewport" />
+			<description>
+				Assigns the Editor [Viewport] whose [member Viewport.use_xr] flag is toggled by Editor VR sessions.
+			</description>
+		</method>
+		<method name="toggle_editor_vr_session">
+			<return type="bool" />
+			<description>
+				Toggles the Editor OpenXR session on or off and returns [code]true[/code] if Editor VR is active afterward.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="allow_editor_vr_during_monitor_playtest" type="bool" setter="set_allow_editor_vr_during_monitor_playtest" getter="get_allow_editor_vr_during_monitor_playtest" default="false">
+			If [code]true[/code], allows starting Editor VR even while a playtest is active in monitor-only mode.
+		</member>
+		<member name="max_reclaim_retries" type="int" setter="set_max_reclaim_retries" getter="get_max_reclaim_retries" default="12">
+			Maximum number of OpenXR re-initialization attempts after a playtest stops before emitting [signal editor_vr_reclaim_failed].
+		</member>
+		<member name="reclaim_delay_sec" type="float" setter="set_reclaim_delay_sec" getter="get_reclaim_delay_sec" default="0.45">
+			Initial settle delay in seconds after playtest exit before attempting to reclaim OpenXR for the Editor.
+		</member>
+		<member name="vr_recommended_memory_scale" type="float" setter="set_vr_recommended_memory_scale" getter="get_vr_recommended_memory_scale" default="0.65">
+			Memory budget scale factor emitted via [signal vr_memory_scale_recommended] when entering Editor VR.
+		</member>
+	</members>
+	<signals>
+		<signal name="editor_vr_ended">
+			<description>
+				Emitted when the Editor releases OpenXR ownership.
+			</description>
+		</signal>
+		<signal name="editor_vr_reclaim_failed">
+			<description>
+				Emitted if OpenXR reclamation fails after [member max_reclaim_retries] attempts following playtest exit.
+			</description>
+		</signal>
+		<signal name="editor_vr_restored">
+			<param index="0" name="snapshot" type="Dictionary" />
+			<description>
+				Emitted when Editor OpenXR is successfully reclaimed after a playtest, passing [param snapshot] from [method get_saved_editor_vr_snapshot].
+			</description>
+		</signal>
+		<signal name="editor_vr_snapshot_requested">
+			<description>
+				Emitted immediately before releasing Editor OpenXR for a playtest so connected rigs can call [method save_editor_vr_snapshot].
+			</description>
+		</signal>
+		<signal name="editor_vr_started">
+			<description>
+				Emitted when Editor OpenXR ownership becomes active.
+			</description>
+		</signal>
+		<signal name="headset_released_for_playtest">
+			<param index="0" name="session_id" type="int" />
+			<description>
+				Emitted when the Editor releases the headset in response to a playtest request on [param session_id].
+			</description>
+		</signal>
+		<signal name="vr_memory_scale_recommended">
+			<param index="0" name="scale_factor" type="float" />
+			<description>
+				Emitted when entering or leaving Editor VR with a recommended memory budget scale factor (such as [member vr_recommended_memory_scale] or [code]1.0[/code]).
+			</description>
+		</signal>
+		<signal name="xr_state_changed">
+			<param index="0" name="new_state" type="int" />
+			<param index="1" name="old_state" type="int" />
+			<description>
+				Emitted whenever the coordinator transitions from [param old_state] to [param new_state] (values of [enum XRSessionOwnerState]).
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="XR_STATE_IDLE_DESKTOP" value="0" enum="XRSessionOwnerState">
+			Flat desktop editing; OpenXR is not held by the Editor or a playtest.
+		</constant>
+		<constant name="XR_STATE_EDITOR_VR_ACTIVE" value="1" enum="XRSessionOwnerState">
+			Godot Editor process owns the active OpenXR session.
+		</constant>
+		<constant name="XR_STATE_HANDING_OFF_TO_PLAYTEST" value="2" enum="XRSessionOwnerState">
+			Editor synchronously released OpenXR prior to launching a playtest child process.
+		</constant>
+		<constant name="XR_STATE_PLAYTEST_OWNED_VR" value="3" enum="XRSessionOwnerState">
+			Child playtest process owns the OpenXR headset session.
+		</constant>
+		<constant name="XR_STATE_PLAYTEST_MONITOR_ONLY" value="4" enum="XRSessionOwnerState">
+			Child playtest process is running on the desktop monitor with the headset reserved by default.
+		</constant>
+		<constant name="XR_STATE_RECLAIMING_EDITOR_VR" value="5" enum="XRSessionOwnerState">
+			Playtest exited; waiting through the settle delay and retry loop to reclaim OpenXR for the Editor.
+		</constant>
+	</constants>
+</class>

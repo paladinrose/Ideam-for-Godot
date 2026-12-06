@@ -194,6 +194,24 @@
                 "panel": "shared",
                 "clear": true
             }
+        },
+        {
+            "label": "Ideam: Refresh C++ IntelliSense (CompileDB)",
+            "type": "shell",
+            "command": "python",
+            "args": [
+                "scripts/update_cpp_properties.py",
+                "--refresh-compiledb"
+            ],
+            "group": "none",
+            "problemMatcher": [
+                "$msCompile"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
         }
     ]
 }

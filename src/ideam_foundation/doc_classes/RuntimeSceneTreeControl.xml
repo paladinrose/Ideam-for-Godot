@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RuntimeSceneTreeControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Searchable 2D scene hierarchy control for diegetic VR panels and runtime inspection.
+	</brief_description>
+	<description>
+		[RuntimeSceneTreeControl] renders a filterable [Tree] of all nodes under a target scene root, including non-[Node3D] nodes, together with toggles for 3D hierarchy lines and X-ray depth testing. It is designed to be mounted inside a [Control3D] wrist panel backed by [UIAtlasSubViewport] alongside [RuntimeInspector] and [SpatialSceneTreeVisualizer3D].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_target_root" qualifiers="const">
+			<return type="Node" />
+			<description>
+				Returns the root [Node] currently displayed in the hierarchy tree, or [code]null[/code] if unset or freed.
+			</description>
+		</method>
+		<method name="rebuild_tree">
+			<return type="void" />
+			<description>
+				Rebuilds all [TreeItem] rows under the active target root using the current search filter, excluding internal VR rig nodes marked with [code]ideam_vr_internal[/code].
+			</description>
+		</method>
+		<method name="set_target_root">
+			<return type="void" />
+			<param index="0" name="root" type="Node" />
+			<description>
+				Assigns [param root] as the inspected scene root and immediately rebuilds the hierarchy tree.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="node_selected">
+			<param index="0" name="node" type="Node" />
+			<description>
+				Emitted when the user selects a node entry in the hierarchy tree.
+			</description>
+		</signal>
+		<signal name="visualizer_toggled">
+			<param index="0" name="enabled" type="bool" />
+			<description>
+				Emitted when the user toggles the [b]3D Lines[/b] checkbox.
+			</description>
+		</signal>
+		<signal name="visualizer_xray_toggled">
+			<param index="0" name="xray" type="bool" />
+			<description>
+				Emitted when the user toggles the [b]X-Ray[/b] depth-test override checkbox.
+			</description>
+		</signal>
+	</signals>
+</class>

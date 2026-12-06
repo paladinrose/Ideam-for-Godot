@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGizmoSession" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Coordinates runtime and sub-viewport [IdeamGizmo] instances, ray picking, and redraw invalidation.
+	</brief_description>
+	<description>
+		[IdeamGizmoSession] orchestrates one or more [IdeamGizmo] controllers over a target [Node3D] and [Camera3D] inside runtime 3D worlds, XR rigs, or studio sub-viewports such as [IdeamViewport3DHost]. It consolidates redraw invalidation, tracks target transform changes, routes mouse and 3D controller rays, and dispatches runtime undo/redo shortcuts through [ToolContext].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_gizmo">
+			<return type="void" />
+			<param index="0" name="gizmo" type="IdeamGizmo" />
+			<description>
+				Registers [param gizmo] with this session, propagates [ToolContext] and [member active_tool_mode], and schedules a redraw.
+			</description>
+		</method>
+		<method name="clear_gizmos">
+			<return type="void" />
+			<description>
+				Unregisters all [IdeamGizmo] instances from this session and clears rendered viewport geometry.
+			</description>
+		</method>
+		<method name="get_backend">
+			<return type="IdeamViewportGizmoBackend" />
+			<description>
+				Returns the owned [IdeamViewportGizmoBackend], lazily creating and attaching it if needed.
+			</description>
+		</method>
+		<method name="get_camera" qualifiers="const">
+			<return type="Camera3D" />
+			<description>
+				Returns the explicit camera assigned via [method set_camera], or falls back to the active [Viewport] camera.
+			</description>
+		</method>
+		<method name="get_style_resolver">
+			<return type="IdeamGizmoStyleResolver" />
+			<description>
+				Returns the shared [IdeamGizmoStyleResolver] used by this session's backend, lazily initializing backend state if needed.
+			</description>
+		</method>
+		<method name="get_target_node" qualifiers="const">
+			<return type="Node3D" />
+			<description>
+				Returns the active target [Node3D] manipulated by gizmos in this session, or [code]null[/code] if unset or freed.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the session's shared [ToolContext].
+			</description>
+		</method>
+		<method name="handle_input_event">
+			<return type="bool" />
+			<param index="0" name="event" type="InputEvent" />
+			<description>
+				Routes keyboard modifier changes, Escape drag cancellation, runtime [kbd]Ctrl+Z[/kbd]/[kbd]Ctrl+Y[/kbd] undo/redo, and left-mouse handle picking/dragging. Returns [code]true[/code] if consumed.
+			</description>
+		</method>
+		<method name="handle_spatial_ray">
+			<return type="bool" />
+			<param index="0" name="ray_origin" type="Vector3" />
+			<param index="1" name="ray_dir" type="Vector3" />
+			<param index="2" name="trigger_pressed" type="bool" />
+			<param index="3" name="trigger_just_pressed" type="bool" />
+			<param index="4" name="trigger_just_released" type="bool" />
+			<description>
+				Routes a world-space XR or spatial pointer ray into the session for handle hovering, dragging, and commit. Returns [code]true[/code] if a handle interacted with the ray.
+			</description>
+		</method>
+		<method name="is_redraw_dirty" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the session is marked dirty and will rebuild gizmos on the next process tick.
+			</description>
+		</method>
+		<method name="mark_dirty">
+			<return type="void" />
+			<description>
+				Compatibility alias for [method request_redraw].
+			</description>
+		</method>
+		<method name="rebuild_gizmos_now">
+			<return type="void" />
+			<description>
+				Immediately clears prior backend instances and rebuilds draw lists for all enabled gizmos matching the active target.
+			</description>
+		</method>
+		<method name="remove_gizmo">
+			<return type="void" />
+			<param index="0" name="gizmo" type="IdeamGizmo" />
+			<description>
+				Unregisters [param gizmo] from this session and requests a redraw.
+			</description>
+		</method>
+		<method name="request_redraw">
+			<return type="void" />
+			<description>
+				Marks this session dirty so registered gizmos rebuild on the next process tick.
+			</description>
+		</method>
+		<method name="set_camera">
+			<return type="void" />
+			<param index="0" name="camera" type="Camera3D" />
+			<description>
+				Assigns an explicit [Camera3D] for ray projection and view-state queries, then requests a redraw.
+			</description>
+		</method>
+		<method name="set_target_node">
+			<return type="void" />
+			<param index="0" name="target" type="Node3D" />
+			<description>
+				Binds [param target] as the active [Node3D] for gizmo drawing and handle manipulation, cancelling any active drag.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Attaches a shared [ToolContext] session, synchronizes [Theme3DResource] invalidation, and updates all registered gizmos.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_tool_mode" type="StringName" setter="set_active_tool_mode" getter="get_active_tool_mode" default="&amp;&quot;&quot;">
+			Active tool-mode identifier propagated to all registered [IdeamGizmo] instances.
+		</member>
+		<member name="diegetic_depth_test" type="bool" setter="set_diegetic_depth_test" getter="is_diegetic_depth_test_enabled" default="false">
+			If [code]true[/code], forces depth-tested diegetic rendering instead of X-ray overlay rendering.
+		</member>
+	</members>
+	<signals>
+		<signal name="gizmo_handle_committed">
+			<param index="0" name="gizmo_name" type="String" />
+			<param index="1" name="handle_id" type="int" />
+			<param index="2" name="cancelled" type="bool" />
+			<description>
+				Emitted when a gizmo handle drag completes or is cancelled, reporting the owning gizmo name and handle ID.
+			</description>
+		</signal>
+		<signal name="handle_drag_committed">
+			<param index="0" name="handle_id" type="int" />
+			<param index="1" name="cancelled" type="bool" />
+			<description>
+				Emitted when an active handle drag finishes or is cancelled.
+			</description>
+		</signal>
+		<signal name="handle_drag_started">
+			<param index="0" name="handle_id" type="int" />
+			<description>
+				Emitted when dragging begins on [param handle_id].
+			</description>
+		</signal>
+	</signals>
+</class>

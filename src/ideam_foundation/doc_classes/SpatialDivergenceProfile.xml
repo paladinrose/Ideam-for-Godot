@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialDivergenceProfile" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reusable threshold, hysteresis, curve, and gradient configuration for [SpatialDivergenceMonitor3D].
+	</brief_description>
+	<description>
+		[SpatialDivergenceProfile] encapsulates how spatial or XR pose divergence is partitioned and normalized across monotonic hysteresis bands. Multiple [SpatialDivergenceMonitor3D] nodes (such as left and right VR ghost hands) can share a single profile resource while leaving visual shader or gameplay presentation completely decoupled and customizable via [member response_curve] and [member color_gradient].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_band_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of divergence bands defined by [member band_thresholds] ([code]band_thresholds.size() + 1[/code]).
+			</description>
+		</method>
+		<method name="get_band_name" qualifiers="const">
+			<return type="StringName" />
+			<param index="0" name="band_index" type="int" />
+			<description>
+				Returns the label from [member band_names] for [param band_index], or [code]Band_&lt;index&gt;[/code] if no label is defined at that index.
+			</description>
+		</method>
+		<method name="sample_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="normalized" type="float" />
+			<description>
+				Samples [member color_gradient] at clamped [param normalized] ([code][0..1][/code]), or returns opaque white if no gradient is assigned.
+			</description>
+		</method>
+		<method name="sample_response" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="normalized" type="float" />
+			<description>
+				Remaps clamped [param normalized] ([code][0..1][/code]) through [member response_curve], or returns [param normalized] unchanged if no curve is assigned.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="angular_weight" type="float" setter="set_angular_weight" getter="get_angular_weight" default="0.25">
+			Weight multiplier applied to angular error (in radians) when [member metric_mode] is [constant DIVERGENCE_METRIC_COMBINED_WEIGHTED].
+		</member>
+		<member name="band_names" type="PackedStringArray" setter="set_band_names" getter="get_band_names" default="PackedStringArray(&quot;Synced&quot;, &quot;Subtle&quot;, &quot;Notice&quot;, &quot;Warning&quot;, &quot;Critical&quot;, &quot;OverLimit&quot;)">
+			Optional human-readable labels corresponding to bands [code]0..N[/code].
+		</member>
+		<member name="band_thresholds" type="PackedFloat32Array" setter="set_band_thresholds" getter="get_band_thresholds" default="PackedFloat32Array(0.03, 0.12, 0.25, 0.4, 0.55)">
+			Boundary thresholds partitioning divergence into [code]N + 1[/code] monotonic hysteresis bands. Values are sorted ascending internally for zero-allocation evaluation.
+		</member>
+		<member name="color_gradient" type="Gradient" setter="set_color_gradient" getter="get_color_gradient">
+			Optional [Gradient] sampled at the shaped normalized divergence to drive [member SpatialDivergenceMonitor3D.shader_color_param] or [method sample_color].
+		</member>
+		<member name="hysteresis_margin" type="float" setter="set_hysteresis_margin" getter="get_hysteresis_margin" default="0.01">
+			Downward deadband subtracted from thresholds and [member upper_limit] during de-escalation to prevent boundary oscillation from tracking noise.
+		</member>
+		<member name="metric_mode" type="int" setter="set_metric_mode" getter="get_metric_mode" enum="SpatialDivergenceProfile.DivergenceMetricMode" default="0">
+			Measurement metric evaluated between the reference and tracked transforms.
+		</member>
+		<member name="min_threshold" type="float" setter="set_min_threshold" getter="get_min_threshold" default="0.03">
+			Lower metric bound mapped to normalized [code]0.0[/code].
+		</member>
+		<member name="response_curve" type="Curve" setter="set_response_curve" getter="get_response_curve">
+			Optional [Curve] remapping linear normalized divergence ([code]0..1[/code]) before driving instance shader uniforms and quantized signals.
+		</member>
+		<member name="upper_limit" type="float" setter="set_upper_limit" getter="get_upper_limit" default="0.55">
+			Upper metric limit mapped to normalized [code]1.0[/code] and used to latch [signal SpatialDivergenceMonitor3D.upper_limit_exceeded].
+		</member>
+		<member name="upper_limit_dwell_sec" type="float" setter="set_upper_limit_dwell_sec" getter="get_upper_limit_dwell_sec" default="0.12">
+			Continuous duration in seconds that divergence must remain at or above [member upper_limit] before triggering upper-limit exceedance.
+		</member>
+	</members>
+	<constants>
+		<constant name="DIVERGENCE_METRIC_LINEAR_DISTANCE" value="0" enum="DivergenceMetricMode">
+			Measures Euclidean translation distance in meters between the reference and tracked origins.
+		</constant>
+		<constant name="DIVERGENCE_METRIC_ANGULAR_RADIANS" value="1" enum="DivergenceMetricMode">
+			Measures shortest-arc quaternion orientation error in radians between the reference and tracked bases.
+		</constant>
+		<constant name="DIVERGENCE_METRIC_COMBINED_WEIGHTED" value="2" enum="DivergenceMetricMode">
+			Measures [code]linear_distance + angular_weight * angular_radians[/code].
+		</constant>
+	</constants>
+</class>

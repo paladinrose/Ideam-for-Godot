@@ -1,11 +1,13 @@
 #include "register_types.h"
 
 #include "godot/controls/controls_registration.h"
+#include "godot/gizmos/gizmos_registration.h"
 #include "godot/graphs/graphs_registration.h"
 #include "godot/memory/memory_registration.h"
 #include "godot/tasks/tasks_registration.h"
 #include "godot/tools/tools_registration.h"
 #include "godot/utilities/utilities_registration.h"
+#include "godot/vr/vr_registration.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -19,10 +21,14 @@ void initialize_ideam_foundation_module(godot::ModuleInitializationLevel p_level
     ideam::godot_ext::register_tasks_types(p_level);
     ideam::godot_ext::register_controls_types(p_level);
     ideam::godot_ext::register_tools_types(p_level);
+    ideam::godot_ext::register_gizmos_types(p_level);
+    ideam::godot_ext::register_vr_types(p_level);
 }
 
 void uninitialize_ideam_foundation_module(godot::ModuleInitializationLevel p_level) {
     // Tear down in reverse topological order.
+    ideam::godot_ext::unregister_vr_types(p_level);
+    ideam::godot_ext::unregister_gizmos_types(p_level);
     ideam::godot_ext::unregister_tools_types(p_level);
     ideam::godot_ext::unregister_controls_types(p_level);
     ideam::godot_ext::unregister_tasks_types(p_level);

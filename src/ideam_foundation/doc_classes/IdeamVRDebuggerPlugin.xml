@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamVRDebuggerPlugin" inherits="EditorDebuggerPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only debugger IPC bridge coordinating OpenXR headset handoffs with playtest sessions.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamVRDebuggerPlugin] captures the [code]ideam_vr[/code] debugger message namespace to track playtest session start/stop events, [code]ideam_vr:xr_state_changed[/code] immersive transitions, and [code]ideam_vr:request_headset[/code] handoff requests, forwarding state updates to [IdeamXRSessionCoordinator].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="send_headset_released">
+			<return type="void" />
+			<param index="0" name="session_id" type="int" />
+			<description>
+				Sends an [code]ideam_vr:headset_released[/code] message to active playtest debugger session [param session_id] confirming the Editor released OpenXR.
+			</description>
+		</method>
+	</methods>
+</class>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGizmoStyleResolver" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Resolves semantic 3D gizmo roles against the active [Theme3DResource] cascade.
+	</brief_description>
+	<description>
+		[IdeamGizmoStyleResolver] maps semantic gizmo roles and interaction flags onto [Theme3DResource] cascade rules in [code]ideam_foundation[/code], providing diegetic reskinning (custom handle meshes, materials, and scales) across editor and runtime backends with cached unshaded [StandardMaterial3D] fallbacks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_cache">
+			<return type="void" />
+			<description>
+				Clears cached fallback [StandardMaterial3D] instances so subsequent style lookups regenerate materials cleanly.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the [ToolContext] whose [member ToolContext.active_theme_3d] drives cascade overrides.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Binds [param context], listens for [signal ToolContext.theme_3d_changed], clears cached materials, and emits [signal style_invalidated].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="style_invalidated">
+			<description>
+				Emitted when the bound [ToolContext] or its [member ToolContext.active_theme_3d] changes.
+			</description>
+		</signal>
+	</signals>
+</class>

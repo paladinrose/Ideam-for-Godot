@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamVRPlugin" inherits="EditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin hosting the Editor OpenXR session coordinator, VR spatial rig mirror, and playtest handoffs.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamVRPlugin] mounts an [IdeamXRSessionCoordinator] in the editor tree, registers [IdeamVRDebuggerPlugin], adds the [b]Ideam/Toggle Editor VR Session[/b] tool menu entry, lazily constructs a shared-[World3D] XR [Window] containing an [IdeamVRSpatialRig3D], and synchronously releases Editor OpenXR in [method EditorPlugin._build] before a playtest launches.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_coordinator" qualifiers="const">
+			<return type="IdeamXRSessionCoordinator" />
+			<description>
+				Returns the owned [IdeamXRSessionCoordinator] instance hosted by this plugin, or [code]null[/code] when outside the editor tree.
+			</description>
+		</method>
+	</methods>
+</class>

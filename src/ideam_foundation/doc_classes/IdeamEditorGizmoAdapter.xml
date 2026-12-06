@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamEditorGizmoAdapter" inherits="EditorNode3DGizmoPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Bridges a trans-environment [IdeamGizmo] into the Godot Editor 3D viewport.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamEditorGizmoAdapter] adapts an [IdeamGizmo] instance onto Godot's [EditorNode3DGizmoPlugin] lifecycle, translating semantic draw lists into editor gizmo geometry and forwarding handle dragging and modifier transitions.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_ideam_gizmo" qualifiers="const">
+			<return type="IdeamGizmo" />
+			<description>
+				Returns the wrapped [IdeamGizmo] instance, or [code]null[/code] if unassigned.
+			</description>
+		</method>
+		<method name="get_style_resolver">
+			<return type="IdeamGizmoStyleResolver" />
+			<description>
+				Returns the [IdeamGizmoStyleResolver] used to style editor gizmo lines and meshes, lazily creating one if needed.
+			</description>
+		</method>
+		<method name="request_redraw">
+			<return type="void" />
+			<description>
+				Requests an editor gizmo refresh on the most recently drawn target [Node3D].
+			</description>
+		</method>
+		<method name="set_ideam_gizmo">
+			<return type="void" />
+			<param index="0" name="gizmo" type="IdeamGizmo" />
+			<description>
+				Binds [param gizmo] to this editor plugin adapter, synchronizes its [ToolContext], and connects [signal IdeamGizmo.redraw_requested].
+			</description>
+		</method>
+		<method name="set_style_resolver">
+			<return type="void" />
+			<param index="0" name="resolver" type="IdeamGizmoStyleResolver" />
+			<description>
+				Assigns a custom [IdeamGizmoStyleResolver] for styling editor gizmo draw commands.
+			</description>
+		</method>
+	</methods>
+</class>

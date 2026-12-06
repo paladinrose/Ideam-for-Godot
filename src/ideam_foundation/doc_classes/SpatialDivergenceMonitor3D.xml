@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialDivergenceMonitor3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		High-frequency XR/spatial pose divergence monitor with hysteresis bands, C++ shader uniform driver, and haptic hooks.
+	</brief_description>
+	<description>
+		[SpatialDivergenceMonitor3D] measures linear, angular, or weighted divergence between two [Node3D] poses (such as a physics-constrained avatar hand and an [XRController3D] ghost hand) inside C++ with zero per-frame GDScript allocations. It supports interpolated transforms to avoid physics/HMD refresh beat jitter, monotonic hysteresis band escalation and de-escalation signals, dwell-guarded upper-limit detection, automatic [member visual_root_path] hiding in band [code]0[/code], direct per-instance shader parameter updates on [GeometryInstance3D] targets, optional [XRController3D] haptic pulses, and opt-in quantized continuous signals.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_shader_target">
+			<return type="void" />
+			<param index="0" name="target" type="GeometryInstance3D" />
+			<description>
+				Registers a runtime [GeometryInstance3D] to receive [member shader_scalar_param] and [member shader_color_param] instance uniform updates.
+			</description>
+		</method>
+		<method name="clear_shader_targets">
+			<return type="void" />
+			<description>
+				Clears all configured and runtime-registered [GeometryInstance3D] shader targets.
+			</description>
+		</method>
+		<method name="evaluate_now">
+			<return type="void" />
+			<param index="0" name="delta" type="float" default="0.0" />
+			<description>
+				Immediately samples the reference and tracked transforms, advances the hysteresis state machine and upper-limit dwell timer by [param delta] seconds, updates visuals and instance shader parameters, and emits any triggered signals.
+			</description>
+		</method>
+		<method name="get_angular_radians" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the most recently measured shortest-arc orientation difference in radians.
+			</description>
+		</method>
+		<method name="get_current_band" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active monotonic hysteresis band index ([code]0[/code] indicates within tolerance).
+			</description>
+		</method>
+		<method name="get_current_band_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the label of the active band from [member profile], or [code]Band_&lt;index&gt;[/code] if unassigned.
+			</description>
+		</method>
+		<method name="get_divergence_vector" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the world-space offset vector pointing from the reference node to the tracked node.
+			</description>
+		</method>
+		<method name="get_haptic_controller" qualifiers="const">
+			<return type="XRController3D" />
+			<description>
+				Returns the resolved [XRController3D] targeted for haptic feedback, or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_linear_distance" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the raw Euclidean translation distance in meters between the reference and tracked nodes.
+			</description>
+		</method>
+		<method name="get_metric_value" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the active (and optionally smoothed) divergence metric selected by [member SpatialDivergenceProfile.metric_mode].
+			</description>
+		</method>
+		<method name="get_normalized_divergence" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the normalized [code][0..1][/code] divergence after applying [member SpatialDivergenceProfile.response_curve].
+			</description>
+		</method>
+		<method name="get_raw_normalized_divergence" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the unshaped linear normalized [code][0..1][/code] divergence between [member SpatialDivergenceProfile.min_threshold] and [member SpatialDivergenceProfile.upper_limit].
+			</description>
+		</method>
+		<method name="get_reference_node" qualifiers="const">
+			<return type="Node3D" />
+			<description>
+				Returns the resolved reference [Node3D] (for example, the physics-driven avatar hand), or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_tracked_node" qualifiers="const">
+			<return type="Node3D" />
+			<description>
+				Returns the resolved tracked [Node3D] (for example, the real [XRController3D] or ghost hand), or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_upper_limit_dwell_sec" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the continuous time in seconds currently accumulated at or above [member SpatialDivergenceProfile.upper_limit].
+			</description>
+		</method>
+		<method name="get_visual_root" qualifiers="const">
+			<return type="Node3D" />
+			<description>
+				Returns the resolved optional visual root [Node3D] controlled by [member auto_hide_in_tolerance], or [code]null[/code].
+			</description>
+		</method>
+		<method name="is_upper_limit_exceeded" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while divergence is latched past the upper limit.
+			</description>
+		</method>
+		<method name="is_within_tolerance" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when settled in band [code]0[/code].
+			</description>
+		</method>
+		<method name="remove_shader_target">
+			<return type="void" />
+			<param index="0" name="target" type="GeometryInstance3D" />
+			<description>
+				Unregisters [param target] from automatic instance shader uniform updates.
+			</description>
+		</method>
+		<method name="reset_state">
+			<return type="void" />
+			<description>
+				Resets the internal divergence POD state, dwell timer, and cached shader state back to baseline.
+			</description>
+		</method>
+		<method name="sample_current_color" qualifiers="const">
+			<return type="Color" />
+			<description>
+				Samples [member SpatialDivergenceProfile.color_gradient] at [method get_normalized_divergence], or returns opaque white if unset.
+			</description>
+		</method>
+		<method name="set_haptic_controller">
+			<return type="void" />
+			<param index="0" name="controller" type="XRController3D" />
+			<description>
+				Directly binds [param controller] for haptic pulse feedback on divergence events.
+			</description>
+		</method>
+		<method name="set_reference_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node3D" />
+			<description>
+				Directly binds [param node] as the reference [Node3D].
+			</description>
+		</method>
+		<method name="set_tracked_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node3D" />
+			<description>
+				Directly binds [param node] as the tracked [Node3D].
+			</description>
+		</method>
+		<method name="set_visual_root">
+			<return type="void" />
+			<param index="0" name="node" type="Node3D" />
+			<description>
+				Directly binds [param node] as the optional visual root toggled by [member auto_hide_in_tolerance].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_hide_in_tolerance" type="bool" setter="set_auto_hide_in_tolerance" getter="get_auto_hide_in_tolerance" default="true">
+			If [code]true[/code], automatically sets [member Node3D.visible] on the resolved visual root to [code]false[/code] when settled in band [code]0[/code] and [code]true[/code] in higher bands.
+		</member>
+		<member name="haptic_action_name" type="String" setter="set_haptic_action_name" getter="get_haptic_action_name" default="&quot;haptic&quot;">
+			OpenXR haptic output action name passed to [method XRController3D.trigger_haptic_pulse].
+		</member>
+		<member name="haptic_controller_path" type="NodePath" setter="set_haptic_controller_path" getter="get_haptic_controller_path" default="NodePath(&quot;&quot;)">
+			Scene path to an [XRController3D] receiving optional haptic pulses on escalation or upper-limit exceedance.
+		</member>
+		<member name="haptic_escalation_amplitude" type="float" setter="set_haptic_escalation_amplitude" getter="get_haptic_escalation_amplitude" default="0.25">
+			Haptic pulse amplitude ([code]0..1[/code]) triggered when [member haptic_on_band_escalated] is enabled.
+		</member>
+		<member name="haptic_escalation_duration_sec" type="float" setter="set_haptic_escalation_duration_sec" getter="get_haptic_escalation_duration_sec" default="0.025">
+			Haptic pulse duration in seconds triggered when [member haptic_on_band_escalated] is enabled.
+		</member>
+		<member name="haptic_frequency" type="float" setter="set_haptic_frequency" getter="get_haptic_frequency" default="0.0">
+			Haptic vibration frequency in Hz ([code]0.0[/code] uses the OpenXR runtime default).
+		</member>
+		<member name="haptic_on_band_escalated" type="bool" setter="set_haptic_on_band_escalated" getter="get_haptic_on_band_escalated" default="false">
+			If [code]true[/code], triggers a brief haptic pulse whenever divergence escalates to a higher band.
+		</member>
+		<member name="haptic_on_upper_limit" type="bool" setter="set_haptic_on_upper_limit" getter="get_haptic_on_upper_limit" default="false">
+			If [code]true[/code], triggers a stronger haptic pulse when [signal upper_limit_exceeded] fires.
+		</member>
+		<member name="haptic_upper_limit_amplitude" type="float" setter="set_haptic_upper_limit_amplitude" getter="get_haptic_upper_limit_amplitude" default="0.65">
+			Haptic pulse amplitude ([code]0..1[/code]) triggered when [member haptic_on_upper_limit] is enabled.
+		</member>
+		<member name="haptic_upper_limit_duration_sec" type="float" setter="set_haptic_upper_limit_duration_sec" getter="get_haptic_upper_limit_duration_sec" default="0.08">
+			Haptic pulse duration in seconds triggered when [member haptic_on_upper_limit] is enabled.
+		</member>
+		<member name="monitoring_enabled" type="bool" setter="set_monitoring_enabled" getter="is_monitoring_enabled" default="true">
+			Enables or disables automatic per-frame evaluation in [method Node._process].
+		</member>
+		<member name="profile" type="SpatialDivergenceProfile" setter="set_profile" getter="get_profile">
+			Optional reusable [SpatialDivergenceProfile] defining thresholds, hysteresis, response curve, and color gradient. Built-in defaults are used when unset.
+		</member>
+		<member name="reference_node_path" type="NodePath" setter="set_reference_node_path" getter="get_reference_node_path" default="NodePath(&quot;&quot;)">
+			Scene path to the reference [Node3D] (for example, the physics-solved avatar hand).
+		</member>
+		<member name="shader_color_param" type="StringName" setter="set_shader_color_param" getter="get_shader_color_param" default="&amp;&quot;divergence_color&quot;">
+			Instance shader uniform name updated with the sampled [member SpatialDivergenceProfile.color_gradient] color on registered [GeometryInstance3D] targets (leave empty to skip).
+		</member>
+		<member name="shader_scalar_param" type="StringName" setter="set_shader_scalar_param" getter="get_shader_scalar_param" default="&amp;&quot;divergence_ratio&quot;">
+			Instance shader uniform name updated with the shaped normalized [code][0..1][/code] divergence on registered [GeometryInstance3D] targets (leave empty to skip).
+		</member>
+		<member name="shader_target_paths" type="NodePath[]" setter="set_shader_target_paths" getter="get_shader_target_paths" default="[]">
+			Array of [NodePath]s pointing to [GeometryInstance3D] nodes driven directly by C++ instance shader parameters.
+		</member>
+		<member name="signal_step_threshold" type="float" setter="set_signal_step_threshold" getter="get_signal_step_threshold" default="0.0">
+			Opt-in quantized delta threshold in normalized [code][0..1][/code] units controlling [signal divergence_changed] emission. Set to [code]0.0[/code] to disable continuous signal emission.
+		</member>
+		<member name="smoothing_hz" type="float" setter="set_smoothing_hz" getter="get_smoothing_hz" default="0.0">
+			Exponential low-pass filter cutoff in Hz applied to the measured metric ([code]0.0[/code] disables smoothing).
+		</member>
+		<member name="tracked_node_path" type="NodePath" setter="set_tracked_node_path" getter="get_tracked_node_path" default="NodePath(&quot;&quot;)">
+			Scene path to the tracked [Node3D] (for example, the real [XRController3D] or ghost hand).
+		</member>
+		<member name="use_interpolated_transforms" type="bool" setter="set_use_interpolated_transforms" getter="get_use_interpolated_transforms" default="true">
+			If [code]true[/code], samples [method Node3D.get_global_transform_interpolated] to prevent physics-tick vs. HMD refresh rate beat jitter.
+		</member>
+		<member name="visual_root_path" type="NodePath" setter="set_visual_root_path" getter="get_visual_root_path" default="NodePath(&quot;&quot;)">
+			Scene path to an optional visual indicator [Node3D] automatically shown/hidden by [member auto_hide_in_tolerance].
+		</member>
+	</members>
+	<signals>
+		<signal name="band_deescalated">
+			<param index="0" name="new_band" type="int" />
+			<param index="1" name="prev_band" type="int" />
+			<param index="2" name="band_name" type="StringName" />
+			<param index="3" name="distance" type="float" />
+			<description>
+				Emitted in descending step order for each hysteresis boundary crossed downward as divergence decreases toward [code]0[/code].
+			</description>
+		</signal>
+		<signal name="band_escalated">
+			<param index="0" name="new_band" type="int" />
+			<param index="1" name="prev_band" type="int" />
+			<param index="2" name="band_name" type="StringName" />
+			<param index="3" name="distance" type="float" />
+			<description>
+				Emitted in ascending step order for each threshold boundary crossed upward as divergence increases.
+			</description>
+		</signal>
+		<signal name="divergence_changed">
+			<param index="0" name="distance" type="float" />
+			<param index="1" name="normalized" type="float" />
+			<description>
+				Opt-in quantized continuous signal emitted only when [member signal_step_threshold] is greater than [code]0.0[/code] and normalized divergence changes by at least [member signal_step_threshold] (or reaches [code]0.0[/code] / [code]1.0[/code]).
+			</description>
+		</signal>
+		<signal name="tolerance_entered">
+			<param index="0" name="distance" type="float" />
+			<description>
+				Emitted when divergence drops back into band [code]0[/code] after having been in a higher band.
+			</description>
+		</signal>
+		<signal name="tolerance_exited">
+			<param index="0" name="distance" type="float" />
+			<description>
+				Emitted when divergence transitions from band [code]0[/code] into any higher band.
+			</description>
+		</signal>
+		<signal name="upper_limit_exceeded">
+			<param index="0" name="distance" type="float" />
+			<description>
+				Emitted once divergence stays at or above [member SpatialDivergenceProfile.upper_limit] for [member SpatialDivergenceProfile.upper_limit_dwell_sec] seconds.
+			</description>
+		</signal>
+		<signal name="upper_limit_recovered">
+			<param index="0" name="distance" type="float" />
+			<description>
+				Emitted when divergence drops below [code]upper_limit - hysteresis_margin[/code] after an upper-limit exceedance.
+			</description>
+		</signal>
+	</signals>
+</class>

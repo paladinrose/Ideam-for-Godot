@@ -15,6 +15,21 @@
                 "${workspaceFolder}/godot-cpp/gen/include/**",
                 "${workspaceFolder}/godot-cpp/gdextension/**"
             ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/src/external",
+                    "${workspaceFolder}/src/ideam_foundation",
+                    "${workspaceFolder}/src/ideam_spatial",
+                    "${workspaceFolder}/src/ideam_presentation",
+                    "${workspaceFolder}/src/ideam_runtime_sim",
+                    "${workspaceFolder}/src/ideam_worldgen",
+                    "${workspaceFolder}/src/ideam_narrative_ai",
+                    "${workspaceFolder}/godot-cpp/include",
+                    "${workspaceFolder}/godot-cpp/gen/include",
+                    "${workspaceFolder}/godot-cpp/gdextension"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            },
             "defines": [
                 "DEBUG_ENABLED",
                 "TOOLS_ENABLED",

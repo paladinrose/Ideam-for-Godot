@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialSceneTreeVisualizer3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		In-scene 3D hierarchy line and directional chevron visualizer for VR and runtime viewports.
+	</brief_description>
+	<description>
+		[SpatialSceneTreeVisualizer3D] draws color-coded parent-to-child scene hierarchy connections directly in 3D space using a single batched [ImmediateMesh]. Directional 3D chevron arrowheads indicate parent-to-child flow, selected node ancestor/descendant lineages are highlighted, and optional X-ray rendering allows inspecting scene structure through solid geometry.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_selected_node" qualifiers="const">
+			<return type="Node" />
+			<description>
+				Returns the currently highlighted [Node] whose ancestor/descendant lineage is emphasized, or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_target_root" qualifiers="const">
+			<return type="Node" />
+			<description>
+				Returns the scene root [Node] currently being traversed and visualized, or [code]null[/code].
+			</description>
+		</method>
+		<method name="refresh_now">
+			<return type="void" />
+			<description>
+				Immediately clears and rebuilds the batched [ImmediateMesh] hierarchy lines and chevron arrowheads.
+			</description>
+		</method>
+		<method name="set_selected_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node" />
+			<description>
+				Assigns [param node] for lineage highlighting and refreshes the 3D lines immediately.
+			</description>
+		</method>
+		<method name="set_target_root">
+			<return type="void" />
+			<param index="0" name="root" type="Node" />
+			<description>
+				Sets [param root] as the hierarchy root to traverse and refreshes the 3D lines immediately.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="animate_arrow_flow" type="bool" setter="set_animate_arrow_flow" getter="get_animate_arrow_flow" default="true">
+			If [code]true[/code], directional chevron arrowheads animate continuously from parent to child along each edge.
+		</member>
+		<member name="arrow_size" type="float" setter="set_arrow_size" getter="get_arrow_size" default="0.06">
+			Half-width and length in meters of each 3D directional chevron arrowhead.
+		</member>
+		<member name="arrow_spacing" type="float" setter="set_arrow_spacing" getter="get_arrow_spacing" default="0.65">
+			Spacing in meters between repeated directional chevrons along longer parent-to-child edges.
+		</member>
+		<member name="color_mode" type="int" setter="set_color_mode" getter="get_color_mode" enum="SpatialSceneTreeVisualizer3D.SceneTreeColorMode" default="0">
+			Coloring mode applied to unselected hierarchy edges (by child node type or hierarchy depth).
+		</member>
+		<member name="refresh_interval_sec" type="float" setter="set_refresh_interval_sec" getter="get_refresh_interval_sec" default="0.05">
+			Interval in seconds between automatic geometry rebuilds in [method Node._process].
+		</member>
+		<member name="visualizer_enabled" type="bool" setter="set_visualizer_enabled" getter="is_visualizer_enabled" default="true">
+			Toggles visibility and periodic rebuilding of the 3D scene-tree connection mesh.
+		</member>
+		<member name="xray_no_depth_test" type="bool" setter="set_xray_no_depth_test" getter="get_xray_no_depth_test" default="true">
+			If [code]true[/code], disables depth testing on the line material so hierarchy edges remain visible through solid geometry.
+		</member>
+	</members>
+	<constants>
+		<constant name="TREE_COLOR_BY_NODE_TYPE" value="0" enum="SceneTreeColorMode">
+			Colors edges by child node category (lights/cameras, physics/areas, visual instances, and generic [Node3D]).
+		</constant>
+		<constant name="TREE_COLOR_BY_DEPTH" value="1" enum="SceneTreeColorMode">
+			Colors edges with a smooth HSV hue progression based on scene hierarchy depth.
+		</constant>
+	</constants>
+</class>
