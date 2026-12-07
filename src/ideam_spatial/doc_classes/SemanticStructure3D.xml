@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SemanticStructure3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Semantic 3D shell node carrying hierarchical role IDs, 3D box-model bounds, and cascading [Theme3DResource] skinning rules.
+	</brief_description>
+	<description>
+		[SemanticStructure3D] represents an addressable semantic structural volume (room, wall, furniture, prop sub-part) mapped into 128-byte [code]StructureNodePod[/code] layouts. When bound to an [member active_theme_3d], [method apply_theme_and_bounds_to_children] resolves CSS-inspired specificity across [Style3DResource] and [DesignStyle3DResource] rules to fit and style descendant meshes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_theme_and_bounds_to_children">
+			<return type="void" />
+			<description>
+				Compiles [member active_theme_3d] cascade rules and applies matched scale, margin, mesh, and material overrides to child [MeshInstance3D] and [SemanticStructure3D] nodes.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_theme_3d" type="Theme3DResource" setter="set_active_theme_3d" getter="get_active_theme_3d">
+			3D CSS theme stylesheet cascaded down this structure's hierarchy.
+		</member>
+		<member name="edge_snap_policy" type="int" setter="set_edge_snap_policy" getter="get_edge_snap_policy" default="1">
+			Edge/seam snapping policy used when solving boundary alignment with sibling structures.
+		</member>
+		<member name="margin_extents" type="Vector3" setter="set_margin_extents" getter="get_margin_extents" default="Vector3(0, 0, 0)">
+			Outer margin padding along local X, Y, and Z axes in meters.
+		</member>
+		<member name="rest_obb_extents" type="Vector3" setter="set_rest_obb_extents" getter="get_rest_obb_extents" default="Vector3(0.5, 0.5, 0.5)">
+			Baseline half-extents of the oriented bounding box in meters before styling overrides.
+		</member>
+		<member name="scale_mode" type="int" setter="set_scale_mode" getter="get_scale_mode" default="0">
+			Default 3D scaling policy matching child meshes into solved bounding extents.
+		</member>
+		<member name="semantic_role_id" type="int" setter="set_semantic_role_id" getter="get_semantic_role_id" default="257">
+			32-bit hierarchical [code]SemanticRoleID[/code] bitpath matched by [Style3DResource] selectors.
+		</member>
+		<member name="semantic_tags" type="Resource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional opaque semantic-tag [Resource] whose nuclear/peripheral masks are extracted via [method Theme3DResource.extract_semantic_tag_masks].
+		</member>
+		<member name="stretch_ratio" type="float" setter="set_stretch_ratio" getter="get_stretch_ratio" default="1.0">
+			Expand stretch weight used when distributing available container span across siblings.
+		</member>
+	</members>
+</class>

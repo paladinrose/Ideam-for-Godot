@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DesignInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin surfacing IdeamDesign Undo/Redo binding and [DesignComposer] launch shortcuts.
+	</brief_description>
+	<description>
+		[DesignInspector] handles [Style3DResource], [DesignStyle3DResource], [Theme3DResource], [ParametricAssemblyRecipeResource], [ParametricAssemblyNode3D], [BlueprintResource], [FormScaffoldResource], [ProportionRulerGraphResource], [FormScaffoldNode3D], [Container3D], [Socket3D], [SemanticStructure3D], and [MetamorphicMutationResource] objects in editor builds. It injects shared [IdeamUndoRedo] wrappers resolved through [ToolRegistry] and renders an inspector header with [b]Open in DesignComposer[/b] and [b]?[/b] help buttons.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

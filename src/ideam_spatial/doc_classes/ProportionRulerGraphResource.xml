@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProportionRulerGraphResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Topological proportion-ruler DAG encoding Andrew Loomis anatomical and architectural ratio hierarchies.
+	</brief_description>
+	<description>
+		[ProportionRulerGraphResource] wraps [code]ideam::core::ProportionRulerGraph[/code] as a Godot [Resource], allowing characters, creatures, props, and furniture to scale coherently from a canonical base unit (such as head height, shoulder height, keel length, skull length, or chair seat height) through ratio-linked landmarks. Supports undo/redo edits via [IdeamUndoRedo] and live binding in [ProportionContainer3D], [FormScaffoldResource], and [FormScaffoldControl].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_ruler_node">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="parent_id" type="int" />
+			<param index="2" name="ratio" type="float" />
+			<param index="3" name="bias" type="float" default="0.0" />
+			<param index="4" name="is_landmark" type="bool" default="false" />
+			<description>
+				Appends a ratio-derived node beneath [param parent_id], evaluates the DAG, emits [signal Resource.changed], and returns the new node ID.
+			</description>
+		</method>
+		<method name="evaluate">
+			<return type="void" />
+			<description>
+				Topologically re-evaluates all node values in meters from the root [member base_unit_meters] and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="get_all_nodes" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Returns an array of dictionaries describing every node in the ruler graph.
+			</description>
+		</method>
+		<method name="get_landmarks" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Returns an array of dictionaries for nodes flagged as visible canon landmarks.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the [IdeamUndoRedo] wrapper attached to this resource, if any.
+			</description>
+		</method>
+		<method name="get_value_by_name" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="fallback" type="float" default="0.0" />
+			<description>
+				Looks up the evaluated metric value of node [param name], returning [param fallback] if not found.
+			</description>
+		</method>
+		<method name="remove_ruler_node">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Removes [param node_id] from the proportion DAG, re-evaluates remaining nodes, and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="set_node_bias">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="bias" type="float" />
+			<description>
+				Updates the additive metric bias for [param node_id], re-evaluates the graph, and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="set_node_landmark">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="is_landmark" type="bool" />
+			<description>
+				Marks or unmarks [param node_id] as a display landmark on the canonical ruler stave.
+			</description>
+		</method>
+		<method name="set_node_ratio">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="ratio" type="float" />
+			<description>
+				Updates the parent multiplier ratio for [param node_id] (recording an undo action when available) and re-evaluates the graph.
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Attaches an [IdeamUndoRedo] instance for editor inspector and gizmo commits.
+			</description>
+		</method>
+		<method name="setup_loomis_avian">
+			<return type="void" />
+			<param index="0" name="keel_length_m" type="float" default="0.22" />
+			<description>
+				Populates the Andrew Loomis avian proportion preset scaled from [param keel_length_m].
+			</description>
+		</method>
+		<method name="setup_loomis_biped">
+			<return type="void" />
+			<param index="0" name="preset" type="int" default="1" />
+			<param index="1" name="head_height_m" type="float" default="0.23" />
+			<description>
+				Populates an Andrew Loomis biped proportion preset ([enum LoomisBipedCanonPreset]) scaled from [param head_height_m].
+			</description>
+		</method>
+		<method name="setup_loomis_quadruped">
+			<return type="void" />
+			<param index="0" name="shoulder_height_m" type="float" default="0.8" />
+			<description>
+				Populates the Andrew Loomis quadruped proportion preset scaled from [param shoulder_height_m].
+			</description>
+		</method>
+		<method name="setup_loomis_serpentine">
+			<return type="void" />
+			<param index="0" name="skull_length_m" type="float" default="0.14" />
+			<description>
+				Populates the Andrew Loomis serpentine proportion preset scaled from [param skull_length_m].
+			</description>
+		</method>
+		<method name="setup_prop_chair">
+			<return type="void" />
+			<param index="0" name="seat_height_m" type="float" default="0.45" />
+			<description>
+				Populates a domain-general ergonomic chair proportion canon scaled from [param seat_height_m].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_unit_meters" type="float" setter="set_base_unit_meters" getter="get_base_unit_meters" default="0.23">
+			Root canonical measurement unit length in meters. Adjusting this uniformly scales all ratio-derived nodes.
+		</member>
+		<member name="canon_name" type="String" setter="set_canon_name" getter="get_canon_name" default="&quot;Loomis Biped (Normal 7.5H)&quot;">
+			Human-readable name of the active proportion canon.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional Help/Tutorials topic identifier dispatched when requesting domain help.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags classifying this proportion graph for tool search and tutorial filtering.
+		</member>
+		<member name="unit_type" type="int" setter="set_unit_type" getter="get_unit_type" enum="ProportionRulerGraphResource.ProportionRulerUnitType" default="0">
+			Canonical root unit category ([enum ProportionRulerUnitType]).
+		</member>
+	</members>
+	<constants>
+		<constant name="RULER_UNIT_HEAD_HEIGHT" value="0" enum="ProportionRulerUnitType">
+			Canonical unit equals cranial head height (Loomis biped canons).
+		</constant>
+		<constant name="RULER_UNIT_SHOULDER_HEIGHT" value="1" enum="ProportionRulerUnitType">
+			Canonical unit equals withers/shoulder height (quadruped canons).
+		</constant>
+		<constant name="RULER_UNIT_KEEL_LENGTH" value="2" enum="ProportionRulerUnitType">
+			Canonical unit equals sternum/keel length (avian canons).
+		</constant>
+		<constant name="RULER_UNIT_SKULL_LENGTH" value="3" enum="ProportionRulerUnitType">
+			Canonical unit equals skull length (serpentine canons).
+		</constant>
+		<constant name="RULER_UNIT_SEAT_HEIGHT" value="4" enum="ProportionRulerUnitType">
+			Canonical unit equals seat surface elevation (furniture/prop canons).
+		</constant>
+		<constant name="RULER_UNIT_CUSTOM" value="5" enum="ProportionRulerUnitType">
+			User-defined custom metric unit.
+		</constant>
+		<constant name="LOOMIS_BIPED_CHILD_5H" value="0" enum="LoomisBipedCanonPreset">
+			Andrew Loomis 5-head child proportion canon.
+		</constant>
+		<constant name="LOOMIS_BIPED_NORMAL_7_5H" value="1" enum="LoomisBipedCanonPreset">
+			Andrew Loomis 7.5-head average adult proportion canon.
+		</constant>
+		<constant name="LOOMIS_BIPED_IDEALISTIC_8H" value="2" enum="LoomisBipedCanonPreset">
+			Andrew Loomis 8-head idealistic figure canon.
+		</constant>
+		<constant name="LOOMIS_BIPED_HEROIC_8_5H" value="3" enum="LoomisBipedCanonPreset">
+			Andrew Loomis 8.5-head heroic figure canon.
+		</constant>
+		<constant name="LOOMIS_BIPED_STYLIZED_4_5H" value="4" enum="LoomisBipedCanonPreset">
+			Andrew Loomis 4.5-head stylized/chibi figure canon.
+		</constant>
+	</constants>
+</class>

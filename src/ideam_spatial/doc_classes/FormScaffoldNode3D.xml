@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FormScaffoldNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D SceneTree node rendering a live [FormScaffoldResource] via [RenderingServer] and exporting [Skeleton3D] or ragdoll physics hierarchies.
+	</brief_description>
+	<description>
+		[FormScaffoldNode3D] binds a [FormScaffoldResource] to a 3D scene transform, updates a lightweight [RenderingServer] mesh instance whenever scaffold proportions or contrapposto change, exposes curvilinear surface-frame sampling, and compiles the scaffold hierarchy into a Godot [Skeleton3D] or ragdoll descriptor array. Visualized interactively by [FormScaffoldGizmo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_ragdoll_collider_descriptors" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Generates rigid-body collider and joint-limit descriptors derived from the bound scaffold's mass distribution and socket limits.
+			</description>
+		</method>
+		<method name="build_skeleton_3d" qualifiers="const">
+			<return type="Skeleton3D" />
+			<description>
+				Constructs and returns a new [Skeleton3D] matching the scaffold's ordered bone rest poses and parent hierarchy.
+			</description>
+		</method>
+		<method name="get_preview_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the most recently tessellated scaffold construction [ArrayMesh].
+			</description>
+		</method>
+		<method name="rebuild_preview">
+			<return type="void" />
+			<description>
+				Rebuilds the construction preview [ArrayMesh] from [member scaffold], updates the [RenderingServer] mesh instance, and refreshes gizmos.
+			</description>
+		</method>
+		<method name="sample_world_scaffold_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<description>
+				Samples a world-space curvilinear frame on scaffold volume [param node_id] at coordinates ([param u], [param v]).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] applied to the scaffold preview mesh instance.
+		</member>
+		<member name="preview_subdivs" type="int" setter="set_preview_subdivs" getter="get_preview_subdivs" default="10">
+			Surface tessellation subdivision count in [code][4, 24][/code] for preview mesh generation.
+		</member>
+		<member name="scaffold" type="FormScaffoldResource" setter="set_scaffold" getter="get_scaffold">
+			The [FormScaffoldResource] rendered and exported by this node.
+		</member>
+		<member name="show_balance_plumb_line" type="bool" setter="set_show_balance_plumb_line" getter="get_show_balance_plumb_line" default="true">
+			Toggles drawing of the Center-of-Gravity plumb line and support indicator in [FormScaffoldGizmo].
+		</member>
+		<member name="show_bone_hierarchy" type="bool" setter="set_show_bone_hierarchy" getter="get_show_bone_hierarchy" default="true">
+			Toggles drawing of skeletal hierarchy lines and draggable node handles in [FormScaffoldGizmo].
+		</member>
+		<member name="show_proportion_ruler" type="bool" setter="set_show_proportion_ruler" getter="get_show_proportion_ruler" default="true">
+			Toggles drawing of the vertical Andrew Loomis canonical proportion ruler staff in [FormScaffoldGizmo].
+		</member>
+	</members>
+</class>

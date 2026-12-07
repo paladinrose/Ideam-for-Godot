@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Poly-curve container aligning and smoothly tapering child [Node3D] transforms along an ordered 3D polyline.
+	</brief_description>
+	<description>
+		[SplineContainer3D] distributes child [Node3D] instances uniformly across arc-length fractions of [member curve_points_3d], orienting each child tangent to the curve segment and interpolating uniform scale between [member taper_scale_start] and [member taper_scale_end].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="curve_points_3d" type="PackedVector3Array" setter="set_curve_points_3d" getter="get_curve_points_3d" default="PackedVector3Array(0, 0, 0, 1, 0.5, 0, 2, 0, 0)">
+			Ordered local-space 3D waypoints defining the path along which children are positioned and oriented.
+		</member>
+		<member name="taper_scale_end" type="float" setter="set_taper_scale_end" getter="get_taper_scale_end" default="1.0">
+			Uniform scale multiplier applied to the last child along the curve.
+		</member>
+		<member name="taper_scale_start" type="float" setter="set_taper_scale_start" getter="get_taper_scale_start" default="1.0">
+			Uniform scale multiplier applied to the first child along the curve.
+		</member>
+	</members>
+</class>

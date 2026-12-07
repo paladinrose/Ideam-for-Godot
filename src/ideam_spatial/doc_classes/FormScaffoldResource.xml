@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FormScaffoldResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Volumetric Andrew Loomis construction scaffold wrapping a hierarchical core armature, proportion ruler sync, contrapposto, balance telemetry, and spline cages.
+	</brief_description>
+	<description>
+		[FormScaffoldResource] wraps [code]ideam::core::FormScaffoldCore[/code], coupling ratio-driven [ProportionRulerGraphResource] dimensions with an optional [Spline3DResource] line of action, contrapposto hip/shoulder counter-tilt, bilateral symmetry pairs, per-node [SplineCageVolumeResource] volumetric overrides, center-of-gravity plumb-line balance checks, preview [ArrayMesh] generation, and skeleton export plans.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_scaffold_node">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="parent_id" type="int" default="-1" />
+			<param index="2" name="primitive_type" type="int" default="2" />
+			<param index="3" name="local_offset" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="4" name="half_extents" type="Vector3" default="Vector3(0.15, 0.2, 0.15)" />
+			<description>
+				Adds a volumetric scaffold node parented under [param parent_id] and returns its new integer node ID.
+			</description>
+		</method>
+		<method name="auto_detect_symmetry_pairs">
+			<return type="int" />
+			<description>
+				Scans node names and mirrored X offsets to pair left/right limbs automatically, returning the number of detected pairs.
+			</description>
+		</method>
+		<method name="bind_node_ruler_axis">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="axis" type="int" />
+			<param index="2" name="ruler_node_id" type="int" />
+			<param index="3" name="multiplier" type="float" default="0.5" />
+			<description>
+				Couples an extent axis ([code]0..2[/code] for X/Y/Z) of [param node_id] to [param ruler_node_id] scaled by [param multiplier].
+			</description>
+		</method>
+		<method name="bind_symmetry_pair">
+			<return type="void" />
+			<param index="0" name="node_a" type="int" />
+			<param index="1" name="node_b" type="int" />
+			<description>
+				Explicitly binds [param node_a] and [param node_b] as bilateral symmetry partners across the X=0 sagittal plane.
+			</description>
+		</method>
+		<method name="build_preview_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="subdivs" type="int" default="10" />
+			<description>
+				Synthesizes a combined preview [ArrayMesh] of all scaffold construction volumes using [param subdivs] radial segments.
+			</description>
+		</method>
+		<method name="build_skeleton_export_plan" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Returns an array of ordered bone descriptors for downstream skeleton and active-ragdoll generation.
+			</description>
+		</method>
+		<method name="clear_scaffold">
+			<return type="void" />
+			<description>
+				Removes all scaffold nodes and spline cages and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="commit_set_node_local_offset">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="offset" type="Vector3" />
+			<description>
+				Applies [param offset] to [param node_id] through the attached [IdeamUndoRedo] manager when available.
+			</description>
+		</method>
+		<method name="commit_set_node_local_offset_symmetrical">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="offset" type="Vector3" />
+			<param index="2" name="mirror_partner" type="bool" default="true" />
+			<description>
+				Commits a local offset change (and optional X-mirrored partner offset) as a single Undo/Redo transaction.
+			</description>
+		</method>
+		<method name="convert_node_to_spline_cage">
+			<return type="SplineCageVolumeResource" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="meridians" type="int" default="4" />
+			<param index="2" name="latitudes" type="int" default="1" />
+			<description>
+				Upgrades [param node_id] to a sculpting [SplineCageVolumeResource] seeded from its current primitive half-extents.
+			</description>
+		</method>
+		<method name="duplicate_node_mirrored_x">
+			<return type="int" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Duplicates [param node_id] across the sagittal plane, binds symmetry pairing, and returns the mirrored node ID.
+			</description>
+		</method>
+		<method name="get_all_nodes_info" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Returns metadata dictionaries for every node currently in the scaffold.
+			</description>
+		</method>
+		<method name="get_balance_report" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Computes Center-of-Gravity coordinates, support footprint bounds, horizontal offset, and [code]is_balanced[/code] status.
+			</description>
+		</method>
+		<method name="get_node_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of volumetric nodes in the scaffold.
+			</description>
+		</method>
+		<method name="get_node_info" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns detailed transform, primitive, mass, symmetry, and socket configuration metadata for [param node_id].
+			</description>
+		</method>
+		<method name="get_node_local_offset" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns the parent-relative offset in meters of [param node_id].
+			</description>
+		</method>
+		<method name="get_node_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns the display name of [param node_id].
+			</description>
+		</method>
+		<method name="get_node_spline_cage" qualifiers="const">
+			<return type="SplineCageVolumeResource" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns the bound [SplineCageVolumeResource] for [param node_id], or [code]null[/code] if using an analytical primitive.
+			</description>
+		</method>
+		<method name="get_node_symmetry_partner_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns the paired contralateral node ID for [param node_id], or [code]-1[/code] if unpaired.
+			</description>
+		</method>
+		<method name="get_node_world_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns the evaluated scaffold-space position of [param node_id].
+			</description>
+		</method>
+		<method name="get_node_world_transform" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns the full evaluated scaffold-space [Transform3D] of [param node_id].
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the attached [IdeamUndoRedo] helper, if any.
+			</description>
+		</method>
+		<method name="is_node_spline_cage" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Returns [code]true[/code] if [param node_id] uses a custom [SplineCageVolumeResource].
+			</description>
+		</method>
+		<method name="mirror_node_spline_cage_to_partner">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Mirrors control points from [param node_id]'s spline cage onto its bilateral symmetry partner.
+			</description>
+		</method>
+		<method name="remove_scaffold_node">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Removes [param node_id] and cleans up any associated spline cage binding.
+			</description>
+		</method>
+		<method name="reparent_scaffold_node">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="new_parent_id" type="int" />
+			<description>
+				Reparents [param node_id] under [param new_parent_id] and re-evaluates world transforms.
+			</description>
+		</method>
+		<method name="sample_scaffold_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<description>
+				Samples a curvilinear surface-normal-aligned [Transform3D] frame on [param node_id] at angular coordinates ([param u], [param v]) in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="set_node_container_role">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="role" type="int" />
+			<description>
+				Sets the architectural or metamorphic container role bitfield on [param node_id].
+			</description>
+		</method>
+		<method name="set_node_half_extents">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="half_extents" type="Vector3" />
+			<description>
+				Sets the local box/ellipsoid/cylinder half-extents of [param node_id] in meters.
+			</description>
+		</method>
+		<method name="set_node_local_offset">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="offset" type="Vector3" />
+			<description>
+				Sets the parent-relative position offset of [param node_id] and re-evaluates child transforms.
+			</description>
+		</method>
+		<method name="set_node_local_offset_symmetrical">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="offset" type="Vector3" />
+			<param index="2" name="mirror_partner" type="bool" default="true" />
+			<description>
+				Updates [param node_id]'s local offset and mirrors the X sign onto its bilateral partner when [param mirror_partner] and [member bilateral_symmetry_enabled] are active.
+			</description>
+		</method>
+		<method name="set_node_mass_and_support">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="mass_weight" type="float" />
+			<param index="2" name="is_ground_support" type="bool" />
+			<description>
+				Assigns relative mass weighting and whether [param node_id] anchors the ground-contact support polygon.
+			</description>
+		</method>
+		<method name="set_node_name">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="name" type="String" />
+			<description>
+				Renames [param node_id] and refreshes symmetry pair heuristics.
+			</description>
+		</method>
+		<method name="set_node_primitive_type">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="primitive_type" type="int" />
+			<description>
+				Sets the Loomis construction massing primitive type on [param node_id].
+			</description>
+		</method>
+		<method name="set_node_socket_config">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="binding_mode" type="int" />
+			<param index="2" name="axis_index" type="int" />
+			<param index="3" name="lower_deg" type="float" />
+			<param index="4" name="upper_deg" type="float" />
+			<description>
+				Configures hinge/socket rotational limits in degrees for skeleton and ragdoll export plans.
+			</description>
+		</method>
+		<method name="set_node_spline_cage">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<param index="1" name="cage" type="SplineCageVolumeResource" />
+			<description>
+				Attaches an existing [SplineCageVolumeResource] to [param node_id] and synchronizes its proxy lattice.
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Attaches an [IdeamUndoRedo] helper for editor transactions.
+			</description>
+		</method>
+		<method name="setup_loomis_avian">
+			<return type="void" />
+			<param index="0" name="keel_length_m" type="float" default="0.22" />
+			<description>
+				Rebuilds the scaffold using the Andrew Loomis avian construction preset.
+			</description>
+		</method>
+		<method name="setup_loomis_biped">
+			<return type="void" />
+			<param index="0" name="preset" type="int" default="1" />
+			<param index="1" name="head_height_m" type="float" default="0.23" />
+			<description>
+				Rebuilds the scaffold using an Andrew Loomis biped canon preset.
+			</description>
+		</method>
+		<method name="setup_loomis_quadruped">
+			<return type="void" />
+			<param index="0" name="shoulder_height_m" type="float" default="0.8" />
+			<description>
+				Rebuilds the scaffold using the Andrew Loomis quadruped construction preset.
+			</description>
+		</method>
+		<method name="setup_loomis_serpentine">
+			<return type="void" />
+			<param index="0" name="skull_length_m" type="float" default="0.14" />
+			<param index="1" name="segments" type="int" default="10" />
+			<description>
+				Rebuilds the scaffold using a segmented serpentine spine preset.
+			</description>
+		</method>
+		<method name="sync_node_cage_to_core">
+			<return type="void" />
+			<param index="0" name="node_id" type="int" />
+			<description>
+				Resamples [param node_id]'s bound [SplineCageVolumeResource] back into core scaffold bounds.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="archetype" type="int" setter="set_archetype" getter="get_archetype" enum="FormScaffoldResource.FormScaffoldArchetype" default="0">
+			Active Andrew Loomis body-plan archetype ([enum FormScaffoldArchetype]).
+		</member>
+		<member name="bilateral_symmetry_enabled" type="bool" setter="set_bilateral_symmetry_enabled" getter="is_bilateral_symmetry_enabled" default="true">
+			When [code]true[/code], symmetrical offset edits and spline-cage mirroring propagate across paired left/right nodes.
+		</member>
+		<member name="contrapposto_amount" type="float" setter="set_contrapposto_amount" getter="get_contrapposto_amount" default="0.0">
+			Weight-shift counter-tilt between pelvis and ribcage in [code][-1.0, 1.0][/code].
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional Help/Tutorials topic identifier for this scaffold.
+		</member>
+		<member name="line_of_action" type="Spline3DResource" setter="set_line_of_action" getter="get_line_of_action">
+			Optional [Spline3DResource] curve along which spine and limb nodes align gesturally.
+		</member>
+		<member name="ruler_graph" type="ProportionRulerGraphResource" setter="set_ruler_graph" getter="get_ruler_graph">
+			Linked [ProportionRulerGraphResource] governing ratio-driven node sizing.
+		</member>
+		<member name="scaffold_color" type="Color" setter="set_scaffold_color" getter="get_scaffold_color" default="Color(0.86, 0.8, 0.72, 1)">
+			Preview tint used by wireframe/solid construction meshes and gizmos.
+		</member>
+		<member name="scaffold_name" type="String" setter="set_scaffold_name" getter="get_scaffold_name" default="&quot;Loomis Biped (Normal 7.5H)&quot;">
+			Human-readable name of this construction scaffold.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags categorizing this scaffold for tool lookup.
+		</member>
+		<member name="total_mass_kg" type="float" setter="set_total_mass_kg" getter="get_total_mass_kg" default="72.0">
+			Target total character/creature mass in kilograms distributed across node weights.
+		</member>
+	</members>
+	<constants>
+		<constant name="SCAFFOLD_ARCHETYPE_BIPED_NORMAL" value="0" enum="FormScaffoldArchetype">
+			7.5-head average adult biped scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_BIPED_IDEALISTIC" value="1" enum="FormScaffoldArchetype">
+			8-head idealistic biped scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_BIPED_HEROIC" value="2" enum="FormScaffoldArchetype">
+			8.5-head heroic biped scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_BIPED_CHILD" value="3" enum="FormScaffoldArchetype">
+			5-head child biped scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_BIPED_STYLIZED" value="4" enum="FormScaffoldArchetype">
+			4.5-head stylized biped scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_QUADRUPED" value="5" enum="FormScaffoldArchetype">
+			Four-legged mammal scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_AVIAN" value="6" enum="FormScaffoldArchetype">
+			Keel-and-wing avian scaffold.
+		</constant>
+		<constant name="SCAFFOLD_ARCHETYPE_SERPENTINE" value="7" enum="FormScaffoldArchetype">
+			Multi-segment serpentine spine scaffold.
+		</constant>
+	</constants>
+</class>

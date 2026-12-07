@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FormScaffoldGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment [IdeamGizmo] rendering Loomis proportion ruler staves, balance plumb lines, bone hierarchies, and draggable node handles on [FormScaffoldNode3D].
+	</brief_description>
+	<description>
+		[FormScaffoldGizmo] draws construction guides and interactive handles over [FormScaffoldNode3D] in both editor and runtime scenes, supporting symmetrical X-mirror editing, Undo/Redo commits, and optional anatomical offset clamping callbacks registered by downstream character builders.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

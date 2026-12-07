@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ChainContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Biological spline container distributing vertebrae, tendrils, tails, or chained props along a [Spline3DResource] using Rotation-Minimizing Bishop Frames.
+	</brief_description>
+	<description>
+		[ChainContainer3D] samples smooth Bishop frames from a live [Spline3DResource] via [member spine_spline] to orient and scale sequential child [Node3D] segments without gimbal flip, and implements symmetric layout replication for [SymmetricalContainer3D].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="align_to_tangent" type="bool" setter="set_align_to_tangent" getter="get_align_to_tangent" default="true">
+			When [code]true[/code], rotates each placed child to match the transported Bishop frame along the spline.
+		</member>
+		<member name="spine_spline" type="Spline3DResource" setter="set_spine_spline" getter="get_spine_spline">
+			Source [Spline3DResource] defining the centerline path of the chain.
+		</member>
+		<member name="taper_scale_end" type="float" setter="set_taper_scale_end" getter="get_taper_scale_end" default="0.55">
+			Uniform scale multiplier applied to the terminal segment at [code]t = 1.0[/code].
+		</member>
+		<member name="taper_scale_start" type="float" setter="set_taper_scale_start" getter="get_taper_scale_start" default="1.0">
+			Uniform scale multiplier applied to the root segment at [code]t = 0.0[/code].
+		</member>
+		<member name="up_vector" type="Vector3" setter="set_up_vector" getter="get_up_vector" default="Vector3(0, 1, 0)">
+			Initial up reference vector seeding parallel transport along the spline.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FormScaffoldControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 domain control providing Andrew Loomis proportion ruler editing, canon selection, contrapposto adjustment, and 2D orthographic plumb-line preview.
+	</brief_description>
+	<description>
+		[FormScaffoldControl] implements [code]DomainToolInterface[/code] inside [DesignComposer] for authoring [FormScaffoldResource] and [ProportionRulerGraphResource] assets, offering a canon preset selector, base unit metric spinbox, contrapposto slider, live orthographic Center-of-Gravity balance canvas, and integrated [ToolContext] Undo/Redo and Help routing.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_ruler_graph" qualifiers="const">
+			<return type="ProportionRulerGraphResource" />
+			<description>
+				Returns the standalone [ProportionRulerGraphResource] bound directly to this control, if any.
+			</description>
+		</method>
+		<method name="get_scaffold" qualifiers="const">
+			<return type="FormScaffoldResource" />
+			<description>
+				Returns the [FormScaffoldResource] currently bound to this control, if any.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the active [ToolContext] providing undo/redo and help-topic dispatch.
+			</description>
+		</method>
+		<method name="set_ruler_graph">
+			<return type="void" />
+			<param index="0" name="ruler" type="ProportionRulerGraphResource" />
+			<description>
+				Binds a [ProportionRulerGraphResource] for proportion landmark editing and orthographic preview.
+			</description>
+		</method>
+		<method name="set_scaffold">
+			<return type="void" />
+			<param index="0" name="scaffold" type="FormScaffoldResource" />
+			<description>
+				Binds a [FormScaffoldResource] for canon preset, contrapposto, and balance telemetry editing.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns the shared [ToolContext] and forwards its [IdeamUndoRedo] wrapper to bound resources.
+			</description>
+		</method>
+	</methods>
+</class>

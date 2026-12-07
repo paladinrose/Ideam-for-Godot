@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ParametricAssemblyNode3D" inherits="SemanticStructure3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Procedural [SemanticStructure3D] subtree builder synthesizing styled multi-part 3D assemblies from a [ParametricAssemblyRecipeResource].
+	</brief_description>
+	<description>
+		[ParametricAssemblyNode3D] compiles [member recipe] through [code]StructureLayoutSolver[/code], applies any bound [member SemanticStructure3D.active_theme_3d] rules via [code]compile_theme_3d_to_pod_rules()[/code], blends morph interpolation via [member dream_morph_factor], and instantiates typed [SemanticStructure3D], [MeshInstance3D], and [Socket3D] child nodes deterministically seeded by [member random_seed].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_assembly_parameter" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="name" type="String" />
+			<description>
+				Returns the overridden numeric value of recipe parameter [param name], or [code]0.0[/code] if no recipe is bound or the key is absent.
+			</description>
+		</method>
+		<method name="get_solved_assembly_snapshot" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Runs a headless layout solve on [member recipe] and returns a diagnostics [Dictionary] containing [code]node_count[/code] and [code]socket_count[/code].
+			</description>
+		</method>
+		<method name="rebuild_assembly">
+			<return type="void" />
+			<description>
+				Clears previously synthesized child assembly nodes and regenerates fresh parts and sockets from [member recipe].
+			</description>
+		</method>
+		<method name="set_assembly_parameter">
+			<return type="void" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Updates parameter [param name] on [member recipe] and rebuilds the assembly when [member auto_rebuild_children] is enabled.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_rebuild_children" type="bool" setter="set_auto_rebuild_children" getter="get_auto_rebuild_children" default="true">
+			When [code]true[/code], edits to [member recipe], [member dream_morph_factor], or [member random_seed] automatically invoke [method rebuild_assembly].
+		</member>
+		<member name="dream_morph_factor" type="float" setter="set_dream_morph_factor" getter="get_dream_morph_factor" default="0.0">
+			Normalized morph interpolation factor in [code][0.0, 1.0][/code] driving procedural shape variations.
+		</member>
+		<member name="random_seed" type="int" setter="set_random_seed" getter="get_random_seed" default="1337">
+			Deterministic integer seed used during parametric part generation.
+		</member>
+		<member name="recipe" type="ParametricAssemblyRecipeResource" setter="set_recipe" getter="get_recipe">
+			Source [ParametricAssemblyRecipeResource] specifying archetype preset, semantic masks, and parameter overrides.
+		</member>
+	</members>
+</class>

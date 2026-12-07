@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MetamorphicMutationResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable mutation profile resource driving progressive non-destructive metamorphosis in [MetamorphicContainer3D].
+	</brief_description>
+	<description>
+		[MetamorphicMutationResource] wraps [code]ideam::core::MetamorphicCore[/code], storing ordered mutation rules that deform child transforms, scale multipliers, and spline cages across a normalized phase slider, break bilateral symmetry locks, and resolve externally registered preset factories (via [code]MetamorphicCore::register_preset_factory()[/code]).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_rule">
+			<return type="int" />
+			<param index="0" name="rule_name" type="String" />
+			<param index="1" name="target_name" type="String" />
+			<param index="2" name="op" type="int" default="1" />
+			<param index="3" name="phase_start" type="float" default="0.0" />
+			<param index="4" name="phase_end" type="float" default="1.0" />
+			<param index="5" name="intensity" type="float" default="1.0" />
+			<param index="6" name="offset_delta" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="7" name="rotation_delta_deg" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="8" name="scale_multiplier" type="Vector3" default="Vector3(1, 1, 1)" />
+			<param index="9" name="force_break_symmetry" type="bool" default="true" />
+			<description>
+				Appends a progressive mutation rule targeting [param target_name] over phase range [code][phase_start, phase_end][/code] and returns its rule index.
+			</description>
+		</method>
+		<method name="clear_rules">
+			<return type="void" />
+			<description>
+				Removes all mutation rules from the profile and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="generate_sporadic_preset">
+			<return type="void" />
+			<param index="0" name="seed" type="int" default="1337" />
+			<description>
+				Generates a deterministic set of asymmetric jitter and growth rules seeded by [param seed].
+			</description>
+		</method>
+		<method name="get_available_presets" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns built-in and externally registered preset names available in [code]MetamorphicCore[/code]'s factory registry.
+			</description>
+		</method>
+		<method name="get_rule_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of mutation rules stored in this profile.
+			</description>
+		</method>
+		<method name="load_asymmetric_hypertrophy_preset">
+			<return type="void" />
+			<description>
+				Loads the built-in unilateral hypertrophy and asymmetry-fracture preset.
+			</description>
+		</method>
+		<method name="load_named_preset">
+			<return type="bool" />
+			<param index="0" name="preset_id" type="String" />
+			<description>
+				Looks up and executes a preset factory named [param preset_id] from the [code]MetamorphicCore[/code] preset registry, returning [code]true[/code] on match.
+			</description>
+		</method>
+		<method name="load_radial_bloom_preset">
+			<return type="void" />
+			<description>
+				Loads the built-in radial bloom and tendril eruption mutation preset.
+			</description>
+		</method>
+		<method name="load_resident_evil_g_stage_preset">
+			<return type="void" />
+			<description>
+				Attempts to load [code]resident_evil_g_stage[/code] from the [code]MetamorphicCore[/code] preset registry, falling back to unilateral asymmetric hypertrophy if no external preset factory is registered.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="global_seed" type="int" setter="set_global_seed" getter="get_global_seed" default="1337">
+			Deterministic seed used by procedural/sporadic mutation presets.
+		</member>
+		<member name="profile_name" type="String" setter="set_profile_name" getter="get_profile_name" default="&quot;Default Mutation&quot;">
+			Human-readable identifier of this mutation profile.
+		</member>
+		<member name="rules_data" type="Array" setter="set_rules_data" getter="get_rules_data" default="[]">
+			Serialized array of mutation rule dictionaries ([Dictionary]).
+		</member>
+	</members>
+</class>

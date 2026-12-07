@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Socket3DGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment [IdeamGizmo] visualizing [Socket3D] polarity rings, clearance bounds, orientation arrows, and snap targets.
+	</brief_description>
+	<description>
+		[Socket3DGizmo] renders live 3D gizmos in both the Godot editor and runtime viewports for [Socket3D] nodes, showing cyan male or orange female rings, wireframe [member Socket3D.clearance_extents] boxes, normal/tangent orientation arrows, snap-preview lines toward nearby mateable sockets, and draggable handles for socket origin and normal direction.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

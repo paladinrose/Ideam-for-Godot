@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlueprintResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-layer 2D architectural CAD floorplan resource with automated wall derivation, symbols, and 3D layout extrusion summaries.
+	</brief_description>
+	<description>
+		[BlueprintResource] wraps [code]ideam::core::ArchitecturalBlueprintCore[/code] inside a Godot [Resource], organizing 2D room space polygons, automatically traced exterior/interior walls, aperture and fixture symbols (doors, windows, archways, stair runs), section cut elevation, and semantic metadata for preview in [BlueprintCanvas2D], [BlueprintEditorControl], and 3D synthesis pipelines.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_feature_symbol">
+			<return type="int" />
+			<param index="0" name="symbol_type" type="int" />
+			<param index="1" name="position_2d" type="Vector2" />
+			<param index="2" name="width_meters" type="float" default="0.9" />
+			<param index="3" name="height_meters" type="float" default="2.1" />
+			<param index="4" name="sill_elevation" type="float" default="0.0" />
+			<param index="5" name="map_key_label" type="String" default="&quot;&quot;" />
+			<description>
+				Adds an aperture or fixture symbol from [enum FeatureSymbolType] at 2D blueprint coordinates [param position_2d] and returns its feature index.
+			</description>
+		</method>
+		<method name="add_space_polygon">
+			<return type="int" />
+			<param index="0" name="room_name" type="String" />
+			<param index="1" name="vertices_2d" type="PackedVector2Array" />
+			<param index="2" name="semantic_role_id" type="int" default="3" />
+			<param index="3" name="nuclear_seme_mask" type="int" default="0" />
+			<param index="4" name="floor_elevation" type="float" default="0.0" />
+			<param index="5" name="ceiling_height" type="float" default="3.0" />
+			<description>
+				Appends a closed 2D space polygon, rebuilds reactive wall and annotation layers, and returns the assigned space index.
+			</description>
+		</method>
+		<method name="clear_blueprint">
+			<return type="void" />
+			<description>
+				Clears all spaces, walls, features, and annotations and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="commit_set_section_cut_height_meters">
+			<return type="void" />
+			<param index="0" name="new_height" type="float" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits [member section_cut_height_meters] via [param undo_redo] or the [ToolRegistry] undo service.
+			</description>
+		</method>
+		<method name="extrude_to_3d_layout_summary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Produces a structured summary of rooms, walls, and aperture cutouts ready for 3D layout extrusion.
+			</description>
+		</method>
+		<method name="get_annotation_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of generated CAD dimension and room-label annotations.
+			</description>
+		</method>
+		<method name="get_feature_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of authored aperture and fixture symbols.
+			</description>
+		</method>
+		<method name="get_layer_style_info" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="layer_index" type="int" />
+			<param index="1" name="is_exterior_wall" type="bool" default="true" />
+			<description>
+				Returns the color and stroke weight metadata for [param layer_index] ([enum LayerIndex]).
+			</description>
+		</method>
+		<method name="get_map_key_summary" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns an array of map-key dictionaries summarizing spaces and annotated symbols.
+			</description>
+		</method>
+		<method name="get_space_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of authored 2D room space polygons.
+			</description>
+		</method>
+		<method name="get_wall_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of reactive wall segments traced from space boundaries.
+			</description>
+		</method>
+		<method name="populate_sample_room">
+			<return type="void" />
+			<description>
+				Populates a sample rectangular room floorplan and rebuilds all reactive CAD layers.
+			</description>
+		</method>
+		<method name="rebuild_reactive_layers">
+			<return type="void" />
+			<description>
+				Recomputes derived wall segments, aperture projections, and annotations and emits [signal Resource.changed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="features" type="Dictionary[]" setter="set_features" getter="get_features" default="[]">
+			Serialized aperture and fixture symbol records stored on the blueprint.
+		</member>
+		<member name="section_cut_height_meters" type="float" setter="set_section_cut_height_meters" getter="get_section_cut_height_meters" default="1.2192">
+			Horizontal architectural section cut elevation in meters above the floor plane (default 4 feet = 1.2192 m).
+		</member>
+		<member name="spaces" type="Dictionary[]" setter="set_spaces" getter="get_spaces" default="[]">
+			Serialized closed 2D space polygon records stored on the blueprint.
+		</member>
+	</members>
+	<constants>
+		<constant name="LAYER_SPACES" value="0" enum="LayerIndex">
+			2D closed room space polygon layer.
+		</constant>
+		<constant name="LAYER_WALLS" value="1" enum="LayerIndex">
+			Reactive exterior and interior wall segment layer.
+		</constant>
+		<constant name="LAYER_FEATURES_AND_APERTURES" value="2" enum="LayerIndex">
+			Doors, windows, archways, stair runs, and fixture symbols layer.
+		</constant>
+		<constant name="LAYER_LABELS_AND_MEASUREMENTS" value="3" enum="LayerIndex">
+			Dimensions, map keys, and room label annotations layer.
+		</constant>
+		<constant name="SYMBOL_DOOR_SINGLE" value="0" enum="FeatureSymbolType">
+			Single hinged swing door symbol.
+		</constant>
+		<constant name="SYMBOL_DOOR_DOUBLE" value="1" enum="FeatureSymbolType">
+			Double-leaf swing door symbol.
+		</constant>
+		<constant name="SYMBOL_WINDOW_SASH" value="2" enum="FeatureSymbolType">
+			Window sash opening symbol.
+		</constant>
+		<constant name="SYMBOL_ARCHWAY" value="3" enum="FeatureSymbolType">
+			Cased wall opening or archway symbol.
+		</constant>
+		<constant name="SYMBOL_STAIR_RUN" value="4" enum="FeatureSymbolType">
+			Directional staircase run symbol.
+		</constant>
+		<constant name="SYMBOL_FIXTURE_PROP" value="5" enum="FeatureSymbolType">
+			Architectural fixture or furniture symbol.
+		</constant>
+	</constants>
+</class>

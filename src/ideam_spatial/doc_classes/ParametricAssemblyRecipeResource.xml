@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ParametricAssemblyRecipeResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable recipe resource defining parametric archetypes, semantic identity masks, and override parameters for [ParametricAssemblyNode3D].
+	</brief_description>
+	<description>
+		[ParametricAssemblyRecipeResource] wraps [code]ideam::core::ParametricAssemblyRecipe[/code] to store archetype presets ([code]Chair[/code], [code]Table[/code], [code]OrganicTree[/code], [code]GeologicOutcrop[/code]), root semantic roles and seme masks, and named scalar parameter overrides consumed during procedural 3D CSS assembly synthesis.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_set_parameter_value">
+			<return type="void" />
+			<param index="0" name="param_name" type="String" />
+			<param index="1" name="new_value" type="float" />
+			<param index="2" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits an assembly parameter override change through [param undo_redo] or the [ToolRegistry] undo service.
+			</description>
+		</method>
+		<method name="commit_set_preset_archetype">
+			<return type="void" />
+			<param index="0" name="new_preset" type="String" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a preset archetype change through [param undo_redo] or the [ToolRegistry] undo service.
+			</description>
+		</method>
+		<method name="get_parameter_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="param_name" type="String" />
+			<param index="1" name="default_value" type="float" default="0.0" />
+			<description>
+				Returns the overridden numeric value for [param param_name], or [param default_value] if not overridden.
+			</description>
+		</method>
+		<method name="set_parameter_value">
+			<return type="void" />
+			<param index="0" name="param_name" type="String" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Assigns [param value] to [param param_name] in [member parameter_overrides], rebuilds the recipe, and emits [signal Resource.changed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="nuclear_seme_mask" type="int" setter="set_nuclear_seme_mask" getter="get_nuclear_seme_mask" default="15">
+			Root 32-bit nuclear semantic trait mask matched by 3D CSS theme rules.
+		</member>
+		<member name="parameter_overrides" type="Dictionary" setter="set_parameter_overrides" getter="get_parameter_overrides" default="{}">
+			Map of scalar parameter names ([String]) to overridden floating-point values.
+		</member>
+		<member name="peripheral_seme_mask" type="int" setter="set_peripheral_seme_mask" getter="get_peripheral_seme_mask" default="240">
+			Root 32-bit peripheral semantic modifier mask.
+		</member>
+		<member name="preset_archetype" type="String" setter="set_preset_archetype" getter="get_preset_archetype" default="&quot;Chair&quot;">
+			Built-in parametric assembly archetype preset identifier ([code]Chair[/code], [code]Table[/code], [code]OrganicTree[/code], or [code]GeologicOutcrop[/code]).
+		</member>
+		<member name="root_semantic_role_id" type="int" setter="set_root_semantic_role_id" getter="get_root_semantic_role_id" default="1793">
+			Hierarchical [code]SemanticRoleID[/code] bitpath assigned to the synthesized root assembly node.
+		</member>
+	</members>
+</class>

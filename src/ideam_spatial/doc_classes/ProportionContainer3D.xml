@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProportionContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Ratio-driven [Container3D] sizing and anchoring child [Node3D] and [FormScaffoldNode3D] nodes from a [ProportionRulerGraphResource].
+	</brief_description>
+	<description>
+		[ProportionContainer3D] connects child transforms and scales to named landmark outputs from a bound [ProportionRulerGraphResource]. Whenever canonical ruler proportions change, all bound children update their positions, scales, and shared scaffold ruler graphs automatically.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_child_ruler_binding">
+			<return type="void" />
+			<param index="0" name="child_name" type="String" />
+			<description>
+				Removes the proportion-ruler axis binding associated with child node [param child_name].
+			</description>
+		</method>
+		<method name="set_child_ruler_binding">
+			<return type="void" />
+			<param index="0" name="child_name" type="String" />
+			<param index="1" name="pos_x_node" type="String" default="&quot;&quot;" />
+			<param index="2" name="pos_y_node" type="String" default="&quot;&quot;" />
+			<param index="3" name="pos_z_node" type="String" default="&quot;&quot;" />
+			<param index="4" name="scale_x_node" type="String" default="&quot;&quot;" />
+			<param index="5" name="scale_y_node" type="String" default="&quot;&quot;" />
+			<param index="6" name="scale_z_node" type="String" default="&quot;&quot;" />
+			<param index="7" name="anchor_mode" type="int" default="0" />
+			<description>
+				Maps position and scale axes of [param child_name] to named nodes in [member ruler_graph] using [param anchor_mode] ([enum ProportionAnchorMode]).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="child_bindings" type="Dictionary" setter="set_child_bindings" getter="get_child_bindings" default="{}">
+			Serialized map of child node names to per-axis ruler landmark bindings and anchor modes.
+		</member>
+		<member name="ruler_graph" type="ProportionRulerGraphResource" setter="set_ruler_graph" getter="get_ruler_graph">
+			Source [ProportionRulerGraphResource] evaluated during layout refits.
+		</member>
+		<member name="sync_child_scaffolds" type="bool" setter="set_sync_child_scaffolds" getter="get_sync_child_scaffolds" default="true">
+			When [code]true[/code], forwards [member ruler_graph] to child [FormScaffoldNode3D] scaffolds before refitting.
+		</member>
+	</members>
+	<constants>
+		<constant name="ANCHOR_CENTER" value="0" enum="ProportionAnchorMode">
+			Positions child center at the bound landmark elevation.
+		</constant>
+		<constant name="ANCHOR_BASE" value="1" enum="ProportionAnchorMode">
+			Shifts child placement upward by half of its vertical scale so its base sits at the target coordinate.
+		</constant>
+		<constant name="ANCHOR_TOP" value="2" enum="ProportionAnchorMode">
+			Shifts child placement downward by half of its vertical scale so its top aligns with the target coordinate.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlueprintPreviewSurface" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Lightweight 2D [Control] canvas rendering spaces, walls, and aperture markers from a [BlueprintResource].
+	</brief_description>
+	<description>
+		[BlueprintPreviewSurface] provides the interactive grid-backed 2D drafting viewport embedded inside [BlueprintEditorControl], drawing CAD floorplan layers directly from a bound [BlueprintResource].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

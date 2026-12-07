@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DesignStyle3DResource" inherits="Style3DResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		IdeamDesign extension of [Style3DResource] adding 3D box-model scale modes, edge-snap policies, margins, and tile repeat density.
+	</brief_description>
+	<description>
+		[DesignStyle3DResource] builds on the core CSS-inspired [Style3DResource] token selectors in [code]ideam_foundation[/code] by supplying layout-solver geometric policies compiled into 64-byte [code]Style3DRulePod[/code] entries for [StructureLayoutSolver], [SemanticStructure3D], and [ParametricAssemblyNode3D].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_set_scale_mode">
+			<return type="void" />
+			<param index="0" name="scale_mode" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits [member scale_mode] through [param undo_redo] (or the shared [ToolRegistry] editor undo/redo service) so inspector changes can be undone.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="edge_snap_policy" type="int" setter="set_edge_snap_policy" getter="get_edge_snap_policy" default="1">
+			Seam and boundary snapping policy applied during 3D CSS container synthesis (None, Watertight, Miter Corner, Socket Anchor, or Surface Normal Drape).
+		</member>
+		<member name="margin_override" type="Vector3" setter="set_margin_override" getter="get_margin_override" default="Vector3(0, 0, 0)">
+			Per-axis outer margin override in meters added around the styled 3D layout node.
+		</member>
+		<member name="scale_mode" type="int" setter="set_scale_mode" getter="get_scale_mode" default="0">
+			How mesh assets fit container extents (Uniform Fit, Stretch Middle, Repeat Tiles, Spline Loft Deform, or Proportional Axis).
+		</member>
+		<member name="tile_repeat_density" type="float" setter="set_tile_repeat_density" getter="get_tile_repeat_density" default="1.0">
+			Tile repeat frequency along spanned container axes when [member scale_mode] uses tiling.
+		</member>
+	</members>
+</class>

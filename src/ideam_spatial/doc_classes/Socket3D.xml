@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Socket3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D structural/physics connection anchor with polarity, clearance bounds, compatibility bitmasks, and automatic [Joint3D] spawning.
+	</brief_description>
+	<description>
+		[Socket3D] provides directional male/female attachment sockets for modular assemblies, containers, and props. Mating validates 64-bit [member compatibility_mask] bitmasks, opposite [member is_male_plug] polarity, and axis-aligned [member clearance_extents] overlap before aligning the parent subtree along opposing normals and optionally spawning a configured Godot [Joint3D] constraint.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="can_mate_with" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="other_socket" type="Socket3D" />
+			<description>
+				Returns [code]true[/code] if neither socket is occupied, polarities are complementary, compatibility bitmasks intersect, and neither parent is an ancestor of the other.
+			</description>
+		</method>
+		<method name="find_nearest_compatible_socket" qualifiers="const">
+			<return type="Socket3D" />
+			<param index="0" name="max_distance" type="float" default="0.65" />
+			<description>
+				Scans sibling and ancestor subtrees within [param max_distance] meters for the closest mateable [Socket3D].
+			</description>
+		</method>
+		<method name="get_spawned_joint" qualifiers="const">
+			<return type="Joint3D" />
+			<description>
+				Returns the physics [Joint3D] spawned when this socket mated, or [code]null[/code] if unmated or bound with mode None.
+			</description>
+		</method>
+		<method name="mate_with_socket">
+			<return type="bool" />
+			<param index="0" name="other_socket" type="Socket3D" />
+			<description>
+				Aligns the owning parent transform flush against [param other_socket], marks both sockets occupied, spawns any configured [Joint3D], and emits [signal socket_mated].
+			</description>
+		</method>
+		<method name="unmate_socket">
+			<return type="void" />
+			<description>
+				Clears occupancy and mated partner paths, queues deletion of any spawned [Joint3D], and emits [signal socket_unmated].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="clearance_extents" type="Vector3" setter="set_clearance_extents" getter="get_clearance_extents" default="Vector3(0.25, 0.25, 0.25)">
+			Positive half-extents in meters defining the spatial clearance volume tested before mating.
+		</member>
+		<member name="compatibility_mask" type="int" setter="set_compatibility_mask" getter="get_compatibility_mask" default="-1">
+			64-bit compatibility bitmask that must share at least one overlapping bit with a target [Socket3D].
+		</member>
+		<member name="is_male_plug" type="bool" setter="set_is_male_plug" getter="get_is_male_plug" default="false">
+			Socket mating polarity. Male plugs ([code]true[/code]) can only mate with female receptacles ([code]false[/code]).
+		</member>
+		<member name="is_occupied" type="bool" setter="set_is_occupied" getter="get_is_occupied" default="false">
+			Indicates whether this socket is currently mated to another [Socket3D].
+		</member>
+		<member name="joint_limit_lower" type="float" setter="set_joint_limit_lower" getter="get_joint_limit_lower" default="0.0">
+			Lower angular or linear limit applied to spawned hinge/slider/6DOF joints.
+		</member>
+		<member name="joint_limit_upper" type="float" setter="set_joint_limit_upper" getter="get_joint_limit_upper" default="0.0">
+			Upper angular or linear limit applied to spawned hinge/slider/6DOF joints.
+		</member>
+		<member name="mated_socket_path" type="NodePath" setter="set_mated_socket_path" getter="get_mated_socket_path" default="NodePath(&quot;&quot;)">
+			Node path to the currently connected partner [Socket3D].
+		</member>
+		<member name="physics_binding_mode" type="int" setter="set_physics_binding_mode" getter="get_physics_binding_mode" default="0">
+			Godot [Joint3D] constraint type created on mate (None, StaticWeld, PinJoint3D, HingeJoint3D, SliderJoint3D, Generic6DOFJoint3D, or ConeTwistJoint3D).
+		</member>
+		<member name="socket_normal" type="Vector3" setter="set_socket_normal" getter="get_socket_normal" default="Vector3(0, 1, 0)">
+			Normalized local outward mating normal axis aligned in opposition during snapping.
+		</member>
+		<member name="socket_tangent" type="Vector3" setter="set_socket_tangent" getter="get_socket_tangent" default="Vector3(1, 0, 0)">
+			Normalized local tangent alignment vector matched between mated sockets.
+		</member>
+	</members>
+	<signals>
+		<signal name="socket_mated">
+			<param index="0" name="other_socket" type="Socket3D" />
+			<description>
+				Emitted after successfully mating this socket with [param other_socket].
+			</description>
+		</signal>
+		<signal name="socket_unmated">
+			<description>
+				Emitted when an active socket connection is broken via [method unmate_socket].
+			</description>
+		</signal>
+	</signals>
+</class>

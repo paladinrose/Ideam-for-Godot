@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DesignComposer" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2 [ToolWorkspace] hosting [IdeamDesign] authoring controls for blueprints, Loomis scaffolds, proportion rulers, assembly recipes, and 3D themes.
+	</brief_description>
+	<description>
+		[DesignComposer] organizes IdeamDesign editing under [b]Blueprints[/b], [b]Scaffolds &amp; Rulers[/b], [b]Recipes[/b], and [b]Themes &amp; Styles[/b] sidebar tabs in [ToolWorkspace]. It lazily initializes UI tabs in [code]_ready()[/code], configures the theme registry from [code]res://addons/ideam_spatial/resources/design_composer_theme_registry.tres[/code], and connects to editor undo/redo via [ToolRegistry].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="open_design_resource" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens or focuses the shared [DesignComposer] window (or embeds into [param owner]) and loads [param resource] into the matching domain control.
+			</description>
+		</method>
+	</methods>
+</class>

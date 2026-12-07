@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SymmetricalContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Biological and architectural symmetry container enforcing right-handed lockstep across paired child subtrees and nested containers.
+	</brief_description>
+	<description>
+		[SymmetricalContainer3D] pairs left/right (or radially replicated) child subtrees across [enum SymmetryContainerMode] transformations while preserving strictly right-handed determinants ([code]det &gt; 0[/code]) and synchronizing nested [Container3D] layout parameters automatically. Midline structures can be pinned to the symmetry plane via [member clamp_midline_children], or temporarily fractured during metamorphosis by setting [member symmetry_locked] to [code]false[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="find_mirror_partner_node" qualifiers="const">
+			<return type="Node3D" />
+			<param index="0" name="node" type="Node3D" />
+			<description>
+				Looks up the paired contralateral [Node3D] corresponding to [param node] using explicit [member pair_registry] mappings or [code]Left[/code]/[code]Right[/code] naming conventions.
+			</description>
+		</method>
+		<method name="mirror_transform_right_handed" qualifiers="static">
+			<return type="Transform3D" />
+			<param index="0" name="xform" type="Transform3D" />
+			<param index="1" name="mode" type="int" />
+			<param index="2" name="glide_offset" type="Vector3" default="Vector3(0, 0, 0)" />
+			<description>
+				Reflects [param xform] according to [param mode] ([enum SymmetryContainerMode]) and optional [param glide_offset] without introducing negative scaling.
+			</description>
+		</method>
+		<method name="propagate_subtree_edit">
+			<return type="void" />
+			<param index="0" name="edited_node" type="Node3D" />
+			<description>
+				Pushes local transform and nested container parameter edits from [param edited_node] onto its symmetrical partner and emits [signal symmetry_pair_synced].
+			</description>
+		</method>
+		<method name="register_symmetry_pair">
+			<return type="void" />
+			<param index="0" name="name_a" type="String" />
+			<param index="1" name="name_b" type="String" />
+			<description>
+				Explicitly pairs child node names [param name_a] and [param name_b] in [member pair_registry].
+			</description>
+		</method>
+		<method name="sync_all_pairs">
+			<return type="void" />
+			<description>
+				Re-synchronizes all detected symmetrical child pairs and clamps midline nodes when [member symmetry_locked] is enabled.
+			</description>
+		</method>
+		<method name="unregister_symmetry_pair">
+			<return type="void" />
+			<param index="0" name="name" type="String" />
+			<description>
+				Removes [param name] and its partner mapping from [member pair_registry].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="clamp_midline_children" type="bool" setter="set_clamp_midline_children" getter="get_clamp_midline_children" default="true">
+			When [code]true[/code], constrains unpaired midline nodes onto the symmetry plane coordinate when locked.
+		</member>
+		<member name="glide_offset" type="Vector3" setter="set_glide_offset" getter="get_glide_offset" default="Vector3(0, 0.15, 0)">
+			Translational stagger added alongside bilateral reflection in [constant SYM_MODE_GLIDE_ALTERNATING].
+		</member>
+		<member name="pair_registry" type="Dictionary" setter="set_pair_registry" getter="get_pair_registry" default="{}">
+			Bidirectional name dictionary pairing bilateral child node names.
+		</member>
+		<member name="radial_fold_count" type="int" setter="set_radial_fold_count" getter="get_radial_fold_count" default="2">
+			Fold multiplicity used when [member symmetry_mode] is [constant SYM_MODE_RADIAL_N].
+		</member>
+		<member name="symmetry_locked" type="bool" setter="set_symmetry_locked" getter="is_symmetry_locked" default="true">
+			Enables or pauses automatic bilateral lockstep across paired child subtrees.
+		</member>
+		<member name="symmetry_mode" type="int" setter="set_symmetry_mode" getter="get_symmetry_mode" enum="SymmetricalContainer3D.SymmetryContainerMode" default="0">
+			Active geometric symmetry transformation mode ([enum SymmetryContainerMode]).
+		</member>
+	</members>
+	<signals>
+		<signal name="symmetry_pair_synced">
+			<param index="0" name="source" type="Object" />
+			<param index="1" name="partner" type="Object" />
+			<description>
+				Emitted whenever [param source] synchronizes its transform or container parameters onto [param partner].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SYM_MODE_BILATERAL_X" value="0" enum="SymmetryContainerMode">
+			Mirrors across the local YZ plane ([code]X = 0[/code]).
+		</constant>
+		<constant name="SYM_MODE_BILATERAL_Y" value="1" enum="SymmetryContainerMode">
+			Mirrors across the local XZ plane ([code]Y = 0[/code]).
+		</constant>
+		<constant name="SYM_MODE_BILATERAL_Z" value="2" enum="SymmetryContainerMode">
+			Mirrors across the local XY plane ([code]Z = 0[/code]).
+		</constant>
+		<constant name="SYM_MODE_RADIAL_N" value="3" enum="SymmetryContainerMode">
+			Distributes N-fold rotational copies around the local Y axis.
+		</constant>
+		<constant name="SYM_MODE_GLIDE_ALTERNATING" value="4" enum="SymmetryContainerMode">
+			Applies alternating glide reflection combining X-plane mirroring with [member glide_offset].
+		</constant>
+		<constant name="SYM_MODE_CENTRAL_INVERSION" value="5" enum="SymmetryContainerMode">
+			Inverts child positions across the local origin.
+		</constant>
+	</constants>
+</class>

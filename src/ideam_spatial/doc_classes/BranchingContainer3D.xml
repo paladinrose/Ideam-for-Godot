@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BranchingContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Recursive bifurcation and golden-angle phyllotaxis layout container for botanical stems, antlers, wings, and tendrils.
+	</brief_description>
+	<description>
+		[BranchingContainer3D] lays out child [Node3D] instances breadth-first across generations of degree [member branch_factor], rotating successive tiers by [member spread_angle_deg] and [member twist_angle_deg] while attenuating step length and scale by [member length_decay]. Participates in bilateral mirroring under [SymmetricalContainer3D] via [member mirror_twist_sign].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="branch_factor" type="int" setter="set_branch_factor" getter="get_branch_factor" default="2">
+			Number of child branches spawned per node in each generation ([code]2..6[/code]).
+		</member>
+		<member name="length_decay" type="float" setter="set_length_decay" getter="get_length_decay" default="0.78">
+			Multiplicative factor attenuating segment length and scale per generation.
+		</member>
+		<member name="length_step" type="float" setter="set_length_step" getter="get_length_step" default="0.35">
+			Initial radial/axial step length in meters for first-generation branches.
+		</member>
+		<member name="mirror_twist_sign" type="bool" setter="set_mirror_twist_sign" getter="get_mirror_twist_sign" default="false">
+			Inverts phyllotaxis twist direction so paired left/right appendages mirror cleanly.
+		</member>
+		<member name="spread_angle_deg" type="float" setter="set_spread_angle_deg" getter="get_spread_angle_deg" default="32.0">
+			Outward bifurcation cone angle in degrees from parent direction.
+		</member>
+		<member name="twist_angle_deg" type="float" setter="set_twist_angle_deg" getter="get_twist_angle_deg" default="137.5">
+			Azimuthal twist increment in degrees between siblings (default golden angle [code]137.5[/code]).
+		</member>
+	</members>
+</class>

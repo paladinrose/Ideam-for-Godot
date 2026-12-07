@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Container3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base 3D layout container propagating structured child placement and mirrored parameter contracts in local 3D space.
+	</brief_description>
+	<description>
+		[Container3D] acts as the spatial counterpart to UI layout containers for 3D design assemblies, automatically positioning child [Node3D] instances according to container-specific layout rules and exporting/mirroring layout parameters for bilateral symmetry under [SymmetricalContainer3D].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_mirrored_layout_params">
+			<return type="void" />
+			<param index="0" name="params" type="Dictionary" />
+			<param index="1" name="mirror_axis" type="int" default="0" />
+			<description>
+				Applies a mirrored copy of layout metadata exported by a sibling container across [param mirror_axis] ([code]0=X[/code], [code]1=Y[/code], [code]2=Z[/code]) and refits children when [member auto_refit_children] is enabled.
+			</description>
+		</method>
+		<method name="export_layout_params" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes layout configuration parameters into a [Dictionary] for symmetrical synchronization.
+			</description>
+		</method>
+		<method name="refit_children_3d">
+			<return type="void" />
+			<description>
+				Recomputes local transforms for all child [Node3D] nodes and emits [signal container_layout_changed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_refit_children" type="bool" setter="set_auto_refit_children" getter="get_auto_refit_children" default="true">
+			If [code]true[/code], changing container layout properties immediately invokes [method refit_children_3d].
+		</member>
+		<member name="cell_spacing" type="Vector3" setter="set_cell_spacing" getter="get_cell_spacing" default="Vector3(1, 1, 1)">
+			Base spacing vector in meters separating laid-out children.
+		</member>
+	</members>
+	<signals>
+		<signal name="container_layout_changed">
+			<description>
+				Emitted after [method refit_children_3d] finishes updating child positions or orientations.
+			</description>
+		</signal>
+	</signals>
+</class>

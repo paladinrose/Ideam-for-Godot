@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RadialContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cylindrical, circular, and helical container orienting child [Node3D] instances radially around the local Y axis.
+	</brief_description>
+	<description>
+		[RadialContainer3D] places child [Node3D] nodes along an angular arc or full ring of radius [member radius], advancing vertically per child by [member helix_height_step] to construct spirals, staircases, radial fans, or anatomical whorls while supporting right-handed mirror inversion via [member mirror_arc_direction].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="arc_angle_degrees" type="float" setter="set_arc_angle_degrees" getter="get_arc_angle_degrees" default="360.0">
+			Total angular sweep in degrees spanned across placed children.
+		</member>
+		<member name="helix_height_step" type="float" setter="set_helix_height_step" getter="get_helix_height_step" default="0.0">
+			Vertical Y elevation increment in meters added per placed child for spiral layouts.
+		</member>
+		<member name="mirror_arc_direction" type="bool" setter="set_mirror_arc_direction" getter="get_mirror_arc_direction" default="false">
+			When [code]true[/code], sweeps the radial arc in the opposite clockwise/counter-clockwise sense to mirror bilateral assemblies.
+		</member>
+		<member name="radius" type="float" setter="set_radius" getter="get_radius" default="2.0">
+			Radial placement distance in meters from the local Y axis.
+		</member>
+		<member name="start_angle_degrees" type="float" setter="set_start_angle_degrees" getter="get_start_angle_degrees" default="0.0">
+			Starting azimuth angle in degrees for the first placed child.
+		</member>
+	</members>
+</class>

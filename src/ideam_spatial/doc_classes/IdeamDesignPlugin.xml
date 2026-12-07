@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamDesignPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin registering [IdeamDesign] inspectors, trans-environment gizmos, [DesignComposer] launchers, and project settings in editor builds.
+	</brief_description>
+	<description>
+		[IdeamDesignPlugin] activates the [code]IdeamDesign[/code] domain inside the Godot editor: publishes the shared [code]ideam.editor_undo_redo[/code] hook on [ToolRegistry], installs [DesignInspector], registers [FormScaffoldGizmo] and [Socket3DGizmo], registers [DesignComposer] workspace controls and [ToolDescriptor] entries, and adds the [b]Ideam/Design Composer[/b] tools menu command.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper pre-bound to the active editor [EditorUndoRedoManager].
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical plugin domain name ([code]&amp;"IdeamDesign"[/code]).
+			</description>
+		</method>
+		<method name="is_characters_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamCharacters[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_geometry_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGeometry[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_linguistics_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamLinguistics[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_splines_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamSplines[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_surfaces_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamSurfaces[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_tiles_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTiles[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_tutorials_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTutorials[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="open_design_composer">
+			<return type="void" />
+			<description>
+				Opens or focuses the shared [DesignComposer] workspace window.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the static [EditorUndoRedoManager] pointer owned by the active [IdeamDesignPlugin] singleton.
+			</description>
+		</method>
+	</methods>
+</class>

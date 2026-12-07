@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BoxContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		1D linear stacking container arranging child [Node3D] nodes sequentially along an orthogonal axis.
+	</brief_description>
+	<description>
+		[BoxContainer3D] positions its [Node3D] children sequentially along [member primary_axis] ([code]X=0[/code], [code]Y=1[/code], or [code]Z=2[/code]) using steps from [member Container3D.cell_spacing], with optional axis centering.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="center_align" type="bool" setter="set_center_align" getter="get_center_align" default="false">
+			When [code]true[/code], distributes children symmetrically centered around the local origin along [member primary_axis].
+		</member>
+		<member name="primary_axis" type="int" setter="set_primary_axis" getter="get_primary_axis" default="1">
+			Stacking axis index: [code]0[/code] for X, [code]1[/code] for vertical Y, or [code]2[/code] for Z.
+		</member>
+	</members>
+</class>

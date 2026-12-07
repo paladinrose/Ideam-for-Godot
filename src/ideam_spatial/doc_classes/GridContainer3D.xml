@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GridContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D volumetric lattice container arranging children across configurable columns, rows, and depth layers.
+	</brief_description>
+	<description>
+		[GridContainer3D] distributes child [Node3D] nodes onto a uniform 3D grid stepped by [member Container3D.cell_spacing], wrapping every [member columns_x] along X and [member rows_y] along Y before incrementing along the Z depth axis.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="columns_x" type="int" setter="set_columns_x" getter="get_columns_x" default="3">
+			Number of horizontal cells per row along the local X axis.
+		</member>
+		<member name="rows_y" type="int" setter="set_rows_y" getter="get_rows_y" default="1">
+			Number of vertical rows per Z layer along the local Y axis.
+		</member>
+	</members>
+</class>

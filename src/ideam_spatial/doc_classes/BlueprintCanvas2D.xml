@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlueprintCanvas2D" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D viewport renderer drawing spaces, walls, and aperture symbols from a [BlueprintResource].
+	</brief_description>
+	<description>
+		[BlueprintCanvas2D] renders the active CAD layers of a bound [BlueprintResource] onto any Godot 2D scene using configurable metric scale ([member pixels_per_meter]) and per-layer visibility toggles ([member visible_layer_mask]).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_layer_visible" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="layer_index" type="int" />
+			<description>
+				Returns [code]true[/code] if blueprint layer [param layer_index] ([code]0..3[/code]) is currently visible.
+			</description>
+		</method>
+		<method name="set_layer_visible">
+			<return type="void" />
+			<param index="0" name="layer_index" type="int" />
+			<param index="1" name="visible" type="bool" />
+			<description>
+				Enables or disables rendering for blueprint layer [param layer_index] ([code]0..3[/code]) and queues a redraw.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="blueprint" type="BlueprintResource" setter="set_blueprint" getter="get_blueprint">
+			Source [BlueprintResource] rendered by this canvas.
+		</member>
+		<member name="pixels_per_meter" type="float" setter="set_pixels_per_meter" getter="get_pixels_per_meter" default="48.0">
+			2D display scale converting blueprint meters to canvas pixels.
+		</member>
+		<member name="visible_layer_mask" type="int" setter="set_visible_layer_mask" getter="get_visible_layer_mask" default="15">
+			4-bit visibility mask across Spaces, Walls, Features &amp; Apertures, and Labels &amp; Measurements.
+		</member>
+	</members>
+</class>

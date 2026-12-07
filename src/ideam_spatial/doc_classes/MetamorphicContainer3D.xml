@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MetamorphicContainer3D" inherits="Container3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Non-destructive progressive mutation [Container3D] deforming child subtrees or scaffolds along a live [member mutation_phase] slider.
+	</brief_description>
+	<description>
+		[MetamorphicContainer3D] evaluates a [MetamorphicMutationResource] across normalized phase [code][0.0, 1.0][/code], storing baseline subtree transforms and container parameters so mutations can scrub smoothly or revert cleanly via [method reset_to_baseline]. Optionally unlocks descendant [SymmetricalContainer3D] locks when unilateral mutation rules activate.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_to_scaffold_resource" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="target_scaffold" type="FormScaffoldResource" />
+			<param index="1" name="baseline_scaffold" type="FormScaffoldResource" />
+			<description>
+				Evaluates [member mutation_profile] at [member mutation_phase] from [param baseline_scaffold] into [param target_scaffold].
+			</description>
+		</method>
+		<method name="capture_baseline">
+			<return type="void" />
+			<description>
+				Snapshots the current local transforms, container parameters, and symmetry locks of all descendant nodes as the rest state.
+			</description>
+		</method>
+		<method name="reset_to_baseline">
+			<return type="void" />
+			<description>
+				Restores all captured descendant nodes back to the stored baseline transforms, symmetry locks, and container states.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_unlock_symmetry" type="bool" setter="set_auto_unlock_symmetry" getter="get_auto_unlock_symmetry" default="true">
+			When [code]true[/code], temporarily disables [member SymmetricalContainer3D.symmetry_locked] on descendant containers whenever active rules fracture bilateral symmetry.
+		</member>
+		<member name="mutation_phase" type="float" setter="set_mutation_phase" getter="get_mutation_phase" default="0.0">
+			Normalized progression factor in [code][0.0, 1.0][/code] interpolating all rules in [member mutation_profile].
+		</member>
+		<member name="mutation_profile" type="MetamorphicMutationResource" setter="set_mutation_profile" getter="get_mutation_profile">
+			Source [MetamorphicMutationResource] defining ordered progressive mutation rules.
+		</member>
+		<member name="sporadic_seed" type="int" setter="set_sporadic_seed" getter="get_sporadic_seed" default="1337">
+			Deterministic integer seed propagated to procedural/sporadic mutation presets.
+		</member>
+	</members>
+	<signals>
+		<signal name="mutation_phase_changed">
+			<param index="0" name="phase" type="float" />
+			<description>
+				Emitted whenever [member mutation_phase] is updated.
+			</description>
+		</signal>
+	</signals>
+</class>
