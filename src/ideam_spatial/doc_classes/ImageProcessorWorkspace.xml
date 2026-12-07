@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImageProcessorWorkspace" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3 3-pane workspace orchestrating Image Domain Tools, SmartTool presets, and Materializer PBR exports.
+	</brief_description>
+	<description>
+		[ImageProcessorWorkspace] extends [ToolWorkspace] to host [ImageFilterStackControl] editors for [ImageProcessingAssetResource] assets and [ImagePreviewCanvasControl] inspectors for [Texture2D] and [Image] resources. It integrates [ImageProcessorSmartTool] presets into the workspace command bar and exports Materializer-compatible PBR texture sets.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_preset_to_active">
+			<return type="bool" />
+			<param index="0" name="preset_name" type="String" />
+			<description>
+				Applies the named [ImageProcessorSmartTool] preset to the active [ImageProcessingAssetResource] (creating and opening a new pipeline asset if needed). Returns [code]true[/code] if the preset was applied.
+			</description>
+		</method>
+		<method name="export_active_for_materializer">
+			<return type="Dictionary" />
+			<description>
+				Exports the active [ImageProcessingAssetResource] via [member smart_tool] and emits [signal materializer_set_exported] on success.
+			</description>
+		</method>
+		<method name="open_image_asset" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens [param resource] in an embedded [ImageProcessorWorkspace] under [param owner] when non-null, or in the shared floating workspace window otherwise.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="smart_tool" type="ImageProcessorSmartTool" setter="set_smart_tool" getter="get_smart_tool">
+			Tier 3 [ImageProcessorSmartTool] controller used for preset application and Materializer export dispatch.
+		</member>
+	</members>
+	<signals>
+		<signal name="materializer_set_exported">
+			<param index="0" name="manifest" type="Dictionary" />
+			<description>
+				Emitted when [method export_active_for_materializer] successfully exports a Materializer texture set.
+			</description>
+		</signal>
+	</signals>
+</class>

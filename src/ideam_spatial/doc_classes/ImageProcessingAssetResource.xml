@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImageProcessingAssetResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Non-destructive image filter stack and Materializer PBR texture export asset.
+	</brief_description>
+	<description>
+		[ImageProcessingAssetResource] binds a source [Texture2D] or image file path to an ordered sequence of [ImagePipelineStepResource] operations, optional AO/Roughness/Metallic ORM channel inputs, and Materializer export configuration. Calling [method export_for_materializer] writes Materializer-compatible PBR texture sets (with optional auto-generated normal and ORM maps) to disk and returns the manifest [Dictionary].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_step">
+			<return type="int" />
+			<param index="0" name="step" type="ImagePipelineStepResource" />
+			<description>
+				Appends [param step] to [member steps], connects change notifications, emits [signal pipeline_changed], and returns the inserted step index (or [code]-1[/code] if [param step] is null).
+			</description>
+		</method>
+		<method name="build_materializer_manifest" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="dir_override" type="String" default="&quot;&quot;" />
+			<description>
+				Builds the canonical Materializer manifest [Dictionary] ([code]material_set_name[/code], [code]export_directory[/code], [code]export_format[/code], [code]primary_slot[/code], and [code]maps[/code]) without writing files to disk. Uses [param dir_override] when non-empty.
+			</description>
+		</method>
+		<method name="build_orm_packed_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Packs [member ao_source_texture], [member roughness_source_texture], and [member metallic_source_texture] red channels into an [constant Image.FORMAT_RGBAF] ORM texture via [ImageBufferBridge]. Returns an empty [Image] if no ORM channel texture is assigned.
+			</description>
+		</method>
+		<method name="clear_steps">
+			<return type="void" />
+			<description>
+				Removes all steps from [member steps] and emits [signal pipeline_changed].
+			</description>
+		</method>
+		<method name="evaluate_pipeline" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Resolves the source image via [method resolve_source_image] and sequentially applies all enabled [ImagePipelineStepResource] entries in [member steps].
+			</description>
+		</method>
+		<method name="export_for_materializer" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="dir_override" type="String" default="&quot;&quot;" />
+			<description>
+				Evaluates the filter stack and writes Materializer-named textures ([code]&lt;material_set_name&gt;_&lt;slot&gt;.&lt;ext&gt;[/code], plus optional auto-generated normal and ORM maps) into [member export_directory] or [param dir_override]. Returns the manifest [Dictionary] enriched with [code]success[/code] and [code]saved_files[/code].
+			</description>
+		</method>
+		<method name="get_slot_suffix" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="slot" type="int" enum="ImageProcessingAssetResource.PbrChannelSlot" />
+			<description>
+				Returns the canonical Materializer filename suffix ([code]albedo[/code], [code]normal[/code], [code]height[/code], [code]roughness[/code], [code]metallic[/code], [code]ao[/code], [code]orm[/code], or [code]mask[/code]) for [param slot].
+			</description>
+		</method>
+		<method name="move_step">
+			<return type="bool" />
+			<param index="0" name="from_index" type="int" />
+			<param index="1" name="to_index" type="int" />
+			<description>
+				Moves the step at [param from_index] to [param to_index] and emits [signal pipeline_changed]. Returns [code]true[/code] if the move succeeded.
+			</description>
+		</method>
+		<method name="remove_step">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the step at [param index] and emits [signal pipeline_changed]. Returns [code]true[/code] if [param index] was valid.
+			</description>
+		</method>
+		<method name="resolve_source_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Returns the [Image] extracted from [member source_texture] when valid, or loads it from [member source_image_path] via [method Image.load_from_file].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="ao_source_texture" type="Texture2D" setter="set_ao_source_texture" getter="get_ao_source_texture">
+			Optional ambient occlusion texture packed into the Red channel when exporting an ORM map.
+		</member>
+		<member name="asset_name" type="String" setter="set_asset_name" getter="get_asset_name" default="&quot;Untitled Image Asset&quot;">
+			Human-readable display name shown in [ImageProcessorWorkspace] sidebar lists.
+		</member>
+		<member name="auto_generate_normal_map" type="bool" setter="set_auto_generate_normal_map" getter="get_auto_generate_normal_map" default="false">
+			When [code]true[/code] and [member target_slot] is not [constant SLOT_NORMAL], [method export_for_materializer] also generates and writes a tangent-space normal map alongside the primary output.
+		</member>
+		<member name="export_directory" type="String" setter="set_export_directory" getter="get_export_directory" default="&quot;res://textures&quot;">
+			Destination project directory scanned by [code]IdeamMaterials[/code]'s Materializer.
+		</member>
+		<member name="export_format" type="String" setter="set_export_format" getter="get_export_format" default="&quot;png&quot;">
+			Output image file format ([code]png[/code], [code]exr[/code], or [code]webp[/code]). PNG and WebP outputs are automatically converted from float buffers to 8-bit RGBA copies on save.
+		</member>
+		<member name="material_set_name" type="String" setter="set_material_set_name" getter="get_material_set_name" default="&quot;material_01&quot;">
+			Base Materializer texture-set prefix used when naming exported PBR maps.
+		</member>
+		<member name="metallic_source_texture" type="Texture2D" setter="set_metallic_source_texture" getter="get_metallic_source_texture">
+			Optional metallic texture packed into the Blue channel when exporting an ORM map.
+		</member>
+		<member name="normal_bump_strength" type="float" setter="set_normal_bump_strength" getter="get_normal_bump_strength" default="4.0">
+			Elevation gradient multiplier used when [member auto_generate_normal_map] is enabled.
+		</member>
+		<member name="roughness_source_texture" type="Texture2D" setter="set_roughness_source_texture" getter="get_roughness_source_texture">
+			Optional roughness texture packed into the Green channel when exporting an ORM map.
+		</member>
+		<member name="source_image_path" type="String" setter="set_source_image_path" getter="get_source_image_path" default="&quot;&quot;">
+			Fallback image file path loaded when [member source_texture] is unassigned.
+		</member>
+		<member name="source_texture" type="Texture2D" setter="set_source_texture" getter="get_source_texture">
+			Primary source [Texture2D] evaluated at the start of the filter pipeline.
+		</member>
+		<member name="steps" type="ImagePipelineStepResource[]" setter="set_steps" getter="get_steps" default="[]">
+			Ordered list of [ImagePipelineStepResource] steps applied sequentially during [method evaluate_pipeline].
+		</member>
+		<member name="target_slot" type="int" setter="set_target_slot" getter="get_target_slot" enum="ImageProcessingAssetResource.PbrChannelSlot" default="0">
+			Target Materializer PBR slot suffix assigned to the primary exported texture.
+		</member>
+	</members>
+	<signals>
+		<signal name="pipeline_changed">
+			<description>
+				Emitted whenever source inputs, filter steps, step parameters, or export slot configuration change.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SLOT_ALBEDO" value="0" enum="PbrChannelSlot">
+			Base color / albedo PBR slot ([code]albedo[/code]).
+		</constant>
+		<constant name="SLOT_NORMAL" value="1" enum="PbrChannelSlot">
+			Tangent-space normal map PBR slot ([code]normal[/code]).
+		</constant>
+		<constant name="SLOT_HEIGHT" value="2" enum="PbrChannelSlot">
+			Height / displacement map PBR slot ([code]height[/code]).
+		</constant>
+		<constant name="SLOT_ROUGHNESS" value="3" enum="PbrChannelSlot">
+			Surface roughness PBR slot ([code]roughness[/code]).
+		</constant>
+		<constant name="SLOT_METALLIC" value="4" enum="PbrChannelSlot">
+			Metallic mask PBR slot ([code]metallic[/code]).
+		</constant>
+		<constant name="SLOT_AO" value="5" enum="PbrChannelSlot">
+			Ambient occlusion PBR slot ([code]ao[/code]).
+		</constant>
+		<constant name="SLOT_ORM" value="6" enum="PbrChannelSlot">
+			Packed Occlusion/Roughness/Metallic PBR slot ([code]orm[/code]).
+		</constant>
+		<constant name="SLOT_MASK" value="7" enum="PbrChannelSlot">
+			Utility mask PBR slot ([code]mask[/code]).
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamImagesPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin managing IdeamImages inspectors, ImageProcessorWorkspace launchers, and ToolRegistry descriptors.
+	</brief_description>
+	<description>
+		[IdeamImagesPlugin] registers [ImagesInspector], publishes editor undo/redo and [code]ideam.images.processor[/code] service hooks in [ToolRegistry], registers [ImageProcessorWorkspace] and Tier 1 image control factories, and exposes the [code]Ideam/Image Processor Workspace[/code] Tools menu entry.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Allocates an [IdeamUndoRedo] wrapper connected to the active editor undo/redo manager when available.
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns [code]&amp;"IdeamImages"[/code].
+			</description>
+		</method>
+		<method name="is_materials_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamMaterials[/code] is marked active in the Ideam ecosystem registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamTasks[/code] is marked active in the Ideam ecosystem registry.
+			</description>
+		</method>
+		<method name="is_tutorials_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamTutorials[/code] is marked active in the Ideam ecosystem registry.
+			</description>
+		</method>
+		<method name="open_image_processor_workspace">
+			<return type="void" />
+			<description>
+				Opens or focuses the shared floating [ImageProcessorWorkspace] window.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active Godot [EditorUndoRedoManager] associated with the plugin singleton, or null if unavailable.
+			</description>
+		</method>
+	</methods>
+</class>

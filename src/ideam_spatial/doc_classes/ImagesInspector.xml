@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImagesInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin for ImageProcessingAssetResource, ImagePipelineStepResource, Image, and Texture2D.
+	</brief_description>
+	<description>
+		[ImagesInspector] injects shared undo/redo context into inspected [code]IdeamImages[/code] assets, displays pipeline step and PBR target-slot summaries for [ImageProcessingAssetResource], and provides quick actions to open assets in [ImageProcessorWorkspace] or export directly for Materializer.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

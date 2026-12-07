@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImagePipelineStepResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable single filter or transform step inside an ImageProcessingAssetResource pipeline.
+	</brief_description>
+	<description>
+		[ImagePipelineStepResource] wraps one image-processing operation exposed by [ImageBufferBridge] alongside its enable state, display label, and parameter [Dictionary]. Steps can be reordered, toggled non-destructively, and evaluated sequentially by [ImageProcessingAssetResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_to_image" qualifiers="const">
+			<return type="Image" />
+			<param index="0" name="input" type="Image" />
+			<description>
+				Applies this step's configured operation to [param input] and returns the resulting [Image]. If [member enabled] is [code]false[/code] or [param input] is invalid, returns [param input] unchanged.
+			</description>
+		</method>
+		<method name="get_default_parameters_for_operation" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="operation_type" type="int" enum="ImagePipelineStepResource.OperationType" />
+			<description>
+				Returns a newly constructed [Dictionary] populated with canonical default parameters for [param operation_type].
+			</description>
+		</method>
+		<method name="get_operation_display_name" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="operation_type" type="int" enum="ImagePipelineStepResource.OperationType" />
+			<description>
+				Returns the human-readable display name for [param operation_type].
+			</description>
+		</method>
+		<method name="reset_default_parameters">
+			<return type="void" />
+			<description>
+				Resets [member parameters] to the canonical defaults for the current [member operation_type] and emits [signal Resource.changed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			When [code]false[/code], this step is bypassed during [method ImageProcessingAssetResource.evaluate_pipeline].
+		</member>
+		<member name="operation_type" type="int" setter="set_operation_type" getter="get_operation_type" enum="ImagePipelineStepResource.OperationType" default="1">
+			Image operation executed by [method apply_to_image]. Changing this property resets [member parameters] to the new operation's defaults.
+		</member>
+		<member name="parameters" type="Dictionary" setter="set_parameters" getter="get_parameters" default="{}">
+			Operation-specific parameter values keyed by name (for example [code]bump_strength[/code], [code]kernel_radius[/code], [code]clahe_clip_limit[/code], or [code]blend_margin_ratio[/code]).
+		</member>
+		<member name="step_name" type="String" setter="set_step_name" getter="get_step_name" default="&quot;&quot;">
+			Optional custom label for UI display; falls back to [method get_operation_display_name] when empty.
+		</member>
+	</members>
+	<constants>
+		<constant name="OP_NORMAL_FROM_HEIGHTMAP" value="0" enum="OperationType">
+			3x3 Sobel or Scharr heightmap-to-normal conversion.
+		</constant>
+		<constant name="OP_BILATERAL_DENOISE" value="1" enum="OperationType">
+			Edge-preserving bilateral spatial and photometric range denoising.
+		</constant>
+		<constant name="OP_MORPHOLOGICAL_FILTER" value="2" enum="OperationType">
+			2D mathematical morphology (erode, dilate, open, close, or gradient).
+		</constant>
+		<constant name="OP_HISTOGRAM_EQUALIZE" value="3" enum="OperationType">
+			Rec.709 luminance histogram equalization with optional CLAHE contrast clipping.
+		</constant>
+		<constant name="OP_SEAMLESS_TILE_BLEND" value="4" enum="OperationType">
+			Toroidal raised-cosine border crossfade for seamless UV tiling.
+		</constant>
+		<constant name="OP_MIPMAP_DOWNSAMPLE" value="5" enum="OperationType">
+			Hierarchical 2x2 mipmap downsample using Box, Lanczos-2, Max-Pooling, or Min-Pooling.
+		</constant>
+		<constant name="OP_SOBEL_GRADIENT" value="6" enum="OperationType">
+			3x3 Sobel luminance gradient magnitude map output in [constant Image.FORMAT_RF].
+		</constant>
+		<constant name="OP_EXTRACT_CHANNEL" value="7" enum="OperationType">
+			Single-channel extraction into [constant Image.FORMAT_RF].
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImageFilterStackControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive Tier 1 filter-stack editor and Materializer PBR export control for ImageProcessingAssetResource.
+	</brief_description>
+	<description>
+		[ImageFilterStackControl] provides an ordered pipeline stack editor (add, toggle, reorder, remove, and reset steps), dynamic parameter widgets for the selected [ImagePipelineStepResource], Materializer PBR export controls, and an embedded [ImagePreviewCanvasControl]. Child widgets are built lazily in [method Node._ready].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="evaluate_and_refresh">
+			<return type="void" />
+			<description>
+				Evaluates the bound [member processing_asset] pipeline and updates the embedded [ImagePreviewCanvasControl].
+			</description>
+		</method>
+		<method name="export_for_materializer">
+			<return type="Dictionary" />
+			<description>
+				Evaluates and writes the bound [member processing_asset] PBR texture set for [code]IdeamMaterials[/code]'s Materializer, updates the status label, and emits [signal materializer_exported] on success.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="processing_asset" type="ImageProcessingAssetResource" setter="set_processing_asset" getter="get_processing_asset">
+			The [ImageProcessingAssetResource] currently bound to this filter-stack editor.
+		</member>
+	</members>
+	<signals>
+		<signal name="commit_completed">
+			<param index="0" name="action_name" type="String" />
+			<description>
+				Emitted after an interactive filter-stack or parameter edit completes.
+			</description>
+		</signal>
+		<signal name="materializer_exported">
+			<param index="0" name="manifest" type="Dictionary" />
+			<description>
+				Emitted after [method export_for_materializer] successfully writes exported textures to disk.
+			</description>
+		</signal>
+	</signals>
+</class>

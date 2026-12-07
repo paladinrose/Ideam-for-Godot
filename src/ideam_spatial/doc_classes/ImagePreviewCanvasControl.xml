@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImagePreviewCanvasControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive Tier 1 image preview, channel isolator, 2x2 tile-seam checker, and luminance histogram control.
+	</brief_description>
+	<description>
+		[ImagePreviewCanvasControl] displays processed and source [Image] buffers with channel isolation (RGBA, R, G, B, A, Rec.709 Luma, and 3x3 Sobel edges), optional 2x2 tiled border inspection, source-comparison toggling, zoom scaling, and a live 256-bin Rec.709 luminance histogram with percentile telemetry. Child widgets are constructed lazily inside [method Node._ready].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_processed_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Returns the currently bound processed [Image], or null if unset.
+			</description>
+		</method>
+		<method name="get_source_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Returns the currently bound source [Image], or null if unset.
+			</description>
+		</method>
+		<method name="refresh_preview">
+			<return type="void" />
+			<description>
+				Recomputes the active preview texture, histogram bins, and telemetry summary, then emits [signal preview_updated].
+			</description>
+		</method>
+		<method name="set_preview_images">
+			<return type="void" />
+			<param index="0" name="processed" type="Image" />
+			<param index="1" name="source" type="Image" default="null" />
+			<description>
+				Updates the displayed [param processed] and optional [param source] images and refreshes the preview viewport and histogram.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="channel_view_mode" type="int" setter="set_channel_view_mode" getter="get_channel_view_mode" enum="ImagePreviewCanvasControl.ChannelViewMode" default="0">
+			Active channel or diagnostic visualization mode applied to the preview viewport.
+		</member>
+		<member name="compare_source_enabled" type="bool" setter="set_compare_source_enabled" getter="is_compare_source_enabled" default="false">
+			When [code]true[/code], previews the raw source image instead of the processed output.
+		</member>
+		<member name="tile_preview_enabled" type="bool" setter="set_tile_preview_enabled" getter="is_tile_preview_enabled" default="false">
+			When [code]true[/code], composites a 2x2 tiled grid to inspect UV wrap seams.
+		</member>
+	</members>
+	<signals>
+		<signal name="preview_updated">
+			<description>
+				Emitted whenever the preview texture or histogram telemetry finishes refreshing.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="VIEW_RGBA" value="0" enum="ChannelViewMode">
+			Full-color RGBA display mode.
+		</constant>
+		<constant name="VIEW_RED" value="1" enum="ChannelViewMode">
+			Grayscale Red channel visualization.
+		</constant>
+		<constant name="VIEW_GREEN" value="2" enum="ChannelViewMode">
+			Grayscale Green channel visualization.
+		</constant>
+		<constant name="VIEW_BLUE" value="3" enum="ChannelViewMode">
+			Grayscale Blue channel visualization.
+		</constant>
+		<constant name="VIEW_ALPHA" value="4" enum="ChannelViewMode">
+			Grayscale Alpha channel visualization.
+		</constant>
+		<constant name="VIEW_LUMA" value="5" enum="ChannelViewMode">
+			Rec.709 perceptual luminance visualization.
+		</constant>
+		<constant name="VIEW_SOBEL_EDGE" value="6" enum="ChannelViewMode">
+			3x3 Sobel luminance gradient magnitude visualization.
+		</constant>
+	</constants>
+</class>

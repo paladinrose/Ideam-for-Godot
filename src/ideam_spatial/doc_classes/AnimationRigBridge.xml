@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AnimationRigBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared Godot scripting and runtime bridge over Tier 1 DOD animation kinematics, spring-bone physics, Euler constraints, and active-ragdoll PD synchronization.
+	</brief_description>
+	<description>
+		[AnimationRigBridge] exposes the pure C++26 DOD solvers from [code]ideam_spatial/core/animation/[/code] to GDScript and downstream Tier 2/3 packs without duplicating kinematics math. It provides analytical two-bone IK with pole-vector alignment and soft-reach damping, iterative FABRIK N-joint chain solving, semi-implicit spring-bone stepping, per-axis YXZ Euler constraint evaluation, Proportional-Derivative active-ragdoll torque/force stepping, and topological Forward Kinematics chain evaluation.
+
+		[b]DOD Animation Task Domain:[/b] Alongside this bridge, [code]ideam_spatial[/code] registers the [code]IdeamAnimation[/code] task domain pack (9 transform tasks and 1 metadata task) into [IdeamTaskRegistry] for [TaskGraphHost] execution, covering blend shapes, CPU Linear Blend Skinning, FABRIK, FK, Skeleton3D/RenderingServer pose bridging, spring bones, two-bone IK, omni rotation constraints, and active-ragdoll PD synchronization.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="evaluate_forward_kinematics" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="parent_indices" type="PackedInt32Array" />
+			<param index="1" name="local_positions" type="PackedVector3Array" />
+			<param index="2" name="local_rotations" type="Array" />
+			<param index="3" name="local_scales" type="PackedVector3Array" default="PackedVector3Array()" />
+			<param index="4" name="root_offset" type="Vector3" default="Vector3(0, 0, 0)" />
+			<description>
+				Evaluates parent-to-child bone hierarchies in topological order ([code]parent_idx &lt; child_idx[/code]) using [param parent_indices], [param local_positions], [param local_rotations] ([Quaternion] elements), optional [param local_scales], and an optional world-space [param root_offset]. Returns a [Dictionary] containing [code]positions[/code] ([PackedVector3Array]), [code]rotations[/code] ([Array] of [Quaternion]), and [code]scales[/code] ([PackedVector3Array]).
+			</description>
+		</method>
+		<method name="evaluate_omni_rotation_constraint" qualifiers="static">
+			<return type="Quaternion" />
+			<param index="0" name="source_rot" type="Quaternion" />
+			<param index="1" name="target_rot" type="Quaternion" />
+			<param index="2" name="angle_offset_deg" type="Vector3" />
+			<param index="3" name="axis_bind_mask" type="int" default="7" />
+			<param index="4" name="axis_invert_mask" type="int" default="0" />
+			<param index="5" name="blend_weight" type="float" default="1.0" />
+			<description>
+				Decomposes [param source_rot] and [param target_rot] into Godot YXZ Euler angles, copies enabled axes selected by [param axis_bind_mask] (bitmask of [constant OMNI_AXIS_X], [constant OMNI_AXIS_Y], [constant OMNI_AXIS_Z]), optionally inverts signs via [param axis_invert_mask], adds [param angle_offset_deg] in degrees, and blends toward the constrained orientation by [param blend_weight] in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="evaluate_pd_synchronizer_step" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="cur_pos" type="Vector3" />
+			<param index="1" name="target_pos" type="Vector3" />
+			<param index="2" name="lin_vel" type="Vector3" />
+			<param index="3" name="cur_rot" type="Quaternion" />
+			<param index="4" name="target_rot" type="Quaternion" />
+			<param index="5" name="ang_vel" type="Vector3" />
+			<param index="6" name="dt" type="float" />
+			<param index="7" name="pos_spring" type="float" default="800.0" />
+			<param index="8" name="pos_damper" type="float" default="45.0" />
+			<param index="9" name="pos_max_force" type="float" default="2500.0" />
+			<param index="10" name="rot_spring" type="float" default="400.0" />
+			<param index="11" name="rot_damper" type="float" default="25.0" />
+			<param index="12" name="rot_max_torque" type="float" default="1200.0" />
+			<param index="13" name="blend_weight" type="float" default="1.0" />
+			<description>
+				Computes clamped Proportional-Derivative linear forces and angular torques driving an active-ragdoll bone from ([param cur_pos], [param cur_rot], [param lin_vel], [param ang_vel]) toward ([param target_pos], [param target_rot]) over timestep [param dt]. Returns a [Dictionary] with updated [code]pos[/code], [code]lin_vel[/code], [code]rot[/code], [code]ang_vel[/code], [code]linear_force[/code], and [code]angular_torque[/code].
+			</description>
+		</method>
+		<method name="solve_fabrik_chain" qualifiers="static">
+			<return type="PackedVector3Array" />
+			<param index="0" name="joint_positions" type="PackedVector3Array" />
+			<param index="1" name="target_pos" type="Vector3" />
+			<param index="2" name="tolerance" type="float" default="0.001" />
+			<param index="3" name="max_cone_angle_cos" type="float" default="-1.0" />
+			<param index="4" name="max_iterations" type="int" default="10" />
+			<param index="5" name="lock_root" type="bool" default="true" />
+			<description>
+				Runs Forward-And-Backward Reaching Inverse Kinematics (FABRIK) on [param joint_positions] to move the end effector toward [param target_pos] within distance [param tolerance], constrained to [param max_iterations] passes and optional conical angle cosine limit [param max_cone_angle_cos] ([code]-1.0[/code] disables cone clamping). When [param lock_root] is [code]true[/code], joint index [code]0[/code] remains pinned at its starting position.
+			</description>
+		</method>
+		<method name="solve_two_bone_ik" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="root_pos" type="Vector3" />
+			<param index="1" name="mid_pos" type="Vector3" />
+			<param index="2" name="tip_pos" type="Vector3" />
+			<param index="3" name="target_pos" type="Vector3" />
+			<param index="4" name="pole_pos" type="Vector3" />
+			<param index="5" name="upper_len" type="float" default="0.0" />
+			<param index="6" name="lower_len" type="float" default="0.0" />
+			<param index="7" name="soft_reach_ratio" type="float" default="0.95" />
+			<param index="8" name="ik_weight" type="float" default="1.0" />
+			<param index="9" name="twist_angle_rad" type="float" default="0.0" />
+			<description>
+				Evaluates an analytical Law-of-Cosines two-bone IK limb from [param root_pos], [param mid_pos], and [param tip_pos] toward [param target_pos] using [param pole_pos] for bend-plane alignment, [param twist_angle_rad] for axial twist, exponential damping above [param soft_reach_ratio] of total limb reach, and blend [param ik_weight]. Lengths [param upper_len] and [param lower_len] are measured from input joints when [code]&lt;= 0.0[/code]. Returns a [Dictionary] with [code]mid_pos[/code] ([Vector3]), [code]tip_pos[/code] ([Vector3]), [code]root_rot[/code] ([Quaternion]), [code]mid_rot[/code] ([Quaternion]), and [code]solved_distance[/code] ([float]).
+			</description>
+		</method>
+		<method name="step_spring_bone" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="tip_pos" type="Vector3" />
+			<param index="1" name="velocity" type="Vector3" />
+			<param index="2" name="rest_tip_pos" type="Vector3" />
+			<param index="3" name="parent_pos" type="Vector3" />
+			<param index="4" name="dt" type="float" />
+			<param index="5" name="stiffness" type="float" default="120.0" />
+			<param index="6" name="damping" type="float" default="12.0" />
+			<param index="7" name="bone_length" type="float" default="0.25" />
+			<param index="8" name="max_angle_cos" type="float" default="0.70710678" />
+			<param index="9" name="tip_radius" type="float" default="0.05" />
+			<param index="10" name="external_force" type="Vector3" default="Vector3(0, -9.81, 0)" />
+			<param index="11" name="has_parent" type="bool" default="true" />
+			<description>
+				Advances a single secondary-motion spring bone tip from [param tip_pos] and [param velocity] over timestep [param dt] under [param stiffness], [param damping], and [param external_force] toward [param rest_tip_pos]. When [param has_parent] is [code]true[/code], enforces inextensible segment [param bone_length] from [param parent_pos] and clamps angular deviation within [param max_angle_cos]. The [param tip_radius] parameter reserves collision margin for sphere pushout queries. Returns a [Dictionary] containing updated [code]tip_pos[/code] and [code]velocity[/code] ([Vector3]).
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="OMNI_AXIS_NONE" value="0">
+			Empty Euler axis bitmask disabling all axis constraints.
+		</constant>
+		<constant name="OMNI_AXIS_X" value="1">
+			Bitmask enabling Euler pitch (X-axis) binding or sign inversion.
+		</constant>
+		<constant name="OMNI_AXIS_Y" value="2">
+			Bitmask enabling Euler yaw (Y-axis) binding or sign inversion.
+		</constant>
+		<constant name="OMNI_AXIS_Z" value="4">
+			Bitmask enabling Euler roll (Z-axis) binding or sign inversion.
+		</constant>
+		<constant name="OMNI_AXIS_ALL" value="7">
+			Bitmask enabling Euler binding across all three axes (X, Y, and Z).
+		</constant>
+		<constant name="BRIDGE_MODE_IMPORT_REST" value="0">
+			Skeleton bridge mode importing rest transforms, parent indices, and inverse-bind matrices from [Skeleton3D].
+		</constant>
+		<constant name="BRIDGE_MODE_IMPORT_POSE" value="1">
+			Skeleton bridge mode importing current animated local bone poses from [Skeleton3D] or [RenderingServer].
+		</constant>
+		<constant name="BRIDGE_MODE_COMMIT_LOCAL_POSE" value="2">
+			Skeleton bridge mode writing solved DOD local bone transforms back to [Skeleton3D] or [RenderingServer].
+		</constant>
+		<constant name="BRIDGE_MODE_COMMIT_GLOBAL_OVERRIDE" value="3">
+			Skeleton bridge mode writing solved DOD global bone pose overrides back to [Skeleton3D] or [RenderingServer].
+		</constant>
+	</constants>
+</class>
