@@ -39,7 +39,7 @@ CANONICAL_SIMD_TYPES = (
 )
 
 STRUCT_RE = re.compile(
-    r"^\s*struct\s+(?:IDEAM_[A-Z_]+_API\s+)?([A-Za-z_][A-Za-z0-9_]*(?:TransformLogic|MetadataLogic|QueryLogic))\b",
+    r"^\s*struct\s+(?:alignas\([^)]+\)\s+)?(?:IDEAM_[A-Z_]+_API\s+)?(?:alignas\([^)]+\)\s+)?([A-Za-z_][A-Za-z0-9_]*(?:TransformLogic|MetadataLogic|QueryLogic))\b",
     re.MULTILINE,
 )
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TaskGraphNode" inherits="MemoryGraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base [MemoryGraphNode] presenting [TaskResource] logic parameters and image snapshots.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [TaskGraphNode] embeds a [RuntimeInspector] for dynamic logic property editing, binds [code]buffer_option[/code] and [code]logic_options[/code] selectors, and provides a collapsible preview panel for image-producing task kernels.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_task_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the registered task identifier stored on the underlying [TaskResource].
+			</description>
+		</method>
+		<method name="get_task_node_resource" qualifiers="const">
+			<return type="TaskResource" />
+			<description>
+				Returns the backing [TaskResource] payload for this node.
+			</description>
+		</method>
+		<method name="get_task_type" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the [enum TaskResource.TaskType] integer configured on the underlying [TaskResource].
+			</description>
+		</method>
+		<method name="request_snapshot">
+			<return type="void" />
+			<description>
+				Requests an image snapshot capture from the backing [TaskResource] on the next execution pass.
+			</description>
+		</method>
+		<method name="update_preview_image">
+			<return type="void" />
+			<param index="0" name="image" type="Image" />
+			<description>
+				Updates the collapsible preview [TextureRect] from [param image] without reallocating matching textures.
+			</description>
+		</method>
+	</methods>
+</class>

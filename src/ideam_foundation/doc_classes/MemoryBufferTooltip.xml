@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryBufferTooltip" inherits="PanelContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Rich custom tooltip panel for memory buffers, managed buffers, and transient arenas.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryBufferTooltip] formats multi-section telemetry cards showing element counts, byte footprints, alignment, schema columns, and reader/writer claim counts when hovering segments in [MemoryRibbon].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="configure">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Builds the tooltip layout from [param data], dispatching buffer ([code]0[/code]), managed ([code]1[/code]), or transient ([code]2[/code]) card templates based on [code]block_type[/code].
+			</description>
+		</method>
+	</methods>
+</class>

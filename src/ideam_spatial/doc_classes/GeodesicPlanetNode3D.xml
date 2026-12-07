@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeodesicPlanetNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D SceneTree node rendering a SphericalGoldbergPolyhedronResource as an extruded planetary hex/pentagon mesh.
+	</brief_description>
+	<description>
+		[GeodesicPlanetNode3D] builds a [RenderingServer] [ArrayMesh] from [member goldberg_resource] with per-tile inset bevels, radial prism extrusion, optional [Spline1DResource] latitude elevation curves, optional [Spline4DResource] biome color ramps, 3D raycast tile picking ([method raycast_pick_cell_3d]), and A* path ribbon overlays. Pairs with [GeodesicPlanetGizmo] for interactive radius and pentagon elevation editing.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compute_effective_cell_radius" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Computes the total radial distance of [param cell_id] including [member base_tile_extrusion], per-cell elevation, and latitude modulation.
+			</description>
+		</method>
+		<method name="get_generated_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the generated planetary [ArrayMesh].
+			</description>
+		</method>
+		<method name="get_highlighted_cell_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently highlighted cell ID, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="get_path_goal_cell" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the current spherical A* path goal cell ID.
+			</description>
+		</method>
+		<method name="get_path_start_cell" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the current spherical A* path start cell ID.
+			</description>
+		</method>
+		<method name="raycast_pick_cell_3d" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="world_ray_origin" type="Vector3" />
+			<param index="1" name="world_ray_dir" type="Vector3" />
+			<description>
+				Intersects a world-space ray against the planetary sphere and returns the picked Goldberg cell ID, or [code]-1[/code] on miss.
+			</description>
+		</method>
+		<method name="rebuild_mesh">
+			<return type="void" />
+			<description>
+				Rebuilds the Goldberg planetary [ArrayMesh] and updates the [RenderingServer] instance.
+			</description>
+		</method>
+		<method name="set_highlighted_cell_id">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Highlights [param cell_id] and rebuilds the planetary mesh.
+			</description>
+		</method>
+		<method name="set_path_endpoints">
+			<return type="void" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Sets the start and goal cells for the 3D spherical A* path ribbon overlay.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_tile_extrusion" type="float" setter="set_base_tile_extrusion" getter="get_base_tile_extrusion" default="0.12">
+			Base radial prism height extruded per tile.
+		</member>
+		<member name="biome_color_spline" type="Spline4DResource" setter="set_biome_color_spline" getter="get_biome_color_spline">
+			Optional 4D color gradient spline mapping cell elevation or latitude to RGBA biome colors.
+		</member>
+		<member name="goldberg_resource" type="SphericalGoldbergPolyhedronResource" setter="set_goldberg_resource" getter="get_goldberg_resource">
+			Underlying [SphericalGoldbergPolyhedronResource] defining sphere frequency, radius, elevations, and tags.
+		</member>
+		<member name="hexagon_color_a" type="Color" setter="set_hexagon_color_a" getter="get_hexagon_color_a" default="Color(0.22, 0.54, 0.78, 1)">
+			Primary vertex color used for hexagonal tiles.
+		</member>
+		<member name="hexagon_color_b" type="Color" setter="set_hexagon_color_b" getter="get_hexagon_color_b" default="Color(0.28, 0.68, 0.56, 1)">
+			Secondary vertex color alternating across hexagonal tiles.
+		</member>
+		<member name="latitude_elevation_scale" type="float" setter="set_latitude_elevation_scale" getter="get_latitude_elevation_scale" default="0.0">
+			Multiplier applied to [member latitude_elevation_spline] radial displacement.
+		</member>
+		<member name="latitude_elevation_spline" type="Spline1DResource" setter="set_latitude_elevation_spline" getter="get_latitude_elevation_spline">
+			Optional 1D curve modulating tile elevation as a function of latitude.
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] applied to the generated planetary [ArrayMesh].
+		</member>
+		<member name="pentagon_color" type="Color" setter="set_pentagon_color" getter="get_pentagon_color" default="Color(0.92, 0.56, 0.22, 1)">
+			Vertex color highlighting the 12 icosahedral pentagon hubs.
+		</member>
+		<member name="side_skirt_color" type="Color" setter="set_side_skirt_color" getter="get_side_skirt_color" default="Color(0.14, 0.2, 0.28, 1)">
+			Vertex color used on extruded radial tile side walls.
+		</member>
+		<member name="tile_inset_ratio" type="float" setter="set_tile_inset_ratio" getter="get_tile_inset_ratio" default="0.06">
+			Fractional inward inset applied to each tile cap before radial extrusion.
+		</member>
+	</members>
+</class>

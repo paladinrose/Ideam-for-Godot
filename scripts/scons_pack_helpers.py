@@ -126,6 +126,10 @@ def build_ideam_pack(base_env, pack_name: str, built_packs: dict):
             else:
                 objects.append(pack_env.SharedObject(scons_path))
 
+    for ext_rel in spec.get("external_sources", []):
+        ext_norm = ext_rel.replace("\\", "/").lstrip("/")
+        objects.append(pure_core_env.SharedObject(f"#{ext_norm}"))
+
     # 6. Per-pack GDExtension In-Editor XML Documentation (Godot 4.3+)
     build_docs = pack_env.get("ideam_build_docs", True)
     if (

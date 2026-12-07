@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GrantPartView" inherits="PanelContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Telemetry card widget displaying a single grant part snapshot inside [MemoryGrantView].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [GrantPartView] renders the buffer ID, access mode, element count, element stride, and capacity for one grant part alongside an [b]Inspect Selection[/b] trigger.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="populate">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<param index="1" name="index" type="int" />
+			<description>
+				Populates the card labels from part snapshot dictionary [param data] for part index [param index].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="inspect_requested">
+			<param index="0" name="part_index" type="int" />
+			<description>
+				Emitted when the user presses [b]Inspect Selection[/b] for [param part_index].
+			</description>
+		</signal>
+	</signals>
+</class>

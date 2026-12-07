@@ -29,6 +29,7 @@ void MemorySelectionInspector::initialize_from_pod(const core::MemoryBufferSelec
 
 // In MemorySelectionInspector
 void MemorySelectionInspector::setup_emulated_selection(const godot::Ref<MemoryBufferSelectionResource>& p_res, int p_capacity, uint32_t p_target_id) {
+    (void)p_capacity;
     if (p_res.is_null()) return;
     
     element_count = p_res->get_element_count();
@@ -56,6 +57,7 @@ void MemoryGrantInspector::_bind_methods() {
     godot::ClassDB::bind_method(godot::D_METHOD("get_part_snapshot", "index"), &MemoryGrantInspector::get_part_snapshot);
     godot::ClassDB::bind_method(godot::D_METHOD("has_error"), &MemoryGrantInspector::has_error);
     godot::ClassDB::bind_method(godot::D_METHOD("is_dirty"), &MemoryGrantInspector::is_dirty);
+    godot::ClassDB::bind_method(godot::D_METHOD("get_buffer_ids"), &MemoryGrantInspector::get_buffer_ids);
 }
 
 void MemoryGrantInspector::setup_emulated_grant(const godot::TypedArray<godot::Dictionary>& p_mock_parts) {

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryGrantInspector" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Non-blocking read-only snapshot of an active or emulated memory grant.
+	</brief_description>
+	<description>
+		[MemoryGrantInspector] exposes thread-safe, value-copied telemetry for a DOD memory grant, including manager version, validation/dirty flags, target buffer IDs, and per-part snapshot dictionaries consumed by [MemoryGrantView] and [MemoryProfiler].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_buffer_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns all buffer IDs referenced by grant parts in this snapshot.
+			</description>
+		</method>
+		<method name="get_manager_version" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the [code]MemoryManagerDOD[/code] structural version captured when the grant was issued.
+			</description>
+		</method>
+		<method name="get_part_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of grant part snapshots contained in this grant.
+			</description>
+		</method>
+		<method name="get_part_snapshot" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the telemetry dictionary for grant part [param index], or an empty [Dictionary] if out of bounds.
+			</description>
+		</method>
+		<method name="has_error" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the underlying grant reported structural or dangling-pointer validation errors.
+			</description>
+		</method>
+		<method name="is_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the snapshotted grant is active.
+			</description>
+		</method>
+		<method name="is_dirty" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the grant snapshot is stale relative to recent buffer mutations.
+			</description>
+		</method>
+		<method name="is_emulated" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when this snapshot was constructed from offline schema emulation rather than a live DOD arena.
+			</description>
+		</method>
+		<method name="setup_emulated_grant">
+			<return type="void" />
+			<param index="0" name="mock_parts" type="Dictionary[]" />
+			<description>
+				Populates the snapshot with emulated grant part dictionaries derived from setup-time schema metadata.
+			</description>
+		</method>
+	</methods>
+</class>

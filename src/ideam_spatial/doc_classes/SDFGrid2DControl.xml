@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFGrid2DControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Complete Tier 1 domain UI control pairing SDFGrid2DCanvas with HeatmapGrid visualization and Chladni presets.
+	</brief_description>
+	<description>
+		[SDFGrid2DControl] combines [SDFGrid2DCanvas] and a synchronized [HeatmapGrid] view with controls for iso-contour threshold scrubbing, brush tool/combinator selection, grid resolution updates, and Chladni standing-wave evaluation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_heatmap_grid" qualifiers="const">
+			<return type="HeatmapGrid" />
+			<description>
+				Returns the heatmap grid for this [SDFGrid2DControl].
+			</description>
+		</method>
+		<method name="get_sdf_canvas" qualifiers="const">
+			<return type="SDFGrid2DCanvas" />
+			<description>
+				Returns the sdf canvas for this [SDFGrid2DControl].
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Performs refresh ui on [SDFGrid2DControl].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="sdf_grid_resource" type="SDFGrid2DResource" setter="set_sdf_grid_resource" getter="get_sdf_grid_resource">
+			Configures the sdf grid resource ([SDFGrid2DResource]) property on [SDFGrid2DControl].
+		</member>
+	</members>
+</class>

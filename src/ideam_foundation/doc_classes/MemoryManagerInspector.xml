@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryManagerInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin adding a [b]Profile Memory[/b] launcher for [MemoryManagerResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryManagerInspector] injects shared [IdeamUndoRedo] history into inspected [MemoryManagerResource] objects and adds a [b]Profile Memory[/b] button that opens [MemoryProfiler].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

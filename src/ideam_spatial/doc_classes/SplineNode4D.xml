@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineNode4D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree 4D spline evaluator, XYZ+W path follower, and color gradient driver.
+	</brief_description>
+	<description>
+		[SplineNode4D] evaluates a [Spline4DResource] in [code]Node3D[/code] space and routes the fourth [code]W[/code] channel as uniform 3D scale, axial banking roll atop Bishop parallel transport, a secondary [code]Variant[/code] property write, raw [Vector4] values, or RGBA/HSVA [Color] values.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_current_basis" qualifiers="const">
+			<return type="Basis" />
+			<description>
+				Returns the 3D orientation [Basis] evaluated at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_color" qualifiers="const">
+			<return type="Color" />
+			<description>
+				Returns the evaluated [Color] at [member current_percent] (applying [member hsva_color_mode] when enabled).
+			</description>
+		</method>
+		<method name="get_current_derivative" qualifiers="const">
+			<return type="Vector4" />
+			<description>
+				Returns the scaled 4D derivative at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_position_3d" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the XYZ spatial components of the currently evaluated 4D point.
+			</description>
+		</method>
+		<method name="get_current_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the section index reached during the most recent evaluation.
+			</description>
+		</method>
+		<method name="get_current_value_4d" qualifiers="const">
+			<return type="Vector4" />
+			<description>
+				Returns the most recently evaluated, scaled, and offset [Vector4] value.
+			</description>
+		</method>
+		<method name="get_current_w" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the current scalar [code]W[/code] component.
+			</description>
+		</method>
+		<method name="get_selected_gizmo_point_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently active control point index tracked for gizmo selection, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="get_selected_gizmo_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently active section index tracked for gizmo selection, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="pause">
+			<return type="void" />
+			<description>
+				Pauses 4D playback at the current [member current_percent].
+			</description>
+		</method>
+		<method name="play">
+			<return type="void" />
+			<param index="0" name="from_start" type="bool" default="false" />
+			<description>
+				Starts or resumes 4D spline playback, optionally resetting [member current_percent] to [code]0.0[/code].
+			</description>
+		</method>
+		<method name="sample_at_percent" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Samples [member spline] at normalized [param percent] with [member output_scale] and [member output_offset] applied.
+			</description>
+		</method>
+		<method name="sample_transform_3d_at_percent" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Samples the 3D [Transform3D] along XYZ at [param percent] incorporating [member rotation_mode], [member up_vector], and [code]W[/code]-channel roll or scale.
+			</description>
+		</method>
+		<method name="set_selected_gizmo_point_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Selects control point [param index] for editor gizmo highlighting and emits [signal gizmo_point_selected].
+			</description>
+		</method>
+		<method name="set_selected_gizmo_section_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Selects section [param index] for editor gizmo highlighting and emits [signal gizmo_section_selected].
+			</description>
+		</method>
+		<method name="step">
+			<return type="void" />
+			<param index="0" name="delta_seconds" type="float" />
+			<description>
+				Advances playback manually by [param delta_seconds], evaluates 4D state, and drives configured target properties.
+			</description>
+		</method>
+		<method name="stop">
+			<return type="void" />
+			<param index="0" name="reset_to_start" type="bool" default="true" />
+			<description>
+				Stops playback and optionally resets [member current_percent] to [code]0.0[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="autoplay" type="bool" setter="set_autoplay" getter="get_autoplay" default="false">
+			If [code]true[/code], automatically begins playback when entering the SceneTree outside the editor.
+		</member>
+		<member name="current_percent" type="float" setter="set_current_percent" getter="get_current_percent" default="0.0">
+			Normalized evaluation progress in [code][0, 1][/code].
+		</member>
+		<member name="duration" type="float" setter="set_duration" getter="get_duration" default="1.0">
+			Duration in seconds for a full traversal across [code][0, 1][/code].
+		</member>
+		<member name="gizmo_subdivisions" type="int" setter="set_gizmo_subdivisions" getter="get_gizmo_subdivisions" default="12">
+			Tessellation density per section used by editor visualization gizmos.
+		</member>
+		<member name="hsva_color_mode" type="bool" setter="set_hsva_color_mode" getter="get_hsva_color_mode" default="false">
+			If [code]true[/code], converts evaluated XYZW values from HSVA to RGBA when routing colors.
+		</member>
+		<member name="loop_mode" type="int" setter="set_loop_mode" getter="get_loop_mode" enum="SplineNode.SplineLoopMode" default="0">
+			Looping policy at parameter endpoints.
+		</member>
+		<member name="node_retargeter" type="NodeRetargeter" setter="set_node_retargeter" getter="get_node_retargeter">
+			Optional [NodeRetargeter] resource resolving target nodes and sub-properties.
+		</member>
+		<member name="output_offset" type="Vector4" setter="set_output_offset" getter="get_output_offset" default="Vector4(0, 0, 0, 0)">
+			Component-wise offset added after scaling sampled 4D values.
+		</member>
+		<member name="output_scale" type="Vector4" setter="set_output_scale" getter="get_output_scale" default="Vector4(1, 1, 1, 1)">
+			Component-wise multiplier applied to sampled 4D coordinates.
+		</member>
+		<member name="playing" type="bool" setter="set_playing" getter="is_playing" default="false">
+			Whether automatic playback is active.
+		</member>
+		<member name="process_mode_type" type="int" setter="set_process_mode_type" getter="get_process_mode_type" enum="SplineNode.SplineProcessMode" default="0">
+			Callback schedule ([enum SplineNode.SplineProcessMode]) controlling automatic stepping.
+		</member>
+		<member name="rotation_mode" type="int" setter="set_rotation_mode" getter="get_rotation_mode" enum="SplineNode3D.Spline3DRotationMode" default="2">
+			3D orientation alignment method ([enum SplineNode3D.Spline3DRotationMode]) along XYZ.
+		</member>
+		<member name="show_gizmo_frames" type="bool" setter="set_show_gizmo_frames" getter="get_show_gizmo_frames" default="false">
+			If [code]true[/code], draws orthonormal Bishop/Frenet coordinate axes in the editor gizmo.
+		</member>
+		<member name="signal_connector" type="SignalConnector" setter="set_signal_connector" getter="get_signal_connector">
+			Optional [SignalConnector] declaratively connecting playback signals on tree entry.
+		</member>
+		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
+			Playback speed multiplier.
+		</member>
+		<member name="spline" type="Spline4DResource" setter="set_spline" getter="get_spline">
+			The [Spline4DResource] evaluated by this node.
+		</member>
+		<member name="target_node_path" type="NodePath" setter="set_target_node_path" getter="get_target_node_path" default="NodePath(&quot;&quot;)">
+			Relative path to the target node driven during evaluation.
+		</member>
+		<member name="target_property" type="StringName" setter="set_target_property" getter="get_target_property" default="&amp;&quot;&quot;">
+			Primary target property written when [member w_channel_mode] routes raw vectors, colors, or transforms.
+		</member>
+		<member name="target_w_property" type="StringName" setter="set_target_w_property" getter="get_target_w_property" default="&amp;&quot;&quot;">
+			Secondary target property written with the [code]W[/code] scalar when [member w_channel_mode] is [constant SPLINE_4D_W_SECONDARY_PROPERTY].
+		</member>
+		<member name="up_vector" type="Vector3" setter="set_up_vector" getter="get_up_vector" default="Vector3(0, 1, 0)">
+			Reference up vector used when orienting transforms along the curve tangent.
+		</member>
+		<member name="use_weighted_sampling" type="bool" setter="set_use_weighted_sampling" getter="get_use_weighted_sampling" default="false">
+			If [code]true[/code], samples using section weights instead of uniform arc length.
+		</member>
+		<member name="w_channel_mode" type="int" setter="set_w_channel_mode" getter="get_w_channel_mode" enum="SplineNode4D.Spline4DWChannelMode" default="0">
+			Routing behavior ([enum Spline4DWChannelMode]) applied to the 4th [code]W[/code] channel.
+		</member>
+	</members>
+	<signals>
+		<signal name="gizmo_point_selected">
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Emitted when an editor gizmo selects control point [param point_index].
+			</description>
+		</signal>
+		<signal name="gizmo_section_selected">
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Emitted when an editor gizmo selects section [param section_index].
+			</description>
+		</signal>
+		<signal name="playback_finished">
+			<description>
+				Emitted when non-looping playback completes at the curve endpoint.
+			</description>
+		</signal>
+		<signal name="playback_looped">
+			<description>
+				Emitted when wrapped or ping-pong playback restarts or reverses.
+			</description>
+		</signal>
+		<signal name="section_crossed">
+			<param index="0" name="previous_section" type="int" />
+			<param index="1" name="current_section" type="int" />
+			<description>
+				Emitted when playback crosses from [param previous_section] into [param current_section].
+			</description>
+		</signal>
+		<signal name="value_4d_evaluated">
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="value_4d" type="Vector4" />
+			<param index="2" name="derivative_4d" type="Vector4" />
+			<param index="3" name="basis_3d" type="Basis" />
+			<description>
+				Emitted upon evaluation with [param percent], [param value_4d], [param derivative_4d], and oriented [param basis_3d].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SPLINE_4D_W_UNIFORM_SCALE" value="0" enum="Spline4DWChannelMode">
+			Apply [code]W[/code] as uniform scale on the target [Node3D].
+		</constant>
+		<constant name="SPLINE_4D_W_BANKING_ROLL" value="1" enum="Spline4DWChannelMode">
+			Apply [code]W[/code] (in radians) as axial roll around the tangent vector.
+		</constant>
+		<constant name="SPLINE_4D_W_SECONDARY_PROPERTY" value="2" enum="Spline4DWChannelMode">
+			Move target [Node3D] along XYZ and write scalar [code]W[/code] to [member target_w_property].
+		</constant>
+		<constant name="SPLINE_4D_W_RAW_VECTOR4" value="3" enum="Spline4DWChannelMode">
+			Write the evaluated [Vector4] directly to [member target_property].
+		</constant>
+		<constant name="SPLINE_4D_W_COLOR_RGBA" value="4" enum="Spline4DWChannelMode">
+			Write the evaluated [Color] (RGBA or HSVA-converted) directly to [member target_property].
+		</constant>
+	</constants>
+</class>

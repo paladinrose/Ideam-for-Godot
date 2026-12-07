@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ColorSplineControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive RGBA/HSVA color gradient authoring panel wrapping ColorSplineWheelCanvas and stop controls.
+	</brief_description>
+	<description>
+		[ColorSplineControl] wraps [ColorSplineWheelCanvas] with gradient preset generators, color-picker editing, per-channel numeric spinboxes, wrap/HSVA space toggles, and [IdeamUndoRedo] commits against [Spline4DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_color_stops_via_create_gradient">
+			<return type="void" />
+			<param index="0" name="colors" type="PackedColorArray" />
+			<description>
+				Replaces [member spline_4d] stops from [param colors] in the active color space and commits an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="spline_4d" type="Spline4DResource" setter="set_spline_4d" getter="get_spline_4d">
+			The [Spline4DResource] edited by this color gradient control.
+		</member>
+	</members>
+</class>

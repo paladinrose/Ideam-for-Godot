@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryComposer" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2 studio workspace unifying Geometry, Splines, and Tiles authoring controls.
+	</brief_description>
+	<description>
+		[GeometryComposer] extends [ToolWorkspace] to orchestrate Tier 1 geometry controls ([Polygon2DControl], [Voronoi2DControl], [SDFGrid2DControl], [TensorField2DControl]) alongside registered spline and tiling tools under [b]General[/b], [b]Splines[/b], and [b]Tiles[/b] sidebar tabs, exposing shared Fit View, Grid, and Y-Down viewport toggles.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="open_geometry_resource" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Performs open geometry resource on [GeometryComposer].
+			</description>
+		</method>
+	</methods>
+</class>

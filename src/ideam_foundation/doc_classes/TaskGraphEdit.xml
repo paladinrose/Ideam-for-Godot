@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TaskGraphEdit" inherits="MemoryGraphEdit" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Execution-wave [MemoryGraphEdit] for authoring and linting [TaskGraphResource] pipelines.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [TaskGraphEdit] builds hierarchical spawn menus from [IdeamTaskRegistry] domain manifests, filters compatible kernels when dragging from buffer ports, supports node duplication and deletion, and runs static execution-wave and SIMD performance lints.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_lint_highlights">
+			<return type="void" />
+			<description>
+				Restores default node modulation after static lint highlights have been applied.
+			</description>
+		</method>
+		<method name="request_help">
+			<return type="void" />
+			<description>
+				Dispatches contextual documentation lookup for [code]&quot;TaskGraphEditor&quot;[/code] through [code]ToolRegistry[/code].
+			</description>
+		</method>
+		<method name="run_static_lints">
+			<return type="Array" />
+			<description>
+				Analyzes execution waves and buffer layouts for main-thread bottlenecks, underutilized cores, and SIMD mismatches, highlights affected nodes, emits [signal graph_lints_updated], and returns the lint descriptors.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="menu_hierarchy_mode" type="int" setter="set_menu_hierarchy_mode" getter="get_menu_hierarchy_mode" enum="TaskGraphEdit.MenuHierarchyMode" default="2">
+			Controls how right-click spawn menus organize axis, category, and companion domain submenus.
+		</member>
+	</members>
+	<signals>
+		<signal name="graph_lints_updated">
+			<param index="0" name="lints" type="Array" />
+			<description>
+				Emitted by [method run_static_lints] with the array of generated static lint dictionaries.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="MENU_AXIS_FIRST" value="0" enum="MenuHierarchyMode">
+			Nests menus by execution axis first (for example, [code]Transform &gt; Domain &gt; Category[/code]).
+		</constant>
+		<constant name="MENU_DOMAIN_FIRST" value="1" enum="MenuHierarchyMode">
+			Nests menus by category or companion domain first (for example, [code]Domain &gt; Transform &gt; Category[/code]).
+		</constant>
+		<constant name="MENU_HYBRID_AUTO" value="2" enum="MenuHierarchyMode">
+			Uses axis-first grouping for standard categories and domain-first grouping for [code]@[/code]-promoted categories and companion domain packs.
+		</constant>
+	</constants>
+</class>

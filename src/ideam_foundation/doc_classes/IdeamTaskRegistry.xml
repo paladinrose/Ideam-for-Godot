@@ -1,11 +1,118 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="IdeamTaskRegistry" inherits="Object" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
-		Ideam Task Registry class in IdeamUtilities.
+		Pack-extensible central factory and manifest registry for DOD native tasks.
 	</brief_description>
 	<description>
-		Ideam Task Registry (Object subclass) belonging to IdeamUtilities (undo/redo wrappers, theme registries, and shared helpers).
+		[IdeamTaskRegistry] decouples DOD task instantiation and domain UI metadata from monolithic compile-time sub-registries. Foundation and downstream companion packs register domain task dispatchers and [TaskManifest] descriptors loaded or baked for [TaskGraphEdit] and [TaskGraphResource] execution.
 	</description>
 	<tutorials>
 	</tutorials>
+	<methods>
+		<method name="are_active_manifests_valid" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when every active domain pack holds a [TaskManifest] matching its expected version.
+			</description>
+		</method>
+		<method name="bake_manifest">
+			<return type="void" />
+			<description>
+				Rebuilds and saves [TaskManifest] resources for all currently active domain packs, emitting [signal manifest_updated] on completion.
+			</description>
+		</method>
+		<method name="get_active_domains" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the ordered list of currently active domain pack names (always beginning with [code]&quot;Core&quot;[/code] when registered).
+			</description>
+		</method>
+		<method name="get_domain_manifest_version" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="domain" type="StringName" />
+			<description>
+				Returns the stored [member TaskManifest.manifest_version] for [param domain], or [code]0[/code] if unavailable.
+			</description>
+		</method>
+		<method name="get_domain_ui_prefix" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="domain" type="StringName" />
+			<description>
+				Returns the editor spawn-menu prefix configured for [param domain].
+			</description>
+		</method>
+		<method name="get_manifest_version" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active [code]&quot;Core&quot;[/code] domain [TaskManifest] version, or [code]0[/code] if unavailable.
+			</description>
+		</method>
+		<method name="get_outdated_active_domains" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns active domain pack names whose [TaskManifest] is missing or out of date.
+			</description>
+		</method>
+		<method name="get_registered_task_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns all registered named native task identifiers (such as [code]&quot;Entry Fill&quot;[/code] and [code]&quot;Sub-Graph&quot;[/code]).
+			</description>
+		</method>
+		<method name="get_ui_metadata_matrix" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="domain" type="StringName" default="&amp;&quot;Core&quot;" />
+			<description>
+				Returns the Metadata task UI descriptor dictionary for [param domain].
+			</description>
+		</method>
+		<method name="get_ui_query_matrix" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="domain" type="StringName" default="&amp;&quot;Core&quot;" />
+			<description>
+				Returns the Query task UI descriptor dictionary for [param domain].
+			</description>
+		</method>
+		<method name="get_ui_transform_matrix" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="domain" type="StringName" default="&amp;&quot;Core&quot;" />
+			<description>
+				Returns the Transform task UI descriptor dictionary for [param domain].
+			</description>
+		</method>
+		<method name="get_ui_utility_matrix" qualifiers="static">
+			<return type="Dictionary" />
+			<description>
+				Returns the registered named utility task UI matrix mapping task names to resource and node class metadata.
+			</description>
+		</method>
+		<method name="has_domain_pack" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="domain" type="StringName" />
+			<description>
+				Returns [code]true[/code] if a domain pack named [param domain] is registered.
+			</description>
+		</method>
+		<method name="set_domain_pack_active">
+			<return type="void" />
+			<param index="0" name="domain" type="StringName" />
+			<param index="1" name="active" type="bool" />
+			<description>
+				Enables or disables an editor domain pack (ignored for [code]&quot;Core&quot;[/code]) and emits [signal manifest_updated].
+			</description>
+		</method>
+		<method name="sync_active_domains_from_config">
+			<return type="void" />
+			<description>
+				Synchronizes active non-core domain packs against enabled project editor plugins in [ProjectSettings].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="manifest_updated">
+			<description>
+				Emitted when domain activation state changes or after [method bake_manifest] finishes updating active manifests.
+			</description>
+		</signal>
+	</signals>
 </class>

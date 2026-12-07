@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryRibbon" inherits="BoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Proportional memory arena bar visualizing buffers, managed pools, transient scratchpads, free gaps, and tail slack.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryRibbon] renders proportional segments for every schema, [ManagedBufferResource], transient arena, reclaimed free-block gap, and tail slack headroom inside a [MemoryManagerResource], supporting drag-reorder, grant highlighting, and rich tooltips.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_cut_buffers">
+			<return type="void" />
+			<description>
+				Clears staged cut visual feedback on all buffer blocks.
+			</description>
+		</method>
+		<method name="clear_dimming">
+			<return type="void" />
+			<description>
+				Restores full opacity on all buffer blocks after grant hover highlighting ends.
+			</description>
+		</method>
+		<method name="clear_selection">
+			<return type="void" />
+			<description>
+				Clears selection highlights on all buffer blocks.
+			</description>
+		</method>
+		<method name="highlight_grant_buffers">
+			<return type="void" />
+			<param index="0" name="active_buffer_ids" type="PackedInt32Array" />
+			<description>
+				Dims all buffer blocks except those listed in [param active_buffer_ids].
+			</description>
+		</method>
+		<method name="set_cut_buffers">
+			<return type="void" />
+			<param index="0" name="indices" type="PackedInt32Array" />
+			<description>
+				Marks buffer blocks matching [param indices] with staged clipboard cut feedback.
+			</description>
+		</method>
+		<method name="set_selected_buffers">
+			<return type="void" />
+			<param index="0" name="indices" type="PackedInt32Array" />
+			<description>
+				Updates selected highlight state for buffer blocks matching [param indices].
+			</description>
+		</method>
+		<method name="sync_with_resource">
+			<return type="void" />
+			<param index="0" name="manager" type="MemoryManagerResource" />
+			<description>
+				Binds [param manager], connects to its [signal Resource.changed] signal, and rebuilds all ribbon segments.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="is_vertical" type="bool" setter="set_is_vertical" getter="get_is_vertical" default="false">
+			Switches ribbon layout between horizontal ([code]false[/code]) and vertical ([code]true[/code]) flow.
+		</member>
+	</members>
+	<signals>
+		<signal name="buffer_context_menu_requested">
+			<param index="0" name="global_position" type="Vector2" />
+			<param index="1" name="buffer_id" type="int" />
+			<description>
+				Emitted when right-clicking a block or empty ribbon space ([code]-1[/code]).
+			</description>
+		</signal>
+		<signal name="cancel_requested">
+			<description>
+				Forwarded when Escape is pressed on a focused block.
+			</description>
+		</signal>
+		<signal name="copy_requested">
+			<description>
+				Forwarded when Copy is triggered from a focused block.
+			</description>
+		</signal>
+		<signal name="cut_requested">
+			<description>
+				Forwarded when Cut is triggered from a focused block.
+			</description>
+		</signal>
+		<signal name="delete_requested">
+			<param index="0" name="bypass_confirm" type="bool" />
+			<description>
+				Forwarded when Delete is triggered from a focused block.
+			</description>
+		</signal>
+		<signal name="drag_initiated">
+			<param index="0" name="buffer_id" type="int" />
+			<description>
+				Emitted when dragging begins on [param buffer_id].
+			</description>
+		</signal>
+		<signal name="drop_paste_requested">
+			<param index="0" name="target_index" type="int" />
+			<description>
+				Emitted when a dragged buffer block is dropped at [param target_index].
+			</description>
+		</signal>
+		<signal name="grant_selected">
+			<param index="0" name="grant_index" type="int" />
+			<description>
+				Emitted when an embedded [BlockGrantBadge] is pressed.
+			</description>
+		</signal>
+		<signal name="inspection_requested">
+			<param index="0" name="block_type" type="int" />
+			<param index="1" name="index" type="int" />
+			<param index="2" name="shift_pressed" type="bool" />
+			<param index="3" name="ctrl_pressed" type="bool" />
+			<description>
+				Emitted when a ribbon block is clicked to inspect the buffer, managed pool, or transient arena.
+			</description>
+		</signal>
+		<signal name="invert_selection_requested">
+			<description>
+				Forwarded when Invert Selection is triggered from a focused block.
+			</description>
+		</signal>
+		<signal name="paste_requested">
+			<description>
+				Forwarded when Paste is triggered from a focused block.
+			</description>
+		</signal>
+		<signal name="select_all_requested">
+			<description>
+				Forwarded when Select All is triggered from a focused block.
+			</description>
+		</signal>
+	</signals>
+</class>

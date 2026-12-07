@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryProfiler" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2 DOD Memory Profiler workspace visualizing arenas, buffer schemas, managed pools, and grants.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryProfiler] combines a top control bar (theme selector, save, live fragmentation [CircularGauge], incremental compaction, and help dispatch), a proportional [MemoryRibbon], a three-tab sidebar ([code]Buffers[/code], [code]Managed[/code], [code]Grants[/code]), layout-specific inspection views ([MemoryBufferView], [ManagedBufferView], [MemoryGrantView]), and a selection pseudo-inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_resource">
+			<return type="void" />
+			<description>
+				Unbinds the active [MemoryManagerResource] and clears the ribbon, sidebar rosters, and inspection views.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the [IdeamUndoRedo] stack used for buffer reordering, duplication, and deletion actions.
+			</description>
+		</method>
+		<method name="open_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="MemoryManagerResource" />
+			<description>
+				Binds [param resource], hooks buffer change signals, synchronizes [MemoryRibbon], and populates sidebar rosters and telemetry.
+			</description>
+		</method>
+		<method name="refresh_telemetry">
+			<return type="void" />
+			<description>
+				Updates the fragmentation [CircularGauge] and rebase/free-gap/scale summary label from the active [MemoryManagerResource].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="runtime_delete_requested">
+			<param index="0" name="buffer_ids" type="PackedInt32Array" />
+			<description>
+				Emitted when buffer deletion is requested outside the Godot editor so runtime hosts can handle [param buffer_ids] safely.
+			</description>
+		</signal>
+		<signal name="runtime_save_requested">
+			<param index="0" name="resource" type="MemoryManagerResource" />
+			<description>
+				Emitted when saving [param resource] is triggered outside the Godot editor.
+			</description>
+		</signal>
+	</signals>
+</class>

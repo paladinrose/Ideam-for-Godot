@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplinePointField" inherits="PanelContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dimension-adaptive UI row widget for inspecting and editing a spline anchor point and its Bezier handles.
+	</brief_description>
+	<description>
+		[SplinePointField] displays 1D through 4D anchor coordinates alongside collapsible incoming and outgoing Bezier handle controls inside both Godot Inspector panels and runtime authoring UIs.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_dimension" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active coordinate dimensionality ([code]1[/code] to [code]4[/code]).
+			</description>
+		</method>
+		<method name="get_point_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the zero-based control point index represented by this row.
+			</description>
+		</method>
+		<method name="is_handles_expanded" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the collapsible Bezier handle drawer is visible.
+			</description>
+		</method>
+		<method name="is_selected" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when this point field is highlighted as the selected anchor.
+			</description>
+		</method>
+		<method name="set_dimension">
+			<return type="void" />
+			<param index="0" name="dimension" type="int" />
+			<description>
+				Configures the number of visible coordinate spinboxes ([code]1[/code] through [code]4[/code]).
+			</description>
+		</method>
+		<method name="set_handles_expanded">
+			<return type="void" />
+			<param index="0" name="expanded" type="bool" />
+			<description>
+				Shows or collapses the Back/Fore Bezier handle editor drawer.
+			</description>
+		</method>
+		<method name="set_point_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Updates the point index badge displayed on this row.
+			</description>
+		</method>
+		<method name="set_selected">
+			<return type="void" />
+			<param index="0" name="selected" type="bool" />
+			<description>
+				Applies or clears selection styling on this point row.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="back_handle_changed">
+			<param index="0" name="point_index" type="int" />
+			<param index="1" name="handle" type="Variant" />
+			<param index="2" name="enabled" type="bool" />
+			<description>
+				Emitted when the incoming Bezier [param handle] value or [param enabled] flag changes for [param point_index].
+			</description>
+		</signal>
+		<signal name="fore_handle_changed">
+			<param index="0" name="point_index" type="int" />
+			<param index="1" name="handle" type="Variant" />
+			<param index="2" name="enabled" type="bool" />
+			<description>
+				Emitted when the outgoing Bezier [param handle] value or [param enabled] flag changes for [param point_index].
+			</description>
+		</signal>
+		<signal name="point_selected">
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Emitted when the user clicks this row's point index badge.
+			</description>
+		</signal>
+		<signal name="position_changed">
+			<param index="0" name="point_index" type="int" />
+			<param index="1" name="position" type="Variant" />
+			<description>
+				Emitted when the coordinate spinboxes update [param position] for [param point_index].
+			</description>
+		</signal>
+		<signal name="remove_point_requested">
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Emitted when the delete button is pressed for [param point_index].
+			</description>
+		</signal>
+	</signals>
+</class>

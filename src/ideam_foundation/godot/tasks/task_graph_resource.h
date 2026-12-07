@@ -12,13 +12,13 @@
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API TaskGraphResource
+ * @class TaskGraphResource
  * @brief Serialized authoring blueprint for a Data-Oriented TaskGraphDOD execution pipeline.
  * Manages Command Arena and Selection Queue footprints on the attached MemoryManagerResource
  * and compiles TaskResource nodes (Transform, Query, Metadata, EntryFill, SubGraph)
  * along with Independent and Forked MemoryGrantResources into a runtime TaskGraphDOD.
  */
-class TaskGraphResource : public MemoryGraphResource {
+class IDEAM_FOUNDATION_API TaskGraphResource : public MemoryGraphResource {
     GDCLASS(TaskGraphResource, MemoryGraphResource)
 
 private:

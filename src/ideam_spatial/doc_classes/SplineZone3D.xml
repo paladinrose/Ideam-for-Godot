@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineZone3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D spatial spline corridor volume supporting radius envelopes, inside/outside containment, and axial/swirl flow queries.
+	</brief_description>
+	<description>
+		[SplineZone3D] defines a tubular corridor volume around a [Spline3DResource] or a tapered [Spline4DResource] (whose [code]W[/code] channel scales local radius). It exposes fast world-space containment checks, detailed zone distance/tangent/falloff queries via [method query_zone_at_world_pos], and 3D axial/radial/swirl velocity field sampling via [method sample_flow_velocity_at_world_pos].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_world_point_inside" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Returns [code]true[/code] if [param world_pos] falls within the evaluated corridor radius at the closest spline sample.
+			</description>
+		</method>
+		<method name="query_zone_at_world_pos" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Queries the closest corridor location to [param world_pos] and returns a [Dictionary] containing [code]is_inside[/code], [code]closest_percent[/code], [code]closest_world_point[/code], [code]world_tangent[/code], [code]distance[/code], [code]corridor_radius[/code], and [code]falloff_weight[/code].
+			</description>
+		</method>
+		<method name="sample_corridor_radius_at_percent" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Evaluates the effective corridor radius at normalized [param percent] after multiplying [member base_corridor_radius] by [member radius_envelope_1d] and [member spline_4d]'s [code]W[/code] channel.
+			</description>
+		</method>
+		<method name="sample_flow_velocity_at_world_pos" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Computes the combined axial flow, radial containment pull, and tangential swirl velocity vector at [param world_pos].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="axial_flow_speed" type="float" setter="set_axial_flow_speed" getter="get_axial_flow_speed" default="5.0">
+			Flow speed along the spline tangent direction scaled by corridor falloff.
+		</member>
+		<member name="base_corridor_radius" type="float" setter="set_base_corridor_radius" getter="get_base_corridor_radius" default="2.0">
+			Base tube radius in local/world space before envelope or [code]W[/code]-channel scaling.
+		</member>
+		<member name="falloff_curve_1d" type="Spline1DResource" setter="set_falloff_curve_1d" getter="get_falloff_curve_1d">
+			Optional [Spline1DResource] shaping radial influence falloff from centerline ([code]0.0[/code]) to boundary ([code]1.0[/code]).
+		</member>
+		<member name="radial_pull_speed" type="float" setter="set_radial_pull_speed" getter="get_radial_pull_speed" default="0.0">
+			Inward centripetal pull speed toward the corridor centerline.
+		</member>
+		<member name="radius_envelope_1d" type="Spline1DResource" setter="set_radius_envelope_1d" getter="get_radius_envelope_1d">
+			Optional [Spline1DResource] modulating [member base_corridor_radius] along normalized spline length.
+		</member>
+		<member name="search_samples" type="int" setter="set_search_samples" getter="get_search_samples" default="16">
+			Samples per spline section used by closest-point queries.
+		</member>
+		<member name="spline_3d" type="Spline3DResource" setter="set_spline_3d" getter="get_spline_3d">
+			3D centerline spline defining the corridor when [member spline_4d] is unset.
+		</member>
+		<member name="spline_4d" type="Spline4DResource" setter="set_spline_4d" getter="get_spline_4d">
+			Optional 4D spline whose XYZ defines the centerline and whose [code]W[/code] scales corridor radius.
+		</member>
+		<member name="swirl_angular_speed" type="float" setter="set_swirl_angular_speed" getter="get_swirl_angular_speed" default="0.0">
+			Tangential swirl angular velocity around the corridor tangent axis.
+		</member>
+	</members>
+</class>

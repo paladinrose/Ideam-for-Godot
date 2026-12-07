@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineTweenTrack" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Single property, blend-shape, shader, vector offset, or color track evaluated inside a SplineTweenResource.
+	</brief_description>
+	<description>
+		[SplineTweenTrack] maps normalized tween time to blend-shape weights, general [Variant] property interpolations, shader uniforms, 3D offset paths ([Spline3DResource]), or RGBA/HSVA color gradients ([Spline4DResource]) relative to a target node root.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_to_root" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="root" type="Node" />
+			<param index="1" name="percent" type="float" />
+			<param index="2" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates this track at [param percent] and applies the resulting value to the child resolved relative to [param root].
+			</description>
+		</method>
+		<method name="sample_evaluated_variant" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the final track value at [param percent] according to [member track_mode] and returns it as a [Variant].
+			</description>
+		</method>
+		<method name="sample_weight" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Samples [member curve_1d] (or falls back to linear [param percent]) and applies [member weight_scale] and [member weight_bias].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="color_spline_4d" type="Spline4DResource" setter="set_color_spline_4d" getter="get_color_spline_4d">
+			Color curve sampled when [member track_mode] is [constant TWEEN_TRACK_COLOR_GRADIENT].
+		</member>
+		<member name="curve_1d" type="Spline1DResource" setter="set_curve_1d" getter="get_curve_1d">
+			Primary 1D easing/weight curve sampled along normalized tween progress.
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			If [code]false[/code], this track is skipped during tween evaluation.
+		</member>
+		<member name="from_value" type="Variant" setter="set_from_value" getter="get_from_value" default="0.0">
+			Starting [Variant] endpoint value used by [constant TWEEN_TRACK_PROPERTY_LERP] and [constant TWEEN_TRACK_SHADER_PARAMETER].
+		</member>
+		<member name="offset_spline_3d" type="Spline3DResource" setter="set_offset_spline_3d" getter="get_offset_spline_3d">
+			3D path spline sampled when [member track_mode] is [constant TWEEN_TRACK_VECTOR3_OFFSET].
+		</member>
+		<member name="target_key" type="StringName" setter="set_target_key" getter="get_target_key" default="&amp;&quot;&quot;">
+			Property name, blend shape identifier, or shader uniform name updated on the resolved target node.
+		</member>
+		<member name="target_subpath" type="NodePath" setter="set_target_subpath" getter="get_target_subpath" default="NodePath(&quot;.&quot;)">
+			Relative node path from the tween root to the target node receiving track updates.
+		</member>
+		<member name="to_value" type="Variant" setter="set_to_value" getter="get_to_value" default="1.0">
+			Ending [Variant] endpoint value used when interpolating properties or shader uniforms.
+		</member>
+		<member name="track_mode" type="int" setter="set_track_mode" getter="get_track_mode" enum="SplineTweenTrack.SplineTweenTrackMode" default="0">
+			Evaluation and application strategy ([enum SplineTweenTrackMode]) used by this track.
+		</member>
+		<member name="track_name" type="String" setter="set_track_name" getter="get_track_name" default="&quot;Track&quot;">
+			Human-readable track display label shown in authoring inspectors.
+		</member>
+		<member name="weight_bias" type="float" setter="set_weight_bias" getter="get_weight_bias" default="0.0">
+			Additive bias applied after scaling the sampled weight curve.
+		</member>
+		<member name="weight_scale" type="float" setter="set_weight_scale" getter="get_weight_scale" default="1.0">
+			Scalar multiplier applied to the sampled weight curve output.
+		</member>
+	</members>
+	<constants>
+		<constant name="TWEEN_TRACK_BLEND_SHAPE" value="0" enum="SplineTweenTrackMode">
+			Drive a named blend shape weight on a target [MeshInstance3D].
+		</constant>
+		<constant name="TWEEN_TRACK_PROPERTY_LERP" value="1" enum="SplineTweenTrackMode">
+			Interpolate between [member from_value] and [member to_value] into an indexed property path.
+		</constant>
+		<constant name="TWEEN_TRACK_SHADER_PARAMETER" value="2" enum="SplineTweenTrackMode">
+			Update a shader uniform parameter on an assigned [ShaderMaterial].
+		</constant>
+		<constant name="TWEEN_TRACK_VECTOR3_OFFSET" value="3" enum="SplineTweenTrackMode">
+			Write a 3D position sampled from [member offset_spline_3d] into [member target_key].
+		</constant>
+		<constant name="TWEEN_TRACK_COLOR_GRADIENT" value="4" enum="SplineTweenTrackMode">
+			Write an RGBA [Color] sampled from [member color_spline_4d] into [member target_key].
+		</constant>
+	</constants>
+</class>

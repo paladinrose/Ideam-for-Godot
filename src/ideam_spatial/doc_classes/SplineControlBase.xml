@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineControlBase" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared composite editor and runtime UI container for inspecting and editing any SplineResource.
+	</brief_description>
+	<description>
+		[SplineControlBase] builds the shared wrap, default curve type, default section weight, list view filter, add/clear toolbar, telemetry bar, and incremental [SplinePointField] / [SplineSectionField] list used across [Spline1DControl], [Spline2DControl], [Spline3DControl], and [Spline4DControl].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_minimum_list_height" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the minimum vertical size reserved for the scrollable point/section list.
+			</description>
+		</method>
+		<method name="get_selected_point_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently selected control point index, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="get_selected_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently selected spline section index, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Synchronizes toolbar widgets, point/section row pools, telemetry readouts, and subclass canvases from [member spline_resource].
+			</description>
+		</method>
+		<method name="select_point">
+			<return type="void" />
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Selects control point [param point_index], highlights its row, and emits [signal point_selected].
+			</description>
+		</method>
+		<method name="select_section">
+			<return type="void" />
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Selects section [param section_index], highlights its row, and emits [signal section_selected].
+			</description>
+		</method>
+		<method name="set_minimum_list_height">
+			<return type="void" />
+			<param index="0" name="height" type="float" />
+			<description>
+				Sets the minimum height in pixels of the scrollable point/section chain panel.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="list_view_mode" type="int" setter="set_list_view_mode" getter="get_list_view_mode" enum="SplineControlBase.SplineListViewMode" default="0">
+			Controls whether the chain list displays alternating points and sections, points only, or sections only.
+		</member>
+		<member name="spline_resource" type="SplineResource" setter="set_spline_resource" getter="get_spline_resource">
+			The [SplineResource] bound to this authoring control.
+		</member>
+	</members>
+	<signals>
+		<signal name="point_selected">
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Emitted when point selection changes to [param point_index].
+			</description>
+		</signal>
+		<signal name="section_selected">
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Emitted when section selection changes to [param section_index].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="LIST_VIEW_INTERLEAVED" value="0" enum="SplineListViewMode">
+			Display alternating [SplinePointField] and [SplineSectionField] rows.
+		</constant>
+		<constant name="LIST_VIEW_POINTS_ONLY" value="1" enum="SplineListViewMode">
+			Display only anchor [SplinePointField] rows.
+		</constant>
+		<constant name="LIST_VIEW_SECTIONS_ONLY" value="2" enum="SplineListViewMode">
+			Display only [SplineSectionField] rows.
+		</constant>
+	</constants>
+</class>

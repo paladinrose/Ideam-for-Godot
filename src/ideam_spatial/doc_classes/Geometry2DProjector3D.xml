@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Geometry2DProjector3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Projects 2D polygons and polylines onto 3D planes, cylinders, spheres, physics colliders, or meshes.
+	</brief_description>
+	<description>
+		[Geometry2DProjector3D] maps 2D geometry from [member source_polygon_2d] or scripted UV points onto 3D surfaces using planar ground/wall, cylindrical, spherical, physics-raycast, or cached target-[MeshInstance3D] triangle intersection modes. It generates aligned [Transform3D] frames, subdivided 3D polylines, and extruded [ArrayMesh] geometry rendered through Godot's [RenderingServer].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_projected_polygon_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="vertices_2d" type="PackedVector2Array" />
+			<param index="1" name="triangles_2d" type="PackedInt32Array" />
+			<param index="2" name="extrude_thickness" type="float" default="0.0" />
+			<param index="3" name="vertex_color" type="Color" default="Color(1.0, 1.0, 1.0, 1.0)" />
+			<description>
+				Performs build projected polygon mesh on [Geometry2DProjector3D].
+			</description>
+		</method>
+		<method name="get_projected_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the projected mesh for this [Geometry2DProjector3D].
+			</description>
+		</method>
+		<method name="invalidate_target_mesh_cache">
+			<return type="void" />
+			<description>
+				Performs invalidate target mesh cache on [Geometry2DProjector3D].
+			</description>
+		</method>
+		<method name="project_point_2d" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="uv" type="Vector2" />
+			<description>
+				Performs project point 2d on [Geometry2DProjector3D].
+			</description>
+		</method>
+		<method name="project_polyline_2d" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="points_2d" type="PackedVector2Array" />
+			<param index="1" name="max_segment_length_2d" type="float" default="0.5" />
+			<description>
+				Performs project polyline 2d on [Geometry2DProjector3D].
+			</description>
+		</method>
+		<method name="project_transform_2d" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="uv" type="Vector2" />
+			<param index="1" name="tangent_2d" type="Vector2" default="Vector2(1.0, 0.0)" />
+			<description>
+				Performs project transform 2d on [Geometry2DProjector3D].
+			</description>
+		</method>
+		<method name="rebuild_projection">
+			<return type="void" />
+			<description>
+				Performs rebuild projection on [Geometry2DProjector3D].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="projection_mode" type="int" setter="set_projection_mode" getter="get_projection_mode">
+			Configures the projection mode ([int]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="input_uv_scale" type="Vector2" setter="set_input_uv_scale" getter="get_input_uv_scale">
+			Configures the input uv scale ([Vector2]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="input_uv_offset" type="Vector2" setter="set_input_uv_offset" getter="get_input_uv_offset">
+			Configures the input uv offset ([Vector2]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="normal_offset" type="float" setter="set_normal_offset" getter="get_normal_offset">
+			Configures the normal offset ([float]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="projection_radius" type="float" setter="set_projection_radius" getter="get_projection_radius">
+			Configures the projection radius ([float]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="align_to_surface_normal" type="bool" setter="set_align_to_surface_normal" getter="get_align_to_surface_normal">
+			Configures the align to surface normal ([bool]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="extrude_thickness" type="float" setter="set_extrude_thickness" getter="get_extrude_thickness">
+			Configures the extrude thickness ([float]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="target_mesh_instance_path" type="NodePath" setter="set_target_mesh_instance_path" getter="get_target_mesh_instance_path">
+			Configures the target mesh instance path ([NodePath]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="ray_origin_height" type="float" setter="set_ray_origin_height" getter="get_ray_origin_height">
+			Configures the ray origin height ([float]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="max_ray_distance" type="float" setter="set_max_ray_distance" getter="get_max_ray_distance">
+			Configures the max ray distance ([float]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="collision_mask" type="int" setter="set_collision_mask" getter="get_collision_mask">
+			Configures the collision mask ([int]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="source_polygon_2d" type="Polygon2DResource" setter="set_source_polygon_2d" getter="get_source_polygon_2d">
+			Configures the source polygon 2d ([Polygon2DResource]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Configures the material override ([Material]) property on [Geometry2DProjector3D].
+		</member>
+		<member name="surface_albedo" type="Color" setter="set_surface_albedo" getter="get_surface_albedo">
+			Configures the surface albedo ([Color]) property on [Geometry2DProjector3D].
+		</member>
+	</members>
+	<signals>
+		<signal name="projection_rebuilt">
+			<description>
+				Emitted by [Geometry2DProjector3D] when projection rebuilt occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="PROJ_PLANE_XZ_GROUND" value="0" enum="Geometry3DProjectionMode">
+			Proj plane xz ground option ([enum Geometry3DProjectionMode]).
+		</constant>
+		<constant name="PROJ_PLANE_XY_WALL" value="1" enum="Geometry3DProjectionMode">
+			Proj plane xy wall option ([enum Geometry3DProjectionMode]).
+		</constant>
+		<constant name="PROJ_CYLINDRICAL_WRAP" value="2" enum="Geometry3DProjectionMode">
+			Proj cylindrical wrap option ([enum Geometry3DProjectionMode]).
+		</constant>
+		<constant name="PROJ_SPHERICAL_WRAP" value="3" enum="Geometry3DProjectionMode">
+			Proj spherical wrap option ([enum Geometry3DProjectionMode]).
+		</constant>
+		<constant name="PROJ_PHYSICS_RAYCAST_DRAPE" value="4" enum="Geometry3DProjectionMode">
+			Proj physics raycast drape option ([enum Geometry3DProjectionMode]).
+		</constant>
+		<constant name="PROJ_TARGET_MESH_SURFACE" value="5" enum="Geometry3DProjectionMode">
+			Proj target mesh surface option ([enum Geometry3DProjectionMode]).
+		</constant>
+	</constants>
+</class>

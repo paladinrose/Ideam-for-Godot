@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryCSGPreviewCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D preview canvas for half-plane clipping, convex clipping, seam splitting, and Wave-2 classification.
+	</brief_description>
+	<description>
+		[GeometryCSGPreviewCanvas] renders live 2D boolean and clipping comparisons between [member subject_polygon] and [member boundary_polygon] (or an interactive half-plane) with intersection markers and color-coded interior/straddling/outside classifications.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_boundary_polygon" qualifiers="const">
+			<return type="Polygon2DResource" />
+			<description>
+				Returns the boundary polygon for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_half_plane_angle_deg" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the half plane angle deg for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_half_plane_normal" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the half plane normal for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_half_plane_origin" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the half plane origin for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_preview_mode" qualifiers="const">
+			<return type="GeometryCSGPreviewMode" />
+			<description>
+				Returns the preview mode for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_show_intersections" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show intersections for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_subject_polygon" qualifiers="const">
+			<return type="Polygon2DResource" />
+			<description>
+				Returns the subject polygon for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="get_weld_tolerance" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the weld tolerance for this [GeometryCSGPreviewCanvas].
+			</description>
+		</method>
+		<method name="set_boundary_polygon">
+			<return type="void" />
+			<param index="0" name="boundary" type="Polygon2DResource" />
+			<description>
+				Sets the boundary polygon to [param boundary].
+			</description>
+		</method>
+		<method name="set_half_plane_angle_deg">
+			<return type="void" />
+			<param index="0" name="angle_deg" type="float" />
+			<description>
+				Sets the half plane angle deg to [param angle_deg].
+			</description>
+		</method>
+		<method name="set_half_plane_origin">
+			<return type="void" />
+			<param index="0" name="origin" type="Vector2" />
+			<description>
+				Sets the half plane origin to [param origin].
+			</description>
+		</method>
+		<method name="set_preview_mode">
+			<return type="void" />
+			<param index="0" name="mode" type="GeometryCSGPreviewMode" />
+			<description>
+				Sets the preview mode to [param mode].
+			</description>
+		</method>
+		<method name="set_show_intersections">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show intersections to [param show].
+			</description>
+		</method>
+		<method name="set_subject_polygon">
+			<return type="void" />
+			<param index="0" name="subject" type="Polygon2DResource" />
+			<description>
+				Sets the subject polygon to [param subject].
+			</description>
+		</method>
+		<method name="set_weld_tolerance">
+			<return type="void" />
+			<param index="0" name="tol" type="float" />
+			<description>
+				Sets the weld tolerance to [param tol].
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="CSG_PREVIEW_CONVEX_CLIP" value="0" enum="GeometryCSGPreviewMode">
+			Csg preview convex clip option ([enum GeometryCSGPreviewMode]).
+		</constant>
+		<constant name="CSG_PREVIEW_HALF_PLANE_CLIP" value="1" enum="GeometryCSGPreviewMode">
+			Csg preview half plane clip option ([enum GeometryCSGPreviewMode]).
+		</constant>
+		<constant name="CSG_PREVIEW_SEAM_WELD_SPLIT" value="2" enum="GeometryCSGPreviewMode">
+			Csg preview seam weld split option ([enum GeometryCSGPreviewMode]).
+		</constant>
+		<constant name="CSG_PREVIEW_WAVE2_CLASSIFY" value="3" enum="GeometryCSGPreviewMode">
+			Csg preview wave2 classify option ([enum GeometryCSGPreviewMode]).
+		</constant>
+	</constants>
+</class>

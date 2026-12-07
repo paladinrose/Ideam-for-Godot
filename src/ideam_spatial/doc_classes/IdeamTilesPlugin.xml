@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamTilesPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin registering IdeamTiles inspectors, GeodesicPlanetGizmo, GeometryComposer controls, and DOD tasks.
+	</brief_description>
+	<description>
+		[IdeamTilesPlugin] initializes the IdeamTiles authoring environment inside the Godot editor. On entry, it registers the [code]IdeamTiles[/code] task domain pack, publishes [EditorUndoRedoManager] to [ToolRegistry], installs all 4 tiling resource inspector plugins, registers [GeodesicPlanetGizmo], and exposes tiling controls to [GeometryComposer] under the [code]Tiles[/code] tab.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates a new [IdeamUndoRedo] wrapper backed by the active plugin's [EditorUndoRedoManager], if available.
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical plugin identifier ([code]&amp;"IdeamTiles"[/code]).
+			</description>
+		</method>
+		<method name="is_games_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamGames[/code] plugin handshake is active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_geometry_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamGeometry[/code] plugin handshake is active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_splines_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamSplines[/code] plugin handshake is active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamTasks[/code] plugin handshake is active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="register_task_domain_pack">
+			<return type="void" />
+			<description>
+				Ensures the [code]IdeamTiles[/code] DOD task domain pack is registered and marked active inside [IdeamTaskRegistry].
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [IdeamTilesPlugin] singleton's [EditorUndoRedoManager], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+</class>

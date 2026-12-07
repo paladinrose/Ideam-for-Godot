@@ -1,0 +1,21 @@
+[gd_resource type="Theme" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://addons/ideam_graphs/images/lock_closed.svg" id="1_d6js7"]
+[ext_resource type="Texture2D" path="res://addons/ideam_graphs/images/lock_open.svg" id="2_kpjqr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d6js7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8xnkj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j88wv"]
+
+[resource]
+GraphNode/colors/port_connected_color = Color(1, 1, 1, 1)
+GraphNode/colors/port_empty_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
+GraphNode/colors/port_error_color = Color(0.89411765, 0.08627451, 0.08627451, 1)
+GraphNode/colors/port_locked_color = Color(0.4627451, 0.4627451, 0.08627451, 1)
+GraphNode/icons/node_locked = ExtResource("1_d6js7")
+GraphNode/icons/node_unlocked = ExtResource("2_kpjqr")
+GraphNode/styles/panel_locked = SubResource("StyleBoxFlat_d6js7")
+PopupMenu/styles/popup_menu_hover = SubResource("StyleBoxFlat_8xnkj")
+PopupMenu/styles/popup_menu_panel = SubResource("StyleBoxFlat_j88wv")

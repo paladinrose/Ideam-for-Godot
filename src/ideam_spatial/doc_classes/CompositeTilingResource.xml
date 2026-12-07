@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CompositeTilingResource" inherits="TilingResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-layer bounded composite tiling, seam-stitching, Hexize, and A* navigation resource.
+	</brief_description>
+	<description>
+		[CompositeTilingResource] wraps [code]TilingRegion2D[/code], [code]TilingSeamStitcher2D[/code], and [code]TilingNavigation2D[/code]. It fills closed [Spline2DResource] boundary contours (or [member fallback_aabb]) with prioritized [WallpaperTilingResource] layers, stitches seams via quad bridges or CSG welding, aggregates macro-hexagons ([code]Hexize[/code]), extracts closed border loops, and supports directional edge ports, A* pathfinding, and multi-goal Eikonal flow-fields.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_hex_super_cells">
+			<return type="int" />
+			<description>
+				Runs macro-hexagon aggregation ([code]Hexize[/code]) on the current topology and returns the resulting hex super-cell count.
+			</description>
+		</method>
+		<method name="commit_remove_cells">
+			<return type="void" />
+			<param index="0" name="cell_ids" type="PackedInt32Array" />
+			<description>
+				Removes the specified cell IDs and refreshes borders as an undoable [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="commit_set_edge_port_direction">
+			<return type="void" />
+			<param index="0" name="edge_id" type="int" />
+			<param index="1" name="direction" type="int" enum="TilingResource.TilingPortDirectionType" />
+			<description>
+				Updates the traversal permission of [param edge_id] as an undoable [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="compute_flow_field_vectors" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="goal_cells" type="PackedInt32Array" />
+			<description>
+				Computes a multi-source Dijkstra/Eikonal flow-field across all cells toward [param goal_cells], returning normalized 2D steering vectors per cell.
+			</description>
+		</method>
+		<method name="contains_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Returns the cell ID containing [param point], or [code]-1[/code] if outside all active cells.
+			</description>
+		</method>
+		<method name="find_path_cells" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<param index="2" name="manhattan_heuristic" type="bool" default="false" />
+			<description>
+				Finds the shortest path of cell IDs between [param start_cell] and [param goal_cell] using A*, respecting edge ports and bridge quads.
+			</description>
+		</method>
+		<method name="find_path_hex_super_cells" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="start_hex" type="int" />
+			<param index="1" name="goal_hex" type="int" />
+			<param index="2" name="manhattan_heuristic" type="bool" default="false" />
+			<description>
+				Finds the shortest path across aggregated macro-hexagon super-cells between [param start_hex] and [param goal_hex].
+			</description>
+		</method>
+		<method name="find_path_world_points" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="start" type="Vector2" />
+			<param index="1" name="goal" type="Vector2" />
+			<param index="2" name="manhattan_heuristic" type="bool" default="false" />
+			<description>
+				Locates the cells containing [param start] and [param goal] and returns the ordered A* path centroids in world space.
+			</description>
+		</method>
+		<method name="get_border_cell_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the indices of all cells lying on the region perimeter.
+			</description>
+		</method>
+		<method name="get_border_edge_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the indices of all exposed boundary edges.
+			</description>
+		</method>
+		<method name="get_border_outline_splines" qualifiers="const">
+			<return type="Spline2DResource[]" />
+			<description>
+				Returns closed [Spline2DResource] loops tracing all exterior islands and interior holes of the region.
+			</description>
+		</method>
+		<method name="get_border_vertex_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns shared vertex indices lying on the region boundary.
+			</description>
+		</method>
+		<method name="get_bridge_quad_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of 4-sided bridge quad cells synthesized across merged tiling seams.
+			</description>
+		</method>
+		<method name="get_cell_center" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the world-space centroid of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_colour" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the 3-coloring index ([code]0[/code], [code]1[/code], or [code]2[/code]) of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of active cells in the composite region.
+			</description>
+		</method>
+		<method name="get_cell_flags" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the topological bitmask flags stored on [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_generation" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the topological generation ring distance of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_group_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the owning [member tiling_layers] slot index for [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_neighbors" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the neighbor cell IDs adjacent to [param cell_id] ([code]-1[/code] for exposed borders).
+			</description>
+		</method>
+		<method name="get_cell_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the world-space polygon vertices of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_transform_2d" qualifiers="const">
+			<return type="Transform2D" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the 2D affine [Transform2D] of [param cell_id] for instanced rendering.
+			</description>
+		</method>
+		<method name="get_cells_by_generation" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="generation" type="int" default="-1" />
+			<description>
+				Returns cell IDs matching [param generation], or all cells sorted by ascending generation when [param generation] is [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_edge_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of shared undirected topological edges in the region.
+			</description>
+		</method>
+		<method name="get_edge_cross_distance" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="edge_id" type="int" />
+			<description>
+				Returns the pathfinding traversal cost across [param edge_id].
+			</description>
+		</method>
+		<method name="get_edge_port_direction" qualifiers="const">
+			<return type="int" enum="TilingResource.TilingPortDirectionType" />
+			<param index="0" name="edge_id" type="int" />
+			<description>
+				Returns the directional traversal permission on [param edge_id].
+			</description>
+		</method>
+		<method name="get_extents_rect" qualifiers="const">
+			<return type="Rect2" />
+			<description>
+				Returns the world-space bounding rectangle enclosing all active cells.
+			</description>
+		</method>
+		<method name="get_hex_center_points" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns the world-space centers of all aggregated macro-hexagon super-cells.
+			</description>
+		</method>
+		<method name="get_hex_child_cells" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="hex_id" type="int" />
+			<description>
+				Returns the fundamental child cell IDs belonging to macro-hexagon [param hex_id].
+			</description>
+		</method>
+		<method name="get_hex_neighbors" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="hex_id" type="int" />
+			<description>
+				Returns the 6 adjacent macro-hexagon IDs around [param hex_id].
+			</description>
+		</method>
+		<method name="get_hex_perimeter_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="hex_id" type="int" />
+			<description>
+				Returns the 6 outer perimeter vertices of macro-hexagon [param hex_id].
+			</description>
+		</method>
+		<method name="get_hex_super_cell_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of macro-hexagon super-cells built by [code]Hexize[/code].
+			</description>
+		</method>
+		<method name="get_shared_vertices" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns the deduplicated shared vertex buffer across the composite region.
+			</description>
+		</method>
+		<method name="get_triangle_indices" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns ear-clipped triangle indices into [method get_shared_vertices].
+			</description>
+		</method>
+		<method name="hex_contains_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Returns the macro-hexagon super-cell ID containing [param point], or [code]-1[/code] if outside.
+			</description>
+		</method>
+		<method name="rebuild">
+			<return type="void" />
+			<description>
+				Forces an immediate rebuild of all layers, seam stitching, borders, and optional hex super-cells.
+			</description>
+		</method>
+		<method name="remove_cells">
+			<return type="void" />
+			<param index="0" name="cell_ids" type="PackedInt32Array" />
+			<description>
+				Removes the cells listed in [param cell_ids] in linear time and refreshes border outlines.
+			</description>
+		</method>
+		<method name="set_edge_cross_distance">
+			<return type="void" />
+			<param index="0" name="edge_id" type="int" />
+			<param index="1" name="cost" type="float" />
+			<description>
+				Sets the traversal cost weight across [param edge_id].
+			</description>
+		</method>
+		<method name="set_edge_port_direction">
+			<return type="void" />
+			<param index="0" name="edge_id" type="int" />
+			<param index="1" name="direction" type="int" enum="TilingResource.TilingPortDirectionType" />
+			<description>
+				Sets the directional traversal permission on [param edge_id].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_hexize" type="bool" setter="set_auto_hexize" getter="get_auto_hexize" default="true">
+			Automatically builds macro-hexagon super-cells when rebuilding hexagonal layers.
+		</member>
+		<member name="auto_rebuild" type="bool" setter="set_auto_rebuild" getter="get_auto_rebuild" default="true">
+			Rebuilds topology automatically whenever layer or boundary properties change.
+		</member>
+		<member name="coverage_mode" type="int" setter="set_coverage_mode" getter="get_coverage_mode" enum="TilingResource.TilingCoverageModeType" default="2">
+			Cell inclusion and clipping rule applied against [member region_splines].
+		</member>
+		<member name="edge_subdivisions" type="int" setter="set_edge_subdivisions" getter="get_edge_subdivisions" default="12">
+			Subdivision density used when sampling deformed prototile edges and boundary splines.
+		</member>
+		<member name="fallback_aabb" type="Rect2" setter="set_fallback_aabb" getter="get_fallback_aabb" default="Rect2(-5, -5, 10, 10)">
+			Fallback world-space rectangle filled when [member region_splines] is empty.
+		</member>
+		<member name="layer_priorities" type="PackedInt32Array" setter="set_layer_priorities" getter="get_layer_priorities" default="PackedInt32Array()">
+			Priority values controlling seam dominance order across [member tiling_layers].
+		</member>
+		<member name="layer_seed_points" type="PackedVector2Array" setter="set_layer_seed_points" getter="get_layer_seed_points" default="PackedVector2Array()">
+			Seed origins used for generation-wave numbering per layer.
+		</member>
+		<member name="max_bridge_span" type="float" setter="set_max_bridge_span" getter="get_max_bridge_span" default="0.0">
+			Maximum world-space span allowed when pairing border edges into seam bridge quads ([code]0.0[/code] auto-estimates from cell size).
+		</member>
+		<member name="region_splines" type="Spline2DResource[]" setter="set_region_splines" getter="get_region_splines" default="[]">
+			Closed 2D boundary contours defining the fill regions for the tiling layers.
+		</member>
+		<member name="stitch_mode" type="int" setter="set_stitch_mode" getter="get_stitch_mode" enum="TilingResource.TilingStitchModeType" default="0">
+			Seam-stitching algorithm applied when merging multiple tiling layers.
+		</member>
+		<member name="tiling_layers" type="WallpaperTilingResource[]" setter="set_tiling_layers" getter="get_tiling_layers" default="[]">
+			Ordered array of [WallpaperTilingResource] layers merged into this composite region.
+		</member>
+	</members>
+</class>

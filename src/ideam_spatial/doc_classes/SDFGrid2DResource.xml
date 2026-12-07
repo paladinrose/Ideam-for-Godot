@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFGrid2DResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D row-major Signed Distance Field and Chladni nodal grid Resource with Marching Squares extraction.
+	</brief_description>
+	<description>
+		[SDFGrid2DResource] wraps [code]SDFMath[/code] to store a contiguous row-major float32 scalar distance grid over [member world_bounds]. It supports analytical circle, box, capsule-segment, and polygon distance stamping with sharp or smooth boolean combinators, Chladni standing-wave nodal evaluation, bilinear distance/gradient sampling, Marching Squares iso-contour extraction, and direct quantization into [HeatmapGrid].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_field">
+			<return type="void" />
+			<param index="0" name="fill_value" type="float" default="1000.0" />
+			<description>
+				Clears the stored clear field data on this [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="commit_clear_field">
+			<return type="void" />
+			<param index="0" name="fill_value" type="float" default="1000.0" />
+			<description>
+				Performs [code]clear field[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_evaluate_chladni_field">
+			<return type="void" />
+			<param index="0" name="mode_n" type="float" />
+			<param index="1" name="mode_m" type="float" />
+			<param index="2" name="amp_a" type="float" default="1.0" />
+			<param index="3" name="amp_b" type="float" default="-1.0" />
+			<description>
+				Performs [code]evaluate chladni field[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_iso_value">
+			<return type="void" />
+			<param index="0" name="iso_value" type="float" />
+			<description>
+				Performs [code]set iso value[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_resolution">
+			<return type="void" />
+			<param index="0" name="resolution" type="Vector2i" />
+			<description>
+				Performs [code]set resolution[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_world_bounds">
+			<return type="void" />
+			<param index="0" name="bounds" type="Rect2" />
+			<description>
+				Performs [code]set world bounds[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_stamp_box">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="half_extents" type="Vector2" />
+			<param index="2" name="mode" type="int" default="1" />
+			<param index="3" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Performs [code]stamp box[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_stamp_circle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="mode" type="int" default="1" />
+			<param index="3" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Performs [code]stamp circle[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_stamp_polygon">
+			<return type="void" />
+			<param index="0" name="polygon" type="PackedVector2Array" />
+			<param index="1" name="mode" type="int" default="1" />
+			<param index="2" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Performs [code]stamp polygon[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_stamp_segment">
+			<return type="void" />
+			<param index="0" name="a" type="Vector2" />
+			<param index="1" name="b" type="Vector2" />
+			<param index="2" name="radius" type="float" default="0.1" />
+			<param index="3" name="mode" type="int" default="1" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Performs [code]stamp segment[/code] on [SDFGrid2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="evaluate_chladni_field">
+			<return type="void" />
+			<param index="0" name="mode_n" type="float" />
+			<param index="1" name="mode_m" type="float" />
+			<param index="2" name="amp_a" type="float" default="1.0" />
+			<param index="3" name="amp_b" type="float" default="-1.0" />
+			<description>
+				Performs evaluate chladni field on [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="extract_iso_contour_polygons" qualifiers="const">
+			<return type="Polygon2DResource[]" />
+			<param index="0" name="iso_value" type="float" default="0.0" />
+			<param index="1" name="weld_tolerance" type="float" default="1e-3f" />
+			<description>
+				Performs extract iso contour polygons on [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="extract_iso_contour_segments" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="iso_value" type="float" default="0.0" />
+			<description>
+				Performs extract iso contour segments on [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="get_min_max_distance" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the min max distance for this [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="sample_distance" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the distance at the requested coordinates on this [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="sample_gradient" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the gradient at the requested coordinates on this [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="stamp_box">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="half_extents" type="Vector2" />
+			<param index="2" name="mode" type="int" default="1" />
+			<param index="3" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Stamps a box primitive into the distance field using the specified combine mode.
+			</description>
+		</method>
+		<method name="stamp_circle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="mode" type="int" default="1" />
+			<param index="3" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Stamps a circle primitive into the distance field using the specified combine mode.
+			</description>
+		</method>
+		<method name="stamp_polygon">
+			<return type="void" />
+			<param index="0" name="polygon" type="PackedVector2Array" />
+			<param index="1" name="mode" type="int" default="1" />
+			<param index="2" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Stamps a polygon primitive into the distance field using the specified combine mode.
+			</description>
+		</method>
+		<method name="stamp_segment">
+			<return type="void" />
+			<param index="0" name="a" type="Vector2" />
+			<param index="1" name="b" type="Vector2" />
+			<param index="2" name="radius" type="float" default="0.1" />
+			<param index="3" name="mode" type="int" default="1" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Stamps a segment primitive into the distance field using the specified combine mode.
+			</description>
+		</method>
+		<method name="sync_to_heatmap_grid" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="heatmap" type="HeatmapGrid" />
+			<param index="1" name="min_val" type="float" default="-2.0" />
+			<param index="2" name="max_val" type="float" default="2.0" />
+			<description>
+				Performs sync to heatmap grid on [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="to_heatmap_byte_array" qualifiers="const">
+			<return type="PackedByteArray" />
+			<param index="0" name="min_val" type="float" default="-2.0" />
+			<param index="1" name="max_val" type="float" default="2.0" />
+			<description>
+				Performs to heatmap byte array on [SDFGrid2DResource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="resolution" type="Vector2i" setter="set_resolution" getter="get_resolution">
+			Configures the resolution ([Vector2i]) property on [SDFGrid2DResource].
+		</member>
+		<member name="world_bounds" type="Rect2" setter="set_world_bounds" getter="get_world_bounds">
+			Configures the world bounds ([Rect2]) property on [SDFGrid2DResource].
+		</member>
+		<member name="iso_value" type="float" setter="set_iso_value" getter="get_iso_value">
+			Configures the iso value ([float]) property on [SDFGrid2DResource].
+		</member>
+		<member name="grid_values" type="PackedFloat32Array" setter="set_grid_values" getter="get_grid_values">
+			Configures the grid values ([PackedFloat32Array]) property on [SDFGrid2DResource].
+		</member>
+	</members>
+</class>

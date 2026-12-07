@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryBufferColumnPanel" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive schema column editor panel for [MemoryBufferResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryBufferColumnPanel] allows adding, removing, reordering, renaming, and typing up to 16 DOD leaf columns while displaying live stride, padding waste, shadow size, and Master Block footprint telemetry.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and rebuilds the editable column rows.
+			</description>
+		</method>
+	</methods>
+</class>

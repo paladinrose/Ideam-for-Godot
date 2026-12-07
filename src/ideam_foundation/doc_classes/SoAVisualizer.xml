@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SoAVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Parallel Structure-of-Arrays (SoA) stream, cache-line, and tombstone compaction visualizer.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [SoAVisualizer] renders stacked 64-byte cache-aligned column streams, SIMD lane ticks, unallocated headroom, tombstone death-row overlays, and a synchronized multi-stream hover cursor for a [MemoryBufferResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and recalculates stacked SoA stream ribbons.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_element_count" type="int" setter="set_active_element_count" getter="get_active_element_count" default="-1">
+			Optional active element count override separating live elements from unallocated headroom ([code]-1[/code] defaults to buffer capacity).
+		</member>
+		<member name="dead_element_count" type="int" setter="set_dead_element_count" getter="get_dead_element_count" default="0">
+			Number of trailing dead slots highlighted when [member tombstone_indices] is empty.
+		</member>
+		<member name="needs_compaction" type="bool" setter="set_needs_compaction" getter="get_needs_compaction" default="false">
+			If [code]true[/code], displays a compaction-required alert badge in the header.
+		</member>
+		<member name="tombstone_indices" type="PackedInt32Array" setter="set_tombstone_indices" getter="get_tombstone_indices" default="PackedInt32Array()">
+			Explicit element indices rendered as tombstone overlays across all SoA streams.
+		</member>
+	</members>
+</class>

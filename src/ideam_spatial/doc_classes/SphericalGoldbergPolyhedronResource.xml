@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SphericalGoldbergPolyhedronResource" inherits="TilingResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Spherical Goldberg polyhedron GP(f, 0) planetary hex/pentagon grid resource.
+	</brief_description>
+	<description>
+		[SphericalGoldbergPolyhedronResource] wraps [code]SphericalGoldbergPolyhedron[/code], subdividing a regular icosahedron by [member subdivision_frequency] [code]f[/code] and dualizing it into [code]10 * f^2 + 2[/code] spherical tiles (12 icosahedral pentagons and [code]10 * (f^2 - 1)[/code] hexagons). Stores per-cell radial elevations and biome tags, and provides 3D direction picking, great-circle A* pathfinding, and planetary Eikonal flow-fields.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_set_cell_elevation">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<param index="1" name="elevation" type="float" />
+			<description>
+				Commits a radial elevation offset on [param cell_id] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_cell_tag">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<param index="1" name="tag" type="int" />
+			<description>
+				Commits a biome/tag integer on [param cell_id] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_planet_radius">
+			<return type="void" />
+			<param index="0" name="radius" type="float" />
+			<description>
+				Commits a new [member planet_radius] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_subdivision_frequency">
+			<return type="void" />
+			<param index="0" name="frequency" type="int" />
+			<description>
+				Commits a new [member subdivision_frequency] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="compute_spherical_flow_field_3d" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="goal_cells" type="PackedInt32Array" />
+			<description>
+				Computes tangent-plane 3D steering vectors across the closed sphere toward [param goal_cells].
+			</description>
+		</method>
+		<method name="find_spherical_path_cells" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Finds the shortest A* cell sequence between [param start_cell] and [param goal_cell] across the spherical globe.
+			</description>
+		</method>
+		<method name="find_spherical_path_points_3d" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<param index="2" name="radial_offset" type="float" default="0.08" />
+			<description>
+				Returns 3D waypoints along the spherical A* path elevated by [param radial_offset] above each cell surface.
+			</description>
+		</method>
+		<method name="get_cell_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of cells ([code]10 * f^2 + 2[/code]).
+			</description>
+		</method>
+		<method name="get_cell_elevation" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the radial elevation offset stored on [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_neighbors" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the 5 or 6 adjacent neighbor cell IDs around [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_polygon_3d" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="cell_id" type="int" />
+			<param index="1" name="inset_ratio" type="float" default="0.0" />
+			<description>
+				Returns the 5 or 6 3D boundary vertices of [param cell_id], optionally inset toward its center by [param inset_ratio].
+			</description>
+		</method>
+		<method name="get_cell_surface_center_3d" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the 3D surface center position of [param cell_id] including its radial elevation.
+			</description>
+		</method>
+		<method name="get_cell_surface_transform_3d" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns an orthonormal surface-aligned [Transform3D] at [param cell_id] suitable for placing 3D actors or props.
+			</description>
+		</method>
+		<method name="get_cell_tag" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the integer biome/category tag of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_unit_normal" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the unit outward sphere normal at [param cell_id].
+			</description>
+		</method>
+		<method name="get_hexagon_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of hexagonal cells ([code]10 * (f^2 - 1)[/code]).
+			</description>
+		</method>
+		<method name="get_pentagon_cell_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the 12 icosahedral pentagon cell indices.
+			</description>
+		</method>
+		<method name="get_pentagon_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Always returns [code]12[/code], the number of pentagons in a Goldberg polyhedron.
+			</description>
+		</method>
+		<method name="is_cell_pentagon" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns [code]true[/code] if [param cell_id] is one of the 12 pentagons.
+			</description>
+		</method>
+		<method name="locate_cell_from_direction" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="direction" type="Vector3" />
+			<description>
+				Finds the cell ID whose spherical Voronoi cone contains [param direction].
+			</description>
+		</method>
+		<method name="rebuild">
+			<return type="void" />
+			<description>
+				Forces an immediate rebuild of the Goldberg polyhedron and spherical adjacency graph.
+			</description>
+		</method>
+		<method name="set_cell_elevation">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<param index="1" name="elevation" type="float" />
+			<description>
+				Sets the radial elevation offset on [param cell_id].
+			</description>
+		</method>
+		<method name="set_cell_tag">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<param index="1" name="tag" type="int" />
+			<description>
+				Sets the integer biome/category tag on [param cell_id].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cell_elevations" type="PackedFloat32Array" setter="set_cell_elevations" getter="get_cell_elevations" default="PackedFloat32Array()">
+			Per-cell radial elevation offsets added to [member planet_radius].
+		</member>
+		<member name="cell_tags" type="PackedInt32Array" setter="set_cell_tags" getter="get_cell_tags" default="PackedInt32Array()">
+			Per-cell integer biome or gameplay tags.
+		</member>
+		<member name="planet_radius" type="float" setter="set_planet_radius" getter="get_planet_radius" default="5.0">
+			Base radius of the Goldberg polyhedron sphere.
+		</member>
+		<member name="subdivision_frequency" type="int" setter="set_subdivision_frequency" getter="get_subdivision_frequency" default="3">
+			Icosahedral subdivision frequency [code]f[/code] ([code]1..24[/code]), yielding [code]10 * f^2 + 2[/code] cells.
+		</member>
+	</members>
+</class>

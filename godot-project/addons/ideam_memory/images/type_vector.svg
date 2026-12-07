@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+
+<svg
+   width="16"
+   height="16"
+   viewBox="0 0 16 16"
+   aria-hidden="true"
+   role="img"
+   class="iconify iconify--gis"
+   preserveAspectRatio="xMidYMid"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="type_vector.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="true"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="19.474181"
+     inkscape:cx="9.2430074"
+     inkscape:cy="11.271334"
+     inkscape:window-width="1920"
+     inkscape:window-height="1012"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <path
+     d="M 6.43184,0 4.83216,2.44784 h 1.2 v 8.03744 l -0.84688,0.7056 -0.0768,-0.86032 -0.61472,0.512 0.0768,0.86064 -1.14048,0.95024 -0.07696,-0.86032 -0.61472,0.51216 0.07728,0.86032 -1.19136,0.96 -0.768,-0.92192 L 0,16 2.90464,15.66192 2.13632,14.74 6.71936,10.9496 h 6.8328 v 1.2 L 16,10.55008 13.55216,8.94992 v 1.2 h -2.1504 v -1.12 h -0.8 v 1.12 h -1.4848 v -1.12 h -0.8 v 1.12 H 6.832 v -1.4848 h 1.12 v -0.8 H 6.832 V 6.38016 h 1.12 v -0.8 h -1.12 v -1.4848 h 1.12 v -0.8 H 6.832 V 2.448 h 1.2 L 6.432,0 Z"
+     fill="#000000"
+     fill-rule="evenodd"
+     id="path1"
+     sodipodi:nodetypes="cccccccccccccccccccccccccccccccccccccccccccccccc"
+     style="stroke-width:0.16;fill:#ffffff" />
+</svg>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryBlockButton" inherits="Button" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive ribbon block representing a [MemoryBufferResource] schema inside [MemoryRibbon].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryBlockButton] supports multi-selection clicks, drag-and-drop reordering, keyboard shortcuts (Cut/Copy/Paste/Select All/Invert/Delete/Arrow navigation), embedded [BlockGrantBadge] chips, and rich [MemoryBufferTooltip] previews.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_buffer_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the buffer schema index represented by this block.
+			</description>
+		</method>
+		<method name="get_cut" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the block is staged for clipboard cut/move feedback.
+			</description>
+		</method>
+		<method name="get_dimmed" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the block is visually dimmed while highlighting another grant.
+			</description>
+		</method>
+		<method name="get_selected" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the block is currently selected.
+			</description>
+		</method>
+		<method name="set_buffer_id">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Assigns the buffer schema index represented by this block.
+			</description>
+		</method>
+		<method name="set_cut">
+			<return type="void" />
+			<param index="0" name="cut" type="bool" />
+			<description>
+				Toggles staged clipboard cut visual state.
+			</description>
+		</method>
+		<method name="set_dimmed">
+			<return type="void" />
+			<param index="0" name="dimmed" type="bool" />
+			<description>
+				Toggles dimmed opacity state.
+			</description>
+		</method>
+		<method name="set_selected">
+			<return type="void" />
+			<param index="0" name="selected" type="bool" />
+			<description>
+				Toggles active selection highlight modulation.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="block_context_menu_requested">
+			<param index="0" name="global_position" type="Vector2" />
+			<param index="1" name="buffer_id" type="int" />
+			<description>
+				Emitted on right-click to open the [MemoryProfiler] context menu at [param global_position].
+			</description>
+		</signal>
+		<signal name="block_navigated">
+			<param index="0" name="buffer_id" type="int" />
+			<param index="1" name="direction" type="int" />
+			<description>
+				Emitted when arrow keys navigate left/up ([code]-1[/code]) or right/down ([code]+1[/code]) from [param buffer_id].
+			</description>
+		</signal>
+		<signal name="block_selected">
+			<param index="0" name="buffer_id" type="int" />
+			<param index="1" name="shift_pressed" type="bool" />
+			<param index="2" name="ctrl_pressed" type="bool" />
+			<description>
+				Emitted on left-click with Shift and Ctrl/Cmd modifier states.
+			</description>
+		</signal>
+		<signal name="cancel_requested">
+			<description>
+				Emitted when Escape is pressed to clear staged clipboard state.
+			</description>
+		</signal>
+		<signal name="copy_requested">
+			<description>
+				Emitted on Ctrl/Cmd+C.
+			</description>
+		</signal>
+		<signal name="cut_requested">
+			<description>
+				Emitted on Ctrl/Cmd+X.
+			</description>
+		</signal>
+		<signal name="delete_requested">
+			<param index="0" name="bypass_confirm" type="bool" />
+			<description>
+				Emitted on Delete (or Shift+Delete when [param bypass_confirm] is [code]true[/code]).
+			</description>
+		</signal>
+		<signal name="drag_initiated">
+			<param index="0" name="buffer_id" type="int" />
+			<description>
+				Emitted when a drag-reorder gesture starts on [param buffer_id].
+			</description>
+		</signal>
+		<signal name="invert_selection_requested">
+			<description>
+				Emitted on Ctrl/Cmd+I.
+			</description>
+		</signal>
+		<signal name="paste_requested">
+			<description>
+				Emitted on Ctrl/Cmd+V.
+			</description>
+		</signal>
+		<signal name="select_all_requested">
+			<description>
+				Emitted on Ctrl/Cmd+A.
+			</description>
+		</signal>
+		<signal name="tooltip_requested">
+			<param index="0" name="buffer_id" type="int" />
+			<param index="1" name="out_data" type="Dictionary" />
+			<description>
+				Emitted when Godot requests a custom tooltip so the owning [MemoryRibbon] can populate [param out_data].
+			</description>
+		</signal>
+	</signals>
+</class>

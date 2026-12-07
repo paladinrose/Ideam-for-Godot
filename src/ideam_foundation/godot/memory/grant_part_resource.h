@@ -10,13 +10,13 @@
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API GrantPartResource
+ * @class GrantPartResource
  * @brief Setup-time serialization for a single Buffer claim.
  * Maps directly to core::GrantPartPOD parameters. This object exists purely
  * to safely capture UI intent and serialize it to .tres format before the 
  * graph compiles it into a contiguous runtime struct.
  */
-class GrantPartResource : public godot::Resource {
+class IDEAM_FOUNDATION_API GrantPartResource : public godot::Resource {
     GDCLASS(GrantPartResource, godot::Resource)
 
 private:

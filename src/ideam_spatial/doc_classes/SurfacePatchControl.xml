@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfacePatchControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 DomainTool control for inspecting UV isoparms, LOD budgets, and surface frames.
+	</brief_description>
+	<description>
+		[SurfacePatchControl] provides an interactive 2D UV isoparm canvas for probing [method SurfacePatchResource.sample_frame], LOD [code]0..3[/code] subdivision selectors, quick Flat/Cylinder/Dome presets, and live vertex/quad/manifold telemetry for [SurfacePatchResource] and [SurfaceNetworkResource] assets.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_surface_network" qualifiers="const">
+			<return type="SurfaceNetworkResource" />
+			<description>
+				Returns the currently bound [SurfaceNetworkResource], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_surface_patch" qualifiers="const">
+			<return type="SurfacePatchResource" />
+			<description>
+				Returns the currently bound [SurfacePatchResource], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the shared [ToolContext] used for Undo/Redo and documentation dispatch.
+			</description>
+		</method>
+		<method name="set_surface_network">
+			<return type="void" />
+			<param index="0" name="network" type="SurfaceNetworkResource" />
+			<description>
+				Binds a [SurfaceNetworkResource] to this control and refreshes telemetry and UV canvas previews.
+			</description>
+		</method>
+		<method name="set_surface_patch">
+			<return type="void" />
+			<param index="0" name="patch" type="SurfacePatchResource" />
+			<description>
+				Binds a [SurfacePatchResource] to this control and refreshes telemetry and UV canvas previews.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Attaches the active [ToolContext] and injects its [IdeamUndoRedo] into the active surface asset if missing.
+			</description>
+		</method>
+	</methods>
+</class>

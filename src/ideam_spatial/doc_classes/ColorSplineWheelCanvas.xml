@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ColorSplineWheelCanvas" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive polar hue-saturation wheel, gradient stop bar, and value/alpha fader canvas for Spline4DResource color curves.
+	</brief_description>
+	<description>
+		[ColorSplineWheelCanvas] renders an interactive gradient preview bar, a polar hue/saturation color wheel tracing the 4D Catmull-Rom or Bezier spline path, and Value/Alpha vertical fader tracks backed directly by a [Spline4DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_hsva_mode" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when control point coordinates are interpreted in HSVA color space instead of RGBA.
+			</description>
+		</method>
+		<method name="get_selected_stop_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the zero-based index of the active color stop, or [code]-1[/code] if empty.
+			</description>
+		</method>
+		<method name="set_hsva_mode">
+			<return type="void" />
+			<param index="0" name="hsva" type="bool" />
+			<description>
+				Sets whether curve channels represent HSVA or RGBA values.
+			</description>
+		</method>
+		<method name="set_selected_stop_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Selects color stop [param index], highlights it across the wheel and gradient strip, and emits [signal stop_selected].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="spline" type="Spline4DResource" setter="set_spline" getter="get_spline">
+			The [Spline4DResource] edited as a continuous RGBA or HSVA color gradient.
+		</member>
+	</members>
+	<signals>
+		<signal name="stop_selected">
+			<param index="0" name="stop_index" type="int" />
+			<description>
+				Emitted when the active color stop changes to [param stop_index].
+			</description>
+		</signal>
+		<signal name="stops_modified">
+			<description>
+				Emitted after inserting or removing color stops interactively on the canvas.
+			</description>
+		</signal>
+	</signals>
+</class>

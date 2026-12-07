@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineTweener" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree player node stepping and applying a multi-track SplineTweenResource onto a target subtree.
+	</brief_description>
+	<description>
+		[SplineTweener] advances or scrubs a [SplineTweenResource] over idle frames, physics ticks, or manual [method step] calls and writes track updates onto [member target_root_path] and its descendants.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="pause">
+			<return type="void" />
+			<description>
+				Pauses playback at the current [member current_percent].
+			</description>
+		</method>
+		<method name="play">
+			<return type="void" />
+			<param index="0" name="from_start" type="bool" default="false" />
+			<description>
+				Starts or resumes tween playback, optionally resetting [member current_percent] to [code]0.0[/code] when [param from_start] is [code]true[/code].
+			</description>
+		</method>
+		<method name="populate_blend_shape_tracks_from_target">
+			<return type="int" />
+			<description>
+				Inspects the node resolved at [member target_root_path] for a [MeshInstance3D] and auto-generates missing blend-shape tracks in [member tween_resource].
+			</description>
+		</method>
+		<method name="step">
+			<return type="void" />
+			<param index="0" name="delta_seconds" type="float" />
+			<description>
+				Advances normalized progress manually by [param delta_seconds], handles looping/completion, and evaluates [member tween_resource].
+			</description>
+		</method>
+		<method name="stop">
+			<return type="void" />
+			<param index="0" name="reset" type="bool" default="true" />
+			<description>
+				Stops playback and optionally resets [member current_percent] to [code]0.0[/code] when [param reset] is [code]true[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="autoplay" type="bool" setter="set_autoplay" getter="get_autoplay" default="false">
+			If [code]true[/code], begins playback automatically upon entering the SceneTree outside the editor.
+		</member>
+		<member name="current_percent" type="float" setter="set_current_percent" getter="get_current_percent" default="0.0">
+			Normalized tween progress in [code][0, 1][/code].
+		</member>
+		<member name="playing" type="bool" setter="set_playing" getter="is_playing" default="false">
+			Whether automatic playback is active.
+		</member>
+		<member name="process_mode_type" type="int" setter="set_process_mode_type" getter="get_process_mode_type" enum="SplineNode.SplineProcessMode" default="0">
+			Update callback scheduling mode ([enum SplineNode.SplineProcessMode]) used for automatic stepping.
+		</member>
+		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
+			Playback speed multiplier; negative values reverse traversal direction.
+		</member>
+		<member name="target_root_path" type="NodePath" setter="set_target_root_path" getter="get_target_root_path" default="NodePath(&quot;..&quot;)">
+			Relative path to the target subtree root node driven by tracks in [member tween_resource].
+		</member>
+		<member name="tween_resource" type="SplineTweenResource" setter="set_tween_resource" getter="get_tween_resource">
+			The multi-track [SplineTweenResource] played by this node.
+		</member>
+	</members>
+	<signals>
+		<signal name="tween_finished">
+			<description>
+				Emitted when non-looping playback reaches the end of [member tween_resource].
+			</description>
+		</signal>
+		<signal name="tween_stepped">
+			<param index="0" name="percent" type="float" />
+			<description>
+				Emitted after advancing or scrubbing playback with the resulting normalized [param percent].
+			</description>
+		</signal>
+	</signals>
+</class>

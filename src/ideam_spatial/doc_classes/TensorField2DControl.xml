@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TensorField2DControl" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 domain Control displaying TensorField2DResource cross-fields, streamlines, and parcels.
+	</brief_description>
+	<description>
+		[TensorField2DControl] provides an embeddable [GeometryCanvas2DBase] view tailored for [TensorField2DResource] inspection in [GeometryComposer] and inspector panels, exposing toggles for cross-field glyphs, major/minor hyperstreamlines, singularities, and closed parcels.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="draw_cross_field" type="bool" setter="set_draw_cross_field" getter="get_draw_cross_field">
+			Configures the draw cross field ([bool]) property on [TensorField2DControl].
+		</member>
+		<member name="draw_major_streamlines" type="bool" setter="set_draw_major_streamlines" getter="get_draw_major_streamlines">
+			Configures the draw major streamlines ([bool]) property on [TensorField2DControl].
+		</member>
+		<member name="draw_minor_streamlines" type="bool" setter="set_draw_minor_streamlines" getter="get_draw_minor_streamlines">
+			Configures the draw minor streamlines ([bool]) property on [TensorField2DControl].
+		</member>
+		<member name="draw_singularities" type="bool" setter="set_draw_singularities" getter="get_draw_singularities">
+			Configures the draw singularities ([bool]) property on [TensorField2DControl].
+		</member>
+		<member name="draw_closed_parcels" type="bool" setter="set_draw_closed_parcels" getter="get_draw_closed_parcels">
+			Configures the draw closed parcels ([bool]) property on [TensorField2DControl].
+		</member>
+		<member name="cross_field_stride" type="int" setter="set_cross_field_stride" getter="get_cross_field_stride">
+			Configures the cross field stride ([int]) property on [TensorField2DControl].
+		</member>
+	</members>
+</class>

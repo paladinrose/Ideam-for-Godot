@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineExtrudeMesh3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Procedural 3D mesh generator sweeping a 2D spline cross-section along a 3D or 4D path spline.
+	</brief_description>
+	<description>
+		[SplineExtrudeMesh3D] sweeps a [Spline2DResource] profile along either a [Spline3DResource] or a 4D [Spline4DResource] trajectory using twist-free Bishop frames, optional progressive twist, [Spline1DResource] taper scaling, [Spline4DResource] vertex color gradients, and [code]W[/code]-channel radius/roll modulation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_concave_collision_shape" qualifiers="const">
+			<return type="ConcavePolygonShape3D" />
+			<description>
+				Creates a [ConcavePolygonShape3D] containing the triangle faces of the extruded mesh.
+			</description>
+		</method>
+		<method name="get_extruded_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the cached procedurally generated [ArrayMesh].
+			</description>
+		</method>
+		<method name="rebuild_mesh">
+			<return type="void" />
+			<description>
+				Regenerates the extruded surface geometry and updates the [RenderingServer] visual instance.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_color" type="Color" setter="set_base_color" getter="get_base_color" default="Color(1, 1, 1, 1)">
+			Fallback vertex color applied when no [member color_gradient_4d] is assigned.
+		</member>
+		<member name="cap_ends" type="bool" setter="set_cap_ends" getter="get_cap_ends" default="true">
+			If [code]true[/code] and the path is open, generates triangulated start and end caps.
+		</member>
+		<member name="color_gradient_4d" type="Spline4DResource" setter="set_color_gradient_4d" getter="get_color_gradient_4d">
+			Optional [Spline4DResource] driving per-ring vertex colors along normalized path progress.
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] override bound onto the visual instance.
+		</member>
+		<member name="path_spline_3d" type="Spline3DResource" setter="set_path_spline_3d" getter="get_path_spline_3d">
+			Primary 3D backbone spline swept by the cross-section profile when [member path_spline_4d] is unset.
+		</member>
+		<member name="path_spline_4d" type="Spline4DResource" setter="set_path_spline_4d" getter="get_path_spline_4d">
+			Optional 4D backbone spline overriding [member path_spline_3d] and supplying [code]W[/code] radius or roll data.
+		</member>
+		<member name="path_subdivisions" type="int" setter="set_path_subdivisions" getter="get_path_subdivisions" default="32">
+			Ring samples along the backbone spline.
+		</member>
+		<member name="profile_scale" type="Vector2" setter="set_profile_scale" getter="get_profile_scale" default="Vector2(1, 1)">
+			Base XY scaling applied to the 2D cross-section profile before taper modulation.
+		</member>
+		<member name="profile_spline_2d" type="Spline2DResource" setter="set_profile_spline_2d" getter="get_profile_spline_2d">
+			2D cross-section spline swept along the path (defaults to a regular octagon if unset).
+		</member>
+		<member name="profile_subdivisions" type="int" setter="set_profile_subdivisions" getter="get_profile_subdivisions" default="16">
+			Vertex sample density along the 2D cross-section contour.
+		</member>
+		<member name="taper_curve_1d" type="Spline1DResource" setter="set_taper_curve_1d" getter="get_taper_curve_1d">
+			Optional 1D scalar envelope multiplying profile scale along normalized path length.
+		</member>
+		<member name="total_twist_radians" type="float" setter="set_total_twist_radians" getter="get_total_twist_radians" default="0.0">
+			Cumulative axial twist angle in radians applied progressively from start to end.
+		</member>
+		<member name="uv_scale" type="Vector2" setter="set_uv_scale" getter="get_uv_scale" default="Vector2(1, 1)">
+			Scale applied to perimeter [code]U[/code] and path-length [code]V[/code] texture coordinates.
+		</member>
+		<member name="w_channel_mode" type="int" setter="set_w_channel_mode" getter="get_w_channel_mode" enum="SplineExtrudeMesh3D.SplineExtrudeWMode" default="0">
+			Controls how [member path_spline_4d]'s [code]W[/code] channel affects the extrusion ([enum SplineExtrudeWMode]).
+		</member>
+	</members>
+	<constants>
+		<constant name="EXTRUDE_W_RADIUS_SCALE" value="0" enum="SplineExtrudeWMode">
+			Use [code]W[/code] from [member path_spline_4d] to scale cross-section radius.
+		</constant>
+		<constant name="EXTRUDE_W_ROLL_RADIANS" value="1" enum="SplineExtrudeWMode">
+			Use [code]W[/code] from [member path_spline_4d] as axial roll in radians.
+		</constant>
+		<constant name="EXTRUDE_W_IGNORE" value="2" enum="SplineExtrudeWMode">
+			Ignore the [code]W[/code] channel when extruding along [member path_spline_4d].
+		</constant>
+	</constants>
+</class>

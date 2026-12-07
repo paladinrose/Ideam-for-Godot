@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryRibbonButton" inherits="Button" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Ribbon segment button representing managed buffers, transient arenas, or free-block gaps in [MemoryRibbon].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryRibbonButton] handles click selection, context-menu triggers, and custom [MemoryBufferTooltip] generation for non-schema allocations displayed along [MemoryRibbon].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="block_type" type="int" setter="set_block_type" getter="get_block_type" default="0">
+			Segment category identifier matching [MemoryRibbon] block categories ([code]0[/code]=Buffer, [code]1[/code]=Managed, [code]2[/code]=Transient, [code]3[/code]=Free/Slack).
+		</member>
+		<member name="dimmed" type="bool" setter="set_dimmed" getter="get_dimmed" default="false">
+			If [code]true[/code], renders the button with reduced opacity.
+		</member>
+		<member name="index" type="int" setter="set_index" getter="get_index" default="-1">
+			Index of this segment within its block category.
+		</member>
+		<member name="selected" type="bool" setter="set_selected" getter="get_selected" default="false">
+			If [code]true[/code], highlights the button as selected.
+		</member>
+	</members>
+	<signals>
+		<signal name="block_context_menu_requested">
+			<param index="0" name="global_position" type="Vector2" />
+			<param index="1" name="block_type" type="int" />
+			<param index="2" name="index" type="int" />
+			<description>
+				Emitted on right-click to open the [MemoryProfiler] context menu.
+			</description>
+		</signal>
+		<signal name="block_selected">
+			<param index="0" name="block_type" type="int" />
+			<param index="1" name="index" type="int" />
+			<param index="2" name="shift_pressed" type="bool" />
+			<param index="3" name="ctrl_pressed" type="bool" />
+			<description>
+				Emitted on left-click with Shift and Ctrl/Cmd modifier states.
+			</description>
+		</signal>
+		<signal name="tooltip_requested">
+			<param index="0" name="block_type" type="int" />
+			<param index="1" name="index" type="int" />
+			<param index="2" name="out_data" type="Dictionary" />
+			<description>
+				Emitted when Godot requests a custom tooltip so [MemoryRibbon] can populate [param out_data].
+			</description>
+		</signal>
+	</signals>
+</class>

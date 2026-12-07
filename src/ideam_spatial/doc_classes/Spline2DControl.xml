@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline2DControl" inherits="SplineControlBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite editor and runtime authoring control for Spline2DResource assets.
+	</brief_description>
+	<description>
+		[Spline2DControl] extends [SplineControlBase] with 2D shape presets (Rectangle, Regular Polygon, Star, Circle), planar rotation, aspect-lock and overlay toggles, signed-area telemetry, and an embedded [Spline2DCanvas].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_canvas_2d" qualifiers="const">
+			<return type="Spline2DCanvas" />
+			<description>
+				Returns the embedded [Spline2DCanvas] child widget.
+			</description>
+		</method>
+		<method name="get_spline_2d" qualifiers="const">
+			<return type="Spline2DResource" />
+			<description>
+				Returns the currently bound [Spline2DResource].
+			</description>
+		</method>
+		<method name="set_spline_2d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline2DResource" />
+			<description>
+				Binds [param spline] to both the 2D point/section list and the embedded [Spline2DCanvas].
+			</description>
+		</method>
+	</methods>
+</class>

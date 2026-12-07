@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineCSGBridgeControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Workbench UI control for assembling, inspecting, and rebuilding CSGSplineNode3D boolean hierarchies.
+	</brief_description>
+	<description>
+		[SplineCSGBridgeControl] visualizes the parent/child operand tree beneath a root [CSGSplineNode3D], exposes quick buttons to add cage or tube boolean operands, edits CSG operation/blend/enable/invert flags, and triggers live tree rebuilds with telemetry readouts.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_root_csg_node" qualifiers="const">
+			<return type="CSGSplineNode3D" />
+			<description>
+				Resolves and returns the root [CSGSplineNode3D] currently inspected by this workbench, or [code]null[/code].
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Rebuilds the operand hierarchy tree, inspector widgets, and leaf/op telemetry readout from the bound [CSGSplineNode3D].
+			</description>
+		</method>
+		<method name="set_root_csg_node">
+			<return type="void" />
+			<param index="0" name="root" type="CSGSplineNode3D" />
+			<description>
+				Binds [param root] to this workbench control and refreshes the displayed hierarchy.
+			</description>
+		</method>
+	</methods>
+</class>

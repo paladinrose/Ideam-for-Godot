@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PoincareDiskTilingCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D Poincaré unit-disk viewport for HyperbolicPoincareTilingResource.
+	</brief_description>
+	<description>
+		[PoincareDiskTilingCanvas] renders exact circular-arc geodesics, generation-colored hyperbolic cells, A* shortest-path ribbons, and flow-field arrows inside the unit Poincaré disk. Middle/Right-dragging pans [member HyperbolicPoincareTilingResource.mobius_focus] via [code]SU(1, 1)[/code] Möbius translations, while Left-clicking and Shift+Left-clicking pick A* path endpoints.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_path_goal_cell" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the goal cell ID for the hyperbolic A* path overlay.
+			</description>
+		</method>
+		<method name="get_path_start_cell" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the start cell ID for the hyperbolic A* path overlay.
+			</description>
+		</method>
+		<method name="get_show_cell_centers" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when cell center markers are drawn.
+			</description>
+		</method>
+		<method name="get_show_flow_field" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when hyperbolic flow-field steering arrows are overlaid.
+			</description>
+		</method>
+		<method name="get_show_geodesic_edges" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when subdivided hyperbolic geodesic cell edges are stroked.
+			</description>
+		</method>
+		<method name="get_show_path_overlay" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the hyperbolic A* shortest path ribbon is drawn.
+			</description>
+		</method>
+		<method name="get_tiling_resource" qualifiers="const">
+			<return type="HyperbolicPoincareTilingResource" />
+			<description>
+				Returns the bound [HyperbolicPoincareTilingResource].
+			</description>
+		</method>
+		<method name="set_path_endpoints">
+			<return type="void" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Sets the start and goal cells for the hyperbolic A* path overlay and queues a redraw.
+			</description>
+		</method>
+		<method name="set_show_cell_centers">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles rendering of hyperbolic cell centroids.
+			</description>
+		</method>
+		<method name="set_show_flow_field">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles rendering of the multi-goal hyperbolic flow-field overlay.
+			</description>
+		</method>
+		<method name="set_show_geodesic_edges">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles rendering of circular-arc geodesic edges.
+			</description>
+		</method>
+		<method name="set_show_path_overlay">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles rendering of the hyperbolic A* path ribbon.
+			</description>
+		</method>
+		<method name="set_tiling_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="HyperbolicPoincareTilingResource" />
+			<description>
+				Binds a [HyperbolicPoincareTilingResource] to this Poincaré disk canvas.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="cell_selected">
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Emitted when a hyperbolic cell is clicked inside the Poincaré disk viewport.
+			</description>
+		</signal>
+	</signals>
+</class>

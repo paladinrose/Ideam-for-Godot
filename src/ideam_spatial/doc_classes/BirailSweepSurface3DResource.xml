@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BirailSweepSurface3DResource" inherits="SurfacePatchResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		CAD two-rail sweep (Sweep2) parametric surface patch Resource.
+	</brief_description>
+	<description>
+		[BirailSweepSurface3DResource] glides [member profile_spline] smoothly between two 3D guide rails ([member rail_a] and [member rail_b]) along V, optionally scaling profile elevation proportionally to the local span distance between rails.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_default_arch_ribbon">
+			<return type="void" />
+			<description>
+				Creates two symmetric arched rails and an arched cross-section profile preset.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="maintain_height_scale" type="bool" setter="set_maintain_height_scale" getter="get_maintain_height_scale" default="true">
+			Scales perpendicular profile elevation proportionally to the rail-to-rail span width.
+		</member>
+		<member name="profile_spline" type="Spline3DResource" setter="set_profile_spline" getter="get_profile_spline">
+			Cross-section curve swept across the normalized span connecting [member rail_a] to [member rail_b].
+		</member>
+		<member name="rail_a" type="Spline3DResource" setter="set_rail_a" getter="get_rail_a">
+			First longitudinal guide rail bounding edge [code]u = 0[/code].
+		</member>
+		<member name="rail_b" type="Spline3DResource" setter="set_rail_b" getter="get_rail_b">
+			Second longitudinal guide rail bounding edge [code]u = 1[/code].
+		</member>
+	</members>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TaskGraphInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin launching [TaskGraphEdit] inside [GraphComposer] for [TaskGraphResource] assets.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [TaskGraphInspector] matches [TaskGraphResource] instances, injects an [b]Edit Task Graph[/b] button at the top of the inspector, and wires [EditorUndoRedoManager] from [IdeamTasksPlugin].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

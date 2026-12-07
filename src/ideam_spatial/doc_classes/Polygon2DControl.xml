@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Polygon2DControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Complete Tier 1 domain UI control wrapping Polygon2DCanvas, shape generators, offsetting, and CSG bridge.
+	</brief_description>
+	<description>
+		[Polygon2DControl] is the primary Tier 1 editor/runtime control for [Polygon2DResource], combining [Polygon2DCanvas], winding enforcement, preset rectangle/regular/star generators, vertex coordinate editing, miter/bevel/round offsetting, and an embedded [GeometryCSGBridgeControl].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_csg_bridge_control" qualifiers="const">
+			<return type="GeometryCSGBridgeControl" />
+			<description>
+				Returns the csg bridge control for this [Polygon2DControl].
+			</description>
+		</method>
+		<method name="get_polygon_canvas" qualifiers="const">
+			<return type="Polygon2DCanvas" />
+			<description>
+				Returns the polygon canvas for this [Polygon2DControl].
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Performs refresh ui on [Polygon2DControl].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="polygon_resource" type="Polygon2DResource" setter="set_polygon_resource" getter="get_polygon_resource">
+			Configures the polygon resource ([Polygon2DResource]) property on [Polygon2DControl].
+		</member>
+	</members>
+	<constants>
+		<constant name="POLY_PRESET_RECTANGLE" value="0" enum="PolygonShapePreset">
+			Poly preset rectangle option ([enum PolygonShapePreset]).
+		</constant>
+		<constant name="POLY_PRESET_REGULAR" value="1" enum="PolygonShapePreset">
+			Poly preset regular option ([enum PolygonShapePreset]).
+		</constant>
+		<constant name="POLY_PRESET_STAR" value="2" enum="PolygonShapePreset">
+			Poly preset star option ([enum PolygonShapePreset]).
+		</constant>
+	</constants>
+</class>

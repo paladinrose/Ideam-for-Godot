@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CSGPolygonNode2D" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Hierarchical SceneTree 2D polygon and spline CSG boolean node.
+	</brief_description>
+	<description>
+		[CSGPolygonNode2D] evaluates a SceneTree hierarchy of child [CSGPolygonNode2D] operands using Union, Intersection, Difference, and XOR operations over [Polygon2DResource] contours, [member local_polygon] arrays, or closed spline resources. Results can be queried via [method get_evaluated_contours], baked into a standalone [Polygon2DResource], or synchronized automatically to [member output_polygon_resource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_to_polygon_resource" qualifiers="const">
+			<return type="Polygon2DResource" />
+			<description>
+				Performs bake to polygon resource on [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="get_evaluated_bounds" qualifiers="const">
+			<return type="Rect2" />
+			<description>
+				Returns the evaluated bounds for this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="get_evaluated_contours" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<description>
+				Returns the evaluated contours for this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="get_hole_polygons" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<description>
+				Returns the hole polygons for this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="get_outer_polygons" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<description>
+				Returns the outer polygons for this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="get_primary_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns the primary polygon for this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="get_triangulated_mesh_data" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns the triangulated mesh data for this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="is_csg_root" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the is csg root check succeeds on this [CSGPolygonNode2D].
+			</description>
+		</method>
+		<method name="rebuild_csg">
+			<return type="void" />
+			<description>
+				Performs rebuild csg on [CSGPolygonNode2D].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="csg_operation" type="int" setter="set_csg_operation" getter="get_csg_operation">
+			Configures the csg operation ([int]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="csg_enabled" type="bool" setter="set_csg_enabled" getter="get_csg_enabled">
+			Configures the csg enabled ([bool]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="invert_winding" type="bool" setter="set_invert_winding" getter="get_invert_winding">
+			Configures the invert winding ([bool]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="polygon_resource" type="Polygon2DResource" setter="set_polygon_resource" getter="get_polygon_resource">
+			Configures the polygon resource ([Polygon2DResource]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="spline_resource" type="Resource" setter="set_spline_resource" getter="get_spline_resource">
+			Configures the spline resource ([Resource]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="spline_subdivisions" type="int" setter="set_spline_subdivisions" getter="get_spline_subdivisions">
+			Configures the spline subdivisions ([int]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="local_polygon" type="PackedVector2Array" setter="set_local_polygon" getter="get_local_polygon">
+			Configures the local polygon ([PackedVector2Array]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="polygon_offset" type="float" setter="set_polygon_offset" getter="get_polygon_offset">
+			Configures the polygon offset ([float]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="output_polygon_resource" type="Polygon2DResource" setter="set_output_polygon_resource" getter="get_output_polygon_resource">
+			Configures the output polygon resource ([Polygon2DResource]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="sync_to_output_resource" type="bool" setter="set_sync_to_output_resource" getter="get_sync_to_output_resource">
+			Configures the sync to output resource ([bool]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="preview_enabled" type="bool" setter="set_draw_editor_preview" getter="get_draw_editor_preview">
+			Configures the preview enabled ([bool]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="preview_fill_color" type="Color" setter="set_preview_fill_color" getter="get_preview_fill_color">
+			Configures the preview fill color ([Color]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="preview_outer_color" type="Color" setter="set_preview_outer_color" getter="get_preview_outer_color">
+			Configures the preview outer color ([Color]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="preview_hole_color" type="Color" setter="set_preview_hole_color" getter="get_preview_hole_color">
+			Configures the preview hole color ([Color]) property on [CSGPolygonNode2D].
+		</member>
+		<member name="preview_line_width" type="float" setter="set_preview_line_width" getter="get_preview_line_width">
+			Configures the preview line width ([float]) property on [CSGPolygonNode2D].
+		</member>
+	</members>
+	<signals>
+		<signal name="csg_rebuilt">
+			<description>
+				Emitted by [CSGPolygonNode2D] when csg rebuilt occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

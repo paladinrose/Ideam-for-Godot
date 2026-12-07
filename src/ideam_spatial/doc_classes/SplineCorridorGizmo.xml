@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineCorridorGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo visualizing corridor envelope rings and radius handles on SplineZone3D.
+	</brief_description>
+	<description>
+		[SplineCorridorGizmo] renders variable-radius Bishop corridor rings and longitudinal rails around [SplineZone3D]'s centerline spline alongside interactive path anchor and base corridor radius handles.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

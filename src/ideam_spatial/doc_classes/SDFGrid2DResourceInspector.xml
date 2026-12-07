@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFGrid2DResourceInspector" inherits="GeometryEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only inspector plugin for SDFGrid2DResource assets.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [SDFGrid2DResourceInspector] extends [GeometryEditorInspectorBase] to handle [SDFGrid2DResource] objects and mount [SDFGrid2DControl] when inline embedding is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

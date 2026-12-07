@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QueryTaskGraphNode" inherits="TaskGraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoring [TaskGraphNode] for [QueryTaskResource] 4D-matrix selection tasks.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [QueryTaskGraphNode] exposes QueryOp ([code]CULL[/code]/[code]ADD[/code]), View, Strategy, and Type selectors validated against [IdeamTaskRegistry] matrices and configures input/output port signatures accordingly.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_logic_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active query logic identifier from the backing [QueryTaskResource].
+			</description>
+		</method>
+		<method name="get_query_task_resource" qualifiers="const">
+			<return type="QueryTaskResource" />
+			<description>
+				Returns the backing [QueryTaskResource].
+			</description>
+		</method>
+	</methods>
+</class>

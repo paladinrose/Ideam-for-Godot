@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGraphNode" inherits="GraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Visual GraphNode view backed by an [IdeamGraphNodeResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamGraphNode] renders an authoring node inside [IdeamGraphEdit], forwarding property mutations via [signal property_changed], managing lock/error/hover states, and exposing port state coloration and badge slots.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_blueprint_id" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical node name stored in the bound [IdeamGraphNodeResource].
+			</description>
+		</method>
+		<method name="get_node_resource" qualifiers="const">
+			<return type="IdeamGraphNodeResource" />
+			<description>
+				Returns the authoritative [IdeamGraphNodeResource] backing this node.
+			</description>
+		</method>
+		<method name="initialize">
+			<return type="void" />
+			<param index="0" name="node_res" type="IdeamGraphNodeResource" />
+			<description>
+				Binds [param node_res], builds internal titlebar badges and controls, and synchronizes initial state.
+			</description>
+		</method>
+		<method name="receive_connection_info">
+			<return type="void" />
+			<param index="0" name="info" type="Dictionary" />
+			<description>
+				Receives resolved input and output edge metadata dictionaries pushed from the parent [IdeamGraphEdit].
+			</description>
+		</method>
+		<method name="request_connections">
+			<return type="void" />
+			<description>
+				Emits [signal connections_requested] so the owning [IdeamGraphEdit] pushes updated edge info to this node.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="context_hover" type="bool" setter="set_context_hover" getter="get_context_hover" default="false">
+			If [code]true[/code], highlights this node as the active context-menu target.
+		</member>
+		<member name="error_state" type="bool" setter="set_error_state" getter="get_error_state" default="false">
+			If [code]true[/code], flags the node visually to indicate validation or configuration errors.
+		</member>
+		<member name="locked" type="bool" setter="set_locked" getter="get_locked" default="false">
+			If [code]true[/code], disables interactive controls inside the node and applies locked frame styling.
+		</member>
+	</members>
+	<signals>
+		<signal name="connections_requested">
+			<param index="0" name="node" type="IdeamGraphNode" />
+			<description>
+				Emitted when [param node] requests current topology connection metadata from its parent [IdeamGraphEdit].
+			</description>
+		</signal>
+		<signal name="context_clicked">
+			<param index="0" name="node" type="IdeamGraphNode" />
+			<param index="1" name="at" type="Vector2" />
+			<description>
+				Emitted when the user right-clicks [param node] at global position [param at].
+			</description>
+		</signal>
+		<signal name="delete_requested">
+			<param index="0" name="node_name" type="StringName" />
+			<description>
+				Emitted when node deletion is chosen from the node context menu.
+			</description>
+		</signal>
+		<signal name="duplicate_requested">
+			<param index="0" name="node_name" type="StringName" />
+			<description>
+				Emitted when node duplication is chosen from the node context menu.
+			</description>
+		</signal>
+		<signal name="property_changed">
+			<param index="0" name="blueprint_id" type="StringName" />
+			<param index="1" name="property_name" type="StringName" />
+			<param index="2" name="new_value" type="Variant" />
+			<description>
+				Emitted when the user modifies [param property_name] on [param blueprint_id] to [param new_value].
+			</description>
+		</signal>
+	</signals>
+</class>

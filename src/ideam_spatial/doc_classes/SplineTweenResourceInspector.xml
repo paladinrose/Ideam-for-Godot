@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineTweenResourceInspector" inherits="GeometryEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting SplineTweenerControl for SplineTweenResource assets and SplineTweener nodes.
+	</brief_description>
+	<description>
+		[SplineTweenResourceInspector] detects both [SplineTweenResource] resources and [SplineTweener] SceneTree nodes and embeds [SplineTweenerControl] inside the Godot Inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

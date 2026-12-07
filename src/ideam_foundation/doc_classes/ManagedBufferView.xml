@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ManagedBufferView" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Live ground-truth telemetry and layout visualizer view for [ManagedBufferResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [ManagedBufferView] polls physical [code]MemoryBufferPOD[/code] state from live backends at 10 Hz, displays lifecycle/lock badges and capacity/slack metrics, dispatches the matching layout visualizer, and embeds read-only column summaries alongside [MemoryBufferLinkagePanel].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="poll_telemetry">
+			<return type="void" />
+			<description>
+				Immediately refreshes lifecycle badges, lock counts, element usage, and fragmentation telemetry from the active [ManagedBufferResource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_resource" type="ManagedBufferResource" setter="open_resource" getter="get_resource">
+			The [ManagedBufferResource] currently inspected by this view.
+		</member>
+	</members>
+</class>

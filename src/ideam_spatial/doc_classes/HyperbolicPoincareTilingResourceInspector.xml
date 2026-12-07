@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="HyperbolicPoincareTilingResourceInspector" inherits="TilingEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot EditorInspectorPlugin for HyperbolicPoincareTilingResource assets.
+	</brief_description>
+	<description>
+		[HyperbolicPoincareTilingResourceInspector] injects [IdeamUndoRedo] via [GeometryEditorInspectorBase] and mounts [HyperbolicPoincareTilingControl] when inspecting a [HyperbolicPoincareTilingResource] in the Godot editor.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

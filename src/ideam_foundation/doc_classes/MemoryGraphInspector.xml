@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryGraphInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin injecting shared undo/redo history into [MemoryGraphResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryGraphInspector] handles [MemoryGraphResource] objects in the Godot Inspector and bridges edits to [IdeamMemoryPlugin]'s active [EditorUndoRedoManager].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

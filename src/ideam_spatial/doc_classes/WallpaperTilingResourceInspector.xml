@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WallpaperTilingResourceInspector" inherits="TilingEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot EditorInspectorPlugin for WallpaperTilingResource assets.
+	</brief_description>
+	<description>
+		[WallpaperTilingResourceInspector] attaches [WallpaperTilingControl] (and the [GeometryComposer] launcher bar inherited from [GeometryEditorInspectorBase]) whenever a [WallpaperTilingResource] is inspected in the Godot editor.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

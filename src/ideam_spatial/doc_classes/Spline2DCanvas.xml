@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline2DCanvas" inherits="SplineCanvasBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D spatial curve and closed-polygon canvas for editing Spline2DResource assets.
+	</brief_description>
+	<description>
+		[Spline2DCanvas] provides full 2D pan and zoom editing of anchor positions and Bezier handles, triangulated closed-polygon fill preview with centroid marker, directional winding chevrons, curve normal combs, and double-click section splitting or point appending.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_show_direction" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when directional traversal chevrons are drawn along spline sections.
+			</description>
+		</method>
+		<method name="get_show_normals" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when curve normal comb ticks are rendered along the spline.
+			</description>
+		</method>
+		<method name="get_show_polygon_fill" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when ear-clipped interior fill triangles are rendered for closed curves.
+			</description>
+		</method>
+		<method name="set_show_direction">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles directional arrow chevrons along the plotted 2D spline.
+			</description>
+		</method>
+		<method name="set_show_normals">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles normal vector comb rendering along sampled points of the 2D curve.
+			</description>
+		</method>
+		<method name="set_show_polygon_fill">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Toggles filled polygon triangulation and centroid visualization when the spline wraps.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="spline" type="Spline2DResource" setter="set_spline" getter="get_spline">
+			Typed [Spline2DResource] plotted and edited inside this canvas.
+		</member>
+	</members>
+</class>

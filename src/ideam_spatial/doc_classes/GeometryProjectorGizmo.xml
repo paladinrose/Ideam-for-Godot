@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryProjectorGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment IdeamGizmo for editing Geometry2DProjector3D radius and raycast height handles.
+	</brief_description>
+	<description>
+		[GeometryProjectorGizmo] extends [IdeamGizmo] to render interactive projection-radius rings and ray-origin height handles for [Geometry2DProjector3D] nodes across both the Godot Editor 3D viewport and runtime [IdeamGizmoSession] hosts, recording handle edits via [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

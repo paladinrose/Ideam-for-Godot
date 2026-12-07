@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplinePathContainer" inherits="Container" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		UI Container arranging child Controls along a 2D spline path with tangent alignment and falloff envelopes.
+	</brief_description>
+	<description>
+		[SplinePathContainer] lays out visible [Control] children along [member path_spline_2d] using uniform span, center-clustered card-fan spacing, or uniform arc-length distribution, while optionally aligning child rotation to curve tangents and modulating child scale and opacity via [Spline1DResource] curves.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_child_spline_percent" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="visible_child_index" type="int" />
+			<param index="1" name="visible_count" type="int" />
+			<description>
+				Computes the normalized spline evaluation percentage in [code][0, 1][/code] for visible child [param visible_child_index] out of [param visible_count].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="align_rotation_to_tangent" type="bool" setter="set_align_rotation_to_tangent" getter="get_align_rotation_to_tangent" default="false">
+			Rotates each positioned child control to align with the spline tangent at its sample location.
+		</member>
+		<member name="cluster_step_percent" type="float" setter="set_cluster_step_percent" getter="get_cluster_step_percent" default="0.08">
+			Spacing step in normalized curve percent between adjacent children when [member distribution_mode] is [constant SPLINE_PATH_DISTRIBUTE_CENTER_CLUSTER].
+		</member>
+		<member name="distribution_mode" type="int" setter="set_distribution_mode" getter="get_distribution_mode" enum="SplinePathContainer.SplinePathDistributionMode" default="0">
+			Spacing rule ([enum SplinePathDistributionMode]) mapping child indices onto curve progress.
+		</member>
+		<member name="margin_end_percent" type="float" setter="set_margin_end_percent" getter="get_margin_end_percent" default="0.05">
+			Normalized inset reserved at the end of the curve when placing children.
+		</member>
+		<member name="margin_start_percent" type="float" setter="set_margin_start_percent" getter="get_margin_start_percent" default="0.05">
+			Normalized inset reserved at the start of the curve when placing children.
+		</member>
+		<member name="normalize_to_container_rect" type="bool" setter="set_normalize_to_container_rect" getter="get_normalize_to_container_rect" default="true">
+			Fits [member path_spline_2d]'s bounding rectangle proportionally into this container's available size.
+		</member>
+		<member name="opacity_falloff_1d" type="Spline1DResource" setter="set_opacity_falloff_1d" getter="get_opacity_falloff_1d">
+			Optional 1D spline modulating child [member CanvasItem.modulate] alpha along the curve.
+		</member>
+		<member name="path_spline_2d" type="Spline2DResource" setter="set_path_spline_2d" getter="get_path_spline_2d">
+			2D layout spline guiding child control placement.
+		</member>
+		<member name="rotation_offset_degrees" type="float" setter="set_rotation_offset_degrees" getter="get_rotation_offset_degrees" default="0.0">
+			Angular offset in degrees added when [member align_rotation_to_tangent] is enabled.
+		</member>
+		<member name="scale_falloff_1d" type="Spline1DResource" setter="set_scale_falloff_1d" getter="get_scale_falloff_1d">
+			Optional 1D spline scaling children smoothly relative to normalized curve position.
+		</member>
+		<member name="scroll_offset" type="float" setter="set_scroll_offset" getter="get_scroll_offset" default="0.0">
+			Normalized phase shift scrolling children along the path curve.
+		</member>
+		<member name="show_debug_curve" type="bool" setter="set_show_debug_curve" getter="get_show_debug_curve" default="false">
+			Draws a debug overlay polyline visualizing [member path_spline_2d] inside the container rectangle.
+		</member>
+	</members>
+	<constants>
+		<constant name="SPLINE_PATH_DISTRIBUTE_UNIFORM" value="0" enum="SplinePathDistributionMode">
+			Spread visible children evenly across [code][margin_start_percent, 1 - margin_end_percent][/code].
+		</constant>
+		<constant name="SPLINE_PATH_DISTRIBUTE_CENTER_CLUSTER" value="1" enum="SplinePathDistributionMode">
+			Cluster children symmetrically around [code]0.5[/code] separated by [member cluster_step_percent].
+		</constant>
+		<constant name="SPLINE_PATH_DISTRIBUTE_ARC_LENGTH" value="2" enum="SplinePathDistributionMode">
+			Distribute children uniformly by geometric arc length rather than section weights.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WallpaperGroupSelectorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Crystallographic 17-Wallpaper Group matrix and 81-Isohedral Tactile selector widget.
+	</brief_description>
+	<description>
+		[WallpaperGroupSelectorControl] provides a unified UI for switching [member WallpaperTilingResource.authoring_mode], filtering by Bravais lattice family, selecting any of the 17 crystallographic wallpaper groups ([code]p1[/code]..[code]p6m[/code]) or 81 Tactile Isohedral types ([code]IH01[/code]..[code]IH93[/code]), choosing fundamental shape presets, and viewing live IUCr/orbifold telemetry.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_lattice_family_filter" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active Bravais lattice filter index ([code]-1[/code] for all families).
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Synchronizes all selector buttons, dropdowns, and telemetry badges from the bound [member wallpaper_tiling].
+			</description>
+		</method>
+		<method name="set_lattice_family_filter">
+			<return type="void" />
+			<param index="0" name="family" type="int" />
+			<description>
+				Filters the wallpaper group grid and isohedral dropdown to a specific [enum TilingResource.TilingLatticeFamily] (or [code]-1[/code] for all).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="wallpaper_tiling" type="WallpaperTilingResource" setter="set_wallpaper_tiling" getter="get_wallpaper_tiling">
+			The [WallpaperTilingResource] controlled by this selector widget.
+		</member>
+	</members>
+</class>

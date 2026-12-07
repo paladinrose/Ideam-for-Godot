@@ -1,0 +1,4 @@
+[gd_resource type="ThemeRegistry" format=3]
+
+[resource]
+theme_paths = Array[String](["res://addons/ideam_memory/ui/memory_profiler_theme.tres", "res://addons/ideam_memory/ui/memory_buffer_theme.tres"])

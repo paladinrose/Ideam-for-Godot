@@ -127,7 +127,8 @@ Ref<PluginDependencyEntry> make_entry(
         const char *p_pack_id,
         int32_t p_tier,
         std::initializer_list<const char *> p_required = {},
-        std::initializer_list<const char *> p_optional = {}) {
+        std::initializer_list<const char *> p_optional = {},
+        const char *p_addon_cfg_path = "") {
     Ref<PluginDependencyEntry> entry;
     entry.instantiate();
     entry->set_plugin_id(StringName(p_plugin_id));
@@ -135,6 +136,9 @@ Ref<PluginDependencyEntry> make_entry(
     entry->set_editor_plugin_class(StringName(p_editor_class));
     entry->set_pack_id(StringName(p_pack_id));
     entry->set_tier(p_tier);
+    if (p_addon_cfg_path != nullptr && p_addon_cfg_path[0] != '\0') {
+        entry->set_addon_cfg_path(String(p_addon_cfg_path));
+    }
 
     PackedStringArray req;
     for (const char *dep : p_required) {
@@ -445,12 +449,12 @@ Ref<PluginDependencyManifest> PluginDependencyManifest::create_default_manifest(
     manifest.instantiate();
 
     // Tier 0 — ideam_foundation
-    manifest->register_entry(make_entry("IdeamProjectTools", "Ideam Project Tools", "IdeamProjectPlugin", "ideam_foundation", 0));
-    manifest->register_entry(make_entry("IdeamMemory", "Ideam Memory", "IdeamMemoryPlugin", "ideam_foundation", 0));
-    manifest->register_entry(make_entry("IdeamGraphs", "Ideam Graphs", "IdeamGraphsPlugin", "ideam_foundation", 0, {"IdeamMemory"}));
-    manifest->register_entry(make_entry("IdeamTasks", "Ideam Tasks", "IdeamTasksPlugin", "ideam_foundation", 0, {"IdeamMemory", "IdeamGraphs"}));
-    manifest->register_entry(make_entry("IdeamVR", "Ideam XR/VR", "IdeamVRPlugin", "ideam_foundation", 0));
-    manifest->register_entry(make_entry("IdeamTutorials", "Ideam Tutorials", "IdeamTutorialsPlugin", "ideam_foundation", 0));
+    manifest->register_entry(make_entry("IdeamProjectTools", "Ideam Project Tools", "IdeamProjectPlugin", "ideam_foundation", 0, {}, {}, "res://addons/ideam_project_tools/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamMemory", "Ideam Memory", "IdeamMemoryPlugin", "ideam_foundation", 0, {}, {}, "res://addons/ideam_memory/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamGraphs", "Ideam Graphs", "IdeamGraphsPlugin", "ideam_foundation", 0, {"IdeamMemory"}, {}, "res://addons/ideam_graphs/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamTasks", "Ideam Tasks", "IdeamTasksPlugin", "ideam_foundation", 0, {"IdeamMemory", "IdeamGraphs"}, {}, "res://addons/ideam_tasks/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamVR", "Ideam XR/VR", "IdeamVRPlugin", "ideam_foundation", 0, {}, {}, "res://addons/ideam_vr/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamTutorials", "Ideam Tutorials", "IdeamTutorialsPlugin", "ideam_foundation", 0, {}, {}, "res://addons/ideam_tutorials/plugin.cfg"));
 
     // Tier 1 — ideam_spatial
     manifest->register_entry(make_entry("IdeamMesh", "Ideam Mesh", "IdeamMeshPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}));

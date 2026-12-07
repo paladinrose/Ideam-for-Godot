@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineHitboxButton" inherits="BaseButton" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive BaseButton whose clickable polygon hitbox and canvas shape follow a closed Spline2DResource.
+	</brief_description>
+	<description>
+		[SplineHitboxButton] uses a [Spline2DResource] contour both for custom pixel-accurate pointer hit-testing inside [code]_has_point[/code] and for triangulated polygon fill/border rendering across normal, hover, pressed, and disabled button states.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+	<members>
+		<member name="border_color" type="Color" setter="set_border_color" getter="get_border_color" default="Color(0.75, 0.88, 1, 0.92)">
+			Outline color drawn around the tessellated spline hitbox polygon.
+		</member>
+		<member name="border_width" type="float" setter="set_border_width" getter="get_border_width" default="2.0">
+			Stroke width in pixels of the rendered hitbox border.
+		</member>
+		<member name="curve_subdivisions" type="int" setter="set_curve_subdivisions" getter="get_curve_subdivisions" default="12">
+			Tessellation density per curve section used for fill drawing and hit-testing.
+		</member>
+		<member name="disabled_color" type="Color" setter="set_disabled_color" getter="get_disabled_color" default="Color(0.28, 0.3, 0.34, 0.55)">
+			Fill color rendered when [member BaseButton.disabled] is [code]true[/code].
+		</member>
+		<member name="fit_spline_to_control" type="bool" setter="set_fit_spline_to_control" getter="get_fit_spline_to_control" default="true">
+			If [code]true[/code], scales and centers [member hitbox_spline_2d] to fit inside this control's rectangle.
+		</member>
+		<member name="hitbox_spline_2d" type="Spline2DResource" setter="set_hitbox_spline_2d" getter="get_hitbox_spline_2d">
+			Closed 2D spline defining the interactive button outline and fill area.
+		</member>
+		<member name="hover_color" type="Color" setter="set_hover_color" getter="get_hover_color" default="Color(0.32, 0.64, 0.94, 0.95)">
+			Fill color rendered while the pointer hovers inside the spline hitbox.
+		</member>
+		<member name="label_text" type="String" setter="set_label_text" getter="get_label_text" default="&quot;&quot;">
+			Optional caption text drawn centered inside the control rectangle.
+		</member>
+		<member name="normal_color" type="Color" setter="set_normal_color" getter="get_normal_color" default="Color(0.2, 0.42, 0.68, 0.88)">
+			Default idle fill color.
+		</member>
+		<member name="pressed_color" type="Color" setter="set_pressed_color" getter="get_pressed_color" default="Color(0.96, 0.74, 0.24, 0.98)">
+			Fill color rendered when pressed or toggled on.
+		</member>
+		<member name="state_gradient_4d" type="Spline4DResource" setter="set_state_gradient_4d" getter="get_state_gradient_4d">
+			Optional [Spline4DResource] sampling state-dependent fill colors across idle, hover, pressed, and disabled transitions.
+		</member>
+	</members>
+</class>

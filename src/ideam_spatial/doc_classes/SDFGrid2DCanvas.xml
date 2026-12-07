@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFGrid2DCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D canvas for probing and brush-stamping SDFGrid2DResource scalar distance fields.
+	</brief_description>
+	<description>
+		[SDFGrid2DCanvas] renders signed distance fields, concentric distance rings, Marching Squares iso-contours, and gradient vectors over [GeometryCanvas2DBase], while supporting interactive probe inspection and circle, box, segment, or carve CSG brushes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_brush_radius" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the brush radius for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_brush_smooth_k" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the brush smooth k for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_brush_tool" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the brush tool for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_combine_mode" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the combine mode for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_probe_world_pos" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the probe world pos for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_distance_field" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show distance field for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_distance_rings" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show distance rings for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_gradients" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show gradients for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_iso_contours" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show iso contours for this [SDFGrid2DCanvas].
+			</description>
+		</method>
+		<method name="set_brush_radius">
+			<return type="void" />
+			<param index="0" name="radius" type="float" />
+			<description>
+				Sets the brush radius to [param radius].
+			</description>
+		</method>
+		<method name="set_brush_smooth_k">
+			<return type="void" />
+			<param index="0" name="smooth_k" type="float" />
+			<description>
+				Sets the brush smooth k to [param smooth_k].
+			</description>
+		</method>
+		<method name="set_brush_tool">
+			<return type="void" />
+			<param index="0" name="tool" type="int" />
+			<description>
+				Sets the brush tool to [param tool].
+			</description>
+		</method>
+		<method name="set_combine_mode">
+			<return type="void" />
+			<param index="0" name="mode" type="int" />
+			<description>
+				Sets the combine mode to [param mode].
+			</description>
+		</method>
+		<method name="set_show_distance_field">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show distance field to [param show].
+			</description>
+		</method>
+		<method name="set_show_distance_rings">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show distance rings to [param show].
+			</description>
+		</method>
+		<method name="set_show_gradients">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show gradients to [param show].
+			</description>
+		</method>
+		<method name="set_show_iso_contours">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show iso contours to [param show].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="sdf_grid_resource" type="SDFGrid2DResource" setter="set_sdf_grid_resource" getter="get_sdf_grid_resource">
+			Configures the sdf grid resource ([SDFGrid2DResource]) property on [SDFGrid2DCanvas].
+		</member>
+	</members>
+	<signals>
+		<signal name="field_probed">
+			<param index="0" name="world_pos" type="Vector2" />
+			<param index="1" name="distance" type="float" />
+			<param index="2" name="gradient" type="Vector2" />
+			<description>
+				Emitted by [SDFGrid2DCanvas] when field probed occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SDF_TOOL_PROBE_INSPECT" value="0" enum="SDFCanvasBrushTool">
+			Sdf tool probe inspect option ([enum SDFCanvasBrushTool]).
+		</constant>
+		<constant name="SDF_TOOL_STAMP_CIRCLE" value="1" enum="SDFCanvasBrushTool">
+			Sdf tool stamp circle option ([enum SDFCanvasBrushTool]).
+		</constant>
+		<constant name="SDF_TOOL_STAMP_BOX" value="2" enum="SDFCanvasBrushTool">
+			Sdf tool stamp box option ([enum SDFCanvasBrushTool]).
+		</constant>
+		<constant name="SDF_TOOL_STAMP_SEGMENT" value="3" enum="SDFCanvasBrushTool">
+			Sdf tool stamp segment option ([enum SDFCanvasBrushTool]).
+		</constant>
+		<constant name="SDF_TOOL_CARVE_ERASE" value="4" enum="SDFCanvasBrushTool">
+			Sdf tool carve erase option ([enum SDFCanvasBrushTool]).
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfaceNetworkResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-patch watertight curve-network Resource combining NURBS/Coons patches, quad bridges, and N-sided pole stitches.
+	</brief_description>
+	<description>
+		[SurfaceNetworkResource] orchestrates multiple [SurfacePatchResource] regions ([NurbsPatch3DResource] and [CoonsPatch3DResource]), Hermite-continuous quad bridge strips, and N-sided star/pole connectors into a single spatially welded, manifold all-quad mesh with unified [method sample_frame] queries and manifold edge-valence diagnostics.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_patch">
+			<return type="int" />
+			<param index="0" name="patch" type="SurfacePatchResource" />
+			<description>
+				Appends [param patch] to [member patches] and returns its assigned integer patch index, or [code]-1[/code] if null.
+			</description>
+		</method>
+		<method name="add_pole_stitch">
+			<return type="void" />
+			<param index="0" name="edges" type="Dictionary[]" />
+			<param index="1" name="center_normal_bias" type="float" default="0.0" />
+			<description>
+				Registers an N-sided all-quad pole junction across the supplied boundary edge descriptors [code]{ "patch_id", "edge", "reverse" }[/code] with optional crown displacement [param center_normal_bias].
+			</description>
+		</method>
+		<method name="add_quad_bridge">
+			<return type="void" />
+			<param index="0" name="patch_a" type="int" />
+			<param index="1" name="edge_a" type="int" enum="SurfacePatchResource.SurfacePatchBoundaryEdge" />
+			<param index="2" name="patch_b" type="int" />
+			<param index="3" name="edge_b" type="int" enum="SurfacePatchResource.SurfacePatchBoundaryEdge" />
+			<param index="4" name="reverse_b" type="bool" default="false" />
+			<param index="5" name="bridge_rings" type="int" default="2" />
+			<param index="6" name="tangent_strength" type="float" default="0.35" />
+			<description>
+				Registers a Hermite-interpolated quad bridge connecting [param patch_a]'s [param edge_a] to [param patch_b]'s [param edge_b].
+			</description>
+		</method>
+		<method name="build_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Builds the welded multi-patch surface at [param lod_level] ([code]0..3[/code]) and uploads it to a Godot [ArrayMesh].
+			</description>
+		</method>
+		<method name="export_quad_mesh_data" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Exports the welded all-quad geometry arrays alongside [code]triangle_count[/code], [code]is_manifold[/code], and [code]is_watertight[/code] diagnostics.
+			</description>
+		</method>
+		<method name="get_manifold_stats" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Computes edge-valence counts ([code]vertex_count[/code], [code]quad_count[/code], [code]triangle_count[/code], [code]boundary_edges[/code], [code]manifold_edges[/code], [code]non_manifold_edges[/code], [code]is_manifold[/code], [code]is_watertight[/code]) at [param lod_level].
+			</description>
+		</method>
+		<method name="get_patch" qualifiers="const">
+			<return type="SurfacePatchResource" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the [SurfacePatchResource] at [param index], or [code]null[/code] if out of range.
+			</description>
+		</method>
+		<method name="get_patch_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of patches registered in [member patches].
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the active [IdeamUndoRedo] bridge bound to this network resource.
+			</description>
+		</method>
+		<method name="remove_patch">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the patch at [param index], disconnects its [code]changed[/code] signal, and marks the network dirty.
+			</description>
+		</method>
+		<method name="sample_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="patch_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<description>
+				Evaluates an orthonormal surface [Transform3D] at normalized coordinates [code](u, v)[/code] on [param patch_id].
+			</description>
+		</method>
+		<method name="sample_normal" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="patch_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<description>
+				Evaluates the unit surface normal at [code](u, v)[/code] on [param patch_id].
+			</description>
+		</method>
+		<method name="sample_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="patch_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<description>
+				Evaluates the 3D surface position at [code](u, v)[/code] on [param patch_id].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Propagates an [IdeamUndoRedo] bridge to this network and all child patches.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_color" type="Color" setter="set_base_color" getter="get_base_color" default="Color(0.84, 0.9, 0.96, 1)">
+			Default vertex color written when building an [ArrayMesh].
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional help topic identifier dispatched to [ToolRegistry] documentation handlers.
+		</member>
+		<member name="network_name" type="String" setter="set_network_name" getter="get_network_name" default="&quot;&quot;">
+			Display name of this multi-patch surface network.
+		</member>
+		<member name="patches" type="SurfacePatchResource[]" setter="set_patches" getter="get_patches" default="[]">
+			Ordered array of [NurbsPatch3DResource] and [CoonsPatch3DResource] patches combined by this network.
+		</member>
+		<member name="pole_stitches" type="Dictionary[]" setter="set_pole_stitches" getter="get_pole_stitches" default="[]">
+			Serialized N-sided pole junction specifications.
+		</member>
+		<member name="quad_bridges" type="Dictionary[]" setter="set_quad_bridges" getter="get_quad_bridges" default="[]">
+			Serialized Hermite quad-bridge connection descriptors.
+		</member>
+		<member name="recompute_smooth_normals" type="bool" setter="set_recompute_smooth_normals" getter="get_recompute_smooth_normals" default="true">
+			Recomputes smooth area-weighted normals across welded seam boundaries after tessellation.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags classifying this surface network.
+		</member>
+		<member name="uv_scale" type="Vector2" setter="set_uv_scale" getter="get_uv_scale" default="Vector2(1, 1)">
+			Multiplier applied to exported UVs when building an [ArrayMesh].
+		</member>
+		<member name="weld_epsilon" type="float" setter="set_weld_epsilon" getter="get_weld_epsilon" default="0.0001">
+			Spatial quantization tolerance in meters used to weld seam vertices across adjacent patches.
+		</member>
+	</members>
+</class>

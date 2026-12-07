@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryGraphNode" inherits="IdeamGraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Memory-aware [IdeamGraphNode] displaying grant assignments, port layouts, and DOD telemetry.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryGraphNode] represents a [MemoryGraphNodeResource] on [MemoryGraphEdit], allowing authors to request or assign a [MemoryGrantResource], inspect live [MemoryGrantInspector] snapshots, and style port slots by [code]BufferLayoutType[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_memory_node_resource" qualifiers="const">
+			<return type="MemoryGraphNodeResource" />
+			<description>
+				Returns the backing [MemoryGraphNodeResource] associated with this visual node.
+			</description>
+		</method>
+		<method name="get_port_signature" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="port_idx" type="int" />
+			<param index="1" name="is_output" type="bool" />
+			<description>
+				Returns the capability trait bitmask registered for port [param port_idx] on the output or input side.
+			</description>
+		</method>
+		<method name="receive_buffer_names_list">
+			<return type="void" />
+			<param index="0" name="names" type="StringName[]" />
+			<description>
+				Receives the list of buffer [param names] resolved by [MemoryGraphEdit] in response to [signal buffer_names_requested].
+			</description>
+		</method>
+		<method name="receive_memory_grant">
+			<return type="void" />
+			<param index="0" name="grant" type="MemoryGrantResource" />
+			<description>
+				Assigns [param grant] to the underlying [MemoryGraphNodeResource] and configures corresponding input and output slots.
+			</description>
+		</method>
+		<method name="set_header_state">
+			<return type="void" />
+			<param index="0" name="state" type="int" enum="MemoryGraphNode.LayoutHeaderState" />
+			<description>
+				Updates the titlebar validation indicator to [param state].
+			</description>
+		</method>
+		<method name="update_memory_port">
+			<return type="void" />
+			<param index="0" name="slot_index" type="int" />
+			<param index="1" name="is_left" type="bool" />
+			<param index="2" name="layout" type="int" />
+			<description>
+				Assigns a layout shape icon derived from [param layout] to [param slot_index] on the left or right port side.
+			</description>
+		</method>
+		<method name="update_telemetry">
+			<return type="void" />
+			<param index="0" name="inspector" type="MemoryGrantInspector" />
+			<description>
+				Updates telemetry badge state, inspect button text, and canvas capacity overlay from [param inspector].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="active_grants_requested">
+			<param index="0" name="node" type="MemoryGraphNode" />
+			<description>
+				Emitted when the grant assignment dropdown opens so [MemoryGraphEdit] can populate active manager grants on [param node].
+			</description>
+		</signal>
+		<signal name="buffer_names_requested">
+			<param index="0" name="node" type="MemoryGraphNode" />
+			<param index="1" name="buffer_ids" type="int[]" />
+			<description>
+				Emitted when [param node] needs buffer display names resolved for [param buffer_ids] (or all buffers when empty).
+			</description>
+		</signal>
+		<signal name="inspect_memory_requested">
+			<param index="0" name="inspector" type="MemoryGrantInspector" />
+			<description>
+				Emitted when the user presses the telemetry inspection button to examine [param inspector].
+			</description>
+		</signal>
+		<signal name="memory_grant_requested">
+			<param index="0" name="node" type="MemoryGraphNode" />
+			<description>
+				Emitted when the user requests a new [MemoryGrantResource] allocation dialog for [param node].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="NONE" value="0">
+			Empty buffer layout mask.
+		</constant>
+		<constant name="FLAT" value="1">
+			Contiguous flat array layout flag.
+		</constant>
+		<constant name="AOS" value="2">
+			Array-of-Structures layout flag.
+		</constant>
+		<constant name="SOA" value="4">
+			Structure-of-Arrays layout flag.
+		</constant>
+		<constant name="SPARSE_SET" value="8">
+			Sparse-set indirection layout flag.
+		</constant>
+		<constant name="TILED_SOA" value="16">
+			Tiled Structure-of-Arrays layout flag.
+		</constant>
+		<constant name="RING" value="32">
+			Circular ring-buffer layout flag.
+		</constant>
+		<constant name="PAGED" value="64">
+			Virtual paged buffer layout flag.
+		</constant>
+		<constant name="HEADER_VALID" value="0" enum="LayoutHeaderState">
+			Indicates valid memory layout configuration on the node header.
+		</constant>
+		<constant name="HEADER_ERROR" value="1" enum="LayoutHeaderState">
+			Indicates a layout or grant validation error on the node header.
+		</constant>
+		<constant name="TELEMETRY_INACTIVE" value="0" enum="TelemetryBadgeState">
+			No active grant snapshot is attached.
+		</constant>
+		<constant name="TELEMETRY_ACTIVE" value="1" enum="TelemetryBadgeState">
+			Live telemetry snapshot is active and current.
+		</constant>
+		<constant name="TELEMETRY_DIRTY" value="2" enum="TelemetryBadgeState">
+			Telemetry snapshot is stale relative to buffer mutations.
+		</constant>
+		<constant name="TELEMETRY_ERROR" value="3" enum="TelemetryBadgeState">
+			Telemetry validation reported a grant or rebase error.
+		</constant>
+	</constants>
+</class>

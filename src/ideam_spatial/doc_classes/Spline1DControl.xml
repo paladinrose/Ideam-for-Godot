@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline1DControl" inherits="SplineControlBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite editor and runtime authoring control for Spline1DResource assets.
+	</brief_description>
+	<description>
+		[Spline1DControl] extends [SplineControlBase] with 1D curve preset generators ([code]0 -&gt; 1[/code], [code]1 -&gt; 0[/code], equidistant), Y-range auto-fitting, threshold root-solver and weight-redistribution toggles, and an embedded [Spline1DEqualizerCanvas] synchronized bidirectionally with the point and section rows.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_equalizer_canvas" qualifiers="const">
+			<return type="Spline1DEqualizerCanvas" />
+			<description>
+				Returns the embedded [Spline1DEqualizerCanvas] child widget.
+			</description>
+		</method>
+		<method name="get_spline_1d" qualifiers="const">
+			<return type="Spline1DResource" />
+			<description>
+				Returns the currently bound [Spline1DResource].
+			</description>
+		</method>
+		<method name="set_spline_1d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline1DResource" />
+			<description>
+				Binds [param spline] to both the point/section row pool and the embedded [Spline1DEqualizerCanvas].
+			</description>
+		</method>
+	</methods>
+</class>

@@ -7,12 +7,12 @@
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API TransformTaskResource
+ * @class TransformTaskResource
  * @brief Strictly typed resource payload for Transform execution nodes.
  * Replaces dictionary allocations with a 12-byte packed struct (view, strategy, type),
  * ensuring fast, predictable cache alignment during execution graph compilation.
  */
-class TransformTaskResource : public TaskResource {
+class IDEAM_FOUNDATION_API TransformTaskResource : public TaskResource {
     GDCLASS(TransformTaskResource, TaskResource)
 
 private:

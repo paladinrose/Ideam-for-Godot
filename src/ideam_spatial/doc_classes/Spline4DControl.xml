@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline4DControl" inherits="SplineControlBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite editor and runtime authoring control for Spline4DResource assets.
+	</brief_description>
+	<description>
+		[Spline4DControl] configures [SplineControlBase] for 4D XYZW coordinates, embeds [Spline4DWChannelCanvas] for W-channel and gradient sculpting, provides Tapered Line / Banked Circle / Color Gradient presets, rotates XYZ coordinates cleanly while preserving [code]W[/code], and synchronizes selection with a bound [SplineNode4D].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_bound_gizmo_node" qualifiers="const">
+			<return type="SplineNode4D" />
+			<description>
+				Returns the paired [SplineNode4D] synchronized with this control, or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_spline_4d" qualifiers="const">
+			<return type="Spline4DResource" />
+			<description>
+				Returns the currently bound [Spline4DResource].
+			</description>
+		</method>
+		<method name="get_w_channel_canvas" qualifiers="const">
+			<return type="Spline4DWChannelCanvas" />
+			<description>
+				Returns the embedded [Spline4DWChannelCanvas] child widget.
+			</description>
+		</method>
+		<method name="set_bound_gizmo_node">
+			<return type="void" />
+			<param index="0" name="node" type="SplineNode4D" />
+			<description>
+				Binds [param node] for live bidirectional selection sync with [Spline4DGizmo].
+			</description>
+		</method>
+		<method name="set_spline_4d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline4DResource" />
+			<description>
+				Binds [param spline] to the 4D point/section list and embedded [Spline4DWChannelCanvas].
+			</description>
+		</method>
+	</methods>
+</class>

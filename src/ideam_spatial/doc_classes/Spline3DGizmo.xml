@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline3DGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo for interactive sculpting of SplineNode3D curves.
+	</brief_description>
+	<description>
+		[Spline3DGizmo] renders 3D spline trajectories, control point anchors, Bezier tangent stalks, midpoint section-split handles, Bishop frame triads, and AABB scale/rotation cages for [SplineNode3D] via [code]SplineHandleKit[/code] with Undo/Redo snapshot commits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

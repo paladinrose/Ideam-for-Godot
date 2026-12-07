@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeodesicPlanetGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo editing planet radius and pentagon hub elevations on GeodesicPlanetNode3D.
+	</brief_description>
+	<description>
+		[GeodesicPlanetGizmo] extends [IdeamGizmo] to provide interactive 3D handles for [GeodesicPlanetNode3D] in both editor viewports and runtime XR/subviewport sessions. Handle [code]0[/code] adjusts [member SphericalGoldbergPolyhedronResource.planet_radius], while handles [code]1..12[/code] adjust radial elevations on the 12 icosahedral pentagon hubs with [IdeamUndoRedo] commit support.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RevolveSurface3DResource" inherits="SurfacePatchResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Parametric surface of revolution and helical lathe Resource.
+	</brief_description>
+	<description>
+		[RevolveSurface3DResource] sweeps [member profile_spline] around an arbitrary 3D revolution axis defined by [member axis_origin] and [member axis_direction], supporting custom angular ranges ([member start_angle_deg], [member sweep_angle_deg]) and [member helical_pitch].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_default_vase_profile">
+			<return type="void" />
+			<description>
+				Configures a default S-curved vase profile spline around the Y axis.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="axis_direction" type="Vector3" setter="set_axis_direction" getter="get_axis_direction" default="Vector3(0, 1, 0)">
+			Direction vector of the revolution axis (normalized automatically).
+		</member>
+		<member name="axis_origin" type="Vector3" setter="set_axis_origin" getter="get_axis_origin" default="Vector3(0, 0, 0)">
+			Origin point passing through the revolution axis.
+		</member>
+		<member name="base_u_divs" type="int" setter="set_base_u_divs" getter="get_base_u_divs" overrides="SurfacePatchResource" default="24" />
+		<member name="helical_pitch" type="float" setter="set_helical_pitch" getter="get_helical_pitch" default="0.0">
+			Axial displacement along [member axis_direction] per full 360-degree revolution.
+		</member>
+		<member name="profile_spline" type="Spline3DResource" setter="set_profile_spline" getter="get_profile_spline">
+			2D/3D profile curve swept around the revolution axis along the V parameter.
+		</member>
+		<member name="start_angle_deg" type="float" setter="set_start_angle_deg" getter="get_start_angle_deg" default="0.0">
+			Starting revolution angle in degrees.
+		</member>
+		<member name="sweep_angle_deg" type="float" setter="set_sweep_angle_deg" getter="get_sweep_angle_deg" default="360.0">
+			Total angular sweep in degrees (supports multi-turn helical revolutions up to 1440 degrees).
+		</member>
+	</members>
+</class>

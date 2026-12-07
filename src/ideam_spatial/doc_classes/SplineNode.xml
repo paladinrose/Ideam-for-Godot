@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineNode" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree 1D spline evaluator, playback controller, and procedural property driver.
+	</brief_description>
+	<description>
+		[SplineNode] drives scalar properties or emits signals over time by evaluating a [Spline1DResource]. It supports idle, physics, or manual stepping, once/wrap/ping-pong looping, scaled and offset output mapping, [NodeRetargeter] indexed property assignment, and [SignalConnector] wiring.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_current_derivative" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the scaled scalar derivative evaluated at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the section index reached during the most recent evaluation.
+			</description>
+		</method>
+		<method name="get_current_value" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the most recently evaluated output value ([code]sample * output_scale + output_offset[/code]).
+			</description>
+		</method>
+		<method name="pause">
+			<return type="void" />
+			<description>
+				Pauses playback at the current [member current_percent].
+			</description>
+		</method>
+		<method name="play">
+			<return type="void" />
+			<param index="0" name="from_start" type="bool" default="false" />
+			<description>
+				Starts or resumes playback. If [param from_start] is [code]true[/code], resets [member current_percent] to [code]0.0[/code].
+			</description>
+		</method>
+		<method name="sample_at_percent" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Samples the bound [member spline] at [param percent] and applies [member output_scale] and [member output_offset].
+			</description>
+		</method>
+		<method name="solve_percents_for_output_value" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<param index="0" name="target_output" type="float" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Inverts [member output_scale] and [member output_offset] and solves for all normalized percentages where the output equals [param target_output].
+			</description>
+		</method>
+		<method name="step">
+			<return type="void" />
+			<param index="0" name="delta_seconds" type="float" />
+			<description>
+				Advances spline playback manually by [param delta_seconds] seconds, evaluates the curve, and updates targets.
+			</description>
+		</method>
+		<method name="stop">
+			<return type="void" />
+			<param index="0" name="reset_to_start" type="bool" default="true" />
+			<description>
+				Stops playback and optionally rewinds [member current_percent] to [code]0.0[/code] when [param reset_to_start] is [code]true[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="autoplay" type="bool" setter="set_autoplay" getter="get_autoplay" default="false">
+			If [code]true[/code], automatically starts playback when entering the tree at runtime.
+		</member>
+		<member name="current_percent" type="float" setter="set_current_percent" getter="get_current_percent" default="0.0">
+			Normalized evaluation progress in [code][0, 1][/code].
+		</member>
+		<member name="duration" type="float" setter="set_duration" getter="get_duration" default="1.0">
+			Total duration in seconds for a full [code]0.0[/code] to [code]1.0[/code] traversal at [code]speed_scale == 1.0[/code].
+		</member>
+		<member name="loop_mode" type="int" setter="set_loop_mode" getter="get_loop_mode" enum="SplineNode.SplineLoopMode" default="0">
+			Looping behavior when [member current_percent] reaches an endpoint.
+		</member>
+		<member name="node_retargeter" type="NodeRetargeter" setter="set_node_retargeter" getter="get_node_retargeter">
+			Optional [NodeRetargeter] override used to resolve target nodes and sub-properties.
+		</member>
+		<member name="output_offset" type="float" setter="set_output_offset" getter="get_output_offset" default="0.0">
+			Constant bias added after multiplying the sampled value by [member output_scale].
+		</member>
+		<member name="output_scale" type="float" setter="set_output_scale" getter="get_output_scale" default="1.0">
+			Multiplier applied to raw sampled spline values.
+		</member>
+		<member name="playing" type="bool" setter="set_playing" getter="is_playing" default="false">
+			Whether automatic playback is currently active.
+		</member>
+		<member name="process_mode_type" type="int" setter="set_process_mode_type" getter="get_process_mode_type" enum="SplineNode.SplineProcessMode" default="0">
+			Callback schedule ([enum SplineProcessMode]) used to step playback automatically.
+		</member>
+		<member name="signal_connector" type="SignalConnector" setter="set_signal_connector" getter="get_signal_connector">
+			Optional [SignalConnector] wiring spline playback signals declaratively inside the tree.
+		</member>
+		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
+			Playback speed multiplier; negative values reverse playback direction.
+		</member>
+		<member name="spline" type="Spline1DResource" setter="set_spline" getter="get_spline">
+			The [Spline1DResource] evaluated by this node.
+		</member>
+		<member name="target_node_path" type="NodePath" setter="set_target_node_path" getter="get_target_node_path" default="NodePath(&quot;&quot;)">
+			Relative path to the target [Node] driven by [member target_property].
+		</member>
+		<member name="target_property" type="StringName" setter="set_target_property" getter="get_target_property" default="&amp;&quot;&quot;">
+			Indexed property path written on the resolved target node upon evaluation.
+		</member>
+		<member name="use_weighted_sampling" type="bool" setter="set_use_weighted_sampling" getter="get_use_weighted_sampling" default="true">
+			If [code]true[/code], evaluates using section weights instead of uniform arc-length parameterization.
+		</member>
+	</members>
+	<signals>
+		<signal name="playback_finished">
+			<description>
+				Emitted when non-looping playback reaches the end of the curve.
+			</description>
+		</signal>
+		<signal name="playback_looped">
+			<description>
+				Emitted whenever wrapped or ping-pong playback reverses or wraps around.
+			</description>
+		</signal>
+		<signal name="section_crossed">
+			<param index="0" name="previous_section" type="int" />
+			<param index="1" name="current_section" type="int" />
+			<description>
+				Emitted when evaluation transitions from [param previous_section] into [param current_section].
+			</description>
+		</signal>
+		<signal name="value_evaluated">
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="value" type="float" />
+			<param index="2" name="derivative" type="float" />
+			<description>
+				Emitted on evaluation with the normalized [param percent], scaled [param value], and [param derivative].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SPLINE_PROCESS_IDLE" value="0" enum="SplineProcessMode">
+			Advance playback during [code]_process[/code] frames.
+		</constant>
+		<constant name="SPLINE_PROCESS_PHYSICS" value="1" enum="SplineProcessMode">
+			Advance playback during [code]_physics_process[/code] ticks.
+		</constant>
+		<constant name="SPLINE_PROCESS_MANUAL" value="2" enum="SplineProcessMode">
+			Do not schedule automatic updates; advance only via explicit [method step] calls.
+		</constant>
+		<constant name="SPLINE_LOOP_ONCE" value="0" enum="SplineLoopMode">
+			Stop at the endpoint and emit [signal playback_finished].
+		</constant>
+		<constant name="SPLINE_LOOP_WRAP" value="1" enum="SplineLoopMode">
+			Wrap continuously back to the opposite endpoint.
+		</constant>
+		<constant name="SPLINE_LOOP_PING_PONG" value="2" enum="SplineLoopMode">
+			Reverse direction smoothly at each endpoint.
+		</constant>
+	</constants>
+</class>

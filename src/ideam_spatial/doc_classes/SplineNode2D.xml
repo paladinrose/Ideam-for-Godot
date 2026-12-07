@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineNode2D" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree 2D spline evaluator, path follower, and optional 2D canvas renderer.
+	</brief_description>
+	<description>
+		[SplineNode2D] evaluates a [Spline2DResource] in 2D space to drive a target [Node2D]'s position/rotation (or custom indexed property) over time, emit evaluation signals, solve closest points, and optionally draw the tessellated curve and closed fill directly inside the 2D viewport.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_closest_percent_to" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="local_pos" type="Vector2" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the normalized spline percentage closest to [param local_pos] in this node's coordinate space.
+			</description>
+		</method>
+		<method name="get_closest_point_to" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="local_pos" type="Vector2" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the closest point along the scaled/offset curve to [param local_pos].
+			</description>
+		</method>
+		<method name="get_current_derivative" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the scaled 2D derivative at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_position" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the most recently evaluated 2D position with [member output_scale] and [member output_offset] applied.
+			</description>
+		</method>
+		<method name="get_current_rotation" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the tangent orientation angle in radians plus [member rotation_offset_radians].
+			</description>
+		</method>
+		<method name="get_current_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the section index reached during the most recent evaluation.
+			</description>
+		</method>
+		<method name="get_current_tangent" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the unit 2D tangent vector at [member current_percent].
+			</description>
+		</method>
+		<method name="pause">
+			<return type="void" />
+			<description>
+				Pauses 2D spline playback at the current [member current_percent].
+			</description>
+		</method>
+		<method name="play">
+			<return type="void" />
+			<param index="0" name="from_start" type="bool" default="false" />
+			<description>
+				Starts or resumes 2D playback, optionally rewinding to [code]0.0[/code] when [param from_start] is [code]true[/code].
+			</description>
+		</method>
+		<method name="sample_at_percent" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Samples [member spline] at normalized [param percent] with [member output_scale] and [member output_offset] applied.
+			</description>
+		</method>
+		<method name="sample_transform_at_percent" qualifiers="const">
+			<return type="Transform2D" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Evaluates a tangent-aligned [Transform2D] at normalized [param percent].
+			</description>
+		</method>
+		<method name="step">
+			<return type="void" />
+			<param index="0" name="delta_seconds" type="float" />
+			<description>
+				Advances playback manually by [param delta_seconds], evaluates the spline, and updates the target node.
+			</description>
+		</method>
+		<method name="stop">
+			<return type="void" />
+			<param index="0" name="reset_to_start" type="bool" default="true" />
+			<description>
+				Stops playback and optionally resets [member current_percent] to [code]0.0[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="autoplay" type="bool" setter="set_autoplay" getter="get_autoplay" default="false">
+			If [code]true[/code], starts playback automatically upon entering the runtime SceneTree.
+		</member>
+		<member name="current_percent" type="float" setter="set_current_percent" getter="get_current_percent" default="0.0">
+			Normalized curve progress in [code][0, 1][/code].
+		</member>
+		<member name="draw_closed_fill" type="bool" setter="set_draw_closed_fill" getter="get_draw_closed_fill" default="false">
+			If [code]true[/code] and the spline is closed, fills the polygon interior using [member fill_draw_color].
+		</member>
+		<member name="draw_in_viewport" type="bool" setter="set_draw_in_viewport" getter="get_draw_in_viewport" default="true">
+			Enables 2D debug/runtime polyline drawing on this [CanvasItem].
+		</member>
+		<member name="draw_subdivisions" type="int" setter="set_draw_subdivisions" getter="get_draw_subdivisions" default="16">
+			Subdivision density per spline section used when drawing in 2D.
+		</member>
+		<member name="duration" type="float" setter="set_duration" getter="get_duration" default="1.0">
+			Total playback duration in seconds across [code][0, 1][/code].
+		</member>
+		<member name="fill_draw_color" type="Color" setter="set_fill_draw_color" getter="get_fill_draw_color" default="Color(0.25, 0.72, 1, 0.2)">
+			Color used when [member draw_closed_fill] is active.
+		</member>
+		<member name="loop_mode" type="int" setter="set_loop_mode" getter="get_loop_mode" enum="SplineNode.SplineLoopMode" default="0">
+			Looping mode applied at parameter endpoints.
+		</member>
+		<member name="node_retargeter" type="NodeRetargeter" setter="set_node_retargeter" getter="get_node_retargeter">
+			Optional [NodeRetargeter] overriding target node resolution.
+		</member>
+		<member name="output_offset" type="Vector2" setter="set_output_offset" getter="get_output_offset" default="Vector2(0, 0)">
+			2D offset added after scaling sampled spline positions.
+		</member>
+		<member name="output_scale" type="Vector2" setter="set_output_scale" getter="get_output_scale" default="Vector2(1, 1)">
+			2D scale factor applied to sampled spline coordinates.
+		</member>
+		<member name="playing" type="bool" setter="set_playing" getter="is_playing" default="false">
+			Whether automatic playback is running.
+		</member>
+		<member name="process_mode_type" type="int" setter="set_process_mode_type" getter="get_process_mode_type" enum="SplineNode.SplineProcessMode" default="0">
+			Callback mode ([enum SplineNode.SplineProcessMode]) scheduling automatic evaluation.
+		</member>
+		<member name="rotate_target_to_tangent" type="bool" setter="set_rotate_target_to_tangent" getter="get_rotate_target_to_tangent" default="false">
+			If [code]true[/code], aligns the target [Node2D] rotation to the evaluated curve tangent.
+		</member>
+		<member name="rotation_offset_radians" type="float" setter="set_rotation_offset_radians" getter="get_rotation_offset_radians" default="0.0">
+			Constant angular offset in radians added to the tangent orientation.
+		</member>
+		<member name="signal_connector" type="SignalConnector" setter="set_signal_connector" getter="get_signal_connector">
+			Optional [SignalConnector] declaratively binding playback signals.
+		</member>
+		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
+			Playback speed multiplier.
+		</member>
+		<member name="spline" type="Spline2DResource" setter="set_spline" getter="get_spline">
+			The [Spline2DResource] evaluated by this node.
+		</member>
+		<member name="spline_draw_color" type="Color" setter="set_spline_draw_color" getter="get_spline_draw_color" default="Color(0.25, 0.72, 1, 1)">
+			Stroke color used when rendering the spline polyline.
+		</member>
+		<member name="spline_line_width" type="float" setter="set_spline_line_width" getter="get_spline_line_width" default="2.0">
+			Stroke width in pixels for the rendered 2D spline polyline.
+		</member>
+		<member name="target_node_path" type="NodePath" setter="set_target_node_path" getter="get_target_node_path" default="NodePath(&quot;&quot;)">
+			Path to the target node driven during playback.
+		</member>
+		<member name="target_property" type="StringName" setter="set_target_property" getter="get_target_property" default="&amp;&quot;&quot;">
+			Optional indexed property path updated on the target node instead of its transform.
+		</member>
+		<member name="use_weighted_sampling" type="bool" setter="set_use_weighted_sampling" getter="get_use_weighted_sampling" default="false">
+			If [code]true[/code], evaluates using section weights instead of uniform arc-length timing.
+		</member>
+	</members>
+	<signals>
+		<signal name="playback_finished">
+			<description>
+				Emitted when non-looping playback reaches the end of the spline.
+			</description>
+		</signal>
+		<signal name="playback_looped">
+			<description>
+				Emitted whenever wrapped or ping-pong playback wraps or reverses.
+			</description>
+		</signal>
+		<signal name="position_evaluated">
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="position" type="Vector2" />
+			<param index="2" name="derivative" type="Vector2" />
+			<param index="3" name="tangent" type="Vector2" />
+			<description>
+				Emitted upon evaluation with [param percent], scaled [param position], [param derivative], and unit [param tangent].
+			</description>
+		</signal>
+		<signal name="section_crossed">
+			<param index="0" name="previous_section" type="int" />
+			<param index="1" name="current_section" type="int" />
+			<description>
+				Emitted when evaluation moves from [param previous_section] to [param current_section].
+			</description>
+		</signal>
+	</signals>
+</class>

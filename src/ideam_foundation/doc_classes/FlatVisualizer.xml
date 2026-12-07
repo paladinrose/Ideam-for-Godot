@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FlatVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Contiguous flat memory ribbon visualizer for [MemoryBufferResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [FlatVisualizer] renders a linear byte-offset ruler, element-stride dividers (or 64-byte cache-line ticks at high density), and per-element hover tooltips for flat DOD buffers inside [MemoryBufferView] and [ManagedBufferView].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to its [signal Resource.changed] signal, and redraws the flat memory ribbon.
+			</description>
+		</method>
+	</methods>
+</class>

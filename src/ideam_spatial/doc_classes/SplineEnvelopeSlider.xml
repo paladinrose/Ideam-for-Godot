@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineEnvelopeSlider" inherits="Range" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Curved 2D UI Range slider whose track geometry and value response envelope are driven by splines.
+	</brief_description>
+	<description>
+		[SplineEnvelopeSlider] extends [Range] to render and drag along an arbitrary 2D path defined by [member track_spline_2d], shape its non-linear value curve via [member response_envelope_1d], and shade the progress track via [member track_gradient_4d].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+	<members>
+		<member name="editable" type="bool" setter="set_editable" getter="is_editable" default="true">
+			If [code]true[/code], pointer dragging adjusts [member track_percent] and updates the underlying [Range] value.
+		</member>
+		<member name="response_envelope_1d" type="Spline1DResource" setter="set_response_envelope_1d" getter="get_response_envelope_1d">
+			Optional [Spline1DResource] remapping normalized [member track_percent] to the normalized [Range] ratio.
+		</member>
+		<member name="show_value_label" type="bool" setter="set_show_value_label" getter="get_show_value_label" default="true">
+			Displays the formatted numeric value centered near the slider control.
+		</member>
+		<member name="thumb_radius" type="float" setter="set_thumb_radius" getter="get_thumb_radius" default="9.0">
+			Radius in pixels of the interactive thumb handle rendered along [member track_spline_2d].
+		</member>
+		<member name="track_gradient_4d" type="Spline4DResource" setter="set_track_gradient_4d" getter="get_track_gradient_4d">
+			Optional [Spline4DResource] supplying a progressive color gradient along the active slider track.
+		</member>
+		<member name="track_percent" type="float" setter="set_track_percent" getter="get_track_percent" default="0.0">
+			Normalized position along [member track_spline_2d] in [code][0, 1][/code].
+		</member>
+		<member name="track_spline_2d" type="Spline2DResource" setter="set_track_spline_2d" getter="get_track_spline_2d">
+			2D spline defining the curved UI slider track fitted into the control rectangle.
+		</member>
+		<member name="track_thickness" type="float" setter="set_track_thickness" getter="get_track_thickness" default="6.0">
+			Stroke thickness in pixels of the rendered slider track curve.
+		</member>
+	</members>
+</class>

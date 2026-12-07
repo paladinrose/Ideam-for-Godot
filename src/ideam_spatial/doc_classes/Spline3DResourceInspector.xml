@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline3DResourceInspector" inherits="SplineEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting Spline3DControl for editing Spline3DResource assets.
+	</brief_description>
+	<description>
+		[Spline3DResourceInspector] handles [Spline3DResource] selections in the Godot Inspector and mounts [Spline3DControl] with automatic [IdeamUndoRedo] wiring.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

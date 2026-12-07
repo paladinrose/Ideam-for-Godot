@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TiledSoAVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tiled Structure-of-Arrays (AoSoA) macro/micro tile layout and cache-locality visualizer.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [TiledSoAVisualizer] renders clickable macro tiles, the intra-tile SoA sub-stream breakdown with 64-byte inter-tile alignment padding, and a working-set cache-locality comparison bar against pure SoA.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and computes macro tile and intra-tile sub-block layouts.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="focused_tile_index" type="int" setter="set_focused_tile_index" getter="get_focused_tile_index" default="0">
+			Index of the macro tile expanded in the detailed micro sub-stream track.
+		</member>
+		<member name="show_locality_comparison" type="bool" setter="set_show_locality_comparison" getter="get_show_locality_comparison" default="true">
+			If [code]true[/code], displays the L1/L2 working-set locality comparison bar below the micro tile breakdown.
+		</member>
+	</members>
+</class>

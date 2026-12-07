@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Voronoi2DCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D canvas for VoronoiDiagram2DResource sites, cells, Delaunay edges, and CSR dual graphs.
+	</brief_description>
+	<description>
+		[Voronoi2DCanvas] renders and edits [VoronoiDiagram2DResource] generator sites on top of [GeometryCanvas2DBase], with color modes for index palettes, cell area heatmaps, neighbor valence, and boundary proximity alongside optional Delaunay and CSR dual overlays.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_color_mode" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the color mode for this [Voronoi2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_centroids" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show centroids for this [Voronoi2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_clip_boundary" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show clip boundary for this [Voronoi2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_csr_dual_graph" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show csr dual graph for this [Voronoi2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_delaunay" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show delaunay for this [Voronoi2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_voronoi_cells" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show voronoi cells for this [Voronoi2DCanvas].
+			</description>
+		</method>
+		<method name="set_color_mode">
+			<return type="void" />
+			<param index="0" name="mode" type="int" />
+			<description>
+				Sets the color mode to [param mode].
+			</description>
+		</method>
+		<method name="set_show_centroids">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show centroids to [param show].
+			</description>
+		</method>
+		<method name="set_show_clip_boundary">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show clip boundary to [param show].
+			</description>
+		</method>
+		<method name="set_show_csr_dual_graph">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show csr dual graph to [param show].
+			</description>
+		</method>
+		<method name="set_show_delaunay">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show delaunay to [param show].
+			</description>
+		</method>
+		<method name="set_show_voronoi_cells">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show voronoi cells to [param show].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="voronoi_resource" type="VoronoiDiagram2DResource" setter="set_voronoi_resource" getter="get_voronoi_resource">
+			Configures the voronoi resource ([VoronoiDiagram2DResource]) property on [Voronoi2DCanvas].
+		</member>
+	</members>
+	<constants>
+		<constant name="VORONOI_COLOR_INDEX_PALETTE" value="0" enum="VoronoiCanvasColorMode">
+			Voronoi color index palette option ([enum VoronoiCanvasColorMode]).
+		</constant>
+		<constant name="VORONOI_COLOR_AREA_HEATMAP" value="1" enum="VoronoiCanvasColorMode">
+			Voronoi color area heatmap option ([enum VoronoiCanvasColorMode]).
+		</constant>
+		<constant name="VORONOI_COLOR_NEIGHBOR_VALENCE" value="2" enum="VoronoiCanvasColorMode">
+			Voronoi color neighbor valence option ([enum VoronoiCanvasColorMode]).
+		</constant>
+		<constant name="VORONOI_COLOR_BOUNDARY_PROXIMITY" value="3" enum="VoronoiCanvasColorMode">
+			Voronoi color boundary proximity option ([enum VoronoiCanvasColorMode]).
+		</constant>
+	</constants>
+</class>

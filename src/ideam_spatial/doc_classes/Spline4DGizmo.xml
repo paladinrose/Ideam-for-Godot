@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline4DGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo for sculpting SplineNode4D trajectories and radial W-channel rings.
+	</brief_description>
+	<description>
+		[Spline4DGizmo] renders XYZ trajectories, anchor handles, Bezier tangent stalks, midpoint split handles, 3D AABB rotate/scale handles, and Bishop-frame radial [code]W[/code]-channel rings for editing scalar scale or banking roll directly in 3D viewports.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

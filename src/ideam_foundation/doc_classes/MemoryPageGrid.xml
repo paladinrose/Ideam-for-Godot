@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryPageGrid" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Virtual-to-physical paged memory table and internal slack visualizer for paged buffers.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryPageGrid] visualizes the virtual page directory (VPNs), committed physical backing frames (PFNs), linear-scan vs. random-scatter access overlays, interactive VPN-to-PFN address translation traces, and internal page slack.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and builds virtual and physical page entries.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="access_strategy" type="int" setter="set_access_strategy" getter="get_access_strategy" default="0">
+			Simulated traversal overlay across committed pages ([code]0[/code] = Linear Scan, [code]1[/code] = Random Scatter).
+		</member>
+		<member name="enforce_square_cells" type="bool" setter="set_enforce_square_cells" getter="get_enforce_square_cells" default="false">
+			If [code]true[/code], hints square cell proportions during grid layout.
+		</member>
+		<member name="page_size" type="int" setter="set_page_size" getter="get_page_size" default="4096">
+			Page size in bytes (minimum [code]64[/code]); updates the bound [MemoryBufferResource] when modified.
+		</member>
+		<member name="target_columns" type="int" setter="set_target_columns" getter="get_target_columns" default="16">
+			Target column count hint for grid layout ([code]1..128[/code]).
+		</member>
+		<member name="virtual_headroom_pages" type="int" setter="set_virtual_headroom_pages" getter="get_virtual_headroom_pages" default="2">
+			Number of uncommitted virtual reserve pages appended to the page directory.
+		</member>
+	</members>
+</class>

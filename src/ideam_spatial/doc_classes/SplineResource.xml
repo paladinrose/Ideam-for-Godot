@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract base Resource shared by 1D, 2D, 3D, and 4D parametric splines.
+	</brief_description>
+	<description>
+		[SplineResource] extends [GeometryResource] to provide the dimension-agnostic API shared across [Spline1DResource], [Spline2DResource], [Spline3DResource], and [Spline4DResource]. It exposes wrap toggles, per-section curve interpolation types and weights, handle bitmask flags, arc-length queries, [Variant]-polymorphic sampling, and atomic [IdeamUndoRedo] commit wrappers resolved lazily through [ToolRegistry].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Removes all control points, handles, and section overrides from this spline.
+			</description>
+		</method>
+		<method name="commit_clear">
+			<return type="void" />
+			<description>
+				Clears all spline points while recording an Undo/Redo snapshot action when an [IdeamUndoRedo] handler is bound.
+			</description>
+		</method>
+		<method name="commit_remove_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the control point at [param index] while recording an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_use_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="enable" type="bool" />
+			<description>
+				Enables or disables the incoming Bezier handle on point [param index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_use_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="enable" type="bool" />
+			<description>
+				Enables or disables the outgoing Bezier handle on point [param index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_section_curve_type">
+			<return type="void" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" />
+			<description>
+				Sets the interpolation [param type] for [param section_index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_section_weight">
+			<return type="void" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Sets the parametric weight of [param section_index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_wrap">
+			<return type="void" />
+			<param index="0" name="wrap" type="bool" />
+			<description>
+				Toggles closed-loop wrapping to [param wrap] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="get_derivative_variant" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the dimension-appropriate first derivative at normalized [param percent] as a [Variant] ([float], [Vector2], [Vector3], or [Vector4]).
+			</description>
+		</method>
+		<method name="get_dimension" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the coordinate dimensionality of this spline ([code]1[/code] through [code]4[/code]).
+			</description>
+		</method>
+		<method name="get_length" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of control points in this spline.
+			</description>
+		</method>
+		<method name="get_point_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of control points stored in this spline.
+			</description>
+		</method>
+		<method name="get_point_handle_flags" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the [enum SplineHandleFlags] bitmask for the control point at [param index].
+			</description>
+		</method>
+		<method name="get_point_use_back_handle" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns [code]true[/code] if the incoming Bezier handle is active on point [param index].
+			</description>
+		</method>
+		<method name="get_point_use_fore_handle" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns [code]true[/code] if the outgoing Bezier handle is active on point [param index].
+			</description>
+		</method>
+		<method name="get_point_variant" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the spline position at normalized [param percent] and returns it as a [Variant] matching the subclass dimension.
+			</description>
+		</method>
+		<method name="get_section_at_percent" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Maps global [param percent] in [code][0, 1][/code] to [code]Vector2(section_index, local_t)[/code].
+			</description>
+		</method>
+		<method name="get_section_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of curve sections between consecutive control points.
+			</description>
+		</method>
+		<method name="get_section_curve_type" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Returns the [enum SplineCurveType] active on [param section_index].
+			</description>
+		</method>
+		<method name="get_section_length" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Returns the approximate arc length of [param section_index].
+			</description>
+		</method>
+		<method name="get_section_weight" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Returns the parametric weight assigned to [param section_index].
+			</description>
+		</method>
+		<method name="get_tangent_variant" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the unit tangent direction at normalized [param percent] as a [Variant].
+			</description>
+		</method>
+		<method name="get_total_spline_length" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="sample_percent" type="float" default="0.05" />
+			<param index="1" name="force_recalculate" type="bool" default="false" />
+			<description>
+				Computes or returns the cached total arc length across all spline sections using step size [param sample_percent].
+			</description>
+		</method>
+		<method name="get_total_weight" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the sum of all section weights across the spline.
+			</description>
+		</method>
+		<method name="remove_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the control point at [param index].
+			</description>
+		</method>
+		<method name="section_local_to_global_percent" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<param index="2" name="weighted" type="bool" default="true" />
+			<description>
+				Converts a local section parameter [param local_t] on [param section_index] into global normalized [code]percent[/code].
+			</description>
+		</method>
+		<method name="set_point_handle_flags">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="flags" type="int" />
+			<description>
+				Applies the [enum SplineHandleFlags] bitmask [param flags] to control point [param index].
+			</description>
+		</method>
+		<method name="set_point_use_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="enable" type="bool" />
+			<description>
+				Enables or disables the incoming Bezier handle on point [param index].
+			</description>
+		</method>
+		<method name="set_point_use_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="enable" type="bool" />
+			<description>
+				Enables or disables the outgoing Bezier handle on point [param index].
+			</description>
+		</method>
+		<method name="set_section_curve_type">
+			<return type="void" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="type" type="int" />
+			<description>
+				Assigns the interpolation [param type] ([enum SplineCurveType]) for [param section_index].
+			</description>
+		</method>
+		<method name="set_section_weight">
+			<return type="void" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Sets the parametric weight of [param section_index].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_curve_type" type="int" setter="set_default_curve_type" getter="get_default_curve_type" enum="SplineResource.SplineCurveType" default="0">
+			Default [enum SplineCurveType] applied when new points and sections are added.
+		</member>
+		<member name="default_weight" type="float" setter="set_default_weight" getter="get_default_weight" default="1.0">
+			Default weight assigned to newly created sections.
+		</member>
+		<member name="handle_flags" type="PackedByteArray" setter="set_handle_flags_array" getter="get_handle_flags_array">
+			Serialized per-point [enum SplineHandleFlags] bitmasks.
+		</member>
+		<member name="section_types" type="PackedByteArray" setter="set_section_types_array" getter="get_section_types_array">
+			Serialized per-section [enum SplineCurveType] identifiers.
+		</member>
+		<member name="section_weights" type="PackedFloat32Array" setter="set_section_weights_array" getter="get_section_weights_array">
+			Serialized per-section parametric weights.
+		</member>
+		<member name="wrap" type="bool" setter="set_wrap" getter="get_wrap" default="false">
+			If [code]true[/code], connects the last control point back to the first to form a closed spline loop.
+		</member>
+	</members>
+	<signals>
+		<signal name="section_weights_changed">
+			<description>
+				Emitted when section weights are updated and parametric timing changes.
+			</description>
+		</signal>
+		<signal name="structure_changed">
+			<description>
+				Emitted when control points are added, inserted, removed, cleared, or wrapped.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="CURVE_LINEAR" value="0" enum="SplineCurveType">
+			Linear interpolation between consecutive points.
+		</constant>
+		<constant name="CURVE_CATMULL_ROM" value="1" enum="SplineCurveType">
+			Smooth Catmull-Rom spline passing directly through all control points.
+		</constant>
+		<constant name="CURVE_CUBIC_BEZIER" value="2" enum="SplineCurveType">
+			Cubic Bezier interpolation shaped by per-point back and fore handles.
+		</constant>
+		<constant name="CURVE_STEP" value="3" enum="SplineCurveType">
+			Constant step-hold interpolation retaining the section start value.
+		</constant>
+		<constant name="CURVE_NONE" value="4" enum="SplineCurveType">
+			Sentinel value indicating no explicit override (falls back to [member default_curve_type]).
+		</constant>
+		<constant name="HANDLE_NONE" value="0" enum="SplineHandleFlags">
+			No explicit Bezier handles enabled on the point.
+		</constant>
+		<constant name="HANDLE_USE_BACK" value="1" enum="SplineHandleFlags">
+			Enable the incoming (back) Bezier handle.
+		</constant>
+		<constant name="HANDLE_USE_FORE" value="2" enum="SplineHandleFlags">
+			Enable the outgoing (fore) Bezier handle.
+		</constant>
+		<constant name="HANDLE_USE_BOTH" value="3" enum="SplineHandleFlags">
+			Enable both incoming and outgoing Bezier handles.
+		</constant>
+	</constants>
+</class>

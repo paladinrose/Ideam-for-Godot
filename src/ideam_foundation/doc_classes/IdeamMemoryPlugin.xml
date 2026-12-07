@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamMemoryPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin registering Ideam DOD Memory inspectors, [MemoryProfiler] launcher, and tool descriptors.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamMemoryPlugin] activates [code]IdeamMemory[/code] in the ecosystem registry, installs [MemoryGraphInspector] and [MemoryManagerInspector], and registers [MemoryProfiler] and [MemoryRibbon] descriptors and launchers in [code]ToolRegistry[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [EditorUndoRedoManager] from the singleton [IdeamMemoryPlugin], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+</class>

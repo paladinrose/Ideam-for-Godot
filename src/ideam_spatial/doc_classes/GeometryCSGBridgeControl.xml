@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryCSGBridgeControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Compound UI workbench bridging 2D polygon CSG clipping with Voronoi clip boundaries and SDF stamping.
+	</brief_description>
+	<description>
+		[GeometryCSGBridgeControl] pairs a [GeometryCSGPreviewCanvas] with toolbar controls to execute 2D CSG clips, swap subject and boundary polygons, push clipped regions into a [VoronoiDiagram2DResource] clip boundary, or stamp them directly into an [SDFGrid2DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_csg_canvas" qualifiers="const">
+			<return type="GeometryCSGPreviewCanvas" />
+			<description>
+				Returns the csg canvas for this [GeometryCSGBridgeControl].
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Performs refresh ui on [GeometryCSGBridgeControl].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="subject_polygon" type="Polygon2DResource" setter="set_subject_polygon" getter="get_subject_polygon">
+			Configures the subject polygon ([Polygon2DResource]) property on [GeometryCSGBridgeControl].
+		</member>
+		<member name="boundary_polygon" type="Polygon2DResource" setter="set_boundary_polygon" getter="get_boundary_polygon">
+			Configures the boundary polygon ([Polygon2DResource]) property on [GeometryCSGBridgeControl].
+		</member>
+		<member name="target_voronoi" type="VoronoiDiagram2DResource" setter="set_target_voronoi" getter="get_target_voronoi">
+			Configures the target voronoi ([VoronoiDiagram2DResource]) property on [GeometryCSGBridgeControl].
+		</member>
+		<member name="target_sdf_grid" type="SDFGrid2DResource" setter="set_target_sdf_grid" getter="get_target_sdf_grid">
+			Configures the target sdf grid ([SDFGrid2DResource]) property on [GeometryCSGBridgeControl].
+		</member>
+	</members>
+</class>

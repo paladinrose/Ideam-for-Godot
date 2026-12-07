@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg inkscape:version="1.4.2 (f4327f4, 2025-05-13)" sodipodi:docname="save.svg" version="1.1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd">
+ <sodipodi:namedview bordercolor="#000000" borderopacity="0.25" inkscape:current-layer="svg1" inkscape:cx="11.702738" inkscape:cy="7.5254237" inkscape:deskcolor="#d1d1d1" inkscape:pagecheckerboard="true" inkscape:pageopacity="0.0" inkscape:showpageshadow="2" inkscape:window-height="1012" inkscape:window-maximized="1" inkscape:window-width="1920" inkscape:window-x="-8" inkscape:window-y="-8" inkscape:zoom="31.958333" pagecolor="#ffffff" showgrid="true">
+  <inkscape:grid color="#0099e5" opacity=".14902" empcolor="#0099e5" empopacity="0.30196078" empspacing="5" enabled="true" originx="0" originy="0" spacingx="1" spacingy="1" units="px" visible="true"/>
+ </sodipodi:namedview>
+ <title>save</title>
+ <path d="m2 0c-1 0-2 1-2 2v12c0 1 1 2 2 2h12c0.98955 0.0012 2-1.0157 2-2v-10l-4-4h-10zm1 2h9v4h-9v-4zm7 1v2h1v-2h-1zm-2 7c1.1046 0 2 0.89543 2 2s-0.89543 2-2 2-2-0.89543-2-2 0.89543-2 2-2z" fill="#fff" stroke-width=".88889"/>
+</svg>

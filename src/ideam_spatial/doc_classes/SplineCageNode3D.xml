@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineCageNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree 3D node rendering and exposing a SplineCageVolumeResource mesh.
+	</brief_description>
+	<description>
+		[SplineCageNode3D] hosts a [SplineCageVolumeResource], automatically rebuilds and displays its tessellated [ArrayMesh] through [RenderingServer], exposes UV surface frame queries in world space, and bakes concave physics collision shapes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_concave_collision_shape" qualifiers="const">
+			<return type="ConcavePolygonShape3D" />
+			<description>
+				Builds a [ConcavePolygonShape3D] directly from the currently baked cage mesh faces.
+			</description>
+		</method>
+		<method name="get_built_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the cached [ArrayMesh] generated from [member cage_volume].
+			</description>
+		</method>
+		<method name="rebuild_mesh">
+			<return type="void" />
+			<description>
+				Re-tessellates [member cage_volume] at [member u_subdivisions] and [member v_subdivisions] and updates the visual instance.
+			</description>
+		</method>
+		<method name="sample_world_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<description>
+				Evaluates a surface frame at cage UV [code](u, v)[/code] transformed into world space.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cage_volume" type="SplineCageVolumeResource" setter="set_cage_volume" getter="get_cage_volume">
+			The [SplineCageVolumeResource] tessellated and rendered by this node.
+		</member>
+		<member name="gizmo_subdivisions" type="int" setter="set_gizmo_subdivisions" getter="get_gizmo_subdivisions" default="12">
+			Curve resolution per spline section used by companion cage gizmos.
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] override applied to the visual instance.
+		</member>
+		<member name="show_cage_handles" type="bool" setter="set_show_cage_handles" getter="get_show_cage_handles" default="true">
+			Enables or hides canonical cage handle overlays in the editor gizmo.
+		</member>
+		<member name="u_subdivisions" type="int" setter="set_u_subdivisions" getter="get_u_subdivisions" default="16">
+			Longitudinal circumferential mesh subdivisions along [code]U[/code].
+		</member>
+		<member name="v_subdivisions" type="int" setter="set_v_subdivisions" getter="get_v_subdivisions" default="12">
+			Latitudinal pole-to-pole mesh subdivisions along [code]V[/code].
+		</member>
+	</members>
+</class>

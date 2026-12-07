@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfaceMeshNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D SceneTree node rendering parametric surface patches, multi-patch networks, and dual-contoured CSG spline volumes.
+	</brief_description>
+	<description>
+		[SurfaceMeshNode3D] renders either a single [SurfacePatchResource], a watertight [SurfaceNetworkResource], or a live [CSGSplineNode3D] hierarchy polygonized via dual contouring and optional Catmull-Clark quad subdivision. Geometry is pushed directly to Godot's [RenderingServer], with one-click physics collider baking via [SplineColliderBuilder] and world-space curvilinear frame sampling.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_collision_descriptors" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Generates physics collider descriptor dictionaries according to [member collider_bake_mode].
+			</description>
+		</method>
+		<method name="bake_concave_collision_shape" qualifiers="const">
+			<return type="ConcavePolygonShape3D" />
+			<description>
+				Bakes an exact [ConcavePolygonShape3D] from the currently built surface mesh.
+			</description>
+		</method>
+		<method name="bake_convex_collision_shape" qualifiers="const">
+			<return type="ConvexPolygonShape3D" />
+			<description>
+				Bakes a convex hull [ConvexPolygonShape3D] enclosing the currently built surface mesh.
+			</description>
+		</method>
+		<method name="get_built_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the most recently built [ArrayMesh] uploaded to the [RenderingServer] instance.
+			</description>
+		</method>
+		<method name="rebuild_mesh">
+			<return type="void" />
+			<description>
+				Re-tessellates the active CSG tree, surface network, or surface patch, applies Catmull-Clark subdivision if enabled, and updates the [RenderingServer] instance.
+			</description>
+		</method>
+		<method name="sample_world_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="patch_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<description>
+				Evaluates an orthonormal surface frame at [code](patch_id, u, v)[/code] transformed into world space.
+			</description>
+		</method>
+		<method name="sync_colliders_to_body" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="body" type="PhysicsBody3D" />
+			<description>
+				Replaces managed [CollisionShape3D] children on [param body] using [method bake_collision_descriptors].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="catmull_clark_iterations" type="int" setter="set_catmull_clark_iterations" getter="get_catmull_clark_iterations" default="0">
+			Number of Catmull-Clark quad subdivision smoothing iterations ([code]0..3[/code]) applied after tessellation.
+		</member>
+		<member name="collider_bake_mode" type="int" setter="set_collider_bake_mode" getter="get_collider_bake_mode" enum="SplineColliderBuilder.SplineColliderBakeMode" default="0">
+			Collider generation strategy used by [method bake_collision_descriptors] and [method sync_colliders_to_body].
+		</member>
+		<member name="csg_grid_resolution" type="int" setter="set_csg_grid_resolution" getter="get_csg_grid_resolution" default="24">
+			Base voxel grid resolution along the longest axis when polygonizing [member csg_spline_source] via dual contouring.
+		</member>
+		<member name="csg_spline_source" type="NodePath" setter="set_csg_spline_source" getter="get_csg_spline_source" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] to a [CSGSplineNode3D] root polygonized via dual contouring when inside the scene tree.
+		</member>
+		<member name="lod_level" type="int" setter="set_lod_level" getter="get_lod_level" default="0">
+			Active LOD subdivision tier ([code]0..3[/code]) controlling mesh density.
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] applied to the rendered surface instance.
+		</member>
+		<member name="show_control_cage" type="bool" setter="set_show_control_cage" getter="get_show_control_cage" default="true">
+			Toggles display of NURBS control-point cages and interactive handles in [SurfacePatchGizmo].
+		</member>
+		<member name="show_normal_needles" type="bool" setter="set_show_normal_needles" getter="get_show_normal_needles" default="false">
+			Toggles display of surface normal vectors across the U/V isoparm grid in [SurfacePatchGizmo].
+		</member>
+		<member name="surface_network" type="SurfaceNetworkResource" setter="set_surface_network" getter="get_surface_network">
+			Multi-patch watertight [SurfaceNetworkResource] rendered when populated.
+		</member>
+		<member name="surface_patch" type="SurfacePatchResource" setter="set_surface_patch" getter="get_surface_patch">
+			Single parametric [SurfacePatchResource] rendered when no CSG source or network is active.
+		</member>
+	</members>
+</class>

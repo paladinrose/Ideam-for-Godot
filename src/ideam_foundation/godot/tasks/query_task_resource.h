@@ -7,12 +7,12 @@
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API QueryTaskResource
+ * @class QueryTaskResource
  * @brief Strictly typed resource payload for Query execution nodes.
  * Replaces dictionary allocations with a 16-byte packed struct (op, view, strategy, type),
  * maximizing L1 cache saturation and avoiding pointer chasing during topological validation.
  */
-class QueryTaskResource : public TaskResource {
+class IDEAM_FOUNDATION_API QueryTaskResource : public TaskResource {
     GDCLASS(QueryTaskResource, TaskResource)
 
 private:

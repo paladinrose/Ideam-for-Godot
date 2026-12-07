@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LoftSurface3DResource" inherits="SurfacePatchResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-section lofted and ruled CAD surface patch Resource.
+	</brief_description>
+	<description>
+		[LoftSurface3DResource] skins an ordered array of [Spline3DResource] cross-section curves ([member sections]) using either straight linear ruling or smooth Catmull-Rom lofting across the V parameter, with optional closed loop wrapping.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_default_loft">
+			<return type="void" />
+			<description>
+				Populates three stacked circular [Spline3DResource] cross-sections as a ready-to-render loft preset.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="closed_v" type="bool" setter="set_closed_v" getter="get_closed_v" default="false">
+			Connects the final section in [member sections] smoothly back into the first section along V.
+		</member>
+		<member name="ruled_linear" type="bool" setter="set_ruled_linear" getter="get_ruled_linear" default="false">
+			Uses straight linear interpolation between consecutive sections instead of Catmull-Rom lofting.
+		</member>
+		<member name="sections" type="Spline3DResource[]" setter="set_sections" getter="get_sections">
+			Ordered cross-section curves skinned sequentially along the V parameter axis.
+		</member>
+	</members>
+</class>

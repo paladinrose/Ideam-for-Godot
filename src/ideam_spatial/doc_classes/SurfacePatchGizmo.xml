@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfacePatchGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo rendering UV isoparms, normal needles, and interactive NURBS handles.
+	</brief_description>
+	<description>
+		[SurfacePatchGizmo] visualizes parametric U/V isoparm grids, optional surface normal needles, and interactive 3D NURBS control-point cages for [SurfaceMeshNode3D] in both editor viewports and XR/runtime contexts, resolving fallback undo/redo services via [ToolRegistry].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

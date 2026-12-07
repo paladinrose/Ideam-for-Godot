@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NurbsPatch3DResource" inherits="SurfacePatchResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tensor-product rational NURBS and B-Spline 3D surface patch Resource.
+	</brief_description>
+	<description>
+		[NurbsPatch3DResource] wraps the pure C++26 [code]NurbsPatch3D[/code] evaluator with open-uniform or custom knot vectors, rational per-control-point weights, live lofting from [Spline3DResource] profile ribs, flat/cylinder/dome presets, and undoable control-point edits through [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_apply_snapshot">
+			<return type="void" />
+			<param index="0" name="before" type="Dictionary" />
+			<param index="1" name="action_name" type="String" default="&quot;Edit NURBS Patch&quot;" />
+			<description>
+				Records an atomic undoable action transitioning from snapshot [param before] to the current patch state.
+			</description>
+		</method>
+		<method name="commit_set_control_point">
+			<return type="void" />
+			<param index="0" name="u" type="int" />
+			<param index="1" name="v" type="int" />
+			<param index="2" name="position" type="Vector3" />
+			<description>
+				Moves control point [code](u, v)[/code] to [param position] and commits an Undo/Redo action when an [IdeamUndoRedo] is bound.
+			</description>
+		</method>
+		<method name="get_control_point" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="u" type="int" />
+			<param index="1" name="v" type="int" />
+			<description>
+				Returns the 3D position of control point [code](u, v)[/code].
+			</description>
+		</method>
+		<method name="get_control_weight" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="u" type="int" />
+			<param index="1" name="v" type="int" />
+			<description>
+				Returns the rational weight of control point [code](u, v)[/code].
+			</description>
+		</method>
+		<method name="rebuild_from_loft_ribs">
+			<return type="void" />
+			<description>
+				Re-samples [member loft_ribs] into the NURBS control grid using [member loft_samples_u] and [member loft_arc_length].
+			</description>
+		</method>
+		<method name="set_control_point">
+			<return type="void" />
+			<param index="0" name="u" type="int" />
+			<param index="1" name="v" type="int" />
+			<param index="2" name="position" type="Vector3" />
+			<param index="3" name="weight" type="float" default="1.0" />
+			<description>
+				Directly sets control point [code](u, v)[/code] to [param position] with rational [param weight] and emits [code]changed[/code].
+			</description>
+		</method>
+		<method name="set_control_weight">
+			<return type="void" />
+			<param index="0" name="u" type="int" />
+			<param index="1" name="v" type="int" />
+			<param index="2" name="weight" type="float" />
+			<description>
+				Directly sets the rational weight of control point [code](u, v)[/code] and emits [code]changed[/code].
+			</description>
+		</method>
+		<method name="setup_cylinder_patch">
+			<return type="void" />
+			<param index="0" name="radius" type="float" default="1.0" />
+			<param index="1" name="height" type="float" default="2.0" />
+			<param index="2" name="arc_radians" type="float" default="6.2831853" />
+			<param index="3" name="count_u" type="int" default="9" />
+			<param index="4" name="count_v" type="int" default="4" />
+			<description>
+				Populates the control grid with a cylindrical surface preset of [param radius], [param height], and angular sweep [param arc_radians].
+			</description>
+		</method>
+		<method name="setup_dome_patch">
+			<return type="void" />
+			<param index="0" name="radius" type="float" default="1.0" />
+			<param index="1" name="height" type="float" default="1.0" />
+			<param index="2" name="count_u" type="int" default="5" />
+			<param index="3" name="count_v" type="int" default="5" />
+			<description>
+				Populates the control grid with a smooth paraboloid dome preset.
+			</description>
+		</method>
+		<method name="setup_flat_grid">
+			<return type="void" />
+			<param index="0" name="width" type="float" default="2.0" />
+			<param index="1" name="depth" type="float" default="2.0" />
+			<param index="2" name="count_u" type="int" default="4" />
+			<param index="3" name="count_v" type="int" default="4" />
+			<description>
+				Populates the control grid with a planar rectangular grid in XZ.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="control_points" type="PackedVector3Array" setter="set_control_points_array" getter="get_control_points_array">
+			Row-major array of 3D control-point positions sized [code]count_u * count_v[/code].
+		</member>
+		<member name="count_u" type="int" setter="set_count_u" getter="get_count_u" default="4">
+			Number of control-point columns along the U parameter axis.
+		</member>
+		<member name="count_v" type="int" setter="set_count_v" getter="get_count_v" default="4">
+			Number of control-point rows along the V parameter axis.
+		</member>
+		<member name="degree_u" type="int" setter="set_degree_u" getter="get_degree_u" default="3">
+			Polynomial B-spline degree along U (automatically clamped to [code]count_u - 1[/code] during evaluation).
+		</member>
+		<member name="degree_v" type="int" setter="set_degree_v" getter="get_degree_v" default="3">
+			Polynomial B-spline degree along V (automatically clamped to [code]count_v - 1[/code] during evaluation).
+		</member>
+		<member name="loft_arc_length" type="bool" setter="set_loft_arc_length" getter="get_loft_arc_length" default="true">
+			When [code]true[/code], samples [member loft_ribs] uniformly by arc length when rebuilding the lofted grid.
+		</member>
+		<member name="loft_ribs" type="Spline3DResource[]" setter="set_loft_ribs" getter="get_loft_ribs" default="[]">
+			Ordered array of [Spline3DResource] cross-section ribs lofted into this NURBS grid.
+		</member>
+		<member name="loft_samples_u" type="int" setter="set_loft_samples_u" getter="get_loft_samples_u" default="6">
+			Control-point sample count along each rib in U when lofting from [member loft_ribs].
+		</member>
+		<member name="weights" type="PackedFloat32Array" setter="set_weights_array" getter="get_weights_array">
+			Row-major rational control-point weights aligned with [member control_points].
+		</member>
+		<member name="wrap_u" type="bool" setter="set_wrap_u" getter="get_wrap_u" default="false">
+			Marks the U boundary as closed/wrapped across seams.
+		</member>
+		<member name="wrap_v" type="bool" setter="set_wrap_v" getter="get_wrap_v" default="false">
+			Marks the V boundary as closed/wrapped across seams.
+		</member>
+	</members>
+</class>

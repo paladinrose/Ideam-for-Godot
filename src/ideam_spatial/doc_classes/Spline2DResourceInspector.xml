@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline2DResourceInspector" inherits="SplineEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting Spline2DControl for editing Spline2DResource assets.
+	</brief_description>
+	<description>
+		[Spline2DResourceInspector] handles [Spline2DResource] selections in the Godot Inspector and mounts [Spline2DControl] with automatic [IdeamUndoRedo] integration.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

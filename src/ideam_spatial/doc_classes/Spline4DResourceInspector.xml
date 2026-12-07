@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline4DResourceInspector" inherits="SplineEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting Spline4DControl and ColorSplineControl for Spline4DResource assets.
+	</brief_description>
+	<description>
+		[Spline4DResourceInspector] handles [Spline4DResource] selections in the Godot Inspector, mounting [Spline4DControl] alongside [ColorSplineControl] whenever color gradient mode is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

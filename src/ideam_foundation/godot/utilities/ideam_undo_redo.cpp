@@ -2,10 +2,38 @@
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/array.hpp>
 
 #include <algorithm>
 
 namespace ideam::godot_ext {
+
+#ifdef TOOLS_ENABLED
+namespace {
+
+void forward_callable_to_editor_undo_redo(
+        godot::EditorUndoRedoManager *p_manager,
+        const char *p_target_method,
+        const godot::Callable &p_callable) {
+    if (!p_manager || !p_callable.is_valid()) {
+        return;
+    }
+    godot::Object *obj = p_callable.get_object();
+    if (!obj) {
+        return;
+    }
+    godot::Array args;
+    args.push_back(obj);
+    args.push_back(p_callable.get_method());
+    const godot::Array bound = p_callable.get_bound_arguments();
+    for (int64_t i = 0; i < bound.size(); ++i) {
+        args.push_back(bound[i]);
+    }
+    p_manager->callv(p_target_method, args);
+}
+
+} // namespace
+#endif
 
 std::vector<UndoRedoCommitObserver> &IdeamUndoRedo::commit_observers_() {
     static std::vector<UndoRedoCommitObserver> observers;
@@ -117,7 +145,7 @@ void IdeamUndoRedo::create_action(
 void IdeamUndoRedo::add_do_method(const godot::Callable &p_callable) {
 #ifdef TOOLS_ENABLED
     if (is_using_editor_undo_redo()) {
-        editor_undo_redo_->add_do_method(p_callable);
+        forward_callable_to_editor_undo_redo(editor_undo_redo_, "add_do_method", p_callable);
         return;
     }
 #endif
@@ -129,7 +157,7 @@ void IdeamUndoRedo::add_do_method(const godot::Callable &p_callable) {
 void IdeamUndoRedo::add_undo_method(const godot::Callable &p_callable) {
 #ifdef TOOLS_ENABLED
     if (is_using_editor_undo_redo()) {
-        editor_undo_redo_->add_undo_method(p_callable);
+        forward_callable_to_editor_undo_redo(editor_undo_redo_, "add_undo_method", p_callable);
         return;
     }
 #endif

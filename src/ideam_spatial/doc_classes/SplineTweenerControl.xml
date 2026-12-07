@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineTweenerControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-track timeline scrubber, track generator, and per-track Spline1DControl editor for SplineTweenResource.
+	</brief_description>
+	<description>
+		[SplineTweenerControl] provides a master normalized scrubber, playback transport bar, track creation and BlendShape auto-import tools, and expandable per-track [Spline1DControl] weight editors for [SplineTweenResource] assets and [SplineTweener] nodes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Rebuilds track cards and synchronizes timeline widgets and summary telemetry from [member tween_resource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="tween_resource" type="SplineTweenResource" setter="set_tween_resource" getter="get_tween_resource">
+			The [SplineTweenResource] displayed and edited by this multi-track timeline panel.
+		</member>
+	</members>
+</class>

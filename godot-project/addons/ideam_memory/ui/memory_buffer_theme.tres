@@ -1,0 +1,93 @@
+[gd_resource type="Theme" load_steps=15 format=3]
+
+[ext_resource type="StyleBox" path="res://addons/ideam_memory/ui/element_cell_normal.tres" id="1_normal"]
+[ext_resource type="StyleBox" path="res://addons/ideam_memory/ui/element_cell_padding.tres" id="2_padding"]
+[ext_resource type="StyleBox" path="res://addons/ideam_memory/ui/selection_highlight.tres" id="3_highlight"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/hatch_diagonal.png" id="4_hatch_float"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/hatch_horizontal.png" id="5_hatch_int"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/cross_hatch.png" id="6_cross_hatch"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/hazard_stripe.png" id="7_hazard_stripe"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/marker_arrow_solid.svg" id="8_marker_head"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/marker_diamond_hollow.svg" id="9_marker_tail"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/type_bool.svg" id="10_icon_bool"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/type_int.svg" id="11_icon_int"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/type_float.svg" id="12_icon_float"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/type_vector.svg" id="13_icon_vector"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/type_custom.svg" id="14_icon_custom"]
+
+[resource]
+HeaderLarge/base_type = &"Label"
+HeaderSmall/base_type = &"Label"
+MemoryBufferBlock/base_type = &"Button"
+ManagedProfileBlock/base_type = &"Button"
+TransientBlock/base_type = &"Button"
+
+BoxContainer/constants/separation = 4
+HBoxContainer/constants/separation = 4
+VBoxContainer/constants/separation = 4
+
+AoSVisualizer/colors/border_color = Color(0.101961, 0.101961, 0.101961, 1)
+AoSVisualizer/colors/data_color = Color(0.2, 0.6, 0.862745, 1)
+AoSVisualizer/colors/padding_color = Color(0.901961, 0.301961, 0.2, 1)
+AoSVisualizer/colors/text_color = Color(1, 1, 1, 1)
+
+SoAVisualizer/colors/boundary_color = Color(0.901961, 0.8, 0.2, 0.6)
+SoAVisualizer/colors/even_ribbon_color = Color(0.2, 0.4, 0.6, 1)
+SoAVisualizer/colors/odd_ribbon_color = Color(0.14902, 0.34902, 0.54902, 1)
+SoAVisualizer/colors/text_color = Color(1, 1, 1, 1)
+
+CircularGauge/colors/background_color = Color(0.2, 0.2, 0.2, 0.501961)
+CircularGauge/colors/fill_color = Color(0.2, 0.8, 0.4, 1)
+CircularGauge/colors/overflow_color = Color(0.901961, 0.2, 0.2, 1)
+CircularGauge/constants/band_thickness = 10
+CircularGauge/constants/margin = 0
+
+MemoryPageGrid/colors/allocated_color = Color(0.301961, 0.701961, 0.901961, 1)
+MemoryPageGrid/colors/background_color = Color(0.121569, 0.121569, 0.121569, 1)
+MemoryPageGrid/colors/unallocated_color = Color(0.2, 0.2, 0.2, 1)
+MemoryPageGrid/constants/cell_margin = 2
+
+HeatmapGrid/colors/background_color = Color(0.101961, 0.101961, 0.101961, 1)
+HeatmapGrid/colors/inactive_color = Color(0.25098, 0.25098, 0.25098, 1)
+HeatmapGrid/constants/cell_margin = 2
+
+MemoryBufferTheme/colors/type_bool = Color(0.96, 0.62, 0.04, 1)
+MemoryBufferTheme/colors/type_byte = Color(0.47, 0.44, 0.42, 1)
+MemoryBufferTheme/colors/type_int32 = Color(0.06, 0.72, 0.51, 1)
+MemoryBufferTheme/colors/type_int64 = Color(0.02, 0.47, 0.34, 1)
+MemoryBufferTheme/colors/type_float32 = Color(0.05, 0.65, 0.91, 1)
+MemoryBufferTheme/colors/type_float64 = Color(0.11, 0.31, 0.85, 1)
+MemoryBufferTheme/colors/type_vec_float = Color(0.02, 0.71, 0.83, 1)
+MemoryBufferTheme/colors/type_vec_int = Color(0.08, 0.72, 0.65, 1)
+MemoryBufferTheme/colors/type_vec_double = Color(0.26, 0.22, 0.79, 1)
+MemoryBufferTheme/colors/type_color = Color(0.85, 0.27, 0.94, 1)
+MemoryBufferTheme/colors/type_custom = Color(0.55, 0.36, 0.96, 1)
+MemoryBufferTheme/colors/padding_waste = Color(0.09, 0.09, 0.11, 1)
+MemoryBufferTheme/colors/unallocated_headroom = Color(0.15, 0.15, 0.16, 1)
+MemoryBufferTheme/colors/ring_head = Color(0.94, 0.27, 0.27, 1)
+MemoryBufferTheme/colors/ring_tail = Color(0.52, 0.80, 0.09, 1)
+MemoryBufferTheme/colors/wrapped_range = Color(0.23, 0.51, 0.96, 0.25)
+MemoryBufferTheme/colors/overflow_warning = Color(0.86, 0.15, 0.15, 1)
+
+MemoryBufferTheme/constants/cell_corner_radius = 3
+MemoryBufferTheme/constants/stride_separator_thickness = 2
+MemoryBufferTheme/constants/ring_band_thickness = 28
+MemoryBufferTheme/constants/vector_subdivision_gap = 1
+
+MemoryBufferTheme/styles/element_cell_normal = ExtResource("1_normal")
+MemoryBufferTheme/styles/element_cell_padding = ExtResource("2_padding")
+MemoryBufferTheme/styles/selection_highlight = ExtResource("3_highlight")
+
+MemoryBufferTheme/icons/pattern_hatch_float = ExtResource("4_hatch_float")
+MemoryBufferTheme/icons/pattern_hatch_int = ExtResource("5_hatch_int")
+MemoryBufferTheme/icons/pattern_padding_waste = ExtResource("6_cross_hatch")
+MemoryBufferTheme/icons/hazard_overflow_stripe = ExtResource("7_hazard_stripe")
+
+MemoryBufferTheme/icons/marker_ring_head = ExtResource("8_marker_head")
+MemoryBufferTheme/icons/marker_ring_tail = ExtResource("9_marker_tail")
+
+MemoryBufferTheme/icons/type_bool = ExtResource("10_icon_bool")
+MemoryBufferTheme/icons/type_int = ExtResource("11_icon_int")
+MemoryBufferTheme/icons/type_float = ExtResource("12_icon_float")
+MemoryBufferTheme/icons/type_vector = ExtResource("13_icon_vector")
+MemoryBufferTheme/icons/type_custom = ExtResource("14_icon_custom")

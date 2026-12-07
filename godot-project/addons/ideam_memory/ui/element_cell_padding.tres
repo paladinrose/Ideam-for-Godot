@@ -1,0 +1,9 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/cross_hatch.png" id="1_cross"]
+
+[resource]
+texture = ExtResource("1_cross")
+modulate_color = Color(0.0941176, 0.0941176, 0.105882, 1)
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1

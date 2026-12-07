@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGraphEdit" inherits="GraphEdit" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base GraphEdit canvas synchronizing nodes, groups, and edges with an [IdeamGraphResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamGraphEdit] binds an [IdeamGraphResource] blueprint, instantiates [IdeamGraphNode] and [GraphFrame] children, routes connection and property mutations through the resource's action API, and displays a configurable right-click spawn menu.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="node_context_clicked">
+			<return type="void" />
+			<param index="0" name="node" type="Object" />
+			<description>
+				Opens the node-specific right-click context menu for [param node].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="blueprint" type="IdeamGraphResource" setter="set_blueprint" getter="get_blueprint">
+			The [IdeamGraphResource] blueprint displayed and mutated by this graph canvas.
+		</member>
+	</members>
+</class>

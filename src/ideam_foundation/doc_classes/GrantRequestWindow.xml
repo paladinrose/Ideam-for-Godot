@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GrantRequestWindow" inherits="AcceptDialog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Modal editor dialog for assembling DOD [MemoryGrantResource] buffer requests.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [GrantRequestWindow] lets users add buffer requirement rows selected from a [MemoryManagerResource] and emits [signal grant_payload_submitted] on confirmation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_and_popup">
+			<return type="void" />
+			<param index="0" name="node_name" type="StringName" />
+			<param index="1" name="buffer_names" type="StringName[]" />
+			<description>
+				Clears prior grant rows, records [param node_name] as the requester, populates [param buffer_names], and shows the dialog centered.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="grant_payload_submitted">
+			<param index="0" name="node_name" type="StringName" />
+			<param index="1" name="selected_buffer_ids" type="PackedInt32Array" />
+			<description>
+				Emitted when the user confirms the dialog with the target [param node_name] and chosen [param selected_buffer_ids].
+			</description>
+		</signal>
+	</signals>
+</class>

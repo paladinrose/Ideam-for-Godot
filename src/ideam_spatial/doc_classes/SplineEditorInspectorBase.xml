@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineEditorInspectorBase" inherits="GeometryEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared EditorInspectorPlugin base class for SplineResource assets.
+	</brief_description>
+	<description>
+		[SplineEditorInspectorBase] extends [GeometryEditorInspectorBase] to inherit [ToolRegistry]-backed Undo/Redo injection and optionally hide low-level serialized spline array properties when interactive spline controls are embedded in the Inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+	<members>
+		<member name="hide_managed_spline_properties" type="bool" setter="set_hide_managed_spline_properties" getter="get_hide_managed_spline_properties" default="false">
+			Hides raw serialized spline arrays and metadata properties when handled by custom inspector UI controls.
+		</member>
+	</members>
+</class>

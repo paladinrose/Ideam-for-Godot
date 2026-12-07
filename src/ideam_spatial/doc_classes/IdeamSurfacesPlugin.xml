@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamSurfacesPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin registering IdeamSurfaces inspectors, SurfacePatchGizmo, 3D toolbar modes, and SurfacesComposer tools.
+	</brief_description>
+	<description>
+		[IdeamSurfacesPlugin] activates the IdeamSurfaces authoring suite in editor builds ([code]TOOLS_ENABLED[/code]). It registers [SurfacesInspector], [SurfacePatchGizmo], the 3D surface spatial toolbar, [SurfacesComposer] workspace launchers, [SurfacePatchControl] factories, and [ToolDescriptor] catalog entries in [ToolRegistry], and publishes an [EditorUndoRedoManager] service hook.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper backed by the active plugin's [EditorUndoRedoManager], if present.
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical plugin domain identifier ([code]&amp;"IdeamSurfaces"[/code]).
+			</description>
+		</method>
+		<method name="is_characters_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamCharacters[/code] module handshake is active.
+			</description>
+		</method>
+		<method name="is_design_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamDesign[/code] module handshake is active.
+			</description>
+		</method>
+		<method name="is_geometry_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamGeometry[/code] module handshake is active.
+			</description>
+		</method>
+		<method name="is_splines_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamSplines[/code] module handshake is active.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamTasks[/code] module handshake is active.
+			</description>
+		</method>
+		<method name="is_tutorials_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamTutorials[/code] module handshake is active.
+			</description>
+		</method>
+		<method name="open_surfaces_composer">
+			<return type="void" />
+			<description>
+				Opens or focuses the shared [SurfacesComposer] floating workspace window.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [IdeamSurfacesPlugin] singleton's [EditorUndoRedoManager], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+</class>

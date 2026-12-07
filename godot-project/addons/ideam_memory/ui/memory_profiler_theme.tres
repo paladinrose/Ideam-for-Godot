@@ -1,0 +1,63 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xf44o"]
+bg_color = Color(0.2835239, 0.55141693, 0.80558217, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vusbf"]
+bg_color = Color(0.2854145, 0.695166, 0.4331214, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_talc4"]
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+
+[resource]
+AoSVisualizer/colors/border_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+AoSVisualizer/colors/data_color = Color(0.2, 0.6, 0.8627451, 1)
+AoSVisualizer/colors/padding_color = Color(0.9019608, 0.3019608, 0.2, 1)
+AoSVisualizer/colors/text_color = Color(1, 1, 1, 1)
+CircularGauge/colors/background_color = Color(0.2, 0.2, 0.2, 1)
+CircularGauge/colors/fill_color = Color(0.2, 0.8, 0.4, 1)
+CircularGauge/colors/overflow_color = Color(0.9019608, 0.2, 0.2, 1)
+CircularGauge/constants/band_thickness = 10
+CircularGauge/constants/margin = 0
+HeaderLarge/base_type = &"Label"
+HeaderSmall/base_type = &"Label"
+HeatmapGrid/colors/background_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+HeatmapGrid/colors/inactive_color = Color(0.2509804, 0.2509804, 0.2509804, 1)
+HeatmapGrid/colors/state_0_color = Color(0.6666667, 0.13333334, 0.13333334, 1)
+HeatmapGrid/colors/state_1_color = Color(0.13333334, 0.6666667, 0.13333334, 1)
+HeatmapGrid/colors/state_2_color = Color(0.13333334, 0.13333334, 0.6666667, 1)
+HeatmapGrid/colors/state_3_color = Color(0.53333336, 0.53333336, 0.13333334, 1)
+HeatmapGrid/colors/state_4_color = Color(0.53333336, 0.13333334, 0.53333336, 1)
+HeatmapGrid/colors/state_5_color = Color(0.13333334, 0.53333336, 0.53333336, 1)
+HeatmapGrid/colors/state_6_color = Color(0.6, 0.4, 0.13333334, 1)
+HeatmapGrid/colors/state_7_color = Color(0.13333334, 0.6, 0.4, 1)
+HeatmapGrid/colors/state_8_color = Color(0.73333335, 0.73333335, 0.73333335, 1)
+HeatmapGrid/constants/cell_margin = 2
+ManagedBufferBlock/base_type = &"Button"
+ManagedBufferBlock/styles/normal = SubResource("StyleBoxFlat_xf44o")
+MemoryBufferBlock/base_type = &"Button"
+MemoryBufferBlock/styles/normal = SubResource("StyleBoxFlat_vusbf")
+MemoryPageGrid/colors/allocated_color = Color(0.3019608, 0.7019608, 0.9019608, 1)
+MemoryPageGrid/colors/background_color = Color(0.12156863, 0.12156863, 0.12156863, 1)
+MemoryPageGrid/colors/unallocated_color = Color(0.26666668, 0.26666668, 0.26666668, 1)
+MemoryPageGrid/constants/cell_margin = 2
+SoAVisualizer/colors/boundary_color = Color(0.9019608, 0.8, 0.2, 1)
+SoAVisualizer/colors/even_ribbon_color = Color(0.2, 0.4, 0.6, 1)
+SoAVisualizer/colors/odd_ribbon_color = Color(0.49894696, 0.17222524, 0.5427532, 1)
+SoAVisualizer/colors/text_color = Color(1, 1, 1, 1)
+TransientBlock/base_type = &"Button"
+TransientBlock/styles/normal = SubResource("StyleBoxFlat_talc4")

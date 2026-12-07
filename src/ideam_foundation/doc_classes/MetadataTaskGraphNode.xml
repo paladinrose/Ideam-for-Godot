@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MetadataTaskGraphNode" inherits="TaskGraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoring [TaskGraphNode] for [MetadataTaskResource] 3D-matrix partitioning tasks.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MetadataTaskGraphNode] exposes View, Strategy, and Type selectors pruned against [IdeamTaskRegistry] valid combination hashes and builds custom logic parameters via [RuntimeInspector].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_logic_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active metadata logic identifier from the backing [MetadataTaskResource].
+			</description>
+		</method>
+		<method name="get_metadata_task_resource" qualifiers="const">
+			<return type="MetadataTaskResource" />
+			<description>
+				Returns the backing [MetadataTaskResource].
+			</description>
+		</method>
+	</methods>
+</class>

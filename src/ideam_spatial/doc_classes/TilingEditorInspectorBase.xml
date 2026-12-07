@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TilingEditorInspectorBase" inherits="GeometryEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared EditorInspectorPlugin base class for TilingResource assets.
+	</brief_description>
+	<description>
+		[TilingEditorInspectorBase] extends [GeometryEditorInspectorBase] to inherit [ToolRegistry]-backed [EditorUndoRedoManager] resolution and optionally hide low-level tiling parameters handled interactively by embedded tiling controls.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="hide_managed_tiling_properties" type="bool" setter="set_hide_managed_tiling_properties" getter="get_hide_managed_tiling_properties" default="false">
+			Hides raw tiling properties in the Inspector when managed by custom tiling controls.
+		</member>
+	</members>
+</class>

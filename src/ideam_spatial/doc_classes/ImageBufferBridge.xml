@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ImageBufferBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared Godot Image conversion, filtering, morphology, histogram, and channel-packing bridge for ideam_spatial.
+	</brief_description>
+	<description>
+		[ImageBufferBridge] provides the canonical Godot bridge over the Tier 1 [code]ideam_spatial/core/images/[/code] DOD image kernels. It exposes non-destructive [Image] processing helpers for heightmap normal generation, bilateral denoising, mathematical morphology, Rec.709 luminance histogram equalization (with optional CLAHE clipping), toroidal seamless tile blending, hierarchical mipmap downsampling, Sobel gradient magnitude extraction, histogram diagnostics, and channel extraction/packing.
+
+		[b]Non-Destructive Inputs:[/b] Compressed or non-[constant Image.FORMAT_RGBAF] inputs are duplicated internally before decompression or format conversion so caller-supplied [Image] resources are never mutated in place.
+
+		[b]DOD Image Task Domain:[/b] Alongside this bridge, [code]ideam_spatial[/code] registers the [code]IdeamImages[/code] task domain pack (15 transform tasks and 1 query task) into [IdeamTaskRegistry] for [TaskGraphHost] execution.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bilateral_denoise" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<param index="1" name="kernel_radius" type="int" default="2" />
+			<param index="2" name="sigma_spatial" type="float" default="2.0" />
+			<param index="3" name="sigma_range" type="float" default="0.12" />
+			<description>
+				Applies an edge-preserving bilateral spatial and photometric range Gaussian filter to [param source], returning a new [constant Image.FORMAT_RGBAF] image with alpha preserved. [param kernel_radius] is clamped to [code]1..8[/code], while [param sigma_spatial] and [param sigma_range] control spatial falloff and color-edge preservation respectively.
+			</description>
+		</method>
+		<method name="compute_histogram_stats" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="source" type="Image" />
+			<description>
+				Computes Rec.709 perceptual luminance statistics and a 256-bin histogram for [param source]. Returns a [Dictionary] containing [code]min_luma[/code], [code]max_luma[/code], [code]mean_luma[/code], [code]std_dev_luma[/code], [code]pixel_count[/code], [code]peak_bin[/code], [code]peak_bin_count[/code], [code]p05_luma[/code], [code]p50_luma[/code], [code]p95_luma[/code], [code]non_zero_bins[/code], and [code]bins[/code] ([PackedInt32Array]). Returns an empty [Dictionary] if [param source] is invalid or empty.
+			</description>
+		</method>
+		<method name="compute_sobel_gradient_map" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<description>
+				Evaluates the 3x3 Sobel luminance gradient magnitude across [param source] and returns a single-channel [constant Image.FORMAT_RF] [Image]. Requires [param source] dimensions of at least [code]2x2[/code] pixels.
+			</description>
+		</method>
+		<method name="downsample_mipmap" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<param index="1" name="filter_mode" type="int" default="0" />
+			<description>
+				Downsamples [param source] by 2x2 into a half-resolution [constant Image.FORMAT_RGBAF] [Image] using [param filter_mode] ([constant MIPMAP_BOX_2X2], [constant MIPMAP_LANCZOS_2], [constant MIPMAP_MAX_POOLING], or [constant MIPMAP_MIN_POOLING]). Requires [param source] dimensions of at least [code]2x2[/code] pixels.
+			</description>
+		</method>
+		<method name="extract_channel" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<param index="1" name="channel" type="int" default="0" />
+			<description>
+				Extracts a single component channel ([constant CHANNEL_RED], [constant CHANNEL_GREEN], [constant CHANNEL_BLUE], or [constant CHANNEL_ALPHA]) from [param source] into a single-channel [constant Image.FORMAT_RF] [Image].
+			</description>
+		</method>
+		<method name="generate_normal_map" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="heightmap" type="Image" />
+			<param index="1" name="bump_strength" type="float" default="4.0" />
+			<param index="2" name="kernel_mode" type="int" default="0" />
+			<param index="3" name="wrap_seamless" type="bool" default="true" />
+			<param index="4" name="invert_green_y" type="bool" default="false" />
+			<description>
+				Computes a tangent-space [constant Image.FORMAT_RGBAF] normal map from the red channel of [param heightmap] using [param bump_strength] and [param kernel_mode] ([constant KERNEL_SOBEL_3X3] or [constant KERNEL_SCHARR_3X3]). When [param wrap_seamless] is [code]true[/code], border gradients wrap toroidally; [param invert_green_y] flips the Y normal axis for DirectX-style normal maps. Alpha stores the clamped source height.
+			</description>
+		</method>
+		<method name="histogram_equalize" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<param index="1" name="blend_factor" type="float" default="1.0" />
+			<param index="2" name="clahe_clip_limit" type="float" default="0.0" />
+			<description>
+				Equalizes the Rec.709 luminance histogram of [param source] while preserving chromaticity, returning a new [constant Image.FORMAT_RGBAF] [Image]. [param blend_factor] blends between the original and equalized luminance in [code]0.0..1.0[/code], and a positive [param clahe_clip_limit] limits histogram bin spikes prior to CDF construction.
+			</description>
+		</method>
+		<method name="morphological_filter" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<param index="1" name="operation_mode" type="int" default="0" />
+			<param index="2" name="structuring_shape" type="int" default="2" />
+			<param index="3" name="radius" type="int" default="1" />
+			<description>
+				Applies 2D mathematical morphology to [param source] using [param operation_mode] ([constant MORPH_ERODE], [constant MORPH_DILATE], [constant MORPH_OPEN], [constant MORPH_CLOSE], or [constant MORPH_GRADIENT]), [param structuring_shape] ([constant SHAPE_BOX], [constant SHAPE_CROSS], or [constant SHAPE_DISK]), and neighborhood [param radius] clamped to [code]1..16[/code].
+			</description>
+		</method>
+		<method name="pack_rgba_channels" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="red" type="Image" />
+			<param index="1" name="green" type="Image" />
+			<param index="2" name="blue" type="Image" />
+			<param index="3" name="alpha" type="Image" />
+			<description>
+				Packs the red channel of up to four input [Image]s ([param red], [param green], [param blue], [param alpha]) into a unified [constant Image.FORMAT_RGBAF] [Image]. Output dimensions follow the first valid input image; missing color channels default to [code]0.0[/code], missing alpha defaults to [code]1.0[/code], and mismatched-size inputs are bilinearly resampled on temporary copies.
+			</description>
+		</method>
+		<method name="seamless_tile_blend" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="source" type="Image" />
+			<param index="1" name="blend_margin_ratio" type="float" default="0.2" />
+			<param index="2" name="variance_preserving" type="bool" default="false" />
+			<description>
+				Applies raised-cosine toroidal crossfade blending across the borders of [param source] over [param blend_margin_ratio] (clamped to [code]0.01..0.5[/code]) so textures tile seamlessly across UV wraps. When [param variance_preserving] is [code]true[/code], mid-crossfade contrast attenuation is compensated around the global channel mean.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="KERNEL_SOBEL_3X3" value="0">
+			Standard 3x3 Sobel gradient operator for heightmap normal generation.
+		</constant>
+		<constant name="KERNEL_SCHARR_3X3" value="1">
+			Rotational-symmetry-optimized 3x3 Scharr gradient operator for heightmap normal generation.
+		</constant>
+		<constant name="MORPH_ERODE" value="0">
+			Morphological erosion (local minimum over structuring element).
+		</constant>
+		<constant name="MORPH_DILATE" value="1">
+			Morphological dilation (local maximum over structuring element).
+		</constant>
+		<constant name="MORPH_OPEN" value="2">
+			Morphological opening (erosion followed by dilation).
+		</constant>
+		<constant name="MORPH_CLOSE" value="3">
+			Morphological closing (dilation followed by erosion).
+		</constant>
+		<constant name="MORPH_GRADIENT" value="4">
+			Morphological gradient (dilation minus erosion).
+		</constant>
+		<constant name="SHAPE_BOX" value="0">
+			Square structuring element neighborhood.
+		</constant>
+		<constant name="SHAPE_CROSS" value="1">
+			Axis-aligned cross structuring element neighborhood.
+		</constant>
+		<constant name="SHAPE_DISK" value="2">
+			Euclidean disk structuring element neighborhood.
+		</constant>
+		<constant name="MIPMAP_BOX_2X2" value="0">
+			2x2 box average mipmap downsampling filter.
+		</constant>
+		<constant name="MIPMAP_LANCZOS_2" value="1">
+			2-lobe Lanczos windowed sinc mipmap downsampling filter.
+		</constant>
+		<constant name="MIPMAP_MAX_POOLING" value="2">
+			2x2 max-pooling mipmap downsampling filter.
+		</constant>
+		<constant name="MIPMAP_MIN_POOLING" value="3">
+			2x2 min-pooling mipmap downsampling filter.
+		</constant>
+		<constant name="CHANNEL_RED" value="0">
+			Red component channel index.
+		</constant>
+		<constant name="CHANNEL_GREEN" value="1">
+			Green component channel index.
+		</constant>
+		<constant name="CHANNEL_BLUE" value="2">
+			Blue component channel index.
+		</constant>
+		<constant name="CHANNEL_ALPHA" value="3">
+			Alpha component channel index.
+		</constant>
+	</constants>
+</class>

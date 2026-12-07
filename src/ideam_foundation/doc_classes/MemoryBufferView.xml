@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryBufferView" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive schema, layout visualizer, shadow-bitset heatmap, and linkage view for [MemoryBufferResource].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryBufferView] provides editing controls for a buffer's name, layout type, alignment mode, capacity, and layout-specific parameters, dispatches the matching layout visualizer ([FlatVisualizer], [AoSVisualizer], [SoAVisualizer], [TiledSoAVisualizer], [SparseSetVisualizer], [RingVisualizer], or [MemoryPageGrid]), embeds [MemoryBufferColumnPanel] and [MemoryBufferLinkagePanel], and displays a [HeatmapGrid] + paginated selection details tree when shadowing is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="open_buffers">
+			<return type="void" />
+			<param index="0" name="buffers" type="MemoryBufferResource[]" />
+			<description>
+				Binds [param buffers] and rebuilds the header controls, layout visualizer, column editor, and shadow inspection tabs.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="manager_resource" type="MemoryManagerResource" setter="set_manager_resource" getter="get_manager_resource">
+			Owning [MemoryManagerResource] forwarded to [MemoryBufferLinkagePanel] for consumer and grant discovery.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGraphsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin registering [IdeamGraphInspector], shared [GraphComposer] window, and graph tool metadata.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamGraphsPlugin] activates [code]IdeamGraphs[/code] in the ecosystem registry, installs [IdeamGraphInspector], registers the [GraphComposer] [code]ToolDescriptor[/code], and hosts the shared floating [Window] for editing graph blueprints.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [EditorUndoRedoManager] from the singleton [IdeamGraphsPlugin], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+</class>

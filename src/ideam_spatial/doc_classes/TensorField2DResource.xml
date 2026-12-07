@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TensorField2DResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D symmetric tensor field Resource with singularity detection, RK4 hyperstreamlines, and parcel extraction.
+	</brief_description>
+	<description>
+		[TensorField2DResource] models a 2D symmetric tensor cross-field composed of weighted gridline, radial, vortex, polyline, SDF-gradient, wedge, and trisector basis elements. It evaluates principal major/minor eigenvectors over a spatial grid, detects topological singularities, traces bidirectional RK4 hyperstreamlines, and extracts closed planar parcel polygons.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_gridline_basis">
+			<return type="void" />
+			<param index="0" name="origin" type="Vector2" />
+			<param index="1" name="direction" type="Vector2" />
+			<param index="2" name="weight" type="float" default="1.0" />
+			<param index="3" name="decay" type="float" default="0.005" />
+			<param index="4" name="radius" type="float" default="0.0" />
+			<description>
+				Appends a new gridline basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_polyline_basis">
+			<return type="void" />
+			<param index="0" name="polyline" type="PackedVector2Array" />
+			<param index="1" name="weight" type="float" default="1.5" />
+			<param index="2" name="decay" type="float" default="0.01" />
+			<param index="3" name="radius" type="float" default="0.0" />
+			<description>
+				Appends a new polyline basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_radial_basis">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="weight" type="float" default="1.0" />
+			<param index="2" name="decay" type="float" default="0.008" />
+			<param index="3" name="radius" type="float" default="0.0" />
+			<description>
+				Appends a new radial basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_sdf_gradient_basis">
+			<return type="void" />
+			<param index="0" name="weight" type="float" default="1.0" />
+			<param index="1" name="decay" type="float" default="0.0" />
+			<description>
+				Appends a new sdf gradient basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_transform_basis">
+			<return type="void" />
+			<param index="0" name="transform" type="Transform2D" />
+			<param index="1" name="weight" type="float" default="1.0" />
+			<param index="2" name="decay" type="float" default="0.005" />
+			<param index="3" name="radius" type="float" default="0.0" />
+			<description>
+				Appends a new transform basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_trisector_singularity_basis">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="orientation_rad" type="float" default="0.0" />
+			<param index="2" name="weight" type="float" default="1.0" />
+			<param index="3" name="decay" type="float" default="0.008" />
+			<description>
+				Appends a new trisector singularity basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_vortex_basis">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="weight" type="float" default="1.0" />
+			<param index="2" name="decay" type="float" default="0.008" />
+			<param index="3" name="radius" type="float" default="0.0" />
+			<description>
+				Appends a new vortex basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="add_wedge_singularity_basis">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="orientation_rad" type="float" default="0.0" />
+			<param index="2" name="weight" type="float" default="1.0" />
+			<param index="3" name="decay" type="float" default="0.008" />
+			<description>
+				Appends a new wedge singularity basis entry to this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="bake_field_and_streamlines">
+			<return type="void" />
+			<description>
+				Performs bake field and streamlines on [TensorField2DResource].
+			</description>
+		</method>
+		<method name="bake_parcel_polygon_resources">
+			<return type="Polygon2DResource[]" />
+			<description>
+				Performs bake parcel polygon resources on [TensorField2DResource].
+			</description>
+		</method>
+		<method name="clear_basis_elements">
+			<return type="void" />
+			<description>
+				Clears the stored clear basis elements data on this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="get_basis_element_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the basis element count for this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="get_closed_parcel_polygons">
+			<return type="PackedVector2Array[]" />
+			<description>
+				Returns the closed parcel polygons for this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="get_major_streamlines">
+			<return type="PackedVector2Array[]" />
+			<description>
+				Returns the major streamlines for this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="get_minor_streamlines">
+			<return type="PackedVector2Array[]" />
+			<description>
+				Returns the minor streamlines for this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="get_singularities" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Returns the singularities for this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="sample_anisotropy" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the anisotropy at the requested coordinates on this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="sample_eigen_transform" qualifiers="const">
+			<return type="Transform2D" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the eigen transform at the requested coordinates on this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="sample_major_eigenvector" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the major eigenvector at the requested coordinates on this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="sample_minor_eigenvector" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the minor eigenvector at the requested coordinates on this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="sample_tensor_vec4" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="world_pos" type="Vector2" />
+			<description>
+				Samples the tensor vec4 at the requested coordinates on this [TensorField2DResource].
+			</description>
+		</method>
+		<method name="to_anisotropy_heatmap" qualifiers="const">
+			<return type="HeatmapGrid" />
+			<description>
+				Performs to anisotropy heatmap on [TensorField2DResource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="grid_width" type="int" setter="set_grid_width" getter="get_grid_width">
+			Configures the grid width ([int]) property on [TensorField2DResource].
+		</member>
+		<member name="grid_height" type="int" setter="set_grid_height" getter="get_grid_height">
+			Configures the grid height ([int]) property on [TensorField2DResource].
+		</member>
+		<member name="domain_bounds" type="Rect2" setter="set_domain_bounds" getter="get_domain_bounds">
+			Configures the domain bounds ([Rect2]) property on [TensorField2DResource].
+		</member>
+		<member name="blend_mode" type="int" setter="set_blend_mode" getter="get_blend_mode">
+			Configures the blend mode ([int]) property on [TensorField2DResource].
+		</member>
+		<member name="step_size" type="float" setter="set_step_size" getter="get_step_size">
+			Configures the step size ([float]) property on [TensorField2DResource].
+		</member>
+		<member name="min_streamline_separation" type="float" setter="set_min_streamline_separation" getter="get_min_streamline_separation">
+			Configures the min streamline separation ([float]) property on [TensorField2DResource].
+		</member>
+		<member name="simplify_tolerance" type="float" setter="set_simplify_tolerance" getter="get_simplify_tolerance">
+			Configures the simplify tolerance ([float]) property on [TensorField2DResource].
+		</member>
+		<member name="max_streamline_steps" type="int" setter="set_max_streamline_steps" getter="get_max_streamline_steps">
+			Configures the max streamline steps ([int]) property on [TensorField2DResource].
+		</member>
+		<member name="trace_minor_streamlines" type="bool" setter="set_trace_minor_streamlines" getter="get_trace_minor_streamlines">
+			Configures the trace minor streamlines ([bool]) property on [TensorField2DResource].
+		</member>
+		<member name="extract_closed_parcels" type="bool" setter="set_extract_closed_parcels" getter="get_extract_closed_parcels">
+			Configures the extract closed parcels ([bool]) property on [TensorField2DResource].
+		</member>
+		<member name="sdf_source" type="SDFGrid2DResource" setter="set_sdf_source" getter="get_sdf_source">
+			Configures the sdf source ([SDFGrid2DResource]) property on [TensorField2DResource].
+		</member>
+	</members>
+	<constants>
+		<constant name="BASIS_GRIDLINE" value="0" enum="BasisType">
+			Basis gridline option ([enum BasisType]).
+		</constant>
+		<constant name="BASIS_RADIAL" value="1" enum="BasisType">
+			Basis radial option ([enum BasisType]).
+		</constant>
+		<constant name="BASIS_VORTEX" value="2" enum="BasisType">
+			Basis vortex option ([enum BasisType]).
+		</constant>
+		<constant name="BASIS_POLYLINE" value="3" enum="BasisType">
+			Basis polyline option ([enum BasisType]).
+		</constant>
+		<constant name="BASIS_SDF_GRADIENT" value="4" enum="BasisType">
+			Basis sdf gradient option ([enum BasisType]).
+		</constant>
+		<constant name="BASIS_WEDGE_SINGULARITY" value="5" enum="BasisType">
+			Basis wedge singularity option ([enum BasisType]).
+		</constant>
+		<constant name="BASIS_TRISECTOR" value="6" enum="BasisType">
+			Basis trisector option ([enum BasisType]).
+		</constant>
+		<constant name="BLEND_WEIGHTED_AVERAGE" value="0" enum="BlendMode">
+			Blend weighted average option ([enum BlendMode]).
+		</constant>
+		<constant name="BLEND_ADDITIVE" value="1" enum="BlendMode">
+			Blend additive option ([enum BlendMode]).
+		</constant>
+	</constants>
+</class>

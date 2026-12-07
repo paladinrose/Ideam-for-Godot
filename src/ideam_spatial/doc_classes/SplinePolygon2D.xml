@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplinePolygon2D" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Renderable and collision-synced 2D polygon derived from a closed Spline2DResource.
+	</brief_description>
+	<description>
+		[SplinePolygon2D] tessellates a [Spline2DResource] into a closed 2D polygon, applies optional miter/bevel/round inward or outward inflation via [member polygon_offset], triangulates the interior for solid or textured fill rendering, draws optional borders, and synchronizes a companion [CollisionPolygon2D] node automatically.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clip_convex_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="convex_clip" type="PackedVector2Array" />
+			<description>
+				Clips the cached polygon outline against the convex boundary [param convex_clip].
+			</description>
+		</method>
+		<method name="contains_global_point" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="global_pt" type="Vector2" />
+			<description>
+				Transforms [param global_pt] into local space and tests whether it falls inside the cached polygon.
+			</description>
+		</method>
+		<method name="contains_local_point" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="local_pt" type="Vector2" />
+			<description>
+				Returns [code]true[/code] if [param local_pt] lies inside the cached polygon outline.
+			</description>
+		</method>
+		<method name="get_abs_area" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the unsigned area enclosed by the cached polygon.
+			</description>
+		</method>
+		<method name="get_bounding_rect" qualifiers="const">
+			<return type="Rect2" />
+			<description>
+				Returns the local axis-aligned bounding rectangle of the cached polygon.
+			</description>
+		</method>
+		<method name="get_cached_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns the most recently tessellated and offset 2D polygon vertices.
+			</description>
+		</method>
+		<method name="get_cached_triangles" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the ear-clipped triangle index triplets referencing [method get_cached_polygon].
+			</description>
+		</method>
+		<method name="get_centroid" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the area-weighted 2D centroid of the cached polygon.
+			</description>
+		</method>
+		<method name="get_perimeter" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the perimeter length of the cached polygon outline.
+			</description>
+		</method>
+		<method name="get_signed_area" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the signed shoelace area of the cached polygon outline.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_sync_collision" type="bool" setter="set_auto_sync_collision" getter="get_auto_sync_collision" default="false">
+			If [code]true[/code], writes the rebuilt polygon into the target [CollisionPolygon2D] node automatically.
+		</member>
+		<member name="border_color" type="Color" setter="set_border_color" getter="get_border_color" default="Color(0.25, 0.72, 1, 1)">
+			Color of the polygon outline stroke when [member draw_border] is enabled.
+		</member>
+		<member name="border_width" type="float" setter="set_border_width" getter="get_border_width" default="2.0">
+			Stroke width in pixels of the rendered polygon border.
+		</member>
+		<member name="collision_polygon_path" type="NodePath" setter="set_collision_polygon_path" getter="get_collision_polygon_path" default="NodePath(&quot;&quot;)">
+			Node path pointing to a [CollisionPolygon2D] updated when [member auto_sync_collision] is [code]true[/code].
+		</member>
+		<member name="draw_border" type="bool" setter="set_draw_border" getter="get_draw_border" default="true">
+			Enables stroking the tessellated polygon outline.
+		</member>
+		<member name="draw_fill" type="bool" setter="set_draw_fill" getter="get_draw_fill" default="true">
+			Enables rendering the triangulated polygon interior fill.
+		</member>
+		<member name="fill_color" type="Color" setter="set_fill_color" getter="get_fill_color" default="Color(0.25, 0.72, 1, 0.35)">
+			Modulation color applied to the rendered polygon fill.
+		</member>
+		<member name="join_style" type="int" setter="set_join_style" getter="get_join_style" enum="SplinePolygon2D.SplinePolygonJoinStyle" default="0">
+			Corner join mode ([enum SplinePolygonJoinStyle]) used when [member polygon_offset] is non-zero.
+		</member>
+		<member name="miter_limit" type="float" setter="set_miter_limit" getter="get_miter_limit" default="2.0">
+			Maximum miter bevel ratio applied when [member join_style] is [constant POLYGON_JOIN_MITER].
+		</member>
+		<member name="polygon_offset" type="float" setter="set_polygon_offset" getter="get_polygon_offset" default="0.0">
+			Inward (negative) or outward (positive) offset distance applied to the tessellated boundary.
+		</member>
+		<member name="spline" type="Spline2DResource" setter="set_spline" getter="get_spline">
+			Source [Spline2DResource] providing the boundary contour.
+		</member>
+		<member name="subdivisions" type="int" setter="set_subdivisions" getter="get_subdivisions" default="16">
+			Subdivision count per spline section when tessellating the polygon outline.
+		</member>
+		<member name="texture" type="Texture2D" setter="set_texture" getter="get_texture">
+			Optional [Texture2D] mapped across the filled triangles using [member uv_scale], [member uv_offset], and [member uv_rotation_radians].
+		</member>
+		<member name="tiling_resource" type="Resource" setter="set_tiling_resource" getter="get_tiling_resource">
+			Optional external tiling or pattern [Resource] listened to for automatic redraw invalidation.
+		</member>
+		<member name="uv_offset" type="Vector2" setter="set_uv_offset" getter="get_uv_offset" default="Vector2(0, 0)">
+			UV origin offset applied during polygon texture coordinate generation.
+		</member>
+		<member name="uv_rotation_radians" type="float" setter="set_uv_rotation_radians" getter="get_uv_rotation_radians" default="0.0">
+			Rotation angle in radians applied to generated texture coordinates.
+		</member>
+		<member name="uv_scale" type="Vector2" setter="set_uv_scale" getter="get_uv_scale" default="Vector2(1, 1)">
+			Scale divisor applied to local vertex coordinates when computing fill UVs.
+		</member>
+	</members>
+	<signals>
+		<signal name="polygon_rebuilt">
+			<param index="0" name="vertex_count" type="int" />
+			<param index="1" name="area" type="float" />
+			<description>
+				Emitted after tessellating and offsetting the polygon with the resulting [param vertex_count] and unsigned [param area].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="POLYGON_JOIN_MITER" value="0" enum="SplinePolygonJoinStyle">
+			Sharp mitered polygon offset corners clamped by [member miter_limit].
+		</constant>
+		<constant name="POLYGON_JOIN_BEVEL" value="1" enum="SplinePolygonJoinStyle">
+			Flat beveled polygon offset corners.
+		</constant>
+		<constant name="POLYGON_JOIN_ROUND" value="2" enum="SplinePolygonJoinStyle">
+			Rounded circular-arc polygon offset corners.
+		</constant>
+	</constants>
+</class>

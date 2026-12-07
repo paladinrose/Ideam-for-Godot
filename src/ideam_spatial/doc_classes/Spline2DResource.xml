@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline2DResource" inherits="SplineResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D parametric spline Resource with Frenet frames, polygon triangulation, clipping, and shape presets.
+	</brief_description>
+	<description>
+		[Spline2DResource] manages a 2D [Vector2] parametric spline supporting linear, Catmull-Rom, cubic Bezier, and step sections. Alongside continuous tangent/normal/transform evaluation and proximity queries, closed or tessellated 2D splines expose polygon area, centroid, ear-clipping triangulation, point-in-polygon tests, convex clipping, 2D rotation/scaling, and shape preset builders.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_point">
+			<return type="void" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends a 2D control point [param position] with optional curve [param type] and section [param weight].
+			</description>
+		</method>
+		<method name="clip_with_convex_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="convex_clip" type="PackedVector2Array" />
+			<param index="1" name="subdivisions" type="int" default="10" />
+			<description>
+				Tessellates the spline at [param subdivisions] per section and clips it against [param convex_clip].
+			</description>
+		</method>
+		<method name="commit_add_point">
+			<return type="void" />
+			<param index="0" name="position" type="Vector2" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends [param position] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector2" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts [param position] at [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_rotate_spline">
+			<return type="void" />
+			<param index="0" name="angle_rad" type="float" />
+			<description>
+				Rotates all control points and handles around the origin by [param angle_rad] radians and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_scale_spline">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector2" />
+			<description>
+				Scales all control points and handles by [param scale] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector2" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Updates the incoming 2D Bezier handle on point [param index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector2" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Updates the outgoing 2D Bezier handle on point [param index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector2" />
+			<description>
+				Moves point [param index] to [param position] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="contains_point" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="point" type="Vector2" />
+			<param index="1" name="subdivisions" type="int" default="10" />
+			<description>
+				Returns [code]true[/code] if [param point] lies inside the tessellated 2D polygon boundary.
+			</description>
+		</method>
+		<method name="create_circle" qualifiers="static">
+			<return type="Spline2DResource" />
+			<param index="0" name="radius" type="float" default="50.0" />
+			<param index="1" name="points" type="int" default="8" />
+			<description>
+				Creates a closed circular [Spline2DResource] of the requested [param radius] and [param points] count.
+			</description>
+		</method>
+		<method name="create_rectangle" qualifiers="static">
+			<return type="Spline2DResource" />
+			<param index="0" name="center" type="Vector2" default="Vector2(0, 0)" />
+			<param index="1" name="size" type="Vector2" default="Vector2(100, 100)" />
+			<description>
+				Creates a closed rectangular [Spline2DResource] centered at [param center] with dimensions [param size].
+			</description>
+		</method>
+		<method name="create_regular_polygon" qualifiers="static">
+			<return type="Spline2DResource" />
+			<param index="0" name="sides" type="int" default="6" />
+			<param index="1" name="radius" type="float" default="50.0" />
+			<param index="2" name="angle_offset" type="float" default="0.0" />
+			<description>
+				Creates a closed regular polygon [Spline2DResource] with [param sides] vertices.
+			</description>
+		</method>
+		<method name="create_star" qualifiers="static">
+			<return type="Spline2DResource" />
+			<param index="0" name="sides" type="int" default="5" />
+			<param index="1" name="outer_radius" type="float" default="50.0" />
+			<param index="2" name="inner_radius" type="float" default="25.0" />
+			<param index="3" name="angle_offset" type="float" default="0.0" />
+			<description>
+				Creates a closed star-shaped [Spline2DResource] alternating between [param outer_radius] and [param inner_radius].
+			</description>
+		</method>
+		<method name="get_abs_area" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="subdivisions" type="int" default="10" />
+			<description>
+				Returns the unsigned area enclosed by the tessellated 2D spline.
+			</description>
+		</method>
+		<method name="get_area" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="subdivisions" type="int" default="10" />
+			<description>
+				Returns the signed shoelace area enclosed by the tessellated 2D spline.
+			</description>
+		</method>
+		<method name="get_bounding_rect" qualifiers="const">
+			<return type="Rect2" />
+			<param index="0" name="use_smoothed" type="bool" default="true" />
+			<description>
+				Returns the axis-aligned 2D bounding rectangle enclosing the spline.
+			</description>
+		</method>
+		<method name="get_centroid" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="subdivisions" type="int" default="10" />
+			<description>
+				Computes the area-weighted 2D centroid of the tessellated polygon.
+			</description>
+		</method>
+		<method name="get_closest_percent_on_spline" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="target" type="Vector2" />
+			<param index="1" name="samples" type="int" default="10" />
+			<param index="2" name="weighted" type="bool" default="false" />
+			<description>
+				Returns the normalized percentage along the curve closest to [param target].
+			</description>
+		</method>
+		<method name="get_closest_point_on_spline" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="target" type="Vector2" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the closest 2D point on the spline to [param target].
+			</description>
+		</method>
+		<method name="get_normal" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the unit normal perpendicular to the curve tangent at [param percent].
+			</description>
+		</method>
+		<method name="get_perimeter" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="subdivisions" type="int" default="10" />
+			<description>
+				Returns the perimeter length of the tessellated 2D spline polyline.
+			</description>
+		</method>
+		<method name="get_point" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Alias for [method sample] returning the evaluated 2D point at [param percent].
+			</description>
+		</method>
+		<method name="get_point_back_handle" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the incoming 2D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="get_point_fore_handle" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the outgoing 2D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="get_point_position" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the 2D coordinates stored at control point [param index].
+			</description>
+		</method>
+		<method name="get_smoothed_points" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="max_subdivisions" type="int" default="10" />
+			<description>
+				Evaluates and returns an adaptive tessellation polyline across the spline.
+			</description>
+		</method>
+		<method name="get_tangent" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the normalized 2D tangent vector at [param percent].
+			</description>
+		</method>
+		<method name="get_transform_at_percent" qualifiers="const">
+			<return type="Transform2D" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates an orthonormal 2D [Transform2D] whose X-axis aligns with the curve tangent at [param percent].
+			</description>
+		</method>
+		<method name="insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector2" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts a 2D control point [param position] at [param index].
+			</description>
+		</method>
+		<method name="rotate_spline">
+			<return type="void" />
+			<param index="0" name="angle_rad" type="float" />
+			<description>
+				Rotates all control points and Bezier handles by [param angle_rad] radians around the origin.
+			</description>
+		</method>
+		<method name="sample" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 2D curve position at normalized [param percent].
+			</description>
+		</method>
+		<method name="sample_derivative" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 2D first derivative at [param percent].
+			</description>
+		</method>
+		<method name="sample_section" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates [param section_index] at local parameter [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_derivative" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the first derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_second_derivative" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the second derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="scale_spline">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector2" />
+			<description>
+				Scales all control points and Bezier handles component-wise by [param scale].
+			</description>
+		</method>
+		<method name="set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector2" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the incoming 2D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector2" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the outgoing 2D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="set_point_handles">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="back_handle" type="Vector2" />
+			<param index="2" name="use_back" type="bool" />
+			<param index="3" name="fore_handle" type="Vector2" />
+			<param index="4" name="use_fore" type="bool" />
+			<description>
+				Sets both incoming and outgoing Bezier handle offsets and active flags on point [param index].
+			</description>
+		</method>
+		<method name="set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector2" />
+			<description>
+				Moves control point [param index] to [param position].
+			</description>
+		</method>
+		<method name="setup_circle">
+			<return type="void" />
+			<param index="0" name="radius" type="float" default="50.0" />
+			<param index="1" name="points" type="int" default="8" />
+			<description>
+				Reinitializes this spline as a closed circular Catmull-Rom loop.
+			</description>
+		</method>
+		<method name="setup_from_vertices">
+			<return type="void" />
+			<param index="0" name="vertices" type="PackedVector2Array" />
+			<param index="1" name="wrap" type="bool" default="true" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="0" />
+			<description>
+				Replaces control points from [param vertices] using wrap mode [param wrap] and curve [param type].
+			</description>
+		</method>
+		<method name="setup_rectangle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" default="Vector2(0, 0)" />
+			<param index="1" name="size" type="Vector2" default="Vector2(100, 100)" />
+			<description>
+				Reinitializes this spline as a closed axis-aligned rectangle centered at [param center].
+			</description>
+		</method>
+		<method name="setup_regular_polygon">
+			<return type="void" />
+			<param index="0" name="sides" type="int" default="6" />
+			<param index="1" name="radius" type="float" default="50.0" />
+			<param index="2" name="angle_offset" type="float" default="0.0" />
+			<description>
+				Reinitializes this spline as a closed regular polygon.
+			</description>
+		</method>
+		<method name="setup_star">
+			<return type="void" />
+			<param index="0" name="sides" type="int" default="5" />
+			<param index="1" name="outer_radius" type="float" default="50.0" />
+			<param index="2" name="inner_radius" type="float" default="25.0" />
+			<param index="3" name="angle_offset" type="float" default="0.0" />
+			<description>
+				Reinitializes this spline as a closed star polygon.
+			</description>
+		</method>
+		<method name="triangulate" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="subdivisions" type="int" default="10" />
+			<description>
+				Tessellates the spline at [param subdivisions] per section and returns ear-clipped triangle vertex indices.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="back_handles" type="PackedVector2Array" setter="set_back_handles_array" getter="get_back_handles_array">
+			Serialized incoming 2D Bezier handle offsets.
+		</member>
+		<member name="fore_handles" type="PackedVector2Array" setter="set_fore_handles_array" getter="get_fore_handles_array">
+			Serialized outgoing 2D Bezier handle offsets.
+		</member>
+		<member name="points" type="PackedVector2Array" setter="set_points_array" getter="get_points_array">
+			Serialized 2D control point coordinates.
+		</member>
+	</members>
+</class>

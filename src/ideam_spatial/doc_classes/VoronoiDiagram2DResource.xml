@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VoronoiDiagram2DResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D Voronoi diagram and Delaunay dual-graph Resource with Lloyd relaxation and CSR adjacency.
+	</brief_description>
+	<description>
+		[VoronoiDiagram2DResource] wraps the pure C++26 [code]VoronoiMath2D[/code] engine inside a [GeometryResource]. It maintains generator sites clipped against either [member clip_bounds] or an optional [member clip_polygon], exposing Bowyer-Watson Delaunay triangles, per-site polygonal cells, Compressed Sparse Row (CSR) neighbor adjacency, grid/Poisson site generators, and Lloyd relaxation with [code]commit_*[/code] Undo/Redo support.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_site">
+			<return type="void" />
+			<param index="0" name="site" type="Vector2" />
+			<description>
+				Appends a new site entry to this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="apply_lloyd_relaxation_step">
+			<return type="void" />
+			<param index="0" name="step_strength" type="float" default="1.0" />
+			<description>
+				Performs apply lloyd relaxation step on [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Clears the stored clear data on this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="commit_add_site">
+			<return type="void" />
+			<param index="0" name="site" type="Vector2" />
+			<description>
+				Performs [code]add site[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_clear">
+			<return type="void" />
+			<description>
+				Performs [code]clear[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_generate_grid_sites">
+			<return type="void" />
+			<param index="0" name="columns" type="int" default="4" />
+			<param index="1" name="rows" type="int" default="4" />
+			<param index="2" name="jitter" type="float" default="0.35" />
+			<param index="3" name="seed" type="int" default="1337" />
+			<description>
+				Performs [code]generate grid sites[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_generate_poisson_sites">
+			<return type="void" />
+			<param index="0" name="target_count" type="int" default="16" />
+			<param index="1" name="min_distance" type="float" default="1.2" />
+			<param index="2" name="seed" type="int" default="1337" />
+			<description>
+				Performs [code]generate poisson sites[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_lloyd_relaxation_step">
+			<return type="void" />
+			<param index="0" name="step_strength" type="float" default="1.0" />
+			<description>
+				Performs [code]lloyd relaxation step[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_remove_site">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Performs [code]remove site[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_clip_bounds">
+			<return type="void" />
+			<param index="0" name="bounds" type="Rect2" />
+			<description>
+				Performs [code]set clip bounds[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_clip_polygon">
+			<return type="void" />
+			<param index="0" name="polygon" type="Polygon2DResource" />
+			<description>
+				Performs [code]set clip polygon[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_site">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="site" type="Vector2" />
+			<description>
+				Performs [code]set site[/code] on [VoronoiDiagram2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="export_cell_as_polygon_resource" qualifiers="const">
+			<return type="Polygon2DResource" />
+			<param index="0" name="site_index" type="int" />
+			<description>
+				Performs export cell as polygon resource on [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="find_containing_cell" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Performs find containing cell on [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="generate_grid_sites">
+			<return type="void" />
+			<param index="0" name="columns" type="int" default="4" />
+			<param index="1" name="rows" type="int" default="4" />
+			<param index="2" name="jitter" type="float" default="0.35" />
+			<param index="3" name="seed" type="int" default="1337" />
+			<description>
+				Performs generate grid sites on [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="generate_poisson_sites">
+			<return type="void" />
+			<param index="0" name="target_count" type="int" default="16" />
+			<param index="1" name="min_distance" type="float" default="1.2" />
+			<param index="2" name="seed" type="int" default="1337" />
+			<description>
+				Performs generate poisson sites on [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_cell_area" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="site_index" type="int" />
+			<description>
+				Returns the cell area for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_cell_centroid" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="site_index" type="int" />
+			<description>
+				Returns the cell centroid for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_cell_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="site_index" type="int" />
+			<description>
+				Returns the cell polygon for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_csr_col_neighbors" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the csr col neighbors for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_csr_row_offsets" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the csr row offsets for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_delaunay_triangles" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the delaunay triangles for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_site" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the site for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_site_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the site count for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="get_site_neighbors" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="site_index" type="int" />
+			<description>
+				Returns the site neighbors for this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="remove_site">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the site entry at the specified index from this [VoronoiDiagram2DResource].
+			</description>
+		</method>
+		<method name="set_site">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="site" type="Vector2" />
+			<description>
+				Sets the site to [param index].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="clip_bounds" type="Rect2" setter="set_clip_bounds" getter="get_clip_bounds">
+			Configures the clip bounds ([Rect2]) property on [VoronoiDiagram2DResource].
+		</member>
+		<member name="clip_polygon" type="Polygon2DResource" setter="set_clip_polygon" getter="get_clip_polygon">
+			Configures the clip polygon ([Polygon2DResource]) property on [VoronoiDiagram2DResource].
+		</member>
+		<member name="sites" type="PackedVector2Array" setter="set_sites" getter="get_sites">
+			Configures the sites ([PackedVector2Array]) property on [VoronoiDiagram2DResource].
+		</member>
+	</members>
+</class>

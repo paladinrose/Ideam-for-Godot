@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree 3D spline evaluator, Bishop parallel-transport path follower, and gizmo state host.
+	</brief_description>
+	<description>
+		[SplineNode3D] evaluates a [Spline3DResource] in 3D space to animate [Node3D] transforms or custom properties using twist-free Wang Double-Reflection Bishop parallel transport, up-vector alignment, rolling offsets, proximity queries, and gizmo selection tracking.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_closest_percent_to" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the normalized spline percentage closest to [param local_pos].
+			</description>
+		</method>
+		<method name="get_closest_point_to" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the closest point on the scaled and offset 3D curve to [param local_pos].
+			</description>
+		</method>
+		<method name="get_current_basis" qualifiers="const">
+			<return type="Basis" />
+			<description>
+				Returns the orthonormal orientation [Basis] at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_derivative" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the scaled 3D derivative at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_position" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the most recently evaluated 3D position with [member output_scale] and [member output_offset] applied.
+			</description>
+		</method>
+		<method name="get_current_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the section index reached during the most recent evaluation.
+			</description>
+		</method>
+		<method name="get_current_tangent" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the unit 3D tangent vector at [member current_percent].
+			</description>
+		</method>
+		<method name="get_current_transform_on_spline" qualifiers="const">
+			<return type="Transform3D" />
+			<description>
+				Returns the combined [Transform3D] assembled from [method get_current_basis] and [method get_current_position].
+			</description>
+		</method>
+		<method name="get_selected_gizmo_point_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the selected gizmo control point index, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="get_selected_gizmo_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the selected gizmo section index, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="pause">
+			<return type="void" />
+			<description>
+				Pauses 3D spline playback at the current [member current_percent].
+			</description>
+		</method>
+		<method name="play">
+			<return type="void" />
+			<param index="0" name="from_start" type="bool" default="false" />
+			<description>
+				Starts or resumes 3D playback, optionally rewinding to [code]0.0[/code] when [param from_start] is [code]true[/code].
+			</description>
+		</method>
+		<method name="sample_at_percent" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Samples [member spline] at normalized [param percent] with [member output_scale] and [member output_offset] applied.
+			</description>
+		</method>
+		<method name="sample_transform_at_percent" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Samples an oriented [Transform3D] along the spline at [param percent] using [member rotation_mode] and [member roll_offset_radians].
+			</description>
+		</method>
+		<method name="set_selected_gizmo_point_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Sets the active editor gizmo control point index and emits [signal gizmo_point_selected].
+			</description>
+		</method>
+		<method name="set_selected_gizmo_section_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Sets the active editor gizmo section index and emits [signal gizmo_section_selected].
+			</description>
+		</method>
+		<method name="step">
+			<return type="void" />
+			<param index="0" name="delta_seconds" type="float" />
+			<description>
+				Advances playback manually by [param delta_seconds], evaluates the spline, and updates targets.
+			</description>
+		</method>
+		<method name="stop">
+			<return type="void" />
+			<param index="0" name="reset_to_start" type="bool" default="true" />
+			<description>
+				Stops playback and optionally rewinds [member current_percent] to [code]0.0[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="autoplay" type="bool" setter="set_autoplay" getter="get_autoplay" default="false">
+			If [code]true[/code], begins playback automatically upon entering the SceneTree outside the editor.
+		</member>
+		<member name="current_percent" type="float" setter="set_current_percent" getter="get_current_percent" default="0.0">
+			Normalized evaluation progress in [code][0, 1][/code].
+		</member>
+		<member name="duration" type="float" setter="set_duration" getter="get_duration" default="1.0">
+			Duration in seconds for a full [code]0.0[/code] to [code]1.0[/code] traversal.
+		</member>
+		<member name="gizmo_subdivisions" type="int" setter="set_gizmo_subdivisions" getter="get_gizmo_subdivisions" default="12">
+			Tessellation density per section used when rendering editor gizmos.
+		</member>
+		<member name="loop_mode" type="int" setter="set_loop_mode" getter="get_loop_mode" enum="SplineNode.SplineLoopMode" default="0">
+			Looping mode ([enum SplineNode.SplineLoopMode]) at parameter endpoints.
+		</member>
+		<member name="node_retargeter" type="NodeRetargeter" setter="set_node_retargeter" getter="get_node_retargeter">
+			Optional [NodeRetargeter] overriding target node resolution.
+		</member>
+		<member name="output_offset" type="Vector3" setter="set_output_offset" getter="get_output_offset" default="Vector3(0, 0, 0)">
+			3D offset added after scaling sampled curve positions.
+		</member>
+		<member name="output_scale" type="Vector3" setter="set_output_scale" getter="get_output_scale" default="Vector3(1, 1, 1)">
+			Component-wise 3D multiplier applied to sampled spline coordinates.
+		</member>
+		<member name="playing" type="bool" setter="set_playing" getter="is_playing" default="false">
+			Whether automatic playback is active.
+		</member>
+		<member name="process_mode_type" type="int" setter="set_process_mode_type" getter="get_process_mode_type" enum="SplineNode.SplineProcessMode" default="0">
+			Callback schedule ([enum SplineNode.SplineProcessMode]) controlling automatic updates.
+		</member>
+		<member name="roll_offset_radians" type="float" setter="set_roll_offset_radians" getter="get_roll_offset_radians" default="0.0">
+			Constant axial roll offset in radians applied around the spline tangent axis.
+		</member>
+		<member name="rotation_mode" type="int" setter="set_rotation_mode" getter="get_rotation_mode" enum="SplineNode3D.Spline3DRotationMode" default="2">
+			3D orientation alignment strategy ([enum Spline3DRotationMode]).
+		</member>
+		<member name="show_gizmo_frames" type="bool" setter="set_show_gizmo_frames" getter="get_show_gizmo_frames" default="false">
+			If [code]true[/code], renders Bishop/Frenet coordinate frame ticks in the editor gizmo.
+		</member>
+		<member name="signal_connector" type="SignalConnector" setter="set_signal_connector" getter="get_signal_connector">
+			Optional [SignalConnector] wiring playback signals upon tree entry.
+		</member>
+		<member name="speed_scale" type="float" setter="set_speed_scale" getter="get_speed_scale" default="1.0">
+			Playback speed multiplier.
+		</member>
+		<member name="spline" type="Spline3DResource" setter="set_spline" getter="get_spline">
+			The [Spline3DResource] evaluated by this node.
+		</member>
+		<member name="target_node_path" type="NodePath" setter="set_target_node_path" getter="get_target_node_path" default="NodePath(&quot;&quot;)">
+			Path to the target node updated on evaluation.
+		</member>
+		<member name="target_property" type="StringName" setter="set_target_property" getter="get_target_property" default="&amp;&quot;&quot;">
+			Optional indexed property path written instead of the target's [Node3D] transform.
+		</member>
+		<member name="up_vector" type="Vector3" setter="set_up_vector" getter="get_up_vector" default="Vector3(0, 1, 0)">
+			Reference up direction used for orientation calculation.
+		</member>
+		<member name="use_weighted_sampling" type="bool" setter="set_use_weighted_sampling" getter="get_use_weighted_sampling" default="false">
+			If [code]true[/code], evaluates using section weights rather than uniform arc-length parameterization.
+		</member>
+	</members>
+	<signals>
+		<signal name="gizmo_point_selected">
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Emitted when an editor gizmo selects control point [param point_index].
+			</description>
+		</signal>
+		<signal name="gizmo_section_selected">
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Emitted when an editor gizmo selects section [param section_index].
+			</description>
+		</signal>
+		<signal name="playback_finished">
+			<description>
+				Emitted when non-looping playback reaches the end of the curve.
+			</description>
+		</signal>
+		<signal name="playback_looped">
+			<description>
+				Emitted when wrapped or ping-pong playback reverses or wraps around.
+			</description>
+		</signal>
+		<signal name="section_crossed">
+			<param index="0" name="previous_section" type="int" />
+			<param index="1" name="current_section" type="int" />
+			<description>
+				Emitted when evaluation transitions from [param previous_section] into [param current_section].
+			</description>
+		</signal>
+		<signal name="transform_evaluated">
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="position" type="Vector3" />
+			<param index="2" name="derivative" type="Vector3" />
+			<param index="3" name="basis" type="Basis" />
+			<description>
+				Emitted upon evaluation with normalized [param percent], [param position], [param derivative], and [param basis].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SPLINE_3D_ROTATION_NONE" value="0" enum="Spline3DRotationMode">
+			Update target position only without altering orientation.
+		</constant>
+		<constant name="SPLINE_3D_ROTATION_UP_VECTOR" value="1" enum="Spline3DRotationMode">
+			Align target [code]-Z[/code] forward vector using fixed [member up_vector].
+		</constant>
+		<constant name="SPLINE_3D_ROTATION_BISHOP_TRANSPORT" value="2" enum="Spline3DRotationMode">
+			Use twist-free Wang Double-Reflection Bishop parallel transport along the curve.
+		</constant>
+	</constants>
+</class>

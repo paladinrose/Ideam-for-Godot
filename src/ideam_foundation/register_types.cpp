@@ -19,13 +19,13 @@
 void initialize_ideam_foundation_module(godot::ModuleInitializationLevel p_level) {
     // Dispatch per-domain registration units in topological order.
     ideam::godot_ext::register_utilities_types(p_level);
+    ideam::godot_ext::register_editor_types(p_level);
     ideam::godot_ext::register_graphs_types(p_level);
     ideam::godot_ext::register_memory_types(p_level);
     ideam::godot_ext::register_tasks_types(p_level);
     ideam::godot_ext::register_controls_types(p_level);
     ideam::godot_ext::register_tools_types(p_level);
     ideam::godot_ext::register_gizmos_types(p_level);
-    ideam::godot_ext::register_editor_types(p_level);
     ideam::godot_ext::register_project_tools_types(p_level);
     ideam::godot_ext::register_vr_types(p_level);
     ideam::godot_ext::register_tutorials_types(p_level);
@@ -36,13 +36,13 @@ void uninitialize_ideam_foundation_module(godot::ModuleInitializationLevel p_lev
     ideam::godot_ext::unregister_tutorials_types(p_level);
     ideam::godot_ext::unregister_vr_types(p_level);
     ideam::godot_ext::unregister_project_tools_types(p_level);
-    ideam::godot_ext::unregister_editor_types(p_level);
     ideam::godot_ext::unregister_gizmos_types(p_level);
     ideam::godot_ext::unregister_tools_types(p_level);
     ideam::godot_ext::unregister_controls_types(p_level);
     ideam::godot_ext::unregister_tasks_types(p_level);
     ideam::godot_ext::unregister_memory_types(p_level);
     ideam::godot_ext::unregister_graphs_types(p_level);
+    ideam::godot_ext::unregister_editor_types(p_level);
     ideam::godot_ext::unregister_utilities_types(p_level);
 }
 

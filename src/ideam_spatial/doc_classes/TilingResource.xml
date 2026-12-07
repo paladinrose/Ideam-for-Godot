@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TilingResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract base Resource shared across crystallographic, composite, hyperbolic, and spherical tiling resources.
+	</brief_description>
+	<description>
+		[TilingResource] extends [GeometryResource] to provide a unified polymorphic contract for all IdeamTiles assets in [code]ideam_spatial[/code], including [WallpaperTilingResource], [CompositeTilingResource], [HyperbolicPoincareTilingResource], and [SphericalGoldbergPolyhedronResource]. Subclasses inherit [IdeamUndoRedo] injection, snapshot state serialization, and expose fundamental prototile metrics and tessellation queries.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_aspect_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of distinct orientation aspects inside a single crystallographic unit cell.
+			</description>
+		</method>
+		<method name="get_edge_shape_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of independent edge shape slots on the prototile boundary.
+			</description>
+		</method>
+		<method name="get_prototile_outline" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="subdivisions" type="int" default="12" />
+			<description>
+				Samples the prototile boundary polygon at [param subdivisions] points per edge.
+			</description>
+		</method>
+		<method name="get_prototile_triangles" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="subdivisions" type="int" default="12" />
+			<description>
+				Returns ear-clipped triangle indices referencing [method get_prototile_outline].
+			</description>
+		</method>
+		<method name="get_vertex_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of corners on the fundamental prototile polygon.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="prototile_changed">
+			<description>
+				Emitted when the fundamental prototile shape, symmetry group, or edge curves change.
+			</description>
+		</signal>
+		<signal name="topology_changed">
+			<description>
+				Emitted when the tessellated tile region topology, cell count, or edge ports change.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="WALLPAPER_P1" value="0" enum="WallpaperGroupType">
+			Oblique wallpaper group [code]p1[/code] (translations only).
+		</constant>
+		<constant name="WALLPAPER_P2" value="1" enum="WallpaperGroupType">
+			Oblique wallpaper group [code]p2[/code] (180-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_PM" value="2" enum="WallpaperGroupType">
+			Rectangular wallpaper group [code]pm[/code] (parallel mirror reflections).
+		</constant>
+		<constant name="WALLPAPER_PG" value="3" enum="WallpaperGroupType">
+			Rectangular wallpaper group [code]pg[/code] (parallel glide reflections).
+		</constant>
+		<constant name="WALLPAPER_CM" value="4" enum="WallpaperGroupType">
+			Rhombic wallpaper group [code]cm[/code] (mirrors and glides).
+		</constant>
+		<constant name="WALLPAPER_PMM" value="5" enum="WallpaperGroupType">
+			Rectangular wallpaper group [code]pmm[/code] (orthogonal mirrors and 180-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_PMG" value="6" enum="WallpaperGroupType">
+			Rectangular wallpaper group [code]pmg[/code] (mirrors, orthogonal glides, and 180-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_PGG" value="7" enum="WallpaperGroupType">
+			Rectangular wallpaper group [code]pgg[/code] (orthogonal glides and 180-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_CMM" value="8" enum="WallpaperGroupType">
+			Rhombic wallpaper group [code]cmm[/code] (orthogonal mirrors and off-mirror 180-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_P4" value="9" enum="WallpaperGroupType">
+			Square wallpaper group [code]p4[/code] (90-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_P4M" value="10" enum="WallpaperGroupType">
+			Square wallpaper group [code]p4m[/code] (90-degree rotations and 4 mirror orientations).
+		</constant>
+		<constant name="WALLPAPER_P4G" value="11" enum="WallpaperGroupType">
+			Square wallpaper group [code]p4g[/code] (90-degree rotations with diagonal mirrors and glides).
+		</constant>
+		<constant name="WALLPAPER_P3" value="12" enum="WallpaperGroupType">
+			Hexagonal wallpaper group [code]p3[/code] (120-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_P3M1" value="13" enum="WallpaperGroupType">
+			Hexagonal wallpaper group [code]p3m1[/code] (120-degree rotations and mirrors through all vertices).
+		</constant>
+		<constant name="WALLPAPER_P31M" value="14" enum="WallpaperGroupType">
+			Hexagonal wallpaper group [code]p31m[/code] (120-degree rotations with off-center rotation hubs).
+		</constant>
+		<constant name="WALLPAPER_P6" value="15" enum="WallpaperGroupType">
+			Hexagonal wallpaper group [code]p6[/code] (60-degree rotations).
+		</constant>
+		<constant name="WALLPAPER_P6M" value="16" enum="WallpaperGroupType">
+			Hexagonal wallpaper group [code]p6m[/code] (60-degree rotations and 6 mirror orientations).
+		</constant>
+		<constant name="LATTICE_OBLIQUE" value="0" enum="TilingLatticeFamily">
+			Oblique parallelogram Bravais lattice ([code]p1[/code], [code]p2[/code]).
+		</constant>
+		<constant name="LATTICE_RECTANGULAR" value="1" enum="TilingLatticeFamily">
+			Rectangular orthogonal Bravais lattice ([code]pm[/code], [code]pg[/code], [code]pmm[/code], [code]pmg[/code], [code]pgg[/code]).
+		</constant>
+		<constant name="LATTICE_RHOMBIC" value="2" enum="TilingLatticeFamily">
+			Centered rectangular / rhombic Bravais lattice ([code]cm[/code], [code]cmm[/code]).
+		</constant>
+		<constant name="LATTICE_SQUARE" value="3" enum="TilingLatticeFamily">
+			Square Bravais lattice ([code]p4[/code], [code]p4m[/code], [code]p4g[/code]).
+		</constant>
+		<constant name="LATTICE_HEXAGONAL" value="4" enum="TilingLatticeFamily">
+			60/120-degree hexagonal Bravais lattice ([code]p3[/code], [code]p3m1[/code], [code]p31m[/code], [code]p6[/code], [code]p6m[/code]).
+		</constant>
+		<constant name="TILING_MODE_WALLPAPER_17" value="0" enum="TilingAuthoringModeType">
+			Authors symmetry via the 17 crystallographic wallpaper groups and symmetry handles.
+		</constant>
+		<constant name="TILING_MODE_ISOHEDRAL_81" value="1" enum="TilingAuthoringModeType">
+			Authors symmetry via the 81 Tactile isohedral types ([code]IH01[/code]..[code]IH93[/code]) and vertex parameters.
+		</constant>
+		<constant name="SHAPE_PRESET_TACTILE_DEFAULT" value="0" enum="TilingShapePresetType">
+			Uses the native Tactile isohedral prototile polygon.
+		</constant>
+		<constant name="SHAPE_PRESET_QUAD" value="1" enum="TilingShapePresetType">
+			Unit square fundamental domain preset.
+		</constant>
+		<constant name="SHAPE_PRESET_BRICK_HEX" value="2" enum="TilingShapePresetType">
+			6-sided staggered brick rectangle preset.
+		</constant>
+		<constant name="SHAPE_PRESET_RIGHT_TRIANGLE" value="3" enum="TilingShapePresetType">
+			Right isosceles triangle fundamental domain preset.
+		</constant>
+		<constant name="SHAPE_PRESET_EQUILATERAL_TRIANGLE" value="4" enum="TilingShapePresetType">
+			Equilateral triangle fundamental domain preset.
+		</constant>
+		<constant name="SHAPE_PRESET_FLAT_TRIANGLE" value="5" enum="TilingShapePresetType">
+			120-30-30 obtuse triangle fundamental domain preset.
+		</constant>
+		<constant name="SHAPE_PRESET_TALL_TRIANGLE" value="6" enum="TilingShapePresetType">
+			30-60-90 right triangle fundamental domain preset.
+		</constant>
+		<constant name="SHAPE_PRESET_RHOMBUS_60" value="7" enum="TilingShapePresetType">
+			60/120-degree rhombus fundamental domain preset.
+		</constant>
+		<constant name="EDGE_SHAPE_J" value="0" enum="TilingEdgeShapeType">
+			Asymmetric directed edge curve matched with translational or rotational pairing.
+		</constant>
+		<constant name="EDGE_SHAPE_U" value="1" enum="TilingEdgeShapeType">
+			Mirror-symmetric edge curve across its perpendicular bisector.
+		</constant>
+		<constant name="EDGE_SHAPE_S" value="2" enum="TilingEdgeShapeType">
+			180-degree centrosymmetric S-curve edge.
+		</constant>
+		<constant name="EDGE_SHAPE_I" value="3" enum="TilingEdgeShapeType">
+			Rigid straight edge constrained to zero lateral deviation.
+		</constant>
+		<constant name="COVERAGE_STRICT_INTERIOR" value="0" enum="TilingCoverageModeType">
+			Retains only cells whose vertices all lie strictly inside the boundary contour.
+		</constant>
+		<constant name="COVERAGE_CENTROID_INSIDE" value="1" enum="TilingCoverageModeType">
+			Retains cells whose geometric centroid lies inside the boundary contour.
+		</constant>
+		<constant name="COVERAGE_INCLUDE_STRADDLING" value="2" enum="TilingCoverageModeType">
+			Retains both interior and boundary-straddling whole cells.
+		</constant>
+		<constant name="COVERAGE_CLIP_EXACT_TO_SPLINE" value="3" enum="TilingCoverageModeType">
+			Retains interior cells whole and CSG-clips boundary-straddling cells to the boundary spline.
+		</constant>
+		<constant name="STITCH_QUAD_BRIDGE" value="0" enum="TilingStitchModeType">
+			Prunes overlapped subordinate cells and synthesizes 4-sided bridge quads across the seam.
+		</constant>
+		<constant name="STITCH_TOPOLOGICAL_SEAM_WELD" value="1" enum="TilingStitchModeType">
+			Clips both tilings along a shared seam curve and welds shared boundary vertices.
+		</constant>
+		<constant name="STITCH_CURVILINEAR_METRIC_MORPH" value="2" enum="TilingStitchModeType">
+			Smoothly blends boundary vertices across the seam transition band before welding topology.
+		</constant>
+		<constant name="PORT_DIR_FREE" value="0" enum="TilingPortDirectionType">
+			Bidirectional graph traversal allowed across the shared tile edge.
+		</constant>
+		<constant name="PORT_DIR_IN_ONLY" value="1" enum="TilingPortDirectionType">
+			Incoming graph traversal allowed only from [code]cell_b[/code] to [code]cell_a[/code].
+		</constant>
+		<constant name="PORT_DIR_OUT_ONLY" value="2" enum="TilingPortDirectionType">
+			Outgoing graph traversal allowed only from [code]cell_a[/code] to [code]cell_b[/code].
+		</constant>
+		<constant name="PORT_DIR_CLOSED" value="3" enum="TilingPortDirectionType">
+			Impassable edge blocked for pathfinding and flow fields.
+		</constant>
+	</constants>
+</class>

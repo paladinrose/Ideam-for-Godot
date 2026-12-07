@@ -1,31 +1,32 @@
 #include "register_types.h"
 
+#include "godot/geometry/geometry_registration.h"
+#include "godot/images/images_registration.h"
+#include "godot/mesh/mesh_registration.h"
+#include "godot/splines/splines_registration.h"
+#include "godot/surfaces/surfaces_registration.h"
+#include "godot/tiles/tiles_registration.h"
+
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 
 void initialize_ideam_spatial_module(godot::ModuleInitializationLevel p_level) {
-    if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
-        // Register runtime SCENE-level domain units here in topological order.
-    }
-
-#ifdef TOOLS_ENABLED
-    if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        // Register editor-only tools, inspectors, gizmos, and plugins here.
-    }
-#endif
+    ideam::godot_ext::register_mesh_types(p_level);
+    ideam::godot_ext::register_geometry_types(p_level);
+    ideam::godot_ext::register_splines_types(p_level);
+    ideam::godot_ext::register_surfaces_types(p_level);
+    ideam::godot_ext::register_tiles_types(p_level);
+    ideam::godot_ext::register_images_types(p_level);
 }
 
 void uninitialize_ideam_spatial_module(godot::ModuleInitializationLevel p_level) {
-    if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
-        // Clean up static registries / singletons owned by ideam_spatial.
-    }
-
-#ifdef TOOLS_ENABLED
-    if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        // Editor-only teardown.
-    }
-#endif
+    ideam::godot_ext::unregister_images_types(p_level);
+    ideam::godot_ext::unregister_tiles_types(p_level);
+    ideam::godot_ext::unregister_surfaces_types(p_level);
+    ideam::godot_ext::unregister_splines_types(p_level);
+    ideam::godot_ext::unregister_geometry_types(p_level);
+    ideam::godot_ext::unregister_mesh_types(p_level);
 }
 
 extern "C" {

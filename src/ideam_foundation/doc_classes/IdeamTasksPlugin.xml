@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamTasksPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin managing [IdeamTaskRegistry] manifests, [TaskGraphInspector], and task domain discovery.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamTasksPlugin] registers the [b]Update Task Manifest[/b] tool menu action, synchronizes active companion plugin domains, enables [TaskGraphInspector] once active [TaskManifest] versions match, and registers [TaskGraphEditor] and [TaskGraphHost] metadata with [code]ToolRegistry[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [EditorUndoRedoManager] from the singleton [IdeamTasksPlugin], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+</class>

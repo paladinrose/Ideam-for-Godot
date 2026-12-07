@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryBufferSelectionView" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Pseudo-inspector view for [MemorySelectionInspector] selection ranges and conflict highlights.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryBufferSelectionView] displays selection storage mode, contiguous range bounds, and race-condition warning banners for a grant part inside [MemoryProfiler].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="populate">
+			<return type="void" />
+			<param index="0" name="inspector" type="MemorySelectionInspector" />
+			<description>
+				Populates the mode selector and element count controls from [param inspector].
+			</description>
+		</method>
+		<method name="set_conflict_state">
+			<return type="void" />
+			<param index="0" name="has_conflict" type="bool" />
+			<param index="1" name="message" type="String" />
+			<description>
+				Displays or clears the conflict warning banner with [param message] and updates the visualizer tint.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="selection_modified">
+			<description>
+				Emitted when the user changes selection mode or range spin values.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CSGSplineNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Hierarchical 3D Constructive Solid Geometry (CSG) evaluator for spline cages, tubes, and surface proxies.
+	</brief_description>
+	<description>
+		[CSGSplineNode3D] compiles a SceneTree hierarchy of child [CSGSplineNode3D] operands into an analytical and mesh-backed Signed Distance Field (SDF) tree. Leaf operands can wrap a [SplineCageVolumeResource], a swept [Spline3DResource] tube, or any generic [Resource] surface provider implementing [code]ISurfaceQuadMeshProvider[/code] or inheriting [Mesh] via [member surface_network_resource], supporting sharp or smooth boolean union, intersection, difference, and XOR evaluation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="evaluate_normal" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<description>
+				Estimates the normalized outward SDF surface gradient at [param local_pos].
+			</description>
+		</method>
+		<method name="evaluate_sdf" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<description>
+				Evaluates the compiled CSG tree signed distance at [param local_pos]. Negative values lie inside the solid volume.
+			</description>
+		</method>
+		<method name="get_evaluated_aabb" qualifiers="const">
+			<return type="AABB" />
+			<description>
+				Returns the local axis-aligned bounding box of the compiled CSG hierarchy.
+			</description>
+		</method>
+		<method name="get_hierarchy_summary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns diagnostic counts and bounds summarizing the compiled CSG tree.
+			</description>
+		</method>
+		<method name="get_intersection_seam_segments" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Computes polyline vertex pairs tracing boolean intersection seams across child operands.
+			</description>
+		</method>
+		<method name="get_leaf_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of primitive solid leaves compiled into the tree.
+			</description>
+		</method>
+		<method name="get_op_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of boolean operator nodes compiled into the tree.
+			</description>
+		</method>
+		<method name="is_csg_root" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when this node has no active [CSGSplineNode3D] ancestor and therefore acts as a compilation root.
+			</description>
+		</method>
+		<method name="is_point_inside" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<description>
+				Returns [code]true[/code] when [method evaluate_sdf] is less than or equal to zero at [param local_pos].
+			</description>
+		</method>
+		<method name="rebuild_csg">
+			<return type="void" />
+			<description>
+				Recompiles child [CSGSplineNode3D] operands and emits [signal csg_rebuilt].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="csg_enabled" type="bool" setter="set_csg_enabled" getter="get_csg_enabled" default="true">
+			Enables or bypasses this node and its subtree during CSG compilation.
+		</member>
+		<member name="csg_operation" type="int" setter="set_csg_operation" getter="get_csg_operation" enum="CSGSplineNode3D.CSGSplineOperation" default="0">
+			Boolean combine operator ([enum CSGSplineOperation]) applied when merging this node into its parent CSG volume.
+		</member>
+		<member name="invert_volume" type="bool" setter="set_invert_volume" getter="get_invert_volume" default="false">
+			Negates the evaluated signed distance field of this node's solid volume.
+		</member>
+		<member name="output_surface_network" type="Resource" setter="set_output_surface_network" getter="get_output_surface_network">
+			Optional downstream output [Resource] notified when [member sync_to_output_resource] triggers CSG evaluation.
+		</member>
+		<member name="preview_enabled" type="bool" setter="set_draw_editor_preview" getter="get_draw_editor_preview" default="true">
+			Enables editor gizmo wireframe preview rendering for this CSG operand.
+		</member>
+		<member name="preview_seam_resolution" type="int" setter="set_seam_preview_resolution" getter="get_seam_preview_resolution" default="16">
+			Grid sampling resolution used when extracting boolean intersection seam segments.
+		</member>
+		<member name="preview_show_seams" type="bool" setter="set_show_intersection_seams" getter="get_show_intersection_seams" default="true">
+			Highlights detected CSG boolean intersection seams in editor gizmo overlays.
+		</member>
+		<member name="sample_subdivisions" type="int" setter="set_sample_subdivisions" getter="get_sample_subdivisions" default="10">
+			Tessellation density used when discretizing [member spline_cage_resource] or [member spline_3d_resource].
+		</member>
+		<member name="smooth_blend_radius" type="float" setter="set_smooth_blend_radius" getter="get_smooth_blend_radius" default="0.08">
+			Polynomial smooth-minimum blend radius used for [constant CSG_SPLINE_SMOOTH_UNION] and [constant CSG_SPLINE_SMOOTH_DIFFERENCE].
+		</member>
+		<member name="spline_3d_resource" type="Spline3DResource" setter="set_spline_3d_resource" getter="get_spline_3d_resource">
+			Optional [Spline3DResource] evaluated as a swept spherical capsule/tube primitive of radius [member tube_radius].
+		</member>
+		<member name="spline_cage_resource" type="SplineCageVolumeResource" setter="set_spline_cage_resource" getter="get_spline_cage_resource">
+			Optional volumetric [SplineCageVolumeResource] operand used by this leaf.
+		</member>
+		<member name="surface_network_resource" type="Resource" setter="set_surface_network_resource" getter="get_surface_network_resource">
+			Optional generic surface [Resource] ([code]ISurfaceQuadMeshProvider[/code] or [Mesh]) evaluated as a watertight quad/triangle CSG operand.
+		</member>
+		<member name="sync_to_output_resource" type="bool" setter="set_sync_to_output_resource" getter="get_sync_to_output_resource" default="false">
+			Marks whether [member output_surface_network] should be synchronized when the CSG hierarchy rebuilds.
+		</member>
+		<member name="tube_radius" type="float" setter="set_tube_radius" getter="get_tube_radius" default="0.15">
+			Cross-sectional radius applied around [member spline_3d_resource] when used as a tube leaf.
+		</member>
+	</members>
+	<signals>
+		<signal name="csg_rebuilt">
+			<description>
+				Emitted after recompiling the CSG tree hierarchy.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="CSG_SPLINE_UNION" value="0" enum="CSGSplineOperation">
+			Sharp CSG union ([code]min(a, b)[/code]).
+		</constant>
+		<constant name="CSG_SPLINE_INTERSECTION" value="1" enum="CSGSplineOperation">
+			Sharp CSG intersection ([code]max(a, b)[/code]).
+		</constant>
+		<constant name="CSG_SPLINE_DIFFERENCE" value="2" enum="CSGSplineOperation">
+			Sharp CSG subtraction ([code]max(a, -b)[/code]).
+		</constant>
+		<constant name="CSG_SPLINE_XOR" value="3" enum="CSGSplineOperation">
+			Symmetric boolean difference between volumes.
+		</constant>
+		<constant name="CSG_SPLINE_SMOOTH_UNION" value="4" enum="CSGSplineOperation">
+			Smooth polynomial blend union governed by [member smooth_blend_radius].
+		</constant>
+		<constant name="CSG_SPLINE_SMOOTH_DIFFERENCE" value="5" enum="CSGSplineOperation">
+			Smooth polynomial fillet subtraction governed by [member smooth_blend_radius].
+		</constant>
+	</constants>
+</class>

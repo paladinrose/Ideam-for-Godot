@@ -26,7 +26,7 @@ protected:
 
 public:
     static constexpr int CURRENT_MANIFEST_VERSION = 12;
-    static constexpr const char* MANIFEST_PATH = "res://addons/ideam_tasks/resources/task_manifest.tres";
+    static constexpr const char* MANIFEST_PATH = "res://addons/ideam_foundation/resources/task_manifest.tres";
 
     TaskManifest() = default;
     ~TaskManifest() = default;

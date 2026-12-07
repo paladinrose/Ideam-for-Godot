@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WallpaperTilingControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite editor and runtime authoring control for WallpaperTilingResource assets.
+	</brief_description>
+	<description>
+		[WallpaperTilingControl] unites [WallpaperGroupSelectorControl], [TileFundamentalDomainCanvas], viewport overlay toggles, dynamic Tactile vertex parameter sliders ([code]0..6[/code]), lattice basis transform spinboxes, and an embedded [Spline2DCanvas] for sculpting Escher-style [code]J / U / S / I[/code] edge curves.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_domain_canvas" qualifiers="const">
+			<return type="TileFundamentalDomainCanvas" />
+			<description>
+				Returns the embedded [TileFundamentalDomainCanvas] widget.
+			</description>
+		</method>
+		<method name="get_edge_spline_canvas" qualifiers="const">
+			<return type="Spline2DCanvas" />
+			<description>
+				Returns the embedded [Spline2DCanvas] used to sculpt the active prototile edge curve.
+			</description>
+		</method>
+		<method name="get_group_selector" qualifiers="const">
+			<return type="WallpaperGroupSelectorControl" />
+			<description>
+				Returns the embedded [WallpaperGroupSelectorControl] widget.
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Refreshes all child sliders, spinboxes, dropdowns, and canvases from [member wallpaper_tiling].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="wallpaper_tiling" type="WallpaperTilingResource" setter="set_wallpaper_tiling" getter="get_wallpaper_tiling">
+			The [WallpaperTilingResource] authored by this composite control.
+		</member>
+	</members>
+</class>

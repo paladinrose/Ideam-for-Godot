@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SphericalGoldbergPreviewCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive orthographic hemisphere preview canvas for SphericalGoldbergPolyhedronResource.
+	</brief_description>
+	<description>
+		[SphericalGoldbergPreviewCanvas] projects front-facing hexagons and the 12 pentagons of a [SphericalGoldbergPolyhedronResource] onto a 2D orthographic globe preview inside the Inspector and [GeometryComposer]. Supports left-mouse dragging to orbit yaw and pitch interactively.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_goldberg_resource" qualifiers="const">
+			<return type="SphericalGoldbergPolyhedronResource" />
+			<description>
+				Returns the bound [SphericalGoldbergPolyhedronResource].
+			</description>
+		</method>
+		<method name="set_goldberg_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="SphericalGoldbergPolyhedronResource" />
+			<description>
+				Binds [param resource] to this orthographic globe preview canvas.
+			</description>
+		</method>
+	</methods>
+</class>

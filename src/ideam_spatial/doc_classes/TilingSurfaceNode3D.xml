@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TilingSurfaceNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D SceneTree node projecting a 2D TilingResource onto a plane or along a 3D spline ribbon with optional extrusion.
+	</brief_description>
+	<description>
+		[TilingSurfaceNode3D] builds a [RenderingServer] [ArrayMesh] from a [WallpaperTilingResource] or [CompositeTilingResource], mapping 2D coordinates onto the XZ, XY, or YZ planes or sweeping along [member path_spline_3d] using rotation-minimizing Bishop frames. Supports optional 3D prism extrusion via [member extrude_depth] and vertex colors per 3-coloring index.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_generated_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the generated [ArrayMesh] submitted to [RenderingServer].
+			</description>
+		</method>
+		<method name="rebuild_mesh">
+			<return type="void" />
+			<description>
+				Rebuilds the 3D tiled [ArrayMesh] and updates the [RenderingServer] instance.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="boundary_spline_2d" type="Spline2DResource" setter="set_boundary_spline_2d" getter="get_boundary_spline_2d">
+			Optional 2D boundary contour used when [member tiling] is a [WallpaperTilingResource].
+		</member>
+		<member name="bridge_quad_color" type="Color" setter="set_bridge_quad_color" getter="get_bridge_quad_color" default="Color(0.76, 0.35, 0.48, 1)">
+			Vertex color assigned to bridge quad cells.
+		</member>
+		<member name="color_0" type="Color" setter="set_color_0" getter="get_color_0" default="Color(0.22, 0.45, 0.72, 1)">
+			Vertex color for 3-coloring index [code]0[/code].
+		</member>
+		<member name="color_1" type="Color" setter="set_color_1" getter="get_color_1" default="Color(0.32, 0.65, 0.58, 1)">
+			Vertex color for 3-coloring index [code]1[/code].
+		</member>
+		<member name="color_2" type="Color" setter="set_color_2" getter="get_color_2" default="Color(0.82, 0.62, 0.28, 1)">
+			Vertex color for 3-coloring index [code]2[/code].
+		</member>
+		<member name="edge_subdivisions" type="int" setter="set_edge_subdivisions" getter="get_edge_subdivisions" default="12">
+			Subdivision count per deformed tile edge.
+		</member>
+		<member name="extrude_depth" type="float" setter="set_extrude_depth" getter="get_extrude_depth" default="0.0">
+			3D extrusion depth along the surface normal ([code]0.0[/code] emits flat tiles).
+		</member>
+		<member name="fallback_region_rect" type="Rect2" setter="set_fallback_region_rect" getter="get_fallback_region_rect" default="Rect2(-5, -5, 10, 10)">
+			Fallback 2D rectangle used when no [member boundary_spline_2d] is set.
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] applied to the generated [ArrayMesh] surface.
+		</member>
+		<member name="path_spline_3d" type="Spline3DResource" setter="set_path_spline_3d" getter="get_path_spline_3d">
+			3D guide spline used when [member projection_mode] is [constant PROJECTION_SPLINE_3D_RIBBON].
+		</member>
+		<member name="projection_mode" type="int" setter="set_projection_mode" getter="get_projection_mode" enum="TilingSurfaceNode3D.Tiling3DProjectionMode" default="0">
+			Target 3D plane or spline-ribbon projection mode.
+		</member>
+		<member name="tiling" type="TilingResource" setter="set_tiling" getter="get_tiling">
+			Source [TilingResource] extruded or projected onto the 3D surface.
+		</member>
+	</members>
+	<constants>
+		<constant name="PROJECTION_XZ_GROUND" value="0" enum="Tiling3DProjectionMode">
+			Maps 2D tile [code](x, y)[/code] onto the horizontal XZ ground plane [code](x, 0, y)[/code].
+		</constant>
+		<constant name="PROJECTION_XY_WALL" value="1" enum="Tiling3DProjectionMode">
+			Maps 2D tile [code](x, y)[/code] onto the vertical XY wall plane.
+		</constant>
+		<constant name="PROJECTION_YZ_SIDE" value="2" enum="Tiling3DProjectionMode">
+			Maps 2D tile [code](x, y)[/code] onto the vertical YZ side plane.
+		</constant>
+		<constant name="PROJECTION_SPLINE_3D_RIBBON" value="3" enum="Tiling3DProjectionMode">
+			Sweeps 2D tile coordinates along [member path_spline_3d] using parallel-transport Bishop frames.
+		</constant>
+	</constants>
+</class>

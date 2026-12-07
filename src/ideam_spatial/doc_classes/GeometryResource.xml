@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract base Resource for 2D/3D geometry assets with unified Undo/Redo and snapshot serialization.
+	</brief_description>
+	<description>
+		[GeometryResource] serves as the common base [Resource] across [code]ideam_spatial[/code] geometry types ([Polygon2DResource], [VoronoiDiagram2DResource], [SDFGrid2DResource], and [TensorField2DResource]), as well as downstream spline and tiling resources. It standardizes winding, point-containment, join-style, CSG, clipping, and SDF combine enums alongside lazy [IdeamUndoRedo] binding and atomic dictionary snapshot transactions via [method commit_snapshot_action].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Performs apply snapshot state on [GeometryResource].
+			</description>
+		</method>
+		<method name="commit_snapshot_action">
+			<return type="void" />
+			<param index="0" name="action_name" type="String" />
+			<param index="1" name="before_state" type="Dictionary" />
+			<param index="2" name="after_state" type="Dictionary" />
+			<description>
+				Performs [code]snapshot action[/code] on [GeometryResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="get_bounds_2d" qualifiers="const">
+			<return type="Rect2" />
+			<description>
+				Returns the bounds 2d for this [GeometryResource].
+			</description>
+		</method>
+		<method name="get_geometry_dimension" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the geometry dimension for this [GeometryResource].
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns the snapshot state for this [GeometryResource].
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the undo redo for this [GeometryResource].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Sets the undo redo to [param undo_redo].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="geometry_changed">
+			<description>
+				Emitted by [GeometryResource] when geometry changed occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="WINDING_CLOCKWISE" value="-1" enum="GeometryWindingOrder">
+			Winding clockwise option ([enum GeometryWindingOrder]).
+		</constant>
+		<constant name="WINDING_COLINEAR" value="0" enum="GeometryWindingOrder">
+			Winding colinear option ([enum GeometryWindingOrder]).
+		</constant>
+		<constant name="WINDING_COUNTER_CLOCKWISE" value="1" enum="GeometryWindingOrder">
+			Winding counter clockwise option ([enum GeometryWindingOrder]).
+		</constant>
+		<constant name="CONTAINMENT_OUTSIDE" value="0" enum="GeometryPointContainment">
+			Containment outside option ([enum GeometryPointContainment]).
+		</constant>
+		<constant name="CONTAINMENT_INSIDE" value="1" enum="GeometryPointContainment">
+			Containment inside option ([enum GeometryPointContainment]).
+		</constant>
+		<constant name="CONTAINMENT_ON_BOUNDARY" value="2" enum="GeometryPointContainment">
+			Containment on boundary option ([enum GeometryPointContainment]).
+		</constant>
+		<constant name="JOIN_STYLE_MITER" value="0" enum="GeometryJoinStyle2D">
+			Join style miter option ([enum GeometryJoinStyle2D]).
+		</constant>
+		<constant name="JOIN_STYLE_BEVEL" value="1" enum="GeometryJoinStyle2D">
+			Join style bevel option ([enum GeometryJoinStyle2D]).
+		</constant>
+		<constant name="JOIN_STYLE_ROUND" value="2" enum="GeometryJoinStyle2D">
+			Join style round option ([enum GeometryJoinStyle2D]).
+		</constant>
+		<constant name="CSG_OP_UNION" value="0" enum="GeometryCSGOperation2D">
+			Csg op union option ([enum GeometryCSGOperation2D]).
+		</constant>
+		<constant name="CSG_OP_INTERSECTION" value="1" enum="GeometryCSGOperation2D">
+			Csg op intersection option ([enum GeometryCSGOperation2D]).
+		</constant>
+		<constant name="CSG_OP_DIFFERENCE" value="2" enum="GeometryCSGOperation2D">
+			Csg op difference option ([enum GeometryCSGOperation2D]).
+		</constant>
+		<constant name="CSG_OP_XOR" value="3" enum="GeometryCSGOperation2D">
+			Csg op xor option ([enum GeometryCSGOperation2D]).
+		</constant>
+		<constant name="CLIP_CLASS_FULLY_OUTSIDE" value="0" enum="GeometryClipClassification2D">
+			Clip class fully outside option ([enum GeometryClipClassification2D]).
+		</constant>
+		<constant name="CLIP_CLASS_FULLY_INSIDE" value="1" enum="GeometryClipClassification2D">
+			Clip class fully inside option ([enum GeometryClipClassification2D]).
+		</constant>
+		<constant name="CLIP_CLASS_STRADDLING_BOUNDARY" value="2" enum="GeometryClipClassification2D">
+			Clip class straddling boundary option ([enum GeometryClipClassification2D]).
+		</constant>
+		<constant name="SDF_COMBINE_REPLACE" value="0" enum="GeometrySDFCombineMode">
+			Sdf combine replace option ([enum GeometrySDFCombineMode]).
+		</constant>
+		<constant name="SDF_COMBINE_UNION" value="1" enum="GeometrySDFCombineMode">
+			Sdf combine union option ([enum GeometrySDFCombineMode]).
+		</constant>
+		<constant name="SDF_COMBINE_SUBTRACT" value="2" enum="GeometrySDFCombineMode">
+			Sdf combine subtract option ([enum GeometrySDFCombineMode]).
+		</constant>
+		<constant name="SDF_COMBINE_INTERSECT" value="3" enum="GeometrySDFCombineMode">
+			Sdf combine intersect option ([enum GeometrySDFCombineMode]).
+		</constant>
+		<constant name="SDF_COMBINE_SMOOTH_UNION" value="4" enum="GeometrySDFCombineMode">
+			Sdf combine smooth union option ([enum GeometrySDFCombineMode]).
+		</constant>
+		<constant name="SDF_COMBINE_SMOOTH_SUBTRACT" value="5" enum="GeometrySDFCombineMode">
+			Sdf combine smooth subtract option ([enum GeometrySDFCombineMode]).
+		</constant>
+		<constant name="SDF_COMBINE_SMOOTH_INTERSECT" value="6" enum="GeometrySDFCombineMode">
+			Sdf combine smooth intersect option ([enum GeometrySDFCombineMode]).
+		</constant>
+	</constants>
+</class>

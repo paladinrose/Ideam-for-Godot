@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline4DResource" inherits="SplineResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		4D Vector4/Color spline Resource with 3D+W Bishop frames and RGBA/HSVA gradient sampling.
+	</brief_description>
+	<description>
+		[Spline4DResource] stores 4D [Vector4] control points supporting both spatial trajectories with an auxiliary [code]W[/code] scalar channel (radius, taper, banking roll) and smooth RGBA/HSVA color gradients. It computes twist-free Bishop rotation-minimizing 3D transforms, spatial proximity queries, and Undo/Redo snapshot commits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_point">
+			<return type="void" />
+			<param index="0" name="position" type="Vector4" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends a 4D control point [param position] with optional curve [param type] and section [param weight].
+			</description>
+		</method>
+		<method name="commit_add_point">
+			<return type="void" />
+			<param index="0" name="position" type="Vector4" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends [param position] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector4" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts [param position] at [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_rotate_spline">
+			<return type="void" />
+			<param index="0" name="euler_radians" type="Vector3" />
+			<description>
+				Rotates all XYZ coordinates and handles by [param euler_radians] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_scale_spline">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector4" />
+			<description>
+				Scales all control points and handles by [param scale] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector4" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the incoming 4D Bezier handle on point [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector4" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the outgoing 4D Bezier handle on point [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector4" />
+			<description>
+				Moves point [param index] to [param position] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_w">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="w" type="float" />
+			<description>
+				Updates only the [code]W[/code] channel at point [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="compute_bishop_transforms" qualifiers="const">
+			<return type="Transform3D[]" />
+			<param index="0" name="subdivisions_per_section" type="int" default="10" />
+			<param index="1" name="initial_up" type="Vector3" default="Vector3(0, 1, 0)" />
+			<param index="2" name="w_is_roll" type="bool" default="false" />
+			<description>
+				Generates twist-free parallel-transport Bishop [Transform3D] frames along the XYZ trajectory, optionally applying [code]W[/code] as axial roll when [param w_is_roll] is [code]true[/code].
+			</description>
+		</method>
+		<method name="create_banked_circle_xz" qualifiers="static">
+			<return type="Spline4DResource" />
+			<param index="0" name="radius" type="float" default="5.0" />
+			<param index="1" name="bank_roll_rad" type="float" default="0.35" />
+			<param index="2" name="points" type="int" default="8" />
+			<description>
+				Creates a closed XZ-plane circular 4D spline with constant inward banking roll [param bank_roll_rad] stored in [code]W[/code].
+			</description>
+		</method>
+		<method name="create_color_gradient" qualifiers="static">
+			<return type="Spline4DResource" />
+			<param index="0" name="colors" type="PackedColorArray" />
+			<param index="1" name="convert_to_hsva" type="bool" default="false" />
+			<description>
+				Creates a [Spline4DResource] configured in color-gradient mode populated from [param colors].
+			</description>
+		</method>
+		<method name="create_tapered_line" qualifiers="static">
+			<return type="Spline4DResource" />
+			<param index="0" name="start" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="1" name="start_w" type="float" default="1.0" />
+			<param index="2" name="end" type="Vector3" default="Vector3(0, 0, -10)" />
+			<param index="3" name="end_w" type="float" default="0.25" />
+			<param index="4" name="points" type="int" default="4" />
+			<param index="5" name="type" type="int" enum="SplineResource.SplineCurveType" default="1" />
+			<description>
+				Creates a tapered 3D path interpolating from [param start] with [param start_w] to [param end] with [param end_w].
+			</description>
+		</method>
+		<method name="get_aabb_3d" qualifiers="const">
+			<return type="AABB" />
+			<param index="0" name="use_smoothed" type="bool" default="true" />
+			<description>
+				Returns the axis-aligned 3D bounding box enclosing the XYZ projection of the spline.
+			</description>
+		</method>
+		<method name="get_closest_percent_on_spline" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="target" type="Vector4" />
+			<param index="1" name="samples" type="int" default="10" />
+			<param index="2" name="weighted" type="bool" default="false" />
+			<description>
+				Returns the normalized percentage along the spline closest to 4D point [param target].
+			</description>
+		</method>
+		<method name="get_closest_point_on_spline" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="target" type="Vector4" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the closest 4D point on the spline to [param target].
+			</description>
+		</method>
+		<method name="get_point" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Alias for [method sample] returning the evaluated [Vector4] at [param percent].
+			</description>
+		</method>
+		<method name="get_point_back_handle" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the incoming 4D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="get_point_fore_handle" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the outgoing 4D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="get_point_position" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the 4D position stored at point [param index].
+			</description>
+		</method>
+		<method name="get_point_w" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the [code]W[/code] scalar channel stored at point [param index].
+			</description>
+		</method>
+		<method name="get_point_xyz" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the XYZ spatial coordinates stored at point [param index].
+			</description>
+		</method>
+		<method name="get_smoothed_points" qualifiers="const">
+			<return type="PackedVector4Array" />
+			<param index="0" name="max_subdivisions" type="int" default="10" />
+			<description>
+				Evaluates and returns a tessellated polyline of [Vector4] samples across the spline.
+			</description>
+		</method>
+		<method name="get_tangent" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the normalized 4D unit tangent vector at [param percent].
+			</description>
+		</method>
+		<method name="get_tangent_3d" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the normalized 3D XYZ tangent vector at [param percent].
+			</description>
+		</method>
+		<method name="get_transform_3d_at_percent" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<param index="2" name="w_is_roll" type="bool" default="false" />
+			<param index="3" name="up_hint" type="Vector3" default="Vector3(0, 1, 0)" />
+			<description>
+				Evaluates a 3D [Transform3D] along XYZ at [param percent] oriented with [param up_hint] and optionally rolled by [code]W[/code].
+			</description>
+		</method>
+		<method name="get_w_range" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="use_smoothed" type="bool" default="true" />
+			<description>
+				Returns [code]Vector2(min_w, max_w)[/code] over the spline's [code]W[/code] channel.
+			</description>
+		</method>
+		<method name="insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector4" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts a 4D control point [param position] at [param index].
+			</description>
+		</method>
+		<method name="rotate_spline">
+			<return type="void" />
+			<param index="0" name="euler_radians" type="Vector3" />
+			<description>
+				Rotates all XYZ coordinates and Bezier handles around the origin by [param euler_radians] while preserving [code]W[/code].
+			</description>
+		</method>
+		<method name="sample" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 4D curve position at normalized [param percent].
+			</description>
+		</method>
+		<method name="sample_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<param index="2" name="hsva_to_rgba" type="bool" default="false" />
+			<description>
+				Evaluates the spline as a clamped [Color], optionally converting interpolated HSVA channels to RGBA when [param hsva_to_rgba] is [code]true[/code].
+			</description>
+		</method>
+		<method name="sample_derivative" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 4D first derivative at [param percent].
+			</description>
+		</method>
+		<method name="sample_section" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates [param section_index] at local parameter [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_derivative" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the first derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_second_derivative" qualifiers="const">
+			<return type="Vector4" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the second derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="scale_spline">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector4" />
+			<description>
+				Scales all control points and Bezier handles component-wise by [param scale].
+			</description>
+		</method>
+		<method name="set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector4" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the incoming 4D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector4" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the outgoing 4D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="set_point_handles">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="back_handle" type="Vector4" />
+			<param index="2" name="use_back" type="bool" />
+			<param index="3" name="fore_handle" type="Vector4" />
+			<param index="4" name="use_fore" type="bool" />
+			<description>
+				Sets both Bezier handle offsets and active flags for point [param index].
+			</description>
+		</method>
+		<method name="set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector4" />
+			<description>
+				Updates the 4D position of point [param index].
+			</description>
+		</method>
+		<method name="set_point_w">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="w" type="float" />
+			<description>
+				Updates only the [code]W[/code] scalar channel of point [param index].
+			</description>
+		</method>
+		<method name="set_point_xyz">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="xyz" type="Vector3" />
+			<description>
+				Updates the XYZ spatial coordinates of point [param index] without modifying [code]W[/code].
+			</description>
+		</method>
+		<method name="setup_banked_circle_xz">
+			<return type="void" />
+			<param index="0" name="radius" type="float" default="5.0" />
+			<param index="1" name="bank_roll_rad" type="float" default="0.35" />
+			<param index="2" name="points" type="int" default="8" />
+			<description>
+				Reinitializes this spline as a closed XZ circle with constant roll [param bank_roll_rad].
+			</description>
+		</method>
+		<method name="setup_color_gradient">
+			<return type="void" />
+			<param index="0" name="colors" type="PackedColorArray" />
+			<param index="1" name="convert_to_hsva" type="bool" default="false" />
+			<description>
+				Populates this spline from [param colors] and enables [member color_gradient_mode].
+			</description>
+		</method>
+		<method name="setup_tapered_line">
+			<return type="void" />
+			<param index="0" name="start" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="1" name="start_w" type="float" default="1.0" />
+			<param index="2" name="end" type="Vector3" default="Vector3(0, 0, -10)" />
+			<param index="3" name="end_w" type="float" default="0.25" />
+			<param index="4" name="points" type="int" default="4" />
+			<param index="5" name="type" type="int" enum="SplineResource.SplineCurveType" default="1" />
+			<description>
+				Reinitializes this spline as a tapered 3D trajectory between [param start] and [param end].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="back_handles" type="PackedVector4Array" setter="set_back_handles_array" getter="get_back_handles_array">
+			Serialized incoming 4D Bezier handle offsets.
+		</member>
+		<member name="color_gradient_mode" type="bool" setter="set_color_gradient_mode" getter="get_color_gradient_mode" default="false">
+			Hints to editor tools and downstream consumers that XYZW represents RGBA or HSVA color channels.
+		</member>
+		<member name="fore_handles" type="PackedVector4Array" setter="set_fore_handles_array" getter="get_fore_handles_array">
+			Serialized outgoing 4D Bezier handle offsets.
+		</member>
+		<member name="points" type="PackedVector4Array" setter="set_points_array" getter="get_points_array">
+			Serialized 4D control point coordinates.
+		</member>
+	</members>
+</class>

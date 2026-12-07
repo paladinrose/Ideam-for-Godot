@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineCageGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo for coupled meridian and latitude sculpting on SplineCageNode3D.
+	</brief_description>
+	<description>
+		[SplineCageGizmo] renders all meridian and latitude curves of a [SplineCageVolumeResource] hosted by [SplineCageNode3D], deduplicates pinned pole/junction handles canonically, propagates live bilateral symmetry edits, and commits atomic cage snapshots into [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

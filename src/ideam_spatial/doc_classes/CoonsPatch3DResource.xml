@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CoonsPatch3DResource" inherits="SurfacePatchResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Gordon / Coons bicubic transfinite interpolation 3D surface patch Resource.
+	</brief_description>
+	<description>
+		[CoonsPatch3DResource] wraps the pure C++26 [code]CoonsPatch3D[/code] engine atop four boundary [Spline3DResource] curves ([member north_v0], [member south_v1], [member west_u0], [member east_u1]) and optional interior Gordon U/V guide ribs. Curve edits propagate automatically via [code]changed[/code] signal connections.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_default_pillow_patch">
+			<return type="void" />
+			<param index="0" name="width" type="float" default="2.0" />
+			<param index="1" name="depth" type="float" default="2.0" />
+			<param index="2" name="arch_height" type="float" default="0.45" />
+			<description>
+				Creates four arched boundary curves and one central U-rib Gordon guide demonstrating curved transfinite interpolation.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="blend_mode" type="int" setter="set_blend_mode" getter="get_blend_mode" enum="CoonsPatch3DResource.CoonsPatchBlendMode" default="1">
+			Transfinite blending basis used when no interior Gordon guide ribs are active along a parameter axis.
+		</member>
+		<member name="east_u1" type="Spline3DResource" setter="set_east_u1" getter="get_east_u1">
+			East boundary spline along [code]u = 1[/code] spanning [code]v[/code] in [code][0, 1][/code].
+		</member>
+		<member name="interior_u_guides" type="Spline3DResource[]" setter="set_interior_u_guides" getter="get_interior_u_guides" default="[]">
+			Optional interior U-direction profile ribs placed at the normalized V coordinates stored in [member interior_u_params].
+		</member>
+		<member name="interior_u_params" type="PackedFloat32Array" setter="set_interior_u_params" getter="get_interior_u_params" default="PackedFloat32Array(0.5)">
+			Normalized V parameter locations in [code](0, 1)[/code] corresponding to [member interior_u_guides].
+		</member>
+		<member name="interior_v_guides" type="Spline3DResource[]" setter="set_interior_v_guides" getter="get_interior_v_guides" default="[]">
+			Optional interior V-direction profile ribs placed at the normalized U coordinates stored in [member interior_v_params].
+		</member>
+		<member name="interior_v_params" type="PackedFloat32Array" setter="set_interior_v_params" getter="get_interior_v_params" default="PackedFloat32Array()">
+			Normalized U parameter locations in [code](0, 1)[/code] corresponding to [member interior_v_guides].
+		</member>
+		<member name="north_v0" type="Spline3DResource" setter="set_north_v0" getter="get_north_v0">
+			North boundary spline along [code]v = 0[/code] spanning [code]u[/code] in [code][0, 1][/code].
+		</member>
+		<member name="reverse_east" type="bool" setter="set_reverse_east" getter="get_reverse_east" default="false">
+			Reverses evaluation direction along [member east_u1].
+		</member>
+		<member name="reverse_north" type="bool" setter="set_reverse_north" getter="get_reverse_north" default="false">
+			Reverses evaluation direction along [member north_v0].
+		</member>
+		<member name="reverse_south" type="bool" setter="set_reverse_south" getter="get_reverse_south" default="false">
+			Reverses evaluation direction along [member south_v1].
+		</member>
+		<member name="reverse_west" type="bool" setter="set_reverse_west" getter="get_reverse_west" default="false">
+			Reverses evaluation direction along [member west_u0].
+		</member>
+		<member name="south_v1" type="Spline3DResource" setter="set_south_v1" getter="get_south_v1">
+			South boundary spline along [code]v = 1[/code] spanning [code]u[/code] in [code][0, 1][/code].
+		</member>
+		<member name="use_arc_length" type="bool" setter="set_use_arc_length" getter="get_use_arc_length" default="true">
+			When [code]true[/code], evaluates boundary and guide splines by arc-length distance rather than raw section weights.
+		</member>
+		<member name="west_u0" type="Spline3DResource" setter="set_west_u0" getter="get_west_u0">
+			West boundary spline along [code]u = 0[/code] spanning [code]v[/code] in [code][0, 1][/code].
+		</member>
+	</members>
+	<constants>
+		<constant name="COONS_BLEND_LINEAR" value="0" enum="CoonsPatchBlendMode">
+			Standard bilinear Coons blending functions [code](1 - t, t)[/code].
+		</constant>
+		<constant name="COONS_BLEND_CUBIC_HERMITE" value="1" enum="CoonsPatchBlendMode">
+			Smooth cubic Hermite blending functions [code](2t^3 - 3t^2 + 1, 3t^2 - 2t^3)[/code] reducing cross-boundary creases.
+		</constant>
+	</constants>
+</class>

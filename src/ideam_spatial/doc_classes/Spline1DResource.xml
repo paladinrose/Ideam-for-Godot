@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline1DResource" inherits="SplineResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		1D scalar curve Resource with derivatives, multi-modal root-finding, and preset builders.
+	</brief_description>
+	<description>
+		[Spline1DResource] stores a scalar parametric curve mapping normalized progress [code]t[/code] to [float] values. It supports linear, Catmull-Rom, cubic Bezier, and step sections, first and second derivative queries, smoothed subdivision polyline extraction, inverse value solving via [method get_percents_at_value], and Undo/Redo commit helpers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_point">
+			<return type="void" />
+			<param index="0" name="value" type="float" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends a 1D scalar control point [param value] with optional section [param type] and [param weight].
+			</description>
+		</method>
+		<method name="commit_add_point">
+			<return type="void" />
+			<param index="0" name="value" type="float" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends a control point with [param value] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts a control point [param value] at [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="float" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Updates the incoming Bezier handle scalar offset for point [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="float" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Updates the outgoing Bezier handle scalar offset for point [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Sets point [param index] to [param value] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="create_equidistant" qualifiers="static">
+			<return type="Spline1DResource" />
+			<param index="0" name="count" type="int" default="4" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="0" />
+			<description>
+				Creates a new [Spline1DResource] initialized with [param count] evenly spaced control points along [code][0, 1][/code].
+			</description>
+		</method>
+		<method name="create_one_to_zero" qualifiers="static">
+			<return type="Spline1DResource" />
+			<description>
+				Creates a new [Spline1DResource] ramp descending from [code]1.0[/code] to [code]0.0[/code].
+			</description>
+		</method>
+		<method name="create_zero_to_one" qualifiers="static">
+			<return type="Spline1DResource" />
+			<description>
+				Creates a new [Spline1DResource] ramp ascending from [code]0.0[/code] to [code]1.0[/code].
+			</description>
+		</method>
+		<method name="get_closest_value_on_spline" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="target_value" type="float" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Searches [param samples] per section and returns the curve value closest to [param target_value].
+			</description>
+		</method>
+		<method name="get_max_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="use_smoothed" type="bool" default="false" />
+			<description>
+				Returns the maximum scalar value across control points, or across smoothed samples when [param use_smoothed] is [code]true[/code].
+			</description>
+		</method>
+		<method name="get_min_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="use_smoothed" type="bool" default="false" />
+			<description>
+				Returns the minimum scalar value across control points, or across smoothed samples when [param use_smoothed] is [code]true[/code].
+			</description>
+		</method>
+		<method name="get_percents_at_value" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<param index="0" name="value" type="float" />
+			<param index="1" name="samples" type="int" default="10" />
+			<param index="2" name="weighted" type="bool" default="true" />
+			<description>
+				Multi-modal inverse solver returning all normalized percentages where the curve equals [param value].
+			</description>
+		</method>
+		<method name="get_point" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Alias for [method sample] evaluating the scalar value at [param percent].
+			</description>
+		</method>
+		<method name="get_point_back_handle" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the incoming Bezier handle offset at point [param index].
+			</description>
+		</method>
+		<method name="get_point_fore_handle" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the outgoing Bezier handle offset at point [param index].
+			</description>
+		</method>
+		<method name="get_point_position" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the scalar value stored at control point [param index].
+			</description>
+		</method>
+		<method name="get_smoothed_points" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<param index="0" name="max_subdivisions" type="int" default="10" />
+			<description>
+				Samples the curve using adaptive subdivision up to [param max_subdivisions] per section.
+			</description>
+		</method>
+		<method name="insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts a 1D control point [param value] at [param index].
+			</description>
+		</method>
+		<method name="sample" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 1D curve at normalized [param percent] in [code][0, 1][/code].
+			</description>
+		</method>
+		<method name="sample_derivative" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the first derivative at normalized [param percent].
+			</description>
+		</method>
+		<method name="sample_section" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates [param section_index] at local parameter [param local_t] in [code][0, 1][/code].
+			</description>
+		</method>
+		<method name="sample_section_derivative" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the first derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_second_derivative" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the second derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="float" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the incoming Bezier handle offset at [param index] and optionally enables it via [param enable].
+			</description>
+		</method>
+		<method name="set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="float" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the outgoing Bezier handle offset at [param index] and optionally enables it via [param enable].
+			</description>
+		</method>
+		<method name="set_point_handles">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="back_handle" type="float" />
+			<param index="2" name="use_back" type="bool" />
+			<param index="3" name="fore_handle" type="float" />
+			<param index="4" name="use_fore" type="bool" />
+			<description>
+				Sets both incoming and outgoing Bezier handle offsets and active flags on point [param index] in one update.
+			</description>
+		</method>
+		<method name="set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Sets the scalar value at control point [param index].
+			</description>
+		</method>
+		<method name="setup_equidistant">
+			<return type="void" />
+			<param index="0" name="count" type="int" default="4" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="0" />
+			<description>
+				Reinitializes this curve with [param count] evenly spaced control points.
+			</description>
+		</method>
+		<method name="setup_one_to_zero">
+			<return type="void" />
+			<description>
+				Reinitializes this curve to a linear ramp from [code]1.0[/code] to [code]0.0[/code].
+			</description>
+		</method>
+		<method name="setup_zero_to_one">
+			<return type="void" />
+			<description>
+				Reinitializes this curve to a linear ramp from [code]0.0[/code] to [code]1.0[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="back_handles" type="PackedFloat32Array" setter="set_back_handles_array" getter="get_back_handles_array">
+			Serialized per-point incoming Bezier handle offsets.
+		</member>
+		<member name="fore_handles" type="PackedFloat32Array" setter="set_fore_handles_array" getter="get_fore_handles_array">
+			Serialized per-point outgoing Bezier handle offsets.
+		</member>
+		<member name="points" type="PackedFloat32Array" setter="set_points_array" getter="get_points_array">
+			Serialized array of scalar control point values.
+		</member>
+	</members>
+</class>

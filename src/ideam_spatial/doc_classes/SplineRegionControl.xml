@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineRegionControl" inherits="SplineHitboxButton" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Semantic interactive spline region control carrying an integer region identifier.
+	</brief_description>
+	<description>
+		[SplineRegionControl] subclasses [SplineHitboxButton] with an integer [member region_id] so curved interactive HUD zones, map regions, or anatomical selectors can be identified uniformly upon activation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+	<members>
+		<member name="region_id" type="int" setter="set_region_id" getter="get_region_id" default="0">
+			Logical identifier distinguishing this clickable spline region.
+		</member>
+	</members>
+</class>

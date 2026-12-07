@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TileFundamentalDomainCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D crystallographic and isohedral prototile canvas extending GeometryCanvas2DBase.
+	</brief_description>
+	<description>
+		[TileFundamentalDomainCanvas] renders the bound [WallpaperTilingResource] prototile outline, optional triangulation, surrounding lattice neighborhood tinted by crystallographic 3-coloring, translation basis vectors ([code]T1[/code], [code]T2[/code]), explicit symmetry element handles, and per-edge [code]J / U / S / I[/code] constraint badges with interactive grip dragging and [IdeamUndoRedo] snapshot commits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_selected_edge_shape_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently selected [code]edge_shape_id[/code] slot highlighted on the prototile boundary.
+			</description>
+		</method>
+		<method name="set_selected_edge_shape_id">
+			<return type="void" />
+			<param index="0" name="edge_shape_id" type="int" />
+			<description>
+				Sets the highlighted [param edge_shape_id] slot and queues a canvas redraw.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="edge_subdivisions" type="int" setter="set_edge_subdivisions" getter="get_edge_subdivisions" default="12">
+			Number of segments sampled per deformed prototile edge.
+		</member>
+		<member name="neighborhood_radius" type="int" setter="set_neighborhood_radius" getter="get_neighborhood_radius" default="1">
+			Unit-cell ring radius [code]R[/code] drawing a [code](2R + 1) x (2R + 1)[/code] surrounding lattice preview.
+		</member>
+		<member name="show_edge_constraints" type="bool" setter="set_show_edge_constraints" getter="get_show_edge_constraints" default="true">
+			Displays [code]J / U / S / I[/code] edge constraint badges along prototile edges.
+		</member>
+		<member name="show_lattice_neighborhood" type="bool" setter="set_show_lattice_neighborhood" getter="get_show_lattice_neighborhood" default="true">
+			Renders neighboring unit cells around the central fundamental domain.
+		</member>
+		<member name="show_lattice_vectors" type="bool" setter="set_show_lattice_vectors" getter="get_show_lattice_vectors" default="true">
+			Draws draggable [code]T1[/code] and [code]T2[/code] lattice translation vectors and unit-cell parallelogram.
+		</member>
+		<member name="show_symmetry_elements" type="bool" setter="set_show_symmetry_elements" getter="get_show_symmetry_elements" default="true">
+			Draws draggable mirror axes, rotational pivots, and glide-reflection handles.
+		</member>
+		<member name="show_three_coloring" type="bool" setter="set_show_three_coloring" getter="get_show_three_coloring" default="true">
+			Tints neighborhood tiles by their crystallographic 3-coloring index.
+		</member>
+		<member name="show_triangulation" type="bool" setter="set_show_triangulation" getter="get_show_triangulation" default="false">
+			Overlays ear-clipped triangulation edges inside the fundamental domain.
+		</member>
+		<member name="wallpaper_tiling" type="WallpaperTilingResource" setter="set_wallpaper_tiling" getter="get_wallpaper_tiling">
+			The [WallpaperTilingResource] inspected and edited on this canvas.
+		</member>
+	</members>
+</class>

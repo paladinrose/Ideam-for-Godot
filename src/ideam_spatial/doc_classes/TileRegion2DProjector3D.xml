@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TileRegion2DProjector3D" inherits="Geometry2DProjector3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D-to-3D topology projector node draping any TilingResource onto 3D planes, cylinders, spheres, or terrain meshes.
+	</brief_description>
+	<description>
+		[TileRegion2DProjector3D] extends [Geometry2DProjector3D] to project [CompositeTilingResource], [WallpaperTilingResource], and [HyperbolicPoincareTilingResource] boards onto arbitrary 3D surfaces using all 6 inherited projection modes (planar XZ/XY, cylindrical, spherical, physics raycast drape, and target mesh raycast). Supports inset bevels, extruded skirts, 3D cell transforms, closest-cell picking, and baking projected A* paths into [Spline3DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_projected_path_spline_3d" qualifiers="const">
+			<return type="Spline3DResource" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Bakes the projected 3D A* shortest path between [param start_cell] and [param goal_cell] into a [Spline3DResource] with surface-aligned up vectors.
+			</description>
+		</method>
+		<method name="find_closest_projected_cell_3d" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="local_point_3d" type="Vector3" />
+			<param index="1" name="max_distance" type="float" default="10.0" />
+			<description>
+				Returns the projected cell whose 3D center is closest to [param local_point_3d] within [param max_distance], or [code]-1[/code] if none is in range.
+			</description>
+		</method>
+		<method name="find_projected_path_points_3d" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Computes the A* shortest path on the 2D tiling topology and projects its waypoints onto the 3D surface.
+			</description>
+		</method>
+		<method name="get_highlighted_cell_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently highlighted cell ID, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="get_projected_cell_center_3d" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the 3D surface center of projected [param cell_id].
+			</description>
+		</method>
+		<method name="get_projected_cell_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of cells in the active tiling region.
+			</description>
+		</method>
+		<method name="get_projected_cell_polygon_3d" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the projected 3D boundary vertices of [param cell_id].
+			</description>
+		</method>
+		<method name="get_projected_cell_transform_3d" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns an orthonormal surface-aligned [Transform3D] at [param cell_id] in local 3D space.
+			</description>
+		</method>
+		<method name="set_highlighted_cell_id">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Highlights [param cell_id] using [member highlight_color] and rebuilds the projected mesh.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="boundary_spline_2d" type="Spline2DResource" setter="set_boundary_spline_2d" getter="get_boundary_spline_2d">
+			Optional closed 2D boundary contour constraining a [WallpaperTilingResource].
+		</member>
+		<member name="bridge_quad_color" type="Color" setter="set_bridge_quad_color" getter="get_bridge_quad_color" default="Color(0.78, 0.36, 0.5, 0.92)">
+			Vertex color applied to seam bridge quad cells.
+		</member>
+		<member name="color_0" type="Color" setter="set_color_0" getter="get_color_0" default="Color(0.22, 0.48, 0.76, 0.92)">
+			Vertex color for 3-coloring index [code]0[/code].
+		</member>
+		<member name="color_1" type="Color" setter="set_color_1" getter="get_color_1" default="Color(0.28, 0.68, 0.58, 0.92)">
+			Vertex color for 3-coloring index [code]1[/code].
+		</member>
+		<member name="color_2" type="Color" setter="set_color_2" getter="get_color_2" default="Color(0.84, 0.62, 0.26, 0.92)">
+			Vertex color for 3-coloring index [code]2[/code].
+		</member>
+		<member name="edge_subdivisions" type="int" setter="set_edge_subdivisions" getter="get_edge_subdivisions" default="12">
+			Subdivision count per deformed prototile edge.
+		</member>
+		<member name="fallback_region_rect" type="Rect2" setter="set_fallback_region_rect" getter="get_fallback_region_rect" default="Rect2(-5, -5, 10, 10)">
+			Fallback 2D rectangle used when projecting an unbounded [WallpaperTilingResource].
+		</member>
+		<member name="highlight_color" type="Color" setter="set_highlight_color" getter="get_highlight_color" default="Color(0.98, 0.9, 0.28, 0.98)">
+			Vertex color applied to the highlighted cell.
+		</member>
+		<member name="project_hex_super_cells" type="bool" setter="set_project_hex_super_cells" getter="get_project_hex_super_cells" default="false">
+			When [code]true[/code], projects aggregated macro-hexagon super-cells instead of fundamental cells.
+		</member>
+		<member name="tile_inset_ratio" type="float" setter="set_tile_inset_ratio" getter="get_tile_inset_ratio" default="0.05">
+			Fractional inward inset applied to each cell polygon to create bevel gaps between tiles.
+		</member>
+		<member name="tiling_resource" type="TilingResource" setter="set_tiling_resource" getter="get_tiling_resource">
+			The 2D [TilingResource] projected into 3D space.
+		</member>
+	</members>
+</class>

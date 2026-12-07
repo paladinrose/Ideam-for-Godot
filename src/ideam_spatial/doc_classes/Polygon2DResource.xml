@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Polygon2DResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D polygon Resource supporting triangulation, offsetting, convex hulls, and boolean CSG.
+	</brief_description>
+	<description>
+		[Polygon2DResource] wraps the pure C++26 [code]PolygonMath2D[/code] and [code]CSGMath2D[/code] engines inside a serializable [GeometryResource]. It provides vertex editing, winding inspection and enforcement, ear-clipping triangulation, monotone-chain convex hulls, miter/bevel/round inward/outward offsetting, half-plane/convex clipping, full 2D boolean operations, and atomic [code]commit_*[/code] Undo/Redo mutations.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_vertex">
+			<return type="void" />
+			<param index="0" name="vertex" type="Vector2" />
+			<description>
+				Appends a new vertex entry to this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="apply_offset">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="join_style" type="int" default="0" />
+			<param index="2" name="miter_limit" type="float" default="2.0" />
+			<description>
+				Performs apply offset on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="boolean_combine" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<param index="0" name="other" type="PackedVector2Array" />
+			<description>
+				Evaluates a 2D CSG combine operation against [param other] and returns the resulting [Polygon2DResource].
+			</description>
+		</method>
+		<method name="boolean_exclude" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<param index="0" name="other" type="PackedVector2Array" />
+			<description>
+				Evaluates a 2D CSG exclude operation against [param other] and returns the resulting [Polygon2DResource].
+			</description>
+		</method>
+		<method name="boolean_intersect" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<param index="0" name="other" type="PackedVector2Array" />
+			<description>
+				Evaluates a 2D CSG intersect operation against [param other] and returns the resulting [Polygon2DResource].
+			</description>
+		</method>
+		<method name="boolean_operation" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<param index="0" name="operation" type="int" />
+			<param index="1" name="other" type="PackedVector2Array" />
+			<description>
+				Evaluates a 2D CSG operation operation against [param other] and returns the resulting [Polygon2DResource].
+			</description>
+		</method>
+		<method name="boolean_subtract" qualifiers="const">
+			<return type="PackedVector2Array[]" />
+			<param index="0" name="other" type="PackedVector2Array" />
+			<description>
+				Evaluates a 2D CSG subtract operation against [param other] and returns the resulting [Polygon2DResource].
+			</description>
+		</method>
+		<method name="classify_against_boundary" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="boundary_polygon" type="PackedVector2Array" />
+			<description>
+				Performs classify against boundary on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="classify_against_half_plane" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="plane_origin" type="Vector2" />
+			<param index="1" name="inside_normal" type="Vector2" />
+			<description>
+				Performs classify against half plane on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Clears the stored clear data on this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="clip_convex" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="convex_clip" type="PackedVector2Array" />
+			<description>
+				Performs clip convex on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="clip_half_plane" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="plane_origin" type="Vector2" />
+			<param index="1" name="inside_normal" type="Vector2" />
+			<description>
+				Performs clip half plane on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="closest_point_on_boundary" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Performs closest point on boundary on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="commit_add_vertex">
+			<return type="void" />
+			<param index="0" name="vertex" type="Vector2" />
+			<description>
+				Performs [code]add vertex[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_apply_offset">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="join_style" type="int" default="0" />
+			<param index="2" name="miter_limit" type="float" default="2.0" />
+			<description>
+				Performs [code]apply offset[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_clear">
+			<return type="void" />
+			<description>
+				Performs [code]clear[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_clip_convex">
+			<return type="void" />
+			<param index="0" name="convex_clip" type="PackedVector2Array" />
+			<description>
+				Performs [code]clip convex[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_clip_half_plane">
+			<return type="void" />
+			<param index="0" name="plane_origin" type="Vector2" />
+			<param index="1" name="inside_normal" type="Vector2" />
+			<description>
+				Performs [code]clip half plane[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_create_rectangle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="size" type="Vector2" />
+			<description>
+				Performs [code]create rectangle[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_create_regular_polygon">
+			<return type="void" />
+			<param index="0" name="sides" type="int" default="6" />
+			<param index="1" name="radius" type="float" default="0.5" />
+			<param index="2" name="angle_offset" type="float" default="0.0" />
+			<param index="3" name="reverse_winding" type="bool" default="true" />
+			<description>
+				Performs [code]create regular polygon[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_create_star">
+			<return type="void" />
+			<param index="0" name="sides" type="int" default="5" />
+			<param index="1" name="outer_radius" type="float" default="0.5" />
+			<param index="2" name="inner_radius" type="float" default="0.25" />
+			<param index="3" name="angle_offset" type="float" default="0.0" />
+			<description>
+				Performs [code]create star[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_ensure_winding">
+			<return type="void" />
+			<param index="0" name="desired" type="int" default="1" />
+			<description>
+				Performs [code]ensure winding[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_insert_vertex">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="vertex" type="Vector2" />
+			<description>
+				Performs [code]insert vertex[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_remove_vertex">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Performs [code]remove vertex[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_replace_with_convex_hull">
+			<return type="void" />
+			<description>
+				Performs [code]replace with convex hull[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_closed">
+			<return type="void" />
+			<param index="0" name="closed" type="bool" />
+			<description>
+				Performs [code]set closed[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_set_vertex">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="vertex" type="Vector2" />
+			<description>
+				Performs [code]set vertex[/code] on [Polygon2DResource] and records an atomic Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="compute_convex_hull" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Performs compute convex hull on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="compute_offset_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="join_style" type="int" default="0" />
+			<param index="2" name="miter_limit" type="float" default="2.0" />
+			<description>
+				Performs compute offset polygon on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="contains_point" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Returns [code]true[/code] if the contains point check succeeds on this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="create_rectangle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="size" type="Vector2" />
+			<description>
+				Performs create rectangle on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="create_regular_polygon">
+			<return type="void" />
+			<param index="0" name="sides" type="int" default="6" />
+			<param index="1" name="radius" type="float" default="0.5" />
+			<param index="2" name="angle_offset" type="float" default="0.0" />
+			<param index="3" name="reverse_winding" type="bool" default="true" />
+			<description>
+				Performs create regular polygon on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="create_star">
+			<return type="void" />
+			<param index="0" name="sides" type="int" default="5" />
+			<param index="1" name="outer_radius" type="float" default="0.5" />
+			<param index="2" name="inner_radius" type="float" default="0.25" />
+			<param index="3" name="angle_offset" type="float" default="0.0" />
+			<description>
+				Performs create star on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="distance_to_boundary" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Performs distance to boundary on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="ensure_winding">
+			<return type="void" />
+			<param index="0" name="desired" type="int" default="1" />
+			<description>
+				Performs ensure winding on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_abs_area" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the abs area for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_centroid" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the centroid for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_perimeter" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the perimeter for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_signed_area" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the signed area for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_triangles" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the triangles for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_vertex" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the vertex for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_vertex_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the vertex count for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="get_winding_order" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the winding order for this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="insert_vertex">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="vertex" type="Vector2" />
+			<description>
+				Inserts a vertex entry at the specified index in this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="remove_vertex">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the vertex entry at the specified index from this [Polygon2DResource].
+			</description>
+		</method>
+		<method name="replace_with_convex_hull">
+			<return type="void" />
+			<description>
+				Performs replace with convex hull on [Polygon2DResource].
+			</description>
+		</method>
+		<method name="set_vertex">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="vertex" type="Vector2" />
+			<description>
+				Sets the vertex to [param index].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="closed" type="bool" setter="set_closed" getter="is_closed">
+			Configures the closed ([bool]) property on [Polygon2DResource].
+		</member>
+		<member name="vertices" type="PackedVector2Array" setter="set_vertices" getter="get_vertices">
+			Configures the vertices ([PackedVector2Array]) property on [Polygon2DResource].
+		</member>
+	</members>
+</class>

@@ -11,6 +11,18 @@
 #include "godot/tasks/task_resource.h"
 #include "godot/tasks/transform_task_resource.h"
 
+#ifdef TOOLS_ENABLED
+#include "godot/tasks/entry_fill_task_graph_node.h"
+#include "godot/tasks/ideam_tasks_plugin.h"
+#include "godot/tasks/metadata_task_graph_node.h"
+#include "godot/tasks/query_task_graph_node.h"
+#include "godot/tasks/sub_graph_task_graph_node.h"
+#include "godot/tasks/task_graph_edit.h"
+#include "godot/tasks/task_graph_inspector.h"
+#include "godot/tasks/task_graph_node.h"
+#include "godot/tasks/transform_task_graph_node.h"
+#endif
+
 namespace ideam::godot_ext {
 
 void register_tasks_types(godot::ModuleInitializationLevel p_level) {
@@ -26,6 +38,19 @@ void register_tasks_types(godot::ModuleInitializationLevel p_level) {
         GDREGISTER_CLASS(TaskGraphResource);
         GDREGISTER_CLASS(TaskGraphHost);
     }
+#ifdef TOOLS_ENABLED
+    if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
+        GDREGISTER_CLASS(TaskGraphNode);
+        GDREGISTER_CLASS(EntryFillTaskGraphNode);
+        GDREGISTER_CLASS(MetadataTaskGraphNode);
+        GDREGISTER_CLASS(QueryTaskGraphNode);
+        GDREGISTER_CLASS(TransformTaskGraphNode);
+        GDREGISTER_CLASS(SubGraphTaskGraphNode);
+        GDREGISTER_CLASS(TaskGraphEdit);
+        GDREGISTER_CLASS(TaskGraphInspector);
+        GDREGISTER_CLASS(IdeamTasksPlugin);
+    }
+#endif
 }
 
 void unregister_tasks_types(godot::ModuleInitializationLevel p_level) {

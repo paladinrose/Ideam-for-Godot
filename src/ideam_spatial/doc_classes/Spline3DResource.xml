@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline3DResource" inherits="SplineResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D spatial spline Resource with Bishop parallel-transport frames, proximity solvers, and scaffold anchors.
+	</brief_description>
+	<description>
+		[Spline3DResource] represents a parametric 3D [Vector3] spline supporting linear, Catmull-Rom, cubic Bezier, and step sections. It computes continuous tangents, twist-free Wang Double-Reflection Bishop [Transform3D] sequences via [method compute_bishop_transforms], AABB bounds, closest-point projections, spatial rotations/scaling, shape presets, optional scaffold anchor bindings via [member scaffold_anchors], and Undo/Redo commit operations.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_point">
+			<return type="void" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends a 3D control point [param position] with optional curve [param type] and section [param weight].
+			</description>
+		</method>
+		<method name="bind_point_to_scaffold">
+			<return type="void" />
+			<param index="0" name="point_index" type="int" />
+			<param index="1" name="scaffold_node_id" type="int" />
+			<param index="2" name="local_offset" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="3" name="attach_mode" type="int" default="0" />
+			<description>
+				Binds control point [param point_index] to scaffold anchor identifier [param scaffold_node_id] with [param local_offset] and [param attach_mode].
+			</description>
+		</method>
+		<method name="clear_scaffold_anchors">
+			<return type="void" />
+			<description>
+				Clears all bindings stored in [member scaffold_anchors].
+			</description>
+		</method>
+		<method name="commit_add_point">
+			<return type="void" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="2" name="weight" type="float" default="-1.0" />
+			<description>
+				Appends [param position] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts [param position] at [param index] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="commit_rotate_spline">
+			<return type="void" />
+			<param index="0" name="euler_radians" type="Vector3" />
+			<description>
+				Rotates all points and handles by [param euler_radians] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_scale_spline">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector3" />
+			<description>
+				Scales all points and handles by [param scale] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector3" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the incoming 3D Bezier handle on point [param index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector3" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the outgoing 3D Bezier handle on point [param index] and records an Undo/Redo action.
+			</description>
+		</method>
+		<method name="commit_set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<description>
+				Moves point [param index] to [param position] and records an Undo/Redo snapshot action.
+			</description>
+		</method>
+		<method name="compute_bishop_transforms" qualifiers="const">
+			<return type="Transform3D[]" />
+			<param index="0" name="subdivisions_per_section" type="int" default="10" />
+			<param index="1" name="initial_up" type="Vector3" default="Vector3(0, 1, 0)" />
+			<description>
+				Computes twist-free parallel-transport Bishop [Transform3D] frames along the spline starting from [param initial_up].
+			</description>
+		</method>
+		<method name="create_circle_xz" qualifiers="static">
+			<return type="Spline3DResource" />
+			<param index="0" name="radius" type="float" default="5.0" />
+			<param index="1" name="points" type="int" default="8" />
+			<description>
+				Creates a closed circular XZ-plane [Spline3DResource].
+			</description>
+		</method>
+		<method name="create_helix" qualifiers="static">
+			<return type="Spline3DResource" />
+			<param index="0" name="radius" type="float" default="5.0" />
+			<param index="1" name="height" type="float" default="10.0" />
+			<param index="2" name="turns" type="float" default="2.0" />
+			<param index="3" name="points_per_turn" type="int" default="8" />
+			<description>
+				Creates a spiral helical [Spline3DResource] ascending along the Y axis.
+			</description>
+		</method>
+		<method name="create_line" qualifiers="static">
+			<return type="Spline3DResource" />
+			<param index="0" name="start" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="1" name="end" type="Vector3" default="Vector3(0, 0, -10)" />
+			<param index="2" name="points" type="int" default="4" />
+			<param index="3" name="type" type="int" enum="SplineResource.SplineCurveType" default="1" />
+			<description>
+				Creates a [Spline3DResource] linearly subdivided between [param start] and [param end].
+			</description>
+		</method>
+		<method name="get_aabb" qualifiers="const">
+			<return type="AABB" />
+			<param index="0" name="use_smoothed" type="bool" default="true" />
+			<description>
+				Returns the 3D axis-aligned bounding box enclosing the curve.
+			</description>
+		</method>
+		<method name="get_closest_percent_on_spline" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="target" type="Vector3" />
+			<param index="1" name="samples" type="int" default="10" />
+			<param index="2" name="weighted" type="bool" default="false" />
+			<description>
+				Returns the normalized percentage along the spline closest to [param target].
+			</description>
+		</method>
+		<method name="get_closest_point_on_spline" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="target" type="Vector3" />
+			<param index="1" name="samples" type="int" default="10" />
+			<description>
+				Returns the closest 3D point on the spline to [param target].
+			</description>
+		</method>
+		<method name="get_point" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Alias for [method sample] returning the evaluated 3D point at [param percent].
+			</description>
+		</method>
+		<method name="get_point_back_handle" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the incoming 3D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="get_point_fore_handle" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the outgoing 3D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="get_point_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the 3D position stored at point [param index].
+			</description>
+		</method>
+		<method name="get_smoothed_points" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="max_subdivisions" type="int" default="10" />
+			<description>
+				Evaluates an adaptive 3D polyline along the curve using up to [param max_subdivisions] per section.
+			</description>
+		</method>
+		<method name="get_tangent" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Returns the normalized 3D unit tangent vector at [param percent].
+			</description>
+		</method>
+		<method name="get_transform_at_percent" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<param index="2" name="up_hint" type="Vector3" default="Vector3(0, 1, 0)" />
+			<description>
+				Evaluates an orthonormal [Transform3D] at [param percent] aligning [code]-Z[/code] with the tangent and stabilizing up against [param up_hint].
+			</description>
+		</method>
+		<method name="insert_point">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<param index="2" name="type" type="int" enum="SplineResource.SplineCurveType" default="4" />
+			<param index="3" name="weight" type="float" default="-1.0" />
+			<description>
+				Inserts a 3D control point [param position] at [param index].
+			</description>
+		</method>
+		<method name="rotate_spline">
+			<return type="void" />
+			<param index="0" name="euler_radians" type="Vector3" />
+			<description>
+				Rotates all control points and Bezier handles around the origin by [param euler_radians].
+			</description>
+		</method>
+		<method name="sample" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 3D curve position at normalized [param percent].
+			</description>
+		</method>
+		<method name="sample_derivative" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 3D first derivative at [param percent].
+			</description>
+		</method>
+		<method name="sample_section" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates [param section_index] at local parameter [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_derivative" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the first derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="sample_section_second_derivative" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="local_t" type="float" />
+			<description>
+				Evaluates the second derivative of [param section_index] at [param local_t].
+			</description>
+		</method>
+		<method name="scale_spline">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector3" />
+			<description>
+				Scales all control points and Bezier handles component-wise by [param scale].
+			</description>
+		</method>
+		<method name="set_point_back_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector3" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the incoming 3D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="set_point_fore_handle">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="handle" type="Vector3" />
+			<param index="2" name="enable" type="bool" default="true" />
+			<description>
+				Sets the outgoing 3D Bezier handle offset for point [param index].
+			</description>
+		</method>
+		<method name="set_point_handles">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="back_handle" type="Vector3" />
+			<param index="2" name="use_back" type="bool" />
+			<param index="3" name="fore_handle" type="Vector3" />
+			<param index="4" name="use_fore" type="bool" />
+			<description>
+				Sets both incoming and outgoing Bezier handle offsets and active flags on point [param index].
+			</description>
+		</method>
+		<method name="set_point_position">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<description>
+				Updates the 3D position of control point [param index].
+			</description>
+		</method>
+		<method name="setup_circle_xz">
+			<return type="void" />
+			<param index="0" name="radius" type="float" default="5.0" />
+			<param index="1" name="points" type="int" default="8" />
+			<description>
+				Reinitializes this spline as a closed XZ circle.
+			</description>
+		</method>
+		<method name="setup_helix">
+			<return type="void" />
+			<param index="0" name="radius" type="float" default="5.0" />
+			<param index="1" name="height" type="float" default="10.0" />
+			<param index="2" name="turns" type="float" default="2.0" />
+			<param index="3" name="points_per_turn" type="int" default="8" />
+			<description>
+				Reinitializes this spline as a helical Y-axis curve.
+			</description>
+		</method>
+		<method name="setup_line">
+			<return type="void" />
+			<param index="0" name="start" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="1" name="end" type="Vector3" default="Vector3(0, 0, -10)" />
+			<param index="2" name="points" type="int" default="4" />
+			<param index="3" name="type" type="int" enum="SplineResource.SplineCurveType" default="1" />
+			<description>
+				Reinitializes this spline as a subdivided segment from [param start] to [param end].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="back_handles" type="PackedVector3Array" setter="set_back_handles_array" getter="get_back_handles_array">
+			Serialized incoming 3D Bezier handle offsets.
+		</member>
+		<member name="fore_handles" type="PackedVector3Array" setter="set_fore_handles_array" getter="get_fore_handles_array">
+			Serialized outgoing 3D Bezier handle offsets.
+		</member>
+		<member name="points" type="PackedVector3Array" setter="set_points_array" getter="get_points_array">
+			Serialized 3D control point coordinates.
+		</member>
+		<member name="scaffold_anchors" type="Array" setter="set_scaffold_anchors" getter="get_scaffold_anchors" default="[]">
+			Array of dictionaries binding spline point indices to external spatial scaffold anchors.
+		</member>
+	</members>
+</class>

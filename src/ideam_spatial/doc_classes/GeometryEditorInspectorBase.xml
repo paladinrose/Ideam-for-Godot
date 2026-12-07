@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryEditorInspectorBase" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only base EditorInspectorPlugin injecting IdeamUndoRedo and launching GeometryComposer.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [GeometryEditorInspectorBase] extends [IdeamEditorInspectorPlugin] to resolve [EditorUndoRedoManager] via the neutral [ToolRegistry] service hook, mount an [b]Open in GeometryComposer[/b] launcher bar, and optionally embed Tier 1 controls inline.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="editor_root" type="Control" setter="set_editor_root" getter="get_editor_root">
+			Configures the editor root ([Control]) property on [GeometryEditorInspectorBase].
+		</member>
+		<member name="hide_managed_geometry_properties" type="bool" setter="set_hide_managed_geometry_properties" getter="get_hide_managed_geometry_properties">
+			Configures the hide managed geometry properties ([bool]) property on [GeometryEditorInspectorBase].
+		</member>
+		<member name="embed_full_control_in_inspector" type="bool" setter="set_embed_full_control_in_inspector" getter="get_embed_full_control_in_inspector">
+			Configures the embed full control in inspector ([bool]) property on [GeometryEditorInspectorBase].
+		</member>
+	</members>
+</class>

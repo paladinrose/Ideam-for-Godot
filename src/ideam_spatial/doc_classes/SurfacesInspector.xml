@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfacesInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only EditorInspectorPlugin providing LOD telemetry, UndoRedo injection, and Composer launch for IdeamSurfaces.
+	</brief_description>
+	<description>
+		Available in editor builds ([code]TOOLS_ENABLED[/code]), [SurfacesInspector] injects [EditorUndoRedoManager] wrappers into inspected [SurfacePatchResource] and [SurfaceNetworkResource] objects, summarizes LOD quad budgets and manifoldness for patches and [SurfaceMeshNode3D], and offers quick buttons to launch [SurfacesComposer] or help topics.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

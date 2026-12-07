@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline3DControl" inherits="SplineControlBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite editor and runtime authoring control for Spline3DResource assets with 3D gizmo sync.
+	</brief_description>
+	<description>
+		[Spline3DControl] configures [SplineControlBase] for 3D XYZ coordinates, adds 3D shape preset generators (Line, Circle XZ, Helix), Euler rotation shortcuts, live 3D AABB bounds telemetry, and bidirectional selection sync with an optional [SplineNode3D] gizmo host.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_bound_gizmo_node" qualifiers="const">
+			<return type="SplineNode3D" />
+			<description>
+				Returns the paired [SplineNode3D] receiving bidirectional gizmo point and section selection updates, or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_spline_3d" qualifiers="const">
+			<return type="Spline3DResource" />
+			<description>
+				Returns the currently bound [Spline3DResource].
+			</description>
+		</method>
+		<method name="set_bound_gizmo_node">
+			<return type="void" />
+			<param index="0" name="node" type="SplineNode3D" />
+			<description>
+				Binds [param node] for live bidirectional selection synchronization with [Spline3DGizmo].
+			</description>
+		</method>
+		<method name="set_spline_3d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline3DResource" />
+			<description>
+				Binds [param spline] to the 3D point/section list editor.
+			</description>
+		</method>
+	</methods>
+</class>

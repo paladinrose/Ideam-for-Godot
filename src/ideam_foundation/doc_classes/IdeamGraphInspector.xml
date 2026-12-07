@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGraphInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin providing undo/redo context for [IdeamGraphResource] assets.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [IdeamGraphInspector] matches [IdeamGraphResource] instances and supplies the [EditorUndoRedoManager] from [IdeamGraphsPlugin] to inspected graph blueprints.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

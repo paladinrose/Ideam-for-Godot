@@ -38,6 +38,12 @@ target_packs = resolve_pack_closure(requested_packs)
 build_docs = _arg_bool("build_docs", True)
 env["ideam_build_docs"] = build_docs
 
+# Enable TOOLS_ENABLED for editor and template_debug builds (Godot Editor loads
+# the debug DLL via .gdextension), while keeping template_release strictly stripped.
+if env["target"] in ("editor", "template_debug"):
+    if "TOOLS_ENABLED" not in env.get("CPPDEFINES", []):
+        env.Append(CPPDEFINES=["TOOLS_ENABLED"])
+
 # Fast link ON for debug/editor builds, OFF for release builds.
 fast_link = _arg_bool("fast_link", env["target"] != "template_release")
 

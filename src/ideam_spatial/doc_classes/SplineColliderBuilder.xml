@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineColliderBuilder" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-strategy Godot Shape3D collider generator for meshes, CSG spline trees, and skeleton plans.
+	</brief_description>
+	<description>
+		[SplineColliderBuilder] generates physics-ready Godot [Shape3D] resources and synchronized [CollisionShape3D] hierarchies from built [ArrayMesh] geometry, positive operands in a [CSGSplineNode3D] hierarchy, and skeletal ragdoll export plans or neutral scaffold resources with zero compile-time coupling to design modules.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_compound_from_csg_hierarchy" qualifiers="static">
+			<return type="Dictionary[]" />
+			<param index="0" name="root" type="CSGSplineNode3D" />
+			<description>
+				Walks a [CSGSplineNode3D] subtree and returns collider descriptors ([code]{ "name", "shape", "transform" }[/code]) containing one convex hull per positive CSG operand.
+			</description>
+		</method>
+		<method name="build_convex_from_mesh" qualifiers="static">
+			<return type="ConvexPolygonShape3D" />
+			<param index="0" name="mesh" type="ArrayMesh" />
+			<param index="1" name="clean" type="bool" default="true" />
+			<param index="2" name="simplify" type="bool" default="true" />
+			<description>
+				Creates a single [ConvexPolygonShape3D] enclosing [param mesh].
+			</description>
+		</method>
+		<method name="build_ragdoll_from_plan" qualifiers="static">
+			<return type="Dictionary[]" />
+			<param index="0" name="skeleton_plan" type="Dictionary[]" />
+			<description>
+				Builds bone-aligned capsule or [SplineCageVolumeResource] convex collider descriptors ([code]bone_name[/code], [code]shape[/code], [code]transform[/code], [code]mass_kg[/code], joint limits) directly from an array of skeleton bone plan dictionaries.
+			</description>
+		</method>
+		<method name="build_ragdoll_from_scaffold" qualifiers="static">
+			<return type="Dictionary[]" />
+			<param index="0" name="scaffold" type="Resource" />
+			<description>
+				Dynamically queries a neutral scaffold [Resource] providing [code]build_skeleton_export_plan[/code] (and optional spline-cage node accessors) to emit bone-aligned ragdoll collider descriptors.
+			</description>
+		</method>
+		<method name="build_trimesh_from_mesh" qualifiers="static">
+			<return type="ConcavePolygonShape3D" />
+			<param index="0" name="mesh" type="ArrayMesh" />
+			<description>
+				Creates an exact [ConcavePolygonShape3D] trimesh collider from [param mesh].
+			</description>
+		</method>
+		<method name="sync_descriptors_to_physics_body" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="body" type="PhysicsBody3D" />
+			<param index="1" name="descriptors" type="Dictionary[]" />
+			<description>
+				Replaces previously managed [CollisionShape3D] children on [param body] from [param descriptors] without disturbing user-authored shapes, returning the count created.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="COLLIDER_CONCAVE_TRIMESH" value="0" enum="SplineColliderBakeMode">
+			Exact [ConcavePolygonShape3D] trimesh suitable for static geometry.
+		</constant>
+		<constant name="COLLIDER_CONVEX_HULL" value="1" enum="SplineColliderBakeMode">
+			Single enclosing [ConvexPolygonShape3D] hull suitable for dynamic rigid bodies.
+		</constant>
+		<constant name="COLLIDER_COMPOUND_HIERARCHY" value="2" enum="SplineColliderBakeMode">
+			Compound per-operand convex hulls collected from a [CSGSplineNode3D] hierarchy.
+		</constant>
+		<constant name="COLLIDER_RAGDOLL_PHYSICAL_BONES" value="3" enum="SplineColliderBakeMode">
+			Per-bone capsule or convex cage colliders paired with joint limit metadata.
+		</constant>
+	</constants>
+</class>

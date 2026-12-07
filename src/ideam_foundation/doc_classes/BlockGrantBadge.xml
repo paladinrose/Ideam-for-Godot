@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlockGrantBadge" inherits="Button" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Compact read/write/error grant badge button embedded inside [MemoryBlockButton].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [BlockGrantBadge] renders a color-coded [code]R[/code] (shared read), [code]W[/code] (exclusive write), or red validation-warning indicator on ribbon blocks participating in emulated memory grants.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="configure">
+			<return type="void" />
+			<param index="0" name="grant_index" type="int" />
+			<param index="1" name="grant_name" type="StringName" />
+			<param index="2" name="access_mode" type="int" />
+			<param index="3" name="has_error" type="bool" />
+			<param index="4" name="tooltip_text" type="String" default="&quot;&quot;" />
+			<description>
+				Configures the badge for [param grant_index], [param grant_name], [param access_mode] ([code]0[/code] = READ, [code]1[/code] = WRITE), error highlight [param has_error], and optional [param tooltip_text].
+			</description>
+		</method>
+		<method name="get_access_mode" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the configured access mode ([code]0[/code] = READ, [code]1[/code] = WRITE).
+			</description>
+		</method>
+		<method name="get_grant_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the index of the associated grant inside the active [MemoryManagerResource].
+			</description>
+		</method>
+		<method name="get_has_error" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the associated grant reported validation errors.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="grant_badge_mouse_entered">
+			<param index="0" name="grant_index" type="int" />
+			<description>
+				Emitted when the pointer enters this badge so [MemoryRibbon] can highlight all participating buffers.
+			</description>
+		</signal>
+		<signal name="grant_badge_mouse_exited">
+			<param index="0" name="grant_index" type="int" />
+			<description>
+				Emitted when the pointer exits this badge.
+			</description>
+		</signal>
+		<signal name="grant_badge_pressed">
+			<param index="0" name="grant_index" type="int" />
+			<description>
+				Emitted when the badge is clicked to inspect the corresponding grant.
+			</description>
+		</signal>
+	</signals>
+</class>

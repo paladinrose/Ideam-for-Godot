@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TilingRegionNode2D" inherits="Node2D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D SceneTree node rendering, querying, and synchronizing a bounded TilingResource.
+	</brief_description>
+	<description>
+		[TilingRegionNode2D] renders either a single [WallpaperTilingResource] bounded by a [Spline2DResource], [SplinePolygon2D], or [member fallback_region_rect], or a multi-layer [CompositeTilingResource]. Provides customizable 3-coloring, cell borders, [code]Hexize[/code] super-cell overlays, symmetry element visualization, optional [CollisionPolygon2D] synchronization, and local/global A* pathfinding queries.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="find_global_path" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="global_start" type="Vector2" />
+			<param index="1" name="global_goal" type="Vector2" />
+			<description>
+				Computes the A* path between [param global_start] and [param global_goal] in world coordinates.
+			</description>
+		</method>
+		<method name="find_local_path" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="local_start" type="Vector2" />
+			<param index="1" name="local_goal" type="Vector2" />
+			<description>
+				Computes the A* path between [param local_start] and [param local_goal] in node-local 2D coordinates.
+			</description>
+		</method>
+		<method name="get_cell_at_global_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="global_point" type="Vector2" />
+			<description>
+				Returns the cell ID under [param global_point], or [code]-1[/code] if outside the region.
+			</description>
+		</method>
+		<method name="get_cell_at_local_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="local_point" type="Vector2" />
+			<description>
+				Returns the cell ID under [param local_point], or [code]-1[/code] if outside the region.
+			</description>
+		</method>
+		<method name="get_cell_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of active cells in the resolved tiling region.
+			</description>
+		</method>
+		<method name="get_hex_at_global_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="global_point" type="Vector2" />
+			<description>
+				Returns the macro-hexagon super-cell ID under [param global_point], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_hex_at_local_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="local_point" type="Vector2" />
+			<description>
+				Returns the macro-hexagon super-cell ID under [param local_point], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="rebuild_region">
+			<return type="void" />
+			<description>
+				Rebuilds the cached tiling region, syncs optional collision polygons, and queues a redraw.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_sync_collision" type="bool" setter="set_auto_sync_collision" getter="get_auto_sync_collision" default="false">
+			Automatically updates the target [CollisionPolygon2D] when the region's border outlines change.
+		</member>
+		<member name="border_line_color" type="Color" setter="set_border_line_color" getter="get_border_line_color" default="Color(0.1, 0.12, 0.16, 0.95)">
+			Stroke color for internal and perimeter cell borders.
+		</member>
+		<member name="border_line_width" type="float" setter="set_border_line_width" getter="get_border_line_width" default="1.25">
+			Stroke width in pixels for cell borders.
+		</member>
+		<member name="boundary_polygon_node_path" type="NodePath" setter="set_boundary_polygon_node_path" getter="get_boundary_polygon_node_path" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] to a [SplinePolygon2D] node supplying the boundary contour.
+		</member>
+		<member name="boundary_spline" type="Spline2DResource" setter="set_boundary_spline" getter="get_boundary_spline">
+			Optional closed [Spline2DResource] bounding a [WallpaperTilingResource].
+		</member>
+		<member name="bridge_quad_color" type="Color" setter="set_bridge_quad_color" getter="get_bridge_quad_color" default="Color(0.76, 0.35, 0.48, 0.88)">
+			Fill color used for synthesized seam bridge quad cells.
+		</member>
+		<member name="collision_polygon_path" type="NodePath" setter="set_collision_polygon_path" getter="get_collision_polygon_path" default="NodePath(&quot;&quot;)">
+			Target [CollisionPolygon2D] node updated when [member auto_sync_collision] is enabled.
+		</member>
+		<member name="color_0" type="Color" setter="set_color_0" getter="get_color_0" default="Color(0.22, 0.45, 0.72, 0.85)">
+			Fill color for 3-coloring index [code]0[/code].
+		</member>
+		<member name="color_1" type="Color" setter="set_color_1" getter="get_color_1" default="Color(0.32, 0.65, 0.58, 0.85)">
+			Fill color for 3-coloring index [code]1[/code].
+		</member>
+		<member name="color_2" type="Color" setter="set_color_2" getter="get_color_2" default="Color(0.82, 0.62, 0.28, 0.85)">
+			Fill color for 3-coloring index [code]2[/code].
+		</member>
+		<member name="coverage_mode" type="int" setter="set_coverage_mode" getter="get_coverage_mode" enum="TilingResource.TilingCoverageModeType" default="2">
+			Boundary coverage rule used when bounding a [WallpaperTilingResource].
+		</member>
+		<member name="draw_cell_borders" type="bool" setter="set_draw_cell_borders" getter="get_draw_cell_borders" default="true">
+			Draws cell boundary edges.
+		</member>
+		<member name="draw_cells" type="bool" setter="set_draw_cells" getter="get_draw_cells" default="true">
+			Draws filled tile cell polygons.
+		</member>
+		<member name="draw_hex_super_cells" type="bool" setter="set_draw_hex_super_cells" getter="get_draw_hex_super_cells" default="false">
+			Draws aggregated macro-hexagon super-cell outlines.
+		</member>
+		<member name="draw_region_outlines" type="bool" setter="set_draw_region_outlines" getter="get_draw_region_outlines" default="false">
+			Draws extracted closed region border splines.
+		</member>
+		<member name="draw_symmetry_elements" type="bool" setter="set_draw_symmetry_elements" getter="get_draw_symmetry_elements" default="false">
+			Draws crystallographic axes of symmetry, rotation pivots, and glide vectors.
+		</member>
+		<member name="edge_subdivisions" type="int" setter="set_edge_subdivisions" getter="get_edge_subdivisions" default="12">
+			Subdivision count per deformed tile edge.
+		</member>
+		<member name="fallback_region_rect" type="Rect2" setter="set_fallback_region_rect" getter="get_fallback_region_rect" default="Rect2(-5, -5, 10, 10)">
+			Fallback bounds filled when no boundary spline or polygon node is bound.
+		</member>
+		<member name="hex_line_color" type="Color" setter="set_hex_line_color" getter="get_hex_line_color" default="Color(0.95, 0.8, 0.2, 0.95)">
+			Stroke color for macro-hexagon super-cell outlines.
+		</member>
+		<member name="hex_line_width" type="float" setter="set_hex_line_width" getter="get_hex_line_width" default="2.25">
+			Stroke width in pixels for macro-hexagon super-cell outlines.
+		</member>
+		<member name="outline_color" type="Color" setter="set_outline_color" getter="get_outline_color" default="Color(1, 1, 1, 1)">
+			Stroke color for extracted region border outlines.
+		</member>
+		<member name="outline_line_width" type="float" setter="set_outline_line_width" getter="get_outline_line_width" default="2.5">
+			Stroke width in pixels for region border outlines.
+		</member>
+		<member name="tiling" type="TilingResource" setter="set_tiling" getter="get_tiling">
+			The [WallpaperTilingResource] or [CompositeTilingResource] rendered by this node.
+		</member>
+	</members>
+</class>

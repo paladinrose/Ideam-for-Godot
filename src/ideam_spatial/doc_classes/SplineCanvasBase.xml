@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineCanvasBase" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract 2D interactive spline canvas inheriting projection, pan/zoom, and Undo/Redo drag handling from GeometryCanvas2DBase.
+	</brief_description>
+	<description>
+		[SplineCanvasBase] bridges [SplineResource] structure, handle flags, and deletion callbacks onto [GeometryCanvas2DBase], serving as the shared base class for [Spline1DEqualizerCanvas], [Spline2DCanvas], and [Spline4DWChannelCanvas].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+	<members>
+		<member name="spline_resource" type="SplineResource" setter="set_spline_resource" getter="get_spline_resource">
+			The [SplineResource] displayed and edited inside this 2D canvas.
+		</member>
+	</members>
+	<constants>
+		<constant name="DRAG_AXIS_FREE_2D" value="0" enum="SplineCanvasAxisConstraint">
+			Allow unconstrained 2D X and Y dragging for control point anchors.
+		</constant>
+		<constant name="DRAG_AXIS_X_ONLY" value="1" enum="SplineCanvasAxisConstraint">
+			Restrict anchor dragging strictly to the horizontal X axis.
+		</constant>
+		<constant name="DRAG_AXIS_Y_ONLY" value="2" enum="SplineCanvasAxisConstraint">
+			Restrict anchor dragging strictly to the vertical Y axis.
+		</constant>
+		<constant name="POINT_STYLE_CIRCLE" value="0" enum="SplineCanvasPointStyle">
+			Render anchor control points as circular nodes.
+		</constant>
+		<constant name="POINT_STYLE_SQUARE" value="1" enum="SplineCanvasPointStyle">
+			Render anchor control points as square handles.
+		</constant>
+		<constant name="POINT_STYLE_FADER_CAP" value="2" enum="SplineCanvasPointStyle">
+			Render anchor control points as horizontal equalizer fader caps along vertical tracks.
+		</constant>
+	</constants>
+</class>

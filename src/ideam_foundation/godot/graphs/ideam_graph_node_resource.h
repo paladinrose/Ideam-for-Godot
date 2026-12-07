@@ -15,12 +15,12 @@ namespace ideam::core {
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API IdeamGraphNodeResource
+ * @class IdeamGraphNodeResource
  * @brief The foundational setup-time authoring data for a graph node.
  * Contains both identity data (for topological compilation) and purely 
  * visual Editor metadata that is explicitly ignored by the runtime DOD compiler.
  */
-class IdeamGraphNodeResource : public godot::Resource {
+class IDEAM_FOUNDATION_API IdeamGraphNodeResource : public godot::Resource {
     GDCLASS(IdeamGraphNodeResource, godot::Resource)
 
 private:

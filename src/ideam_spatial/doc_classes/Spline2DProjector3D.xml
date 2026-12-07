@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline2DProjector3D" inherits="Geometry2DProjector3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Projects a Spline2DResource onto 3D surfaces, terrains, or analytic volumes as ribbons, draped fills, or walls.
+	</brief_description>
+	<description>
+		[Spline2DProjector3D] extends [Geometry2DProjector3D] to project a [Spline2DResource] onto any configured 3D surface target. It supports variable ribbon widths driven by a [Spline1DResource] profile, per-vertex color gradients via [Spline4DResource], conformal ribbon strips, draped filled polygons, extruded normal walls, and baking directly into a standalone [Spline3DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_to_spline_3d_resource" qualifiers="const">
+			<return type="Spline3DResource" />
+			<param index="0" name="bake_subdivided_points" type="bool" default="false" />
+			<description>
+				Bakes the projected 2D spline onto the target 3D topology and returns a new [Spline3DResource].
+			</description>
+		</method>
+		<method name="sample_projected_point_3d" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates the 2D spline at [param percent] and projects the resulting point onto the configured 3D target surface.
+			</description>
+		</method>
+		<method name="sample_projected_transform_3d" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="percent" type="float" />
+			<param index="1" name="weighted" type="bool" default="true" />
+			<description>
+				Evaluates a surface-aligned 3D [Transform3D] along the projected curve tangent at [param percent].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="color_gradient_4d" type="Spline4DResource" setter="set_color_gradient_4d" getter="get_color_gradient_4d">
+			Optional [Spline4DResource] supplying vertex colors along normalized path progress.
+		</member>
+		<member name="curve_subdivisions" type="int" setter="set_curve_subdivisions" getter="get_curve_subdivisions" default="16">
+			Samples per curve section generated prior to 3D surface projection.
+		</member>
+		<member name="output_mode" type="int" setter="set_output_mode" getter="get_output_mode" enum="Spline2DProjector3D.Spline2DProjectionOutputMode" default="0">
+			Projected 3D mesh generation mode ([enum Spline2DProjectionOutputMode]).
+		</member>
+		<member name="ribbon_width" type="float" setter="set_ribbon_width" getter="get_ribbon_width" default="0.6">
+			Base 3D world width used when generating conformal ribbon strips.
+		</member>
+		<member name="spline_2d" type="Spline2DResource" setter="set_spline_2d" getter="get_spline_2d">
+			The 2D spline projected into 3D space.
+		</member>
+		<member name="width_profile_1d" type="Spline1DResource" setter="set_width_profile_1d" getter="get_width_profile_1d">
+			Optional [Spline1DResource] modulating [member ribbon_width] along normalized path progress.
+		</member>
+	</members>
+	<constants>
+		<constant name="SPLINE_PROJ_RIBBON_STRIP" value="0" enum="Spline2DProjectionOutputMode">
+			Generate a surface-conforming ribbon strip along the projected spline.
+		</constant>
+		<constant name="SPLINE_PROJ_FILLED_POLYGON" value="1" enum="Spline2DProjectionOutputMode">
+			Triangulate and drape the closed spline interior across the 3D surface.
+		</constant>
+		<constant name="SPLINE_PROJ_EXTRUDED_WALL" value="2" enum="Spline2DProjectionOutputMode">
+			Extrude a vertical or surface-normal wall upward from the projected spline contour.
+		</constant>
+	</constants>
+</class>

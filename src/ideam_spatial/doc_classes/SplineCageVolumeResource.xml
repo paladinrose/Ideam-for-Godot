@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineCageVolumeResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Parametric 3D meridian/latitude spline-cage volume resource with junction pinning and ArrayMesh baking.
+	</brief_description>
+	<description>
+		[SplineCageVolumeResource] couples a family of meridian and latitude [Spline3DResource] curves into a Coons/Gordon-style volumetric cage with shared junction pinning, optional bilateral X-symmetry mirroring, atomic snapshot Undo/Redo commits via [ToolRegistry], surface frame sampling, and [ArrayMesh] uploading powered by [SurfaceMeshUpload].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores all meridians, latitudes, symmetry settings, and pin topology from [param state].
+			</description>
+		</method>
+		<method name="build_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="u_subdivs" type="int" default="16" />
+			<param index="1" name="v_subdivs" type="int" default="12" />
+			<description>
+				Evaluates the smooth cage surface on a [code](u_subdivs, v_subdivs)[/code] grid and uploads a shaded [ArrayMesh] through [SurfaceMeshUpload].
+			</description>
+		</method>
+		<method name="commit_snapshot_action">
+			<return type="void" />
+			<param index="0" name="action_name" type="String" />
+			<param index="1" name="before_state" type="Dictionary" />
+			<param index="2" name="after_state" type="Dictionary" />
+			<description>
+				Records an atomic multi-spline cage mutation between [param before_state] and [param after_state] into [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="get_latitude_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of circumferential latitude splines in [member latitudes].
+			</description>
+		</method>
+		<method name="get_meridian_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of pole-to-pole meridian splines in [member meridians].
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes the complete cage state into a snapshot [Dictionary] for Undo/Redo or persistence.
+			</description>
+		</method>
+		<method name="get_spline_at_slot" qualifiers="const">
+			<return type="Spline3DResource" />
+			<param index="0" name="slot_index" type="int" />
+			<description>
+				Returns the [Spline3DResource] stored at unified meridian-then-latitude slot [param slot_index].
+			</description>
+		</method>
+		<method name="get_total_spline_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of meridian plus latitude splines in the cage.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the bound or lazily resolved [IdeamUndoRedo] handler.
+			</description>
+		</method>
+		<method name="is_canonical_slot_point" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="slot_index" type="int" />
+			<param index="1" name="point_index" type="int" />
+			<description>
+				Returns [code]true[/code] if [code](slot_index, point_index)[/code] owns the canonical gizmo handle for its pinned junction cluster.
+			</description>
+		</method>
+		<method name="propagate_slot_point_edit">
+			<return type="void" />
+			<param index="0" name="slot_index" type="int" />
+			<param index="1" name="point_index" type="int" />
+			<param index="2" name="new_pos" type="Vector3" />
+			<param index="3" name="apply_symmetry" type="bool" default="true" />
+			<description>
+				Moves point [param point_index] on [param slot_index] to [param new_pos] and propagates the change across all pinned junctions and bilateral symmetry mates when [param apply_symmetry] is [code]true[/code].
+			</description>
+		</method>
+		<method name="rebuild_junction_pins">
+			<return type="void" />
+			<param index="0" name="tolerance" type="float" default="0.001" />
+			<description>
+				Recomputes spatial pin constraints connecting meridian and latitude control points within [param tolerance].
+			</description>
+		</method>
+		<method name="sample_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<description>
+				Evaluates an orthonormal surface-aligned [Transform3D] at UV coordinate [code](u, v)[/code].
+			</description>
+		</method>
+		<method name="sample_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<description>
+				Evaluates the smooth 3D position on the cage surface at UV coordinate [code](u, v)[/code].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Explicitly overrides the [IdeamUndoRedo] handler used by [method commit_snapshot_action].
+			</description>
+		</method>
+		<method name="setup_ellipsoid_cage">
+			<return type="void" />
+			<param index="0" name="half_extents" type="Vector3" default="Vector3(0.45, 0.65, 0.4)" />
+			<param index="1" name="egg_taper" type="float" default="0.15" />
+			<param index="2" name="meridians" type="int" default="4" />
+			<param index="3" name="latitudes" type="int" default="1" />
+			<description>
+				Builds a closed ovoid/ellipsoid spline cage with [param meridians] vertical ribs and [param latitudes] horizontal rings.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_color" type="Color" setter="set_base_color" getter="get_base_color" default="Color(0.84, 0.9, 0.96, 1)">
+			Vertex color assigned when baking the cage [ArrayMesh].
+		</member>
+		<member name="bilateral_symmetry" type="bool" setter="set_bilateral_symmetry" getter="get_bilateral_symmetry" default="true">
+			If [code]true[/code], mirrors slot point edits across the [code]X = 0[/code] plane.
+		</member>
+		<member name="latitude_v_params" type="PackedFloat32Array" setter="set_latitude_v_params" getter="get_latitude_v_params">
+			Normalized vertical [code]V[/code] coordinates corresponding to each curve in [member latitudes].
+		</member>
+		<member name="latitudes" type="Spline3DResource[]" setter="set_latitudes" getter="get_latitudes">
+			Ordered array of circumferential latitude [Spline3DResource] rings.
+		</member>
+		<member name="meridians" type="Spline3DResource[]" setter="set_meridians" getter="get_meridians">
+			Ordered array of pole-to-pole meridian [Spline3DResource] curves.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GraphComposer" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tabbed workspace container hosting open [IdeamGraphEdit] authoring sessions.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [GraphComposer] pairs a [ThemeSelector] toolbar and save button with a [TabContainer] managing multiple active [IdeamGraphEdit] tabs inside the shared [IdeamGraphsPlugin] window.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_graph">
+			<return type="void" />
+			<param index="0" name="graph_edit" type="IdeamGraphEdit" />
+			<description>
+				Removes [param graph_edit] from the tab container, frees it, and updates active session tab indices.
+			</description>
+		</method>
+		<method name="open_graph">
+			<return type="void" />
+			<param index="0" name="graph_edit" type="IdeamGraphEdit" />
+			<description>
+				Opens [param graph_edit] in a new tab or focuses the existing tab if its [IdeamGraphResource] blueprint is already open.
+			</description>
+		</method>
+	</methods>
+</class>

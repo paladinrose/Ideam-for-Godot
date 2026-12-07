@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Polygon2DCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D canvas for editing Polygon2DResource vertices, triangulation, hulls, and offset previews.
+	</brief_description>
+	<description>
+		[Polygon2DCanvas] specializes [GeometryCanvas2DBase] to render and edit a bound [Polygon2DResource], supporting interactive vertex selection, insertion, dragging, triangulation overlays, centroid markers, convex hull outlines, and live polygon offset previews.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_preview_join_style" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the preview join style for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="get_preview_miter_limit" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the preview miter limit for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="get_preview_offset_delta" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the preview offset delta for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_centroid" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show centroid for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_convex_hull" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show convex hull for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_offset_preview" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show offset preview for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="get_show_triangulation" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show triangulation for this [Polygon2DCanvas].
+			</description>
+		</method>
+		<method name="set_preview_offset_params">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="join_style" type="int" default="0" />
+			<param index="2" name="miter_limit" type="float" default="2.0" />
+			<description>
+				Sets the preview offset params to [param delta].
+			</description>
+		</method>
+		<method name="set_show_centroid">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show centroid to [param show].
+			</description>
+		</method>
+		<method name="set_show_convex_hull">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show convex hull to [param show].
+			</description>
+		</method>
+		<method name="set_show_offset_preview">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show offset preview to [param show].
+			</description>
+		</method>
+		<method name="set_show_triangulation">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show triangulation to [param show].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="polygon_resource" type="Polygon2DResource" setter="set_polygon_resource" getter="get_polygon_resource">
+			Configures the polygon resource ([Polygon2DResource]) property on [Polygon2DCanvas].
+		</member>
+	</members>
+</class>

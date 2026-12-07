@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CompositeTilingResourceInspector" inherits="TilingEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot EditorInspectorPlugin for CompositeTilingResource assets.
+	</brief_description>
+	<description>
+		[CompositeTilingResourceInspector] attaches [CompositeTilingControl] (and the [GeometryComposer] launcher bar inherited from [GeometryEditorInspectorBase]) whenever a [CompositeTilingResource] is inspected in the Godot editor while keeping layer and boundary arrays accessible below.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

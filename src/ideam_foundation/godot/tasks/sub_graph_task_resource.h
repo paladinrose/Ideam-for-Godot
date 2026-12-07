@@ -11,13 +11,13 @@ namespace ideam::godot_ext {
 class TaskGraphResource;
 
 /**
- * @class IDEAM_FOUNDATION_API SubGraphTaskResource
+ * @class SubGraphTaskResource
  * @brief Authoring payload for nested graph execution.
  * * Separates the heavy associative mappings (Dictionaries) and strong resource references 
  * used in the Editor from the strict, contiguous `GrantMapping` vectors used by the 
  * runtime `SubGraphTask`. The compiler will bake these editor constraints down to raw IDs.
  */
-class SubGraphTaskResource : public TaskResource {
+class IDEAM_FOUNDATION_API SubGraphTaskResource : public TaskResource {
     GDCLASS(SubGraphTaskResource, TaskResource)
 
 private:

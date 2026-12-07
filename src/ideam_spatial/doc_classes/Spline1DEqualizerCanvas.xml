@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline1DEqualizerCanvas" inherits="SplineCanvasBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive graphic-equalizer 2D canvas for sculpting a Spline1DResource and its section weights.
+	</brief_description>
+	<description>
+		[Spline1DEqualizerCanvas] locks horizontal progress to normalized cumulative section weights in [code][0, 1][/code], renders vertical scalar fader tracks with Bezier handles, provides an interactive bottom strip for adjusting section weights, and optionally visualizes inverse root-solver intersections along a draggable threshold line.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="fit_y_range_to_spline">
+			<return type="void" />
+			<param index="0" name="padding_ratio" type="float" default="0.15" />
+			<description>
+				Auto-scales the vertical view range around the minimum and maximum curve values with fractional padding [param padding_ratio].
+			</description>
+		</method>
+		<method name="get_redistribute_weights" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if dragging a section weight divider redistributes width between neighboring sections to preserve total weight.
+			</description>
+		</method>
+		<method name="get_show_threshold_solver" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the horizontal root-finding threshold line overlay is visible.
+			</description>
+		</method>
+		<method name="get_threshold_value" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the scalar threshold value evaluated by the inverse root-finder overlay.
+			</description>
+		</method>
+		<method name="get_view_max_y" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the current upper Y bound of the canvas viewport.
+			</description>
+		</method>
+		<method name="get_view_min_y" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the current lower Y bound of the canvas viewport.
+			</description>
+		</method>
+		<method name="set_redistribute_weights">
+			<return type="void" />
+			<param index="0" name="redistribute" type="bool" />
+			<description>
+				Sets whether dragging section dividers in the equalizer strip trades weight with the adjacent section instead of shifting total weight.
+			</description>
+		</method>
+		<method name="set_show_threshold_solver">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Shows or hides the horizontal threshold line and its solved intersection markers.
+			</description>
+		</method>
+		<method name="set_threshold_value">
+			<return type="void" />
+			<param index="0" name="value" type="float" />
+			<description>
+				Sets the horizontal threshold line scalar [param value] and emits [signal threshold_value_changed].
+			</description>
+		</method>
+		<method name="set_view_range_y">
+			<return type="void" />
+			<param index="0" name="min_y" type="float" />
+			<param index="1" name="max_y" type="float" />
+			<description>
+				Sets the visible vertical plot bounds between [param min_y] and [param max_y].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="spline" type="Spline1DResource" setter="set_spline" getter="get_spline">
+			Typed [Spline1DResource] edited inside this equalizer canvas.
+		</member>
+	</members>
+	<signals>
+		<signal name="threshold_value_changed">
+			<param index="0" name="threshold_value" type="float" />
+			<description>
+				Emitted when the root-solver threshold line moves to [param threshold_value].
+			</description>
+		</signal>
+	</signals>
+</class>

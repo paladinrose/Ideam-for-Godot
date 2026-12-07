@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SphericalGoldbergControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite editor and runtime authoring control for SphericalGoldbergPolyhedronResource assets.
+	</brief_description>
+	<description>
+		[SphericalGoldbergControl] exposes icosahedral subdivision frequency [code]GP(f, 0)[/code] and planet radius spinboxes, a cell-elevation flatten action, pentagon/hexagon counts, and an embedded [SphericalGoldbergPreviewCanvas] orthographic globe preview.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_goldberg_resource" qualifiers="const">
+			<return type="SphericalGoldbergPolyhedronResource" />
+			<description>
+				Returns the currently bound [SphericalGoldbergPolyhedronResource].
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the active [IdeamUndoRedo] bridge used by this control.
+			</description>
+		</method>
+		<method name="set_goldberg_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="SphericalGoldbergPolyhedronResource" />
+			<description>
+				Binds [param resource] to this control and its orthographic globe preview canvas.
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Attaches an [IdeamUndoRedo] bridge for committing undoable Goldberg sphere edits.
+			</description>
+		</method>
+	</methods>
+</class>

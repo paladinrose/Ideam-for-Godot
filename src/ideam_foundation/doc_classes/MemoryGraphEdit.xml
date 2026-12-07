@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryGraphEdit" inherits="IdeamGraphEdit" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Memory-aware [IdeamGraphEdit] enforcing DOD write-collision and fork-grant constraints.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryGraphEdit] validates exclusive write and atomic access edges, propagates forked [MemoryGrantResource] payloads, opens [GrantRequestWindow] for interactive grant requests, draws custom Bezier access overlays, and routes live [MemoryGrantInspector] telemetry to [MemoryGraphNode] items.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="push_telemetry">
+			<return type="void" />
+			<param index="0" name="core_id" type="int" />
+			<param index="1" name="inspector" type="MemoryGrantInspector" />
+			<description>
+				Routes [param inspector] to the [MemoryGraphNode] mapped to DOD node identifier [param core_id].
+			</description>
+		</method>
+		<method name="set_telemetry_mapping">
+			<return type="void" />
+			<param index="0" name="map" type="Dictionary" />
+			<description>
+				Registers a [Dictionary] mapping integer DOD node IDs to UI node names for live telemetry updates.
+			</description>
+		</method>
+	</methods>
+</class>

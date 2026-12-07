@@ -7,13 +7,13 @@
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API EntryFillTaskResource
+ * @class EntryFillTaskResource
  * @brief Strictly typed resource payload for Entry Fill tasks.
  * Designed to replace dictionary-based dynamic property lookups with a 
  * predictable memory footprint, ensuring rapid L1 cache saturation during 
  * topological validation and graph compilation.
  */
-class EntryFillTaskResource : public TaskResource {
+class IDEAM_FOUNDATION_API EntryFillTaskResource : public TaskResource {
     GDCLASS(EntryFillTaskResource, TaskResource)
 
 private:

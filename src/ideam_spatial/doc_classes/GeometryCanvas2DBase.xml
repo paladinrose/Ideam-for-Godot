@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeometryCanvas2DBase" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base interactive 2D viewport, pan/zoom grid, and handle-editing Control for geometry canvases.
+	</brief_description>
+	<description>
+		[GeometryCanvas2DBase] provides a reusable 2D world-space viewport [Control] with configurable per-axis pan and zoom, optional aspect-ratio locking, mathematical Y-up or Godot Y-down projection, adaptive grid lines, and unified point/tangent handle dragging backed by [GeometryResource] snapshot Undo/Redo commits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="fit_view_to_data">
+			<return type="void" />
+			<param index="0" name="fit_x" type="bool" default="true" />
+			<param index="1" name="fit_y" type="bool" default="true" />
+			<param index="2" name="padding_ratio" type="float" default="0.15" />
+			<description>
+				Performs fit view to data on [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_anchor_drag_constraint" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the anchor drag constraint for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_auto_fit_on_change" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the auto fit on change for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_lock_aspect_ratio" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the lock aspect ratio for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_point_style" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the point style for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_selected_point_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the selected point index for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_selected_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the selected section index for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_show_grid" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show grid for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_show_point_labels" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns the show point labels for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_view_max" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the view max for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="get_view_min" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the view min for this [GeometryCanvas2DBase].
+			</description>
+		</method>
+		<method name="set_anchor_drag_constraint">
+			<return type="void" />
+			<param index="0" name="constraint" type="int" />
+			<description>
+				Sets the anchor drag constraint to [param constraint].
+			</description>
+		</method>
+		<method name="set_auto_fit_on_change">
+			<return type="void" />
+			<param index="0" name="auto_fit" type="bool" />
+			<description>
+				Sets the auto fit on change to [param auto_fit].
+			</description>
+		</method>
+		<method name="set_lock_aspect_ratio">
+			<return type="void" />
+			<param index="0" name="lock" type="bool" />
+			<description>
+				Sets the lock aspect ratio to [param lock].
+			</description>
+		</method>
+		<method name="set_point_style">
+			<return type="void" />
+			<param index="0" name="style" type="int" />
+			<description>
+				Sets the point style to [param style].
+			</description>
+		</method>
+		<method name="set_selected_point_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Sets the selected point index to [param index].
+			</description>
+		</method>
+		<method name="set_selected_section_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Sets the selected section index to [param index].
+			</description>
+		</method>
+		<method name="set_show_grid">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show grid to [param show].
+			</description>
+		</method>
+		<method name="set_show_point_labels">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Sets the show point labels to [param show].
+			</description>
+		</method>
+		<method name="set_view_bounds">
+			<return type="void" />
+			<param index="0" name="min" type="Vector2" />
+			<param index="1" name="max" type="Vector2" />
+			<description>
+				Sets the view bounds to [param min].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="geometry_resource" type="GeometryResource" setter="set_geometry_resource" getter="get_geometry_resource">
+			Configures the geometry resource ([GeometryResource]) property on [GeometryCanvas2DBase].
+		</member>
+		<member name="y_down" type="bool" setter="set_y_down" getter="get_y_down">
+			Configures the y down ([bool]) property on [GeometryCanvas2DBase].
+		</member>
+		<member name="update_commit_policy" type="int" setter="set_update_commit_policy" getter="get_update_commit_policy">
+			Configures the update commit policy ([int]) property on [GeometryCanvas2DBase].
+		</member>
+	</members>
+	<signals>
+		<signal name="point_selected">
+			<param index="0" name="point_index" type="int" />
+			<description>
+				Emitted by [GeometryCanvas2DBase] when point selected occurs.
+			</description>
+		</signal>
+		<signal name="section_selected">
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Emitted by [GeometryCanvas2DBase] when section selected occurs.
+			</description>
+		</signal>
+		<signal name="view_bounds_changed">
+			<param index="0" name="view_min" type="Vector2" />
+			<param index="1" name="view_max" type="Vector2" />
+			<description>
+				Emitted by [GeometryCanvas2DBase] when view bounds changed occurs.
+			</description>
+		</signal>
+		<signal name="commit_completed">
+			<param index="0" name="action_name" type="String" />
+			<description>
+				Emitted by [GeometryCanvas2DBase] when commit completed occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="GEOM_DRAG_AXIS_FREE_2D" value="0" enum="GeometryCanvasAxisConstraint">
+			Geom drag axis free 2d option ([enum GeometryCanvasAxisConstraint]).
+		</constant>
+		<constant name="GEOM_DRAG_AXIS_X_ONLY" value="1" enum="GeometryCanvasAxisConstraint">
+			Geom drag axis x only option ([enum GeometryCanvasAxisConstraint]).
+		</constant>
+		<constant name="GEOM_DRAG_AXIS_Y_ONLY" value="2" enum="GeometryCanvasAxisConstraint">
+			Geom drag axis y only option ([enum GeometryCanvasAxisConstraint]).
+		</constant>
+		<constant name="GEOM_POINT_STYLE_CIRCLE" value="0" enum="GeometryCanvasPointStyle">
+			Geom point style circle option ([enum GeometryCanvasPointStyle]).
+		</constant>
+		<constant name="GEOM_POINT_STYLE_SQUARE" value="1" enum="GeometryCanvasPointStyle">
+			Geom point style square option ([enum GeometryCanvasPointStyle]).
+		</constant>
+		<constant name="GEOM_POINT_STYLE_FADER_CAP" value="2" enum="GeometryCanvasPointStyle">
+			Geom point style fader cap option ([enum GeometryCanvasPointStyle]).
+		</constant>
+	</constants>
+</class>

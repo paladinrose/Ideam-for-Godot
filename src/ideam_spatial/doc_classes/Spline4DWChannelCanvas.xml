@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Spline4DWChannelCanvas" inherits="SplineCanvasBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D graphic-equalizer canvas for sculpting individual 4D spline channels and previewing color gradients.
+	</brief_description>
+	<description>
+		[Spline4DWChannelCanvas] plots a selected channel ([code]X=0[/code], [code]Y=1[/code], [code]Z=2[/code], or [code]W=3[/code]) of a [Spline4DResource] across normalized cumulative section weights, while rendering an RGBA or HSVA gradient strip along the bottom margin.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_channel" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the index of the channel displayed vertically ([code]0=X[/code], [code]1=Y[/code], [code]2=Z[/code], [code]3=W[/code]).
+			</description>
+		</method>
+		<method name="get_hsva_gradient_preview" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the gradient strip converts sampled XYZW values from HSVA to RGBA.
+			</description>
+		</method>
+		<method name="get_show_color_gradient" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the bottom RGBA/HSVA gradient strip preview is visible.
+			</description>
+		</method>
+		<method name="set_active_channel">
+			<return type="void" />
+			<param index="0" name="channel" type="int" />
+			<description>
+				Selects which component ([code]0..3[/code]) to edit vertically in the equalizer view.
+			</description>
+		</method>
+		<method name="set_hsva_gradient_preview">
+			<return type="void" />
+			<param index="0" name="hsva" type="bool" />
+			<description>
+				Switches gradient preview evaluation between direct RGBA and HSVA conversion.
+			</description>
+		</method>
+		<method name="set_show_color_gradient">
+			<return type="void" />
+			<param index="0" name="show" type="bool" />
+			<description>
+				Shows or hides the continuous color gradient preview strip along the plot bottom.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="spline" type="Spline4DResource" setter="set_spline" getter="get_spline">
+			Typed [Spline4DResource] sculpted by this channel equalizer canvas.
+		</member>
+	</members>
+</class>

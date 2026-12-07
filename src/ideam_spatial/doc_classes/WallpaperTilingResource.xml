@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WallpaperTilingResource" inherits="TilingResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Crystallographic 17-Wallpaper Group and 81-Isohedral Tactile prototile resource.
+	</brief_description>
+	<description>
+		[WallpaperTilingResource] wraps the pure C++26 [code]IsohedralTiling2D[/code] engine, uniting all 17 Euclidean Wallpaper Groups ([code]p1[/code]..[code]p6m[/code]), all 81 Tactile Isohedral tilings ([code]IH01[/code]..[code]IH93[/code]) with 0..6 vertex shape parameters, explicit symmetry element handles, and Escher-style [Spline2DResource] edge deformation enforcing [code]J / U / S / I[/code] constraints. Provides O(1) quotient-graph neighbor stepping, 3-coloring, and lattice point location.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_edge_splines">
+			<return type="void" />
+			<description>
+				Removes all custom [Spline2DResource] edge curves, resetting every edge to a straight segment.
+			</description>
+		</method>
+		<method name="commit_set_edge_spline">
+			<return type="void" />
+			<param index="0" name="edge_shape_id" type="int" />
+			<param index="1" name="spline" type="Spline2DResource" />
+			<description>
+				Assigns [param spline] to [param edge_shape_id] as an undoable [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="commit_set_lattice_origin">
+			<return type="void" />
+			<param index="0" name="origin" type="Vector2" />
+			<description>
+				Commits a new [member lattice_origin] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_lattice_rotation_radians">
+			<return type="void" />
+			<param index="0" name="rotation_rad" type="float" />
+			<description>
+				Commits a new [member lattice_rotation_radians] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_lattice_scale">
+			<return type="void" />
+			<param index="0" name="scale" type="Vector2" />
+			<description>
+				Commits a new [member lattice_scale] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_shape_preset">
+			<return type="void" />
+			<param index="0" name="preset" type="int" enum="TilingResource.TilingShapePresetType" />
+			<description>
+				Commits a new [member shape_preset] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_tactile_ih_type">
+			<return type="void" />
+			<param index="0" name="ih_type" type="int" />
+			<description>
+				Commits a new [member tactile_ih_type] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_tactile_parameter">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Commits a single Tactile vertex parameter at [param index] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_wallpaper_group">
+			<return type="void" />
+			<param index="0" name="group" type="int" enum="TilingResource.WallpaperGroupType" />
+			<description>
+				Commits a new [member wallpaper_group] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="get_all_valid_ih_types" qualifiers="static">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns all 81 valid Tactile Isohedral type IDs ([code]1..93[/code]).
+			</description>
+		</method>
+		<method name="get_base_prototile_vertices" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns the undeformed prototile corner vertices in local prototile space.
+			</description>
+		</method>
+		<method name="get_cell_colour" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="t1" type="int" />
+			<param index="1" name="t2" type="int" />
+			<param index="2" name="aspect" type="int" />
+			<description>
+				Evaluates the Tactile 3-coloring index ([code]0[/code], [code]1[/code], or [code]2[/code]) for tile instance [code](t1, t2, aspect)[/code] in O(1) time.
+			</description>
+		</method>
+		<method name="get_cell_transform_2d" qualifiers="const">
+			<return type="Transform2D" />
+			<param index="0" name="t1" type="int" />
+			<param index="1" name="t2" type="int" />
+			<param index="2" name="aspect" type="int" />
+			<description>
+				Computes the 2D affine [Transform2D] for tile instance [code](t1, t2, aspect)[/code].
+			</description>
+		</method>
+		<method name="get_cell_world_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="t1" type="int" />
+			<param index="1" name="t2" type="int" />
+			<param index="2" name="aspect" type="int" />
+			<param index="3" name="use_deformed_edges" type="bool" default="true" />
+			<param index="4" name="subdivisions" type="int" default="12" />
+			<description>
+				Transforms the prototile vertices or deformed spline outline into world space for tile instance [code](t1, t2, aspect)[/code].
+			</description>
+		</method>
+		<method name="get_edge_shape_constraint" qualifiers="const">
+			<return type="int" enum="TilingResource.TilingEdgeShapeType" />
+			<param index="0" name="edge_shape_id" type="int" />
+			<description>
+				Returns the Tactile symmetry constraint ([code]J[/code], [code]U[/code], [code]S[/code], or [code]I[/code]) governing [param edge_shape_id].
+			</description>
+		</method>
+		<method name="get_edge_spline" qualifiers="const">
+			<return type="Spline2DResource" />
+			<param index="0" name="edge_shape_id" type="int" />
+			<description>
+				Returns the [Spline2DResource] bound to [param edge_shape_id], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_ih_types_for_group" qualifiers="static">
+			<return type="PackedInt32Array" />
+			<param index="0" name="group" type="int" enum="TilingResource.WallpaperGroupType" />
+			<description>
+				Returns all valid Tactile Isohedral IDs whose symmetry group matches [param group].
+			</description>
+		</method>
+		<method name="get_iucr_symbol" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the IUCr crystallographic notation symbol for the active wallpaper group (e.g. [code]"p6m"[/code]).
+			</description>
+		</method>
+		<method name="get_lattice_family" qualifiers="const">
+			<return type="int" enum="TilingResource.TilingLatticeFamily" />
+			<description>
+				Returns the Bravais lattice family owning the active wallpaper group.
+			</description>
+		</method>
+		<method name="get_orbifold_symbol" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns Conway's orbifold signature for the active wallpaper group (e.g. [code]"*632"[/code]).
+			</description>
+		</method>
+		<method name="get_parameter_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of free Tactile vertex parameters ([code]0..6[/code]) for the active isohedral type.
+			</description>
+		</method>
+		<method name="get_rotational_order" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the highest rotational symmetry order ([code]1[/code], [code]2[/code], [code]3[/code], [code]4[/code], or [code]6[/code]).
+			</description>
+		</method>
+		<method name="get_tactile_parameter" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the Tactile vertex parameter value at [param index].
+			</description>
+		</method>
+		<method name="get_translation_vector_t1" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the first lattice translation basis vector [code]T1[/code] in world coordinates.
+			</description>
+		</method>
+		<method name="get_translation_vector_t2" qualifiers="const">
+			<return type="Vector2" />
+			<description>
+				Returns the second lattice translation basis vector [code]T2[/code] in world coordinates.
+			</description>
+		</method>
+		<method name="has_glide_reflection" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the active wallpaper group contains glide-reflection symmetries.
+			</description>
+		</method>
+		<method name="has_reflection" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the active wallpaper group contains mirror-reflection axes.
+			</description>
+		</method>
+		<method name="locate_cell_at_world_point" qualifiers="const">
+			<return type="Vector3i" />
+			<param index="0" name="world_point" type="Vector2" />
+			<description>
+				Locates the cell [code](t1, t2, aspect)[/code] containing [param world_point] in O(1) time. Returns [code]Vector3i(0, 0, -1)[/code] if invalid.
+			</description>
+		</method>
+		<method name="set_edge_spline">
+			<return type="void" />
+			<param index="0" name="edge_shape_id" type="int" />
+			<param index="1" name="spline" type="Spline2DResource" />
+			<description>
+				Assigns [param spline] as the canonical edge curve for [param edge_shape_id].
+			</description>
+		</method>
+		<method name="set_tactile_parameter">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Updates the Tactile vertex parameter at [param index] and refreshes the prototile.
+			</description>
+		</method>
+		<method name="step_to_neighbor" qualifiers="const">
+			<return type="Vector3i" />
+			<param index="0" name="t1" type="int" />
+			<param index="1" name="t2" type="int" />
+			<param index="2" name="aspect" type="int" />
+			<param index="3" name="edge_slot" type="int" />
+			<description>
+				Steps across local edge [param edge_slot] of [code](t1, t2, aspect)[/code] using the precomputed quotient-graph adjacency table, returning [code]Vector3i(next_t1, next_t2, next_aspect)[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="authoring_mode" type="int" setter="set_authoring_mode" getter="get_authoring_mode" enum="TilingResource.TilingAuthoringModeType" default="0">
+			Selects between the 17 Wallpaper Groups and 81 Tactile Isohedral authoring modes.
+		</member>
+		<member name="axes_of_symmetry" type="PackedVector2Array" setter="set_axes_of_symmetry" getter="get_axes_of_symmetry" default="PackedVector2Array()">
+			Explicit mirror reflection axis handles in local prototile space.
+		</member>
+		<member name="edge_splines" type="Spline2DResource[]" setter="set_edge_splines" getter="get_edge_splines" default="[]">
+			Array of [Spline2DResource] edge curves indexed by [code]edge_shape_id[/code].
+		</member>
+		<member name="glides" type="PackedVector2Array" setter="set_glides" getter="get_glides" default="PackedVector2Array()">
+			Explicit glide-reflection axis handles in local prototile space.
+		</member>
+		<member name="lattice_origin" type="Vector2" setter="set_lattice_origin" getter="get_lattice_origin" default="Vector2(0, 0)">
+			World-space origin offset of the crystallographic lattice.
+		</member>
+		<member name="lattice_rotation_radians" type="float" setter="set_lattice_rotation_radians" getter="get_lattice_rotation_radians" default="0.0">
+			Global rotation angle of the lattice basis in radians.
+		</member>
+		<member name="lattice_scale" type="Vector2" setter="set_lattice_scale" getter="get_lattice_scale" default="Vector2(1, 1)">
+			Per-axis scale applied to the lattice translation vectors [code]T1[/code] and [code]T2[/code].
+		</member>
+		<member name="points_of_rotation" type="PackedVector2Array" setter="set_points_of_rotation" getter="get_points_of_rotation" default="PackedVector2Array()">
+			Explicit rotational symmetry pivot handles in local prototile space.
+		</member>
+		<member name="shape_preset" type="int" setter="set_shape_preset" getter="get_shape_preset" enum="TilingResource.TilingShapePresetType" default="0">
+			Fundamental domain shape preset used when authoring by wallpaper group.
+		</member>
+		<member name="tactile_ih_type" type="int" setter="set_tactile_ih_type" getter="get_tactile_ih_type" default="1">
+			Tactile isohedral tiling identifier ([code]1..93[/code], corresponding to the 81 valid [code]IH[/code] types).
+		</member>
+		<member name="tactile_parameters" type="PackedFloat32Array" setter="set_tactile_parameters" getter="get_tactile_parameters" default="PackedFloat32Array()">
+			Array of up to 6 Tactile vertex shape parameters.
+		</member>
+		<member name="wallpaper_group" type="int" setter="set_wallpaper_group" getter="get_wallpaper_group" enum="TilingResource.WallpaperGroupType" default="0">
+			Active crystallographic wallpaper group ([code]p1[/code]..[code]p6m[/code]).
+		</member>
+	</members>
+</class>

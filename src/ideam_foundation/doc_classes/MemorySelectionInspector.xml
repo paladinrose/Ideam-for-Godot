@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemorySelectionInspector" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Read-only snapshot of a DOD memory buffer selection state.
+	</brief_description>
+	<description>
+		[MemorySelectionInspector] captures a lightweight, value-copied snapshot of a [code]MemoryBufferSelectionPOD[/code] or offline [MemoryBufferSelectionResource] without holding raw DOD pointers. Used by runtime telemetry queries and [MemoryBufferSelectionView] to inspect selection mode, element counts, target buffer IDs, and buffer versions safely.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_buffer_version" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the target buffer structural version captured when this snapshot was built.
+			</description>
+		</method>
+		<method name="get_element_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of selected elements covered by the snapshot.
+			</description>
+		</method>
+		<method name="get_selection_mode_string" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns a human-readable label for the selection storage mode (Dense, Sparse, or Range).
+			</description>
+		</method>
+		<method name="get_target_buffer_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the target buffer index referenced by this selection snapshot.
+			</description>
+		</method>
+		<method name="is_valid" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the captured selection state was valid when snapshotted.
+			</description>
+		</method>
+	</methods>
+</class>

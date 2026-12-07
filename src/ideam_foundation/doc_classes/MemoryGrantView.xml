@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryGrantView" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Grant snapshot inspector panel listing [GrantPartView] cards for an active or emulated grant.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryGrantView] renders grant activation status, manager version, and a scrollable list of [GrantPartView] cards populated from a [MemoryGrantInspector].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Resets header labels and frees all displayed [GrantPartView] cards.
+			</description>
+		</method>
+		<method name="populate_from_inspector">
+			<return type="void" />
+			<param index="0" name="inspector" type="MemoryGrantInspector" />
+			<description>
+				Populates the grant status header and per-part cards from [param inspector].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="part_selection_inspection_requested">
+			<param index="0" name="part_index" type="int" />
+			<description>
+				Emitted when a child [GrantPartView] requests selection inspection for [param part_index].
+			</description>
+		</signal>
+	</signals>
+</class>

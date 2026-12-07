@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TilingRegionPreviewCanvas" inherits="GeometryCanvas2DBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D preview and topology sandbox canvas for CompositeTilingResource regions.
+	</brief_description>
+	<description>
+		[TilingRegionPreviewCanvas] visualizes a [CompositeTilingResource] across four diagnostic color modes (3-coloring, layer group, generation ring, and cell flags) with optional macro-hexagon super-cells, extracted border splines, and Dijkstra flow-field arrows. Supports interactive inspection, cell carving, A* pathfinding sandbox, and edge port direction cycling with [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_path_goal_cell_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the goal cell ID used by the A* pathfinding sandbox overlay.
+			</description>
+		</method>
+		<method name="get_path_start_cell_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the start cell ID used by the A* pathfinding sandbox overlay.
+			</description>
+		</method>
+		<method name="get_selected_cell_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently inspected or selected cell ID, or [code]-1[/code] if none.
+			</description>
+		</method>
+		<method name="set_path_endpoints">
+			<return type="void" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Updates the A* start and goal cell IDs and recomputes the sandbox path and flow-field overlay.
+			</description>
+		</method>
+		<method name="set_selected_cell_id">
+			<return type="void" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Selects [param cell_id] for highlight and neighbor inspection.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="color_mode" type="int" setter="set_color_mode" getter="get_color_mode" enum="TilingRegionPreviewCanvas.TilingPreviewColorMode" default="0">
+			Diagnostic coloring mode applied to tile cells.
+		</member>
+		<member name="composite_tiling" type="CompositeTilingResource" setter="set_composite_tiling" getter="get_composite_tiling">
+			The [CompositeTilingResource] displayed and edited in the canvas.
+		</member>
+		<member name="interaction_mode" type="int" setter="set_interaction_mode" getter="get_interaction_mode" enum="TilingRegionPreviewCanvas.TilingRegionInteractionMode" default="0">
+			Mouse click sandbox mode (inspect, carve cell, pathfind, or cycle edge port).
+		</member>
+		<member name="show_border_outlines" type="bool" setter="set_show_border_outlines" getter="get_show_border_outlines" default="true">
+			Draws extracted closed region border splines.
+		</member>
+		<member name="show_flow_field" type="bool" setter="set_show_flow_field" getter="get_show_flow_field" default="false">
+			Overlays normalized Dijkstra flow-field steering arrows toward the active goal cell.
+		</member>
+		<member name="show_hex_super_cells" type="bool" setter="set_show_hex_super_cells" getter="get_show_hex_super_cells" default="true">
+			Draws aggregated macro-hexagon super-cell outlines.
+		</member>
+		<member name="use_manhattan_path" type="bool" setter="set_use_manhattan_path" getter="get_use_manhattan_path" default="false">
+			Uses L1 Manhattan heuristic instead of Euclidean L2 distance in the A* sandbox.
+		</member>
+	</members>
+	<constants>
+		<constant name="PREVIEW_COLOR_THREE_COLORING" value="0" enum="TilingPreviewColorMode">
+			Colors cells by crystallographic 3-coloring index.
+		</constant>
+		<constant name="PREVIEW_COLOR_LAYER_GROUP" value="1" enum="TilingPreviewColorMode">
+			Colors cells by owning [member CompositeTilingResource.tiling_layers] slot.
+		</constant>
+		<constant name="PREVIEW_COLOR_GENERATION_RING" value="2" enum="TilingPreviewColorMode">
+			Colors cells by topological generation wave distance.
+		</constant>
+		<constant name="PREVIEW_COLOR_CELL_FLAGS" value="3" enum="TilingPreviewColorMode">
+			Colors cells by interior, border-clipped, or bridge-quad status flags.
+		</constant>
+		<constant name="REGION_INTERACT_INSPECT" value="0" enum="TilingRegionInteractionMode">
+			Left-clicking selects a cell to inspect its topology and adjacent neighbors.
+		</constant>
+		<constant name="REGION_INTERACT_CARVE_CELL" value="1" enum="TilingRegionInteractionMode">
+			Left-clicking removes the hit cell via [method CompositeTilingResource.commit_remove_cells].
+		</constant>
+		<constant name="REGION_INTERACT_PATHFIND_SANDBOX" value="2" enum="TilingRegionInteractionMode">
+			Left-click sets the A* start cell; right-click or Shift+Click sets the goal cell.
+		</constant>
+		<constant name="REGION_INTERACT_CYCLE_EDGE_PORT" value="3" enum="TilingRegionInteractionMode">
+			Clicking shared edges cycles traversal permissions ([code]Free[/code], [code]In-Only[/code], [code]Out-Only[/code], [code]Closed[/code]).
+		</constant>
+	</constants>
+</class>

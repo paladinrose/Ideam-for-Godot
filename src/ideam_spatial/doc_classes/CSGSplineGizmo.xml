@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CSGSplineGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo for editing CSGSplineNode3D operands and visualizing boolean seams.
+	</brief_description>
+	<description>
+		[CSGSplineGizmo] color-codes [CSGSplineNode3D] operands by boolean operator, exposes interactive control handles for cage and swept-tube operands, renders child operand curve previews, and highlights extracted boolean intersection seams.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

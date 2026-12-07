@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MemoryBufferLinkagePanel" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Collapsible dependency card panel displaying GPU bindings, registered consumers, and active grants.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [MemoryBufferLinkagePanel] inspects a [MemoryBufferResource] within its owning [MemoryManagerResource] to report RenderingDevice storage-buffer status, registered [ManagedBufferResource] consumers, and active read/write grant locks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="refresh">
+			<return type="void" />
+			<description>
+				Rebuilds the GPU binding, consumer profile, and grant lock cards from the currently bound resources.
+			</description>
+		</method>
+		<method name="setup">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<param index="1" name="manager" type="MemoryManagerResource" default="null" />
+			<description>
+				Binds both [param buffer] and its owning [param manager], then refreshes all dependency cards.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="buffer_resource" type="MemoryBufferResource" setter="set_buffer_resource" getter="get_buffer_resource">
+			The [MemoryBufferResource] schema currently inspected by the linkage cards.
+		</member>
+		<member name="folded" type="bool" setter="set_folded" getter="is_folded" default="false">
+			Collapses or expands the outer [FoldableContainer] wrapper.
+		</member>
+		<member name="manager_resource" type="MemoryManagerResource" setter="set_manager_resource" getter="get_manager_resource">
+			The owning [MemoryManagerResource] queried for consumer profiles and active grants.
+		</member>
+	</members>
+</class>

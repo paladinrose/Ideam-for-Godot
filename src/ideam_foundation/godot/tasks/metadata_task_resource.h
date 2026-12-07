@@ -7,12 +7,12 @@
 namespace ideam::godot_ext {
 
 /**
- * @class IDEAM_FOUNDATION_API MetadataTaskResource
+ * @class MetadataTaskResource
  * @brief Strictly typed resource payload for Metadata execution nodes.
  * Replaces dynamic dictionaries with packed struct members to guarantee 
  * predictable cache line alignment during DOD graph compilation.
  */
-class MetadataTaskResource : public TaskResource {
+class IDEAM_FOUNDATION_API MetadataTaskResource : public TaskResource {
     GDCLASS(MetadataTaskResource, TaskResource)
 
 private:

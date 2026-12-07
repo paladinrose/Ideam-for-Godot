@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SparseSetVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Two-tier Sparse Set indirection visualizer linking sparse Entity IDs to packed dense pools.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [SparseSetVisualizer] displays the sparse entity-ID lookup array, packed dense component streams, and interactive cubic Bezier indirection links on hover to inspect sparse-to-dense pointer mapping.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and builds the sparse/dense layout and simulation mapping.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="dense_to_entity_map" type="PackedInt64Array" setter="set_dense_to_entity_map" getter="get_dense_to_entity_map" default="PackedInt64Array()">
+			Mapping from packed dense slot index to sparse entity ID used for interactive indirection tracing.
+		</member>
+		<member name="simulated_dense_count" type="int" setter="set_simulated_dense_count" getter="get_simulated_dense_count" default="12">
+			Number of simulated active dense slots rendered before unallocated headroom.
+		</member>
+	</members>
+</class>

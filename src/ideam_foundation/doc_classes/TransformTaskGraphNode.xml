@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TransformTaskGraphNode" inherits="TaskGraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoring [TaskGraphNode] for [TransformTaskResource] 3D-matrix compute kernels.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [TransformTaskGraphNode] exposes View, Strategy, and Type selectors pruned against [IdeamTaskRegistry] valid combinations and rebuilds custom parameters in [RuntimeInspector].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_logic_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active transform logic identifier from the backing [TransformTaskResource].
+			</description>
+		</method>
+		<method name="get_transform_task_resource" qualifiers="const">
+			<return type="TransformTaskResource" />
+			<description>
+				Returns the backing [TransformTaskResource].
+			</description>
+		</method>
+	</methods>
+</class>

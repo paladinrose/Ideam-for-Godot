@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Voronoi2DControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Complete Tier 1 domain UI control for VoronoiDiagram2DResource site seeding and Lloyd relaxation.
+	</brief_description>
+	<description>
+		[Voronoi2DControl] pairs [Voronoi2DCanvas] with controls for adding/removing sites, generating jittered grids or Poisson-disk distributions, running single or multi-step Lloyd relaxation, and binding rectangular or polygonal clip boundaries.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_voronoi_canvas" qualifiers="const">
+			<return type="Voronoi2DCanvas" />
+			<description>
+				Returns the voronoi canvas for this [Voronoi2DControl].
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Performs refresh ui on [Voronoi2DControl].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="voronoi_resource" type="VoronoiDiagram2DResource" setter="set_voronoi_resource" getter="get_voronoi_resource">
+			Configures the voronoi resource ([VoronoiDiagram2DResource]) property on [Voronoi2DControl].
+		</member>
+	</members>
+</class>

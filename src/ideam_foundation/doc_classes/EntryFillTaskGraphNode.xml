@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EntryFillTaskGraphNode" inherits="TaskGraphNode" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoring [TaskGraphNode] for [EntryFillTaskResource] seed tasks.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [EntryFillTaskGraphNode] requests all buffer names from the owning graph and provides a dropdown for selecting the target buffer index stored on [EntryFillTaskResource].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

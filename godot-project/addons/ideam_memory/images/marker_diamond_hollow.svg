@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+
+<svg
+   height="16"
+   width="16"
+   version="1.1"
+   id="_x32_"
+   viewBox="0 0 16 16"
+   xml:space="preserve"
+   sodipodi:docname="marker_diamond_hollow.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><defs
+   id="defs1" /><sodipodi:namedview
+   id="namedview1"
+   pagecolor="#ffffff"
+   bordercolor="#000000"
+   borderopacity="0.25"
+   inkscape:showpageshadow="2"
+   inkscape:pageopacity="0.0"
+   inkscape:pagecheckerboard="true"
+   inkscape:deskcolor="#d1d1d1"
+   inkscape:zoom="43.388072"
+   inkscape:cx="9.7492232"
+   inkscape:cy="8.1704483"
+   inkscape:window-width="1920"
+   inkscape:window-height="1012"
+   inkscape:window-x="-8"
+   inkscape:window-y="-8"
+   inkscape:window-maximized="1"
+   inkscape:current-layer="g1" />
+<style
+   type="text/css"
+   id="style1">
+	.st0{fill:#000000;}
+</style>
+<g
+   id="g1"
+   transform="matrix(0.03125,0,0,0.03125,-0.00509139,0)">
+	<path
+   id="polygon1"
+   style="display:inline;fill:#ffffff"
+   class="st0"
+   d="M 256.10042 0 L 72.287924 256 L 256.10042 512 L 440.03792 256 L 256.10042 0 z M 256.16292 35.4375 L 414.60042 256 L 256.16292 476.5625 L 97.725424 256 L 256.16292 35.4375 z " />
+</g>
+</svg>

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../ideam_foundation/export.h"
+
 /**
  * @file export.h
  * @brief Cross-DLL symbol visibility macro for ideam_spatial.

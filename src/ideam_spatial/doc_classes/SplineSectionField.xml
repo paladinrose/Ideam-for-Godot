@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineSectionField" inherits="PanelContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		UI row widget inspecting and editing a single spline section's curve type, weight, and split action.
+	</brief_description>
+	<description>
+		[SplineSectionField] renders the topological section badge ([code]S[i] (P[a] -&gt; P[b])[/code]), interpolation dropdown, parametric weight spinbox, approximate arc-length readout, and midpoint split trigger shared across 1D-4D spline editors.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_section_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the zero-based section index represented by this row.
+			</description>
+		</method>
+		<method name="is_selected" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when this section row is highlighted as active.
+			</description>
+		</method>
+		<method name="set_section_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Sets the zero-based section index tracked by this widget.
+			</description>
+		</method>
+		<method name="set_selected">
+			<return type="void" />
+			<param index="0" name="selected" type="bool" />
+			<description>
+				Applies or clears selection styling on this section row.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="curve_type_changed">
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="curve_type" type="int" />
+			<description>
+				Emitted when the user picks a new [enum SplineResource.SplineCurveType] for [param section_index].
+			</description>
+		</signal>
+		<signal name="section_selected">
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Emitted when the user clicks the section badge button.
+			</description>
+		</signal>
+		<signal name="split_section_requested">
+			<param index="0" name="section_index" type="int" />
+			<description>
+				Emitted when the user presses the section midpoint split button.
+			</description>
+		</signal>
+		<signal name="weight_changed">
+			<param index="0" name="section_index" type="int" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Emitted when the user adjusts [param weight] for [param section_index].
+			</description>
+		</signal>
+	</signals>
+</class>

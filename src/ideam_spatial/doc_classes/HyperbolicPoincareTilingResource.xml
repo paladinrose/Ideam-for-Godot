@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="HyperbolicPoincareTilingResource" inherits="TilingResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Non-Euclidean hyperbolic {p, q} Poincaré disk tiling resource with SU(1, 1) Möbius isometries.
+	</brief_description>
+	<description>
+		[HyperbolicPoincareTilingResource] wraps [code]HyperbolicTiling2D[/code] to generate regular hyperbolic tessellations satisfying [code](p - 2)(q - 2) &gt; 4[/code] inside the unit Poincaré disk ([code]|z| &lt; 1[/code]). Supports interactive [code]SU(1, 1)[/code] Möbius recentering via [member mobius_focus], exact circular geodesic sampling, hyperbolic distance queries, A* shortest-path search, and multi-goal Eikonal flow-fields.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_set_generation_rings">
+			<return type="void" />
+			<param index="0" name="rings" type="int" />
+			<description>
+				Commits a new [member generation_rings] count via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_mobius_focus">
+			<return type="void" />
+			<param index="0" name="focus" type="Vector2" />
+			<description>
+				Commits a new [member mobius_focus] point inside the unit disk via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_schlafli_symbol">
+			<return type="void" />
+			<param index="0" name="p" type="int" />
+			<param index="1" name="q" type="int" />
+			<description>
+				Commits a new Schläfli symbol [code]{p, q}[/code] via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="compute_hyperbolic_distance" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="z1" type="Vector2" />
+			<param index="1" name="z2" type="Vector2" />
+			<description>
+				Computes the exact hyperbolic metric distance between disk coordinates [param z1] and [param z2].
+			</description>
+		</method>
+		<method name="compute_hyperbolic_flow_field" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="goal_cells" type="PackedInt32Array" />
+			<description>
+				Computes normalized 2D Poincaré disk flow-field steering vectors toward [param goal_cells].
+			</description>
+		</method>
+		<method name="contains_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="disk_point" type="Vector2" />
+			<description>
+				Returns the cell ID containing [param disk_point] inside the Poincaré disk, or [code]-1[/code] if outside.
+			</description>
+		</method>
+		<method name="find_hyperbolic_path_cells" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<description>
+				Finds the shortest A* path of cell IDs between [param start_cell] and [param goal_cell] in the hyperbolic dual graph.
+			</description>
+		</method>
+		<method name="find_hyperbolic_path_points" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="start_cell" type="int" />
+			<param index="1" name="goal_cell" type="int" />
+			<param index="2" name="arc_subdivisions" type="int" default="12" />
+			<description>
+				Returns a subdivided polyline tracing exact hyperbolic geodesic arcs along the A* path from [param start_cell] to [param goal_cell].
+			</description>
+		</method>
+		<method name="get_cell_center" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the Poincaré disk centroid of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_colour" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the color index assigned to [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of generated hyperbolic cells.
+			</description>
+		</method>
+		<method name="get_cell_generation" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the reflection ring depth of [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_neighbors" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the adjacent cell IDs around [param cell_id].
+			</description>
+		</method>
+		<method name="get_cell_polygon" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="cell_id" type="int" />
+			<description>
+				Returns the geodesic-subdivided Poincaré disk polygon vertices of [param cell_id].
+			</description>
+		</method>
+		<method name="get_central_polygon_euclidean_radius" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the Euclidean circumradius of the fundamental central [code]{p, q}[/code] polygon in the Poincaré disk.
+			</description>
+		</method>
+		<method name="get_edge_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of topological edges in the generated tessellation.
+			</description>
+		</method>
+		<method name="is_valid_hyperbolic_symbol" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [member schlafli_p] and [member schlafli_q] satisfy [code](p - 2)(q - 2) &gt; 4[/code].
+			</description>
+		</method>
+		<method name="rebuild">
+			<return type="void" />
+			<description>
+				Forces an immediate rebuild of the hyperbolic tessellation and topological graph.
+			</description>
+		</method>
+		<method name="sample_geodesic_arc" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<param index="0" name="z1" type="Vector2" />
+			<param index="1" name="z2" type="Vector2" />
+			<param index="2" name="subdivisions" type="int" default="16" />
+			<description>
+				Samples [param subdivisions] + 1 points along the orthogonal Euclidean circle arc representing the hyperbolic geodesic between [param z1] and [param z2].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="arc_subdivisions" type="int" setter="set_arc_subdivisions" getter="get_arc_subdivisions" default="12">
+			Number of linear segments used to approximate each curved geodesic edge.
+		</member>
+		<member name="generation_rings" type="int" setter="set_generation_rings" getter="get_generation_rings" default="3">
+			Number of breadth-first reflection rings generated around the central polygon ([code]0..5[/code]).
+		</member>
+		<member name="mobius_focus" type="Vector2" setter="set_mobius_focus" getter="get_mobius_focus" default="Vector2(0, 0)">
+			Complex disk focus translated to the origin via an exact [code]SU(1, 1)[/code] Möbius isometry.
+		</member>
+		<member name="schlafli_p" type="int" setter="set_schlafli_p" getter="get_schlafli_p" default="7">
+			Polygon vertex/edge count [code]p[/code] of the hyperbolic Schläfli symbol [code]{p, q}[/code].
+		</member>
+		<member name="schlafli_preset" type="int" setter="set_schlafli_preset" getter="get_schlafli_preset" enum="HyperbolicPoincareTilingResource.HyperbolicSchlafliPreset" default="1">
+			Quick preset selecting standard hyperbolic tilings such as [code]{7, 3}[/code] or [code]{5, 4}[/code].
+		</member>
+		<member name="schlafli_q" type="int" setter="set_schlafli_q" getter="get_schlafli_q" default="3">
+			Vertex valence [code]q[/code] (polygons meeting at each vertex) of [code]{p, q}[/code].
+		</member>
+	</members>
+	<constants>
+		<constant name="HYPERBOLIC_PRESET_CUSTOM" value="0" enum="HyperbolicSchlafliPreset">
+			Custom user-specified [code]{p, q}[/code] Schläfli symbol.
+		</constant>
+		<constant name="HYPERBOLIC_PRESET_HEPTAGON_7_3" value="1" enum="HyperbolicSchlafliPreset">
+			Order-3 heptagonal tiling [code]{7, 3}[/code] (Hurwitz surface group).
+		</constant>
+		<constant name="HYPERBOLIC_PRESET_PENTAGON_5_4" value="2" enum="HyperbolicSchlafliPreset">
+			Order-4 pentagonal tiling [code]{5, 4}[/code].
+		</constant>
+		<constant name="HYPERBOLIC_PRESET_SQUARE_4_5" value="3" enum="HyperbolicSchlafliPreset">
+			Order-5 square tiling [code]{4, 5}[/code].
+		</constant>
+		<constant name="HYPERBOLIC_PRESET_TRIANGLE_3_7" value="4" enum="HyperbolicSchlafliPreset">
+			Order-7 triangular tiling [code]{3, 7}[/code] (dual of [code]{7, 3}[/code]).
+		</constant>
+		<constant name="HYPERBOLIC_PRESET_HEXAGON_6_4" value="5" enum="HyperbolicSchlafliPreset">
+			Order-4 hexagonal tiling [code]{6, 4}[/code].
+		</constant>
+		<constant name="HYPERBOLIC_PRESET_OCTAGON_8_3" value="6" enum="HyperbolicSchlafliPreset">
+			Order-3 octagonal tiling [code]{8, 3}[/code] (Bolza surface group).
+		</constant>
+	</constants>
+</class>

@@ -82,6 +82,9 @@ PACK_SPECS = {
             "characters",
         ],
         "core_godot_bridges": [],
+        "external_sources": [
+            "src/external/tactile/tiling.cpp",
+        ],
     },
     "ideam_presentation": {
         "tier": 2,

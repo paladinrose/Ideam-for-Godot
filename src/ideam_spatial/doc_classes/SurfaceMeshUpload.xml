@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfaceMeshUpload" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared quad-mesh triangulation, manifold diagnostics, and ArrayMesh upload utility for ideam_spatial.
+	</brief_description>
+	<description>
+		[SurfaceMeshUpload] provides the canonical Godot bridge over the Tier 1 [code]ideam_spatial[/code] quad-mesh substrate. It unifies quad-to-triangle [ArrayMesh] uploads, edge-valence manifold/watertightness diagnostics, and LOD subdivision resolution across parametric patches, spline cages, design scaffolds, and character topologies.
+
+		[b]Quad-Mesh Dictionary Schema:[/b] Methods accepting or returning quad-mesh dictionaries expect [code]positions[/code] ([PackedVector3Array]) and [code]quad_indices[/code] ([PackedInt32Array] of length [code]4 * quad_count[/code]). Optional per-vertex channels include [code]normals[/code] ([PackedVector3Array]), [code]tangents[/code] ([PackedFloat32Array], 4 floats per vertex), [code]uvs[/code] ([PackedVector2Array]), [code]colors[/code] ([PackedColorArray]), [code]patch_ids[/code] ([PackedInt32Array]), and [code]ring_indices[/code] ([PackedInt32Array]). If [code]normals[/code] are omitted, smooth area-weighted vertex normals are computed automatically.
+
+		[b]DOD Mesh Task Domain:[/b] Alongside this upload bridge, [code]ideam_spatial[/code] registers the [code]IdeamMesh[/code] task domain pack (31 mesh transform, query, and metadata tasks) into [IdeamTaskRegistry] for [TaskGraphHost] execution.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_array_mesh_from_quad_data" qualifiers="static">
+			<return type="ArrayMesh" />
+			<param index="0" name="quad_data" type="Dictionary" />
+			<param index="1" name="uv_scale" type="Vector2" default="Vector2(1, 1)" />
+			<param index="2" name="base_color" type="Color" default="Color(1, 1, 1, 1)" />
+			<param index="3" name="include_tangents" type="bool" default="true" />
+			<description>
+				Allocates and populates a new [ArrayMesh] by triangulating the quad-mesh [Dictionary] passed in [param quad_data]. Scales texture coordinates by [param uv_scale], applies [param base_color] when per-vertex [code]colors[/code] are absent, and uploads [constant Mesh.ARRAY_TANGENT] when [param include_tangents] is [code]true[/code] and tangent data is provided. Returns an empty [ArrayMesh] if [param quad_data] contains no valid vertices or quads.
+			</description>
+		</method>
+		<method name="compute_quad_manifold_stats" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="vertex_count" type="int" />
+			<param index="1" name="quad_indices" type="PackedInt32Array" />
+			<description>
+				Computes edge-valence topology diagnostics for [param vertex_count] vertices and flat quad index groups in [param quad_indices]. Returns a [Dictionary] with integer keys [code]vertex_count[/code], [code]quad_count[/code], [code]triangle_count[/code], [code]boundary_edges[/code], [code]manifold_edges[/code], and [code]non_manifold_edges[/code], plus boolean flags [code]is_manifold[/code] and [code]is_watertight[/code].
+			</description>
+		</method>
+		<method name="resolve_lod_subdivisions" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="base_divs" type="int" />
+			<param index="1" name="lod_level" type="int" />
+			<description>
+				Resolves the LOD-scaled subdivision count from [param base_divs] (clamped to at least [code]2[/code]) at [param lod_level] (clamped to [code]0..3[/code]), dividing by [code]2^lod_level[/code] while preserving even edge counts when [param base_divs] is even so adjacent surface patches and bridges weld cleanly across LOD tiers.
+			</description>
+		</method>
+		<method name="triangulate_quad_indices" qualifiers="static">
+			<return type="PackedInt32Array" />
+			<param index="0" name="quad_indices" type="PackedInt32Array" />
+			<description>
+				Splits each 4-index quad [code](v0, v1, v2, v3)[/code] in [param quad_indices] into two counter-clockwise triangles [code](v0, v1, v2)[/code] and [code](v0, v2, v3)[/code], skipping degenerate triangles and negative indices.
+			</description>
+		</method>
+		<method name="upload_quad_data_to_array_mesh" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="target_mesh" type="ArrayMesh" />
+			<param index="1" name="quad_data" type="Dictionary" />
+			<param index="2" name="uv_scale" type="Vector2" default="Vector2(1, 1)" />
+			<param index="3" name="base_color" type="Color" default="Color(1, 1, 1, 1)" />
+			<param index="4" name="clear_existing" type="bool" default="true" />
+			<param index="5" name="include_tangents" type="bool" default="true" />
+			<description>
+				Triangulates [param quad_data] and uploads the resulting triangle surface into [param target_mesh]. When [param clear_existing] is [code]true[/code], existing surfaces on [param target_mesh] are cleared before upload. Uses [param uv_scale], [param base_color], and [param include_tangents] identically to [method build_array_mesh_from_quad_data]. Returns [code]true[/code] if a valid surface was uploaded; otherwise returns [code]false[/code].
+			</description>
+		</method>
+	</methods>
+</class>

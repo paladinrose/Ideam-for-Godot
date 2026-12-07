@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineMultiMesh3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Deterministic GPU-instanced MultiMesh scatter node along 3D spline paths or inside 2D spline regions.
+	</brief_description>
+	<description>
+		[SplineMultiMesh3D] populates an internal [MultiMesh] instance deterministically using a seeded PRNG ([member random_seed]), scattering [member instance_mesh] copies either along a [Spline3DResource] corridor or uniformly across a closed [Spline2DResource] polygon mapped onto the XZ plane, modulated by [Spline1DResource] scale envelopes and [Spline4DResource] instance colors.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_multimesh" qualifiers="const">
+			<return type="MultiMesh" />
+			<description>
+				Returns the underlying [MultiMesh] resource managed by this node.
+			</description>
+		</method>
+		<method name="rebuild_instances">
+			<return type="void" />
+			<description>
+				Recomputes deterministic instance transforms and colors and uploads them to [RenderingServer].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="align_to_spline_frame" type="bool" setter="set_align_to_spline_frame" getter="get_align_to_spline_frame" default="true">
+			Aligns placed instances with the spline's Bishop tangent/normal frame when scattering along a 3D path.
+		</member>
+		<member name="color_gradient_4d" type="Spline4DResource" setter="set_color_gradient_4d" getter="get_color_gradient_4d">
+			Optional [Spline4DResource] coloring instances according to normalized path progress.
+		</member>
+		<member name="instance_count" type="int" setter="set_instance_count" getter="get_instance_count" default="32">
+			Target number of instanced meshes to place.
+		</member>
+		<member name="instance_mesh" type="Mesh" setter="set_instance_mesh" getter="get_instance_mesh">
+			The [Mesh] asset rendered by every MultiMesh instance.
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] override bound onto the MultiMesh visual instance.
+		</member>
+		<member name="path_spline_3d" type="Spline3DResource" setter="set_path_spline_3d" getter="get_path_spline_3d">
+			3D path spline used when [member placement_mode] is [constant SCATTER_ALONG_PATH_3D].
+		</member>
+		<member name="placement_mode" type="int" setter="set_placement_mode" getter="get_placement_mode" enum="SplineMultiMesh3D.SplineMultiMeshPlacementMode" default="0">
+			Selects 3D path distribution or 2D interior area scatter ([enum SplineMultiMeshPlacementMode]).
+		</member>
+		<member name="random_scale_jitter" type="float" setter="set_random_scale_jitter" getter="get_random_scale_jitter" default="0.0">
+			Fractional uniform scale randomization range around the base envelope scale.
+		</member>
+		<member name="random_seed" type="int" setter="set_random_seed" getter="get_random_seed" default="1337">
+			Seed controlling deterministic scatter offsets, yaw, and scale jitter.
+		</member>
+		<member name="random_yaw_radians" type="float" setter="set_random_yaw_radians" getter="get_random_yaw_radians" default="0.0">
+			Maximum random local Y-axis rotation amplitude in radians.
+		</member>
+		<member name="region_spline_2d" type="Spline2DResource" setter="set_region_spline_2d" getter="get_region_spline_2d">
+			Closed 2D spline projected onto local XZ when [member placement_mode] is [constant SCATTER_INSIDE_REGION_2D].
+		</member>
+		<member name="scale_curve_1d" type="Spline1DResource" setter="set_scale_curve_1d" getter="get_scale_curve_1d">
+			Optional [Spline1DResource] modulating instance scale along normalized progress.
+		</member>
+		<member name="scatter_width" type="float" setter="set_scatter_width" getter="get_scatter_width" default="0.0">
+			Lateral cross-corridor scatter width perpendicular to [member path_spline_3d].
+		</member>
+		<member name="use_weighted_distribution" type="bool" setter="set_use_weighted_distribution" getter="get_use_weighted_distribution" default="false">
+			If [code]true[/code], distributes path instances according to section weights instead of uniform spacing.
+		</member>
+	</members>
+	<constants>
+		<constant name="SCATTER_ALONG_PATH_3D" value="0" enum="SplineMultiMeshPlacementMode">
+			Distribute instances along [member path_spline_3d] with optional lateral [member scatter_width].
+		</constant>
+		<constant name="SCATTER_INSIDE_REGION_2D" value="1" enum="SplineMultiMeshPlacementMode">
+			Distribute instances inside the closed XZ boundary of [member region_spline_2d].
+		</constant>
+	</constants>
+</class>

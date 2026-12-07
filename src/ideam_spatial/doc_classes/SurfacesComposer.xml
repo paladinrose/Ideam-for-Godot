@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfacesComposer" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2 ToolWorkspace hosting NURBS, Gordon/Coons, Loft, Revolve, Birail, and Surface Network editors.
+	</brief_description>
+	<description>
+		[SurfacesComposer] organizes surface editing inside [ToolWorkspace] under [b]Patches[/b] and [b]Networks[/b] sidebar tabs, providing toolbar creation buttons for parametric surface resources and opening [SurfacePatchControl] editors bound to the shared [ToolContext].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="open_surface_resource" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens or reveals the shared [SurfacesComposer] workspace and loads [param resource] for editing.
+			</description>
+		</method>
+	</methods>
+</class>

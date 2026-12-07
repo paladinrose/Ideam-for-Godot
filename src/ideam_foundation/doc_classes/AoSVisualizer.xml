@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AoSVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Array-of-Structures (AoS) struct stride, field alignment, and padding visualizer.
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [AoSVisualizer] draws per-element struct member blocks, internal alignment padding, trailing struct-stride padding, a byte-offset ruler, and total AoS footprint telemetry for a [MemoryBufferResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and recalculates struct field and padding geometry.
+			</description>
+		</method>
+	</methods>
+</class>

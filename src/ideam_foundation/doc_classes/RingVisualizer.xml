@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RingVisualizer" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive circular ring-buffer streaming visualizer backed by [CircularGauge].
+	</brief_description>
+	<description>
+		Available only in editor builds ([code]TOOLS_ENABLED[/code]), [RingVisualizer] pairs enqueue/dequeue emulation controls with a multi-layer [CircularGauge] to visualize write head, read tail, wrap-around seams, and overflow hazards for ring-layout [MemoryBufferResource] schemas.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_element_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of simulated elements currently held in the ring buffer.
+			</description>
+		</method>
+		<method name="get_head_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the simulated write head slot index.
+			</description>
+		</method>
+		<method name="get_is_overflowing" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if simulated enqueues have overwritten unread tail entries.
+			</description>
+		</method>
+		<method name="get_tail_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the simulated read tail slot index.
+			</description>
+		</method>
+		<method name="reset_simulation">
+			<return type="void" />
+			<description>
+				Resets write head, read tail, element count, and overflow state to empty.
+			</description>
+		</method>
+		<method name="setup_from_resource">
+			<return type="void" />
+			<param index="0" name="buffer" type="MemoryBufferResource" />
+			<description>
+				Binds [param buffer], subscribes to [signal Resource.changed], and resets the ring simulation.
+			</description>
+		</method>
+		<method name="step_dequeue">
+			<return type="void" />
+			<param index="0" name="count" type="int" default="1" />
+			<description>
+				Advances the simulated read tail by up to [param count] elements.
+			</description>
+		</method>
+		<method name="step_enqueue">
+			<return type="void" />
+			<param index="0" name="count" type="int" default="1" />
+			<description>
+				Advances the simulated write head by [param count] elements, flagging overflow if unread slots are displaced.
+			</description>
+		</method>
+	</methods>
+</class>

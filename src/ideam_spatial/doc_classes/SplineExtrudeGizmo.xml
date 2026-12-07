@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SplineExtrudeGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D IdeamGizmo visualizing cross-section rings and profile handles on SplineExtrudeMesh3D.
+	</brief_description>
+	<description>
+		[SplineExtrudeGizmo] displays swept Bishop-frame cross-section rings along [SplineExtrudeMesh3D]'s path spline and exposes interactive handles for moving path anchors and scaling profile radius with Undo/Redo support.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+	</methods>
+</class>

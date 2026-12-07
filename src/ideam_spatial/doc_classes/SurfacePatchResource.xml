@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfacePatchResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract base Resource for parametric 3D quad-mesh surface patches.
+	</brief_description>
+	<description>
+		[SurfacePatchResource] defines the shared contract for NURBS, Coons/Gordon, Loft, Revolve, and Birail parametric surface patches. It exposes LOD-scalable tessellation ([method build_array_mesh], [method export_quad_mesh_data]), curvilinear surface coordinate queries ([method sample_position], [method sample_normal], [method sample_frame], [method offset_from_frame]), snapshot serialization, and [IdeamUndoRedo] integration.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores patch parameters and control state from a snapshot [Dictionary] previously captured by [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="build_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Tessellates this patch at [param lod_level] ([code]0..3[/code]) and uploads the resulting mesh into a Godot [ArrayMesh].
+			</description>
+		</method>
+		<method name="export_quad_mesh_data" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Exports pure all-quad topology and per-vertex attributes ([code]positions[/code], [code]normals[/code], [code]uvs[/code], [code]quad_indices[/code], [code]patch_ids[/code], [code]ring_indices[/code]) for the given [param lod_level].
+			</description>
+		</method>
+		<method name="get_patch_type_label" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the human-readable patch type label displayed by inspectors and [SurfacesComposer].
+			</description>
+		</method>
+		<method name="get_resolved_lod_divs" qualifiers="const">
+			<return type="Vector2i" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Returns the resolved even [code](u_divs, v_divs)[/code] subdivision counts for [param lod_level] ([code]0..3[/code]).
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures an undo/redo state snapshot of this patch resource.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the active [IdeamUndoRedo] bridge bound to this patch resource.
+			</description>
+		</method>
+		<method name="is_patch_valid" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the underlying boundary curves or control grid are valid for evaluation and tessellation.
+			</description>
+		</method>
+		<method name="offset_from_frame" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<param index="2" name="d_normal" type="float" />
+			<param index="3" name="d_tangent_u" type="float" default="0.0" />
+			<param index="4" name="d_tangent_v" type="float" default="0.0" />
+			<description>
+				Evaluates a point offset from the surface frame at normalized [code](u, v)[/code] along [param d_normal], [param d_tangent_u], and [param d_tangent_v].
+			</description>
+		</method>
+		<method name="sample_frame" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<description>
+				Returns an orthonormal [Transform3D] at [code](u, v)[/code] where [code]basis.x[/code] is the U tangent, [code]basis.y[/code] is the surface normal, and [code]basis.z[/code] is the V tangent.
+			</description>
+		</method>
+		<method name="sample_normal" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<description>
+				Returns the unit surface normal at normalized parameter [code](u, v)[/code].
+			</description>
+		</method>
+		<method name="sample_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="u" type="float" />
+			<param index="1" name="v" type="float" />
+			<description>
+				Evaluates the 3D position on the surface at normalized parameter [code](u, v)[/code].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Binds an [IdeamUndoRedo] helper used by editing actions on this patch resource.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_color" type="Color" setter="set_base_color" getter="get_base_color" default="Color(0.84, 0.9, 0.96, 1)">
+			Default vertex color written when building an [ArrayMesh].
+		</member>
+		<member name="base_u_divs" type="int" setter="set_base_u_divs" getter="get_base_u_divs" default="12">
+			Base quad subdivision count along U at LOD 0.
+		</member>
+		<member name="base_v_divs" type="int" setter="set_base_v_divs" getter="get_base_v_divs" default="12">
+			Base quad subdivision count along V at LOD 0.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional help topic identifier dispatched to [ToolRegistry] documentation handlers.
+		</member>
+		<member name="patch_name" type="String" setter="set_patch_name" getter="get_patch_name" default="&quot;&quot;">
+			Display label identifying this patch inside a [SurfaceNetworkResource] or [SurfacesComposer].
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Semantic tags classifying the role or region of this surface patch.
+		</member>
+		<member name="uv_scale" type="Vector2" setter="set_uv_scale" getter="get_uv_scale" default="Vector2(1, 1)">
+			Multiplier applied to normalized [code](u, v)[/code] coordinates when generating [ArrayMesh] UVs.
+		</member>
+	</members>
+	<constants>
+		<constant name="SURFACE_EDGE_NORTH_V0" value="0" enum="SurfacePatchBoundaryEdge">
+			North boundary edge at [code]v = 0[/code] spanning [code]u[/code] in [code][0, 1][/code].
+		</constant>
+		<constant name="SURFACE_EDGE_SOUTH_V1" value="1" enum="SurfacePatchBoundaryEdge">
+			South boundary edge at [code]v = 1[/code] spanning [code]u[/code] in [code][0, 1][/code].
+		</constant>
+		<constant name="SURFACE_EDGE_WEST_U0" value="2" enum="SurfacePatchBoundaryEdge">
+			West boundary edge at [code]u = 0[/code] spanning [code]v[/code] in [code][0, 1][/code].
+		</constant>
+		<constant name="SURFACE_EDGE_EAST_U1" value="3" enum="SurfacePatchBoundaryEdge">
+			East boundary edge at [code]u = 1[/code] spanning [code]v[/code] in [code][0, 1][/code].
+		</constant>
+	</constants>
+</class>

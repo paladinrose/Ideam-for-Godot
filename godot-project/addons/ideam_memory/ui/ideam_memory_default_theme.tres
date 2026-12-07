@@ -1,0 +1,61 @@
+[gd_resource type="Theme" load_steps=17 format=3]
+
+[ext_resource type="Texture2D" path="res://addons/ideam_graphs/images/lock_closed.svg" id="1_3elps"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/memory_port_simd.svg" id="1_wkedf"]
+[ext_resource type="Texture2D" path="res://addons/ideam_graphs/images/lock_open.svg" id="2_mi2t0"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/memory_port_paged.svg" id="2_qo4si"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/memory_port_random.svg" id="3_sr0ba"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/memory_port_spatial.svg" id="4_dgfvx"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/memory_port_virtual.svg" id="5_qhe2o"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/telemetry_badge_active.svg" id="6_qhe2o"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/telemetry_badge_dirty.svg" id="7_slpr3"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/telemetry_badge_error.svg" id="8_3elps"]
+[ext_resource type="Texture2D" path="res://addons/ideam_memory/images/telemetry_badge_inactive.svg" id="9_mi2t0"]
+
+[sub_resource type="SystemFont" id="SystemFont_h3xhs"]
+
+[sub_resource type="SystemFont" id="SystemFont_x00d0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qhe2o"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slpr3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3elps"]
+
+[resource]
+GraphEdit/colors/atomic_edge_color = Color(0.17254902, 0.98039216, 0.12156863, 1)
+GraphEdit/colors/error_indicator_color = Color(0.8980392, 0.08627451, 0.08627451, 1)
+GraphEdit/colors/error_text_color = Color(1, 0.5294118, 0.5294118, 1)
+GraphEdit/colors/write_edge_color = Color(0.42352942, 0.42352942, 1, 1)
+GraphEdit/constants/atomic_edge_dot_radius = 3
+GraphEdit/constants/error_indicator_radius = 12
+GraphEdit/constants/error_text_offset_x = 4
+GraphEdit/constants/error_text_offset_y = 4
+GraphEdit/constants/spline_curve_min = 50
+GraphEdit/constants/write_edge_thickness = 3
+GraphEdit/font_sizes/error_text_size = 14
+GraphEdit/fonts/title_font = SubResource("SystemFont_h3xhs")
+GraphNode/colors/port_connected_color = Color(1, 1, 1, 1)
+GraphNode/colors/port_empty_color = Color(0.4045111, 0.40451115, 0.4045111, 1)
+GraphNode/colors/port_error_color = Color(0.89411765, 0.08627451, 0.08627451, 1)
+GraphNode/colors/port_locked_color = Color(0.44705883, 0.44705883, 0.08627451, 1)
+GraphNode/colors/telemetry_active_color = Color(0, 1, 0, 1)
+GraphNode/colors/telemetry_dirty_color = Color(0.6986919, 0.44574136, 0.0389295, 1)
+GraphNode/colors/telemetry_inactive_color = Color(0.40069774, 0.40069774, 0.40069768, 1)
+GraphNode/constants/title_height = 30
+GraphNode/font_sizes/title_font_size = 16
+GraphNode/fonts/title_font = SubResource("SystemFont_x00d0")
+GraphNode/icons/node_locked = ExtResource("1_3elps")
+GraphNode/icons/node_unlocked = ExtResource("2_mi2t0")
+GraphNode/icons/port_shape_contiguous = ExtResource("1_wkedf")
+GraphNode/icons/port_shape_error = ExtResource("2_qo4si")
+GraphNode/icons/port_shape_fragmented = ExtResource("3_sr0ba")
+GraphNode/icons/port_shape_spatial = ExtResource("4_dgfvx")
+GraphNode/icons/port_shape_virtual = ExtResource("5_qhe2o")
+GraphNode/icons/telemetry_badge_active = ExtResource("6_qhe2o")
+GraphNode/icons/telemetry_badge_dirty = ExtResource("7_slpr3")
+GraphNode/icons/telemetry_badge_error = ExtResource("8_3elps")
+GraphNode/icons/telemetry_badge_inactive = ExtResource("9_mi2t0")
+GraphNode/styles/layout_header_error = SubResource("StyleBoxFlat_qhe2o")
+GraphNode/styles/layout_header_valid = SubResource("StyleBoxFlat_slpr3")
+GraphNode/styles/panel_locked = SubResource("StyleBoxFlat_3elps")
