@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProportionRulerEditor" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 domain UI panel for constructing and editing [ProportionRulerGraphResource] DAGs inside a [BodyPlanResource].
+	</brief_description>
+	<description>
+		[ProportionRulerEditor] builds controls lazily inside [code]_ready()[/code] to configure canonical proportion unit types, base unit heights, hierarchical ruler ratios/biases, landmark ticks, and bindings onto scaffold volume scale axes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_body_plan" qualifiers="const">
+			<return type="BodyPlanResource" />
+			<description>
+				Returns the currently bound [BodyPlanResource] schema.
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Rebuilds the proportion ruler tree and volume binding list from the bound [BodyPlanResource].
+			</description>
+		</method>
+		<method name="set_body_plan">
+			<return type="void" />
+			<param index="0" name="body_plan" type="BodyPlanResource" />
+			<description>
+				Binds [param body_plan] to this editor and refreshes the ruler tree display.
+			</description>
+		</method>
+	</methods>
+</class>

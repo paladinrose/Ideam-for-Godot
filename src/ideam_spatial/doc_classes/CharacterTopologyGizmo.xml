@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterTopologyGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment viewport gizmo for adjusting character topology landmarks and inspecting part seam loops on [LoomisCharacterNode3D].
+	</brief_description>
+	<description>
+		[CharacterTopologyGizmo] activates when the character tool mode is [code]&quot;topology&quot;[/code]. It displays scaffold-anchored landmark handles with planar-sharpness rings and normal projection cones alongside [code]PartSeamContract[/code] boundary rings between separable anatomical parts, committing landmark offset drags via [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

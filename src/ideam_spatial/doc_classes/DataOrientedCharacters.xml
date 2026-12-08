@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedCharacters" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot [Resource] bridge managing arena-backed DOD character deformation and garment refitting pipelines.
+	</brief_description>
+	<description>
+		[DataOrientedCharacters] wraps [code]ideam::core::CharactersDOD[/code] to allocate typed buffers inside a [MemoryManagerResource], stage source quad-loop geometry, sparse morph weights, and [CharacterApparelResource] bindings, execute the 3-stage character transform pipeline directly or via [TaskGraphResource], and read back deformed vertex positions, normals, garment positions, and active LOD masks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="execute_pipeline_direct">
+			<return type="bool" />
+			<param index="0" name="stage_mask" type="int" default="7" />
+			<description>
+				Executes the selected DOD character pipeline stages masked by [param stage_mask] and returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="initialize_dod_buffers">
+			<return type="bool" />
+			<description>
+				Allocates typed DOD buffers on the bound [member memory_manager_resource] sized for [member max_vertices] and [member max_garment_vertices].
+			</description>
+		</method>
+		<method name="read_active_lod_masks" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Reads back the active per-vertex LOD and partition masks from DOD memory.
+			</description>
+		</method>
+		<method name="read_deformed_normals" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Reads back the evaluated character body vertex normals from DOD memory.
+			</description>
+		</method>
+		<method name="read_deformed_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Reads back the evaluated character body vertex positions from DOD memory.
+			</description>
+		</method>
+		<method name="read_garment_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Reads back the refitted apparel vertex positions from DOD memory.
+			</description>
+		</method>
+		<method name="stage_active_sources_to_dod">
+			<return type="bool" />
+			<description>
+				Copies quad-loop geometry, morph weights, and garment bindings from [member active_character] and [member active_apparel] into allocated DOD buffers.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_apparel" type="CharacterApparelResource" setter="set_active_apparel" getter="get_active_apparel">
+			Optional [CharacterApparelResource] staged alongside [member active_character] for garment refitting.
+		</member>
+		<member name="active_character" type="LoomisCharacter3DResource" setter="set_active_character" getter="get_active_character">
+			Source [LoomisCharacter3DResource] supplying base quad-loop topology, sparse morphs, and weights.
+		</member>
+		<member name="max_garment_vertices" type="int" setter="set_max_garment_vertices" getter="get_max_garment_vertices" default="2048">
+			Maximum garment vertex buffer capacity allocated in the DOD arena ([code]16..65536[/code]).
+		</member>
+		<member name="max_vertices" type="int" setter="set_max_vertices" getter="get_max_vertices" default="1024">
+			Maximum character body vertex capacity allocated in the DOD arena ([code]16..65536[/code]).
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Shared [MemoryManagerResource] arena backing typed character and apparel buffers.
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] executing scheduled [code]IdeamCharacters[/code] tasks.
+		</member>
+	</members>
+</class>

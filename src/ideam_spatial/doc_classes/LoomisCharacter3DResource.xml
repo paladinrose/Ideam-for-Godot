@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LoomisCharacter3DResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Non-destructive 4-layer character instance and parametric quad-loop mesh resource evaluated against a [BodyPlanResource].
+	</brief_description>
+	<description>
+		[LoomisCharacter3DResource] combines [code]ideam::core::CharacterInstanceCore[/code] (Layer 1 scaffold bounds, Layer 2 topology overrides, Layer 3 feature overrides, and Layer 4 asymmetric surface deltas) with [code]ideam::core::ParametricCharacterMesh[/code] (LOD-scalable quad-loop topology and 12 sparse anatomical morph channels). It supports bounded randomization, blending between characters, per-part or combined [ArrayMesh] generation, skeleton export planning, balance telemetry, and [IdeamUndoRedo] commits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_detail_delta">
+			<return type="int" />
+			<param index="0" name="label" type="String" />
+			<param index="1" name="scaffold_node_id" type="int" />
+			<param index="2" name="u" type="float" />
+			<param index="3" name="v" type="float" />
+			<param index="4" name="local_delta_ntuv" type="Vector3" />
+			<param index="5" name="radius" type="float" default="0.05" />
+			<param index="6" name="is_crease" type="bool" default="false" />
+			<description>
+				Appends a non-destructive Layer 4 surface detail delta onto [param scaffold_node_id] and returns its delta ID.
+			</description>
+		</method>
+		<method name="blend_with" qualifiers="const">
+			<return type="LoomisCharacter3DResource" />
+			<param index="0" name="other" type="LoomisCharacter3DResource" />
+			<param index="1" name="alpha" type="float" default="0.5" />
+			<description>
+				Creates a new [LoomisCharacter3DResource] by interpolating bounded parameters toward [param other] by blend factor [param alpha].
+			</description>
+		</method>
+		<method name="build_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Evaluates the layered stack at [param lod_level] ([code]0..3[/code]) and builds a combined Godot [ArrayMesh].
+			</description>
+		</method>
+		<method name="build_evaluated_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Evaluates sparse morph channels against the quad-loop base mesh at the current LOD and builds a combined [ArrayMesh].
+			</description>
+		</method>
+		<method name="build_part_array_meshes" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="lod_level" type="int" default="0" />
+			<description>
+				Builds individual [ArrayMesh] surfaces keyed by separable part name for modular character assembly.
+			</description>
+		</method>
+		<method name="build_skeleton_export_plan" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Returns an ordered array of bone descriptor dictionaries for [Skeleton3D] export.
+			</description>
+		</method>
+		<method name="clear_all_detail_overrides">
+			<return type="void" />
+			<description>
+				Clears all non-destructive scaffold, topology, feature, and surface detail overrides while keeping Layer 1 parameters intact.
+			</description>
+		</method>
+		<method name="clear_detail_deltas">
+			<return type="void" />
+			<description>
+				Removes all Layer 4 surface detail deltas from this character instance.
+			</description>
+		</method>
+		<method name="commit_set_active_partition_mask">
+			<return type="void" />
+			<param index="0" name="mask" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member active_partition_mask] through [param undo_redo] (or the shared editor undo/redo service).
+			</description>
+		</method>
+		<method name="commit_set_body_archetype">
+			<return type="void" />
+			<param index="0" name="archetype" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member body_archetype] through [param undo_redo] (or the shared editor undo/redo service).
+			</description>
+		</method>
+		<method name="commit_set_morph_channel_weight">
+			<return type="void" />
+			<param index="0" name="channel" type="int" />
+			<param index="1" name="weight" type="float" />
+			<param index="2" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a single morph [param channel] weight update through [param undo_redo].
+			</description>
+		</method>
+		<method name="commit_set_morph_weights">
+			<return type="void" />
+			<param index="0" name="weights" type="PackedFloat32Array" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a full [member morph_weights] array replacement through [param undo_redo].
+			</description>
+		</method>
+		<method name="commit_set_parameter_value">
+			<return type="void" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Commits a bounded [member body_plan] parameter change for [param name] using the assigned or resolved [IdeamUndoRedo] wrapper.
+			</description>
+		</method>
+		<method name="commit_set_semantic_tag_set">
+			<return type="void" />
+			<param index="0" name="tag_set" type="Resource" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits an update to the opaque [member semantic_tag_set] [Resource] reference through [param undo_redo].
+			</description>
+		</method>
+		<method name="commit_set_subdivision_lod_level">
+			<return type="void" />
+			<param index="0" name="lod" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member subdivision_lod_level] through [param undo_redo].
+			</description>
+		</method>
+		<method name="ensure_default_body_plan">
+			<return type="void" />
+			<description>
+				Lazily instantiates and binds a default humanoid [BodyPlanResource] if [member body_plan] is not yet assigned.
+			</description>
+		</method>
+		<method name="evaluate_garment_point" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="quad_id" type="int" />
+			<param index="1" name="u" type="float" />
+			<param index="2" name="v" type="float" />
+			<param index="3" name="d_normal" type="float" default="0.015" />
+			<description>
+				Evaluates a surface point anchored on quad [param quad_id] at bilinear coordinates ([param u], [param v]) offset along its surface normal by [param d_normal].
+			</description>
+		</method>
+		<method name="get_all_morph_channel_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the display names of all 12 built-in anatomical sparse morph channels.
+			</description>
+		</method>
+		<method name="get_balance_report" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Evaluates the character's Loomis center-of-gravity plumb line and ground support disk telemetry.
+			</description>
+		</method>
+		<method name="get_base_quad_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of base control quads in the parametric quad-loop topology.
+			</description>
+		</method>
+		<method name="get_base_vertex_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of base control vertices in the parametric quad-loop topology.
+			</description>
+		</method>
+		<method name="get_deformed_vertex_normals" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Returns the CPU-evaluated deformed quad-loop vertex normals under the current morph weights.
+			</description>
+		</method>
+		<method name="get_deformed_vertex_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Returns the CPU-evaluated deformed quad-loop vertex positions under the current morph weights.
+			</description>
+		</method>
+		<method name="get_detail_override_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of non-destructive Layer 2..4 overrides currently stored on this character.
+			</description>
+		</method>
+		<method name="get_evaluated_bridge_regimes" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Evaluates all [member body_plan] topological bridge rules and returns their active regime states ([code]SMOOTH[/code], [code]CREASE[/code], or [code]DEEP_FOLD[/code]).
+			</description>
+		</method>
+		<method name="get_morph_channel_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the fixed number of anatomical sparse morph channels ([code]12[/code]).
+			</description>
+		</method>
+		<method name="get_morph_channel_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="channel" type="int" />
+			<description>
+				Returns the human-readable label for sparse morph [param channel].
+			</description>
+		</method>
+		<method name="get_morph_channel_weight" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="channel" type="int" />
+			<description>
+				Returns the current weight assigned to sparse morph [param channel].
+			</description>
+		</method>
+		<method name="get_parameter_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="name" type="String" />
+			<description>
+				Returns the current value of bounded parameter [param name], falling back to the [BodyPlanResource] default if unset.
+			</description>
+		</method>
+		<method name="get_sparse_morph_delta_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of sparse morph deltas defined across all morph channels.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the explicit [IdeamUndoRedo] wrapper assigned to this character resource, if any.
+			</description>
+		</method>
+		<method name="randomize_within_bounds">
+			<return type="void" />
+			<param index="0" name="seed" type="int" default="0" />
+			<description>
+				Deterministic parameter randomization within every bound declared by [member body_plan].
+			</description>
+		</method>
+		<method name="reset_all_morph_weights">
+			<return type="void" />
+			<description>
+				Resets every sparse morph channel weight back to [code]0.0[/code].
+			</description>
+		</method>
+		<method name="set_feature_override">
+			<return type="void" />
+			<param index="0" name="feature_id" type="int" />
+			<param index="1" name="offset_delta_ntuv" type="Vector3" />
+			<param index="2" name="scale_multiplier" type="Vector3" default="Vector3(1, 1, 1)" />
+			<param index="3" name="secondary_param_delta" type="float" default="0.0" />
+			<param index="4" name="target_mirrored_copy" type="bool" default="false" />
+			<description>
+				Records an asymmetric Layer 3 detail override on anatomical feature [param feature_id].
+			</description>
+		</method>
+		<method name="set_morph_channel_weight">
+			<return type="void" />
+			<param index="0" name="channel" type="int" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Updates a single sparse morph channel weight clamped to [code][-1.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="set_parameter_value">
+			<return type="void" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Sets bounded parameter [param name] to [param value] clamped within the active [BodyPlanResource] range and applies coupling rules.
+			</description>
+		</method>
+		<method name="set_scaffold_override">
+			<return type="void" />
+			<param index="0" name="scaffold_node_id" type="int" />
+			<param index="1" name="offset_delta" type="Vector3" />
+			<param index="2" name="scale_multiplier" type="Vector3" default="Vector3(1, 1, 1)" />
+			<param index="3" name="rotation_delta_deg" type="Vector3" default="Vector3(0, 0, 0)" />
+			<description>
+				Records a non-destructive scaffold transform override on [param scaffold_node_id].
+			</description>
+		</method>
+		<method name="set_topology_override">
+			<return type="void" />
+			<param index="0" name="landmark_id" type="int" />
+			<param index="1" name="normal_offset_delta" type="float" />
+			<param index="2" name="crease_sharpness_override" type="float" default="-1.0" />
+			<param index="3" name="target_mirrored_copy" type="bool" default="false" />
+			<description>
+				Records a Layer 2 topology override on [param landmark_id].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Assigns an [IdeamUndoRedo] wrapper for reversible editing transactions.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_partition_mask" type="int" setter="set_active_partition_mask" getter="get_active_partition_mask" default="255">
+			Bitmask controlling which body partitions are included in DOD evaluation and garment refitting.
+		</member>
+		<member name="base_color" type="Color" setter="set_base_color" getter="get_base_color" default="Color(0.82, 0.72, 0.64, 1)">
+			Base vertex display color used during procedural mesh synthesis.
+		</member>
+		<member name="body_archetype" type="int" setter="set_body_archetype" getter="get_body_archetype" default="0">
+			Parametric quad-loop body archetype index ([code]Biped[/code], [code]Quadruped[/code], [code]Avian[/code], [code]FlyingEye[/code], [code]Serpentine[/code], or [code]Custom[/code]).
+		</member>
+		<member name="body_plan" type="BodyPlanResource" setter="set_body_plan" getter="get_body_plan">
+			Species [BodyPlanResource] schema governing bounds, couplings, landmarks, and balance checks.
+		</member>
+		<member name="character_name" type="String" setter="set_character_name" getter="get_character_name" default="&quot;Character&quot;">
+			Character display name embedded into exported skeletons and telemetry summaries.
+		</member>
+		<member name="detail_deltas" type="Array" setter="set_detail_deltas" getter="get_detail_deltas" default="[]">
+			Array of serialized Layer 4 surface detail deltas anchored in NTUV coordinates.
+		</member>
+		<member name="details_enabled" type="bool" setter="set_details_enabled" getter="get_details_enabled" default="true">
+			Non-destructive switch enabling Layer 4 detail deltas and breaking bilateral symmetry lockstep when active.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional tutorial topic key queried by contextual help buttons.
+		</member>
+		<member name="morph_weights" type="PackedFloat32Array" setter="set_morph_weights" getter="get_morph_weights" default="PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)">
+			Weights across the 12 sparse anatomical morph channels.
+		</member>
+		<member name="parameter_values" type="Dictionary" setter="set_parameter_values" getter="get_parameter_values" default="{}">
+			Dictionary mapping bounded parameter names to authored scalar values.
+		</member>
+		<member name="semantic_tag_set" type="Resource" setter="set_semantic_tag_set" getter="get_semantic_tag_set">
+			Optional opaque semantic tag [Resource] attached across pack boundaries without upward compile dependencies.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Searchable semantic tags classifying this character variant.
+		</member>
+		<member name="subdivision_lod_level" type="int" setter="set_subdivision_lod_level" getter="get_subdivision_lod_level" default="1">
+			Subdivision LOD depth ([code]0..3[/code]) used for quad-loop tessellation.
+		</member>
+	</members>
+</class>

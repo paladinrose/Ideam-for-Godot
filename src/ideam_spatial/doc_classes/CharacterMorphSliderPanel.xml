@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterMorphSliderPanel" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 UI panel exposing body archetype selection, subdivision LOD, and 12 sparse morph sliders for a [LoomisCharacter3DResource].
+	</brief_description>
+	<description>
+		[CharacterMorphSliderPanel] builds controls lazily inside [code]NOTIFICATION_READY[/code] to mirror [member blueprint] across archetype presets, LOD depth ([code]0..3[/code]), vertex/quad/delta telemetry, and 12 anatomical sparse morph sliders with reversible [IdeamUndoRedo] commits.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the explicit [IdeamUndoRedo] helper assigned to this panel, if any.
+			</description>
+		</method>
+		<method name="refresh_from_blueprint">
+			<return type="void" />
+			<description>
+				Synchronizes archetype, LOD, telemetry readout, and morph slider values from [member blueprint].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Sets an explicit [IdeamUndoRedo] wrapper passed into morph and archetype commit calls.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="blueprint" type="LoomisCharacter3DResource" setter="set_blueprint" getter="get_blueprint">
+			Target [LoomisCharacter3DResource] inspected and mutated by this morph slider panel.
+		</member>
+	</members>
+	<signals>
+		<signal name="morph_sliders_changed">
+			<description>
+				Emitted whenever an archetype, LOD level, individual morph slider, or reset button mutates [member blueprint].
+			</description>
+		</signal>
+	</signals>
+</class>

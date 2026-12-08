@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharactersTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [TaskGraphHost] node initializing and stepping [DataOrientedCharacters] DOD pipelines.
+	</brief_description>
+	<description>
+		[CharactersTaskHost] connects a [DataOrientedCharacters] domain resource into the scene lifecycle, optionally allocating buffers and staging character/apparel data during [code]_ready()[/code] and stepping enabled character pipeline stages via [method step_characters_pipeline].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="step_characters_pipeline">
+			<return type="bool" />
+			<description>
+				Runs the DOD character deformation and garment refitting stages selected by [member active_stage_mask] on [member domain_resource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="7">
+			Bitmask of [code]CharactersStageFlags[/code] stages executed by [method step_characters_pipeline].
+		</member>
+		<member name="auto_stage_on_ready" type="bool" setter="set_auto_stage_on_ready" getter="get_auto_stage_on_ready" default="true">
+			When [code]true[/code], initializes DOD buffers and stages active character/apparel sources automatically during [code]_ready()[/code].
+		</member>
+		<member name="domain_resource" type="DataOrientedCharacters" setter="set_domain_resource" getter="get_domain_resource">
+			Bound [DataOrientedCharacters] bridge driven by this task host node.
+		</member>
+	</members>
+</class>

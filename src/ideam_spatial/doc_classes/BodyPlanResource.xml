@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BodyPlanResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Species-level anatomical schema resource defining scaffold construction volumes, parameter bounds, coupling rules, topology landmarks, bridge rules, and features.
+	</brief_description>
+	<description>
+		[BodyPlanResource] wraps [code]ideam::core::BodyPlanCore[/code] inside a serializable [Resource] tailored for Andrew Loomis constructive figure design in [code]ideam_spatial[/code]. It links a baseline [FormScaffoldResource] with non-linear CRUD collections for anatomical parameter bounds, linear coupling rules, surface-anchored topology landmarks, posture-driven bridge fold thresholds, and attached sub-features, with reversible undo/redo editing and starter archetype builders.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_bridge_rule">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="node_a" type="int" />
+			<param index="2" name="node_b" type="int" />
+			<param index="3" name="driving_param" type="String" />
+			<param index="4" name="crease_threshold" type="float" default="0.5" />
+			<param index="5" name="deep_fold_threshold" type="float" default="0.8" />
+			<description>
+				Adds a topological bridge rule between scaffold nodes [param node_a] and [param node_b] driven by [param driving_param] with smooth/crease/deep-fold thresholds, returning the rule ID.
+			</description>
+		</method>
+		<method name="add_coupling_rule">
+			<return type="void" />
+			<param index="0" name="source_param" type="String" />
+			<param index="1" name="target_param" type="String" />
+			<param index="2" name="weight" type="float" />
+			<description>
+				Adds a proportional coupling rule propagating changes from [param source_param] onto [param target_param] scaled by [param weight].
+			</description>
+		</method>
+		<method name="add_feature">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="kind" type="int" />
+			<param index="2" name="parent_landmark_id" type="int" />
+			<param index="3" name="half_extents" type="Vector3" />
+			<param index="4" name="symmetry" type="int" default="1" />
+			<param index="5" name="secondary_param" type="float" default="0.0" />
+			<description>
+				Registers a secondary anatomical feature anchored to [param parent_landmark_id] and returns its integer feature ID.
+			</description>
+		</method>
+		<method name="add_parameter_bound">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="category" type="int" />
+			<param index="2" name="target_name" type="String" />
+			<param index="3" name="min_val" type="float" />
+			<param index="4" name="default_val" type="float" />
+			<param index="5" name="max_val" type="float" />
+			<param index="6" name="symmetry" type="int" default="1" />
+			<description>
+				Adds a clamped anatomical parameter bound targeting [param target_name] and returns its list index.
+			</description>
+		</method>
+		<method name="add_topology_landmark">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="scaffold_node_id" type="int" />
+			<param index="2" name="u" type="float" />
+			<param index="3" name="v" type="float" />
+			<param index="4" name="normal_offset" type="float" default="0.0" />
+			<param index="5" name="symmetry" type="int" default="1" />
+			<param index="6" name="planar_sharpness" type="float" default="0.25" />
+			<description>
+				Places a surface landmark anchored on [param scaffold_node_id] at parametric coordinates ([param u], [param v]) and returns its landmark ID.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the explicit [IdeamUndoRedo] wrapper assigned to this body plan, if any.
+			</description>
+		</method>
+		<method name="remove_bridge_rule">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the topological bridge rule matching [param id] and returns [code]true[/code] if removed.
+			</description>
+		</method>
+		<method name="remove_coupling_rule">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the coupling rule at [param index] and returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="remove_feature">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the anatomical feature matching [param id] and returns [code]true[/code] if removed.
+			</description>
+		</method>
+		<method name="remove_parameter_bound">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the parameter bound entry at [param index] and returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="remove_topology_landmark">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the topology landmark matching [param id] and returns [code]true[/code] if removed.
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Sets the [IdeamUndoRedo] helper used for reversible schema and nested scaffold edits.
+			</description>
+		</method>
+		<method name="setup_loomis_avian_plan">
+			<return type="void" />
+			<description>
+				Populates this schema with the Loomis avian starter scaffold, keel-length proportion ruler, and wing landmarks.
+			</description>
+		</method>
+		<method name="setup_loomis_humanoid_plan">
+			<return type="void" />
+			<description>
+				Populates this schema with the classic 7.5-head Loomis humanoid starter scaffold, landmarks, and parameter bounds.
+			</description>
+		</method>
+		<method name="setup_loomis_ideal_male_8h_plan">
+			<return type="void" />
+			<description>
+				Populates this schema with the 8-head Loomis ideal male heroic proportion build, anatomical landmarks, and full rig hierarchy.
+			</description>
+		</method>
+		<method name="setup_loomis_quadruped_plan">
+			<return type="void" />
+			<description>
+				Populates this schema with the Loomis quadruped starter scaffold, four-limb symmetry pairs, and tail parameters.
+			</description>
+		</method>
+		<method name="update_feature_params">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="half_extents" type="Vector3" />
+			<param index="2" name="secondary_param" type="float" />
+			<param index="3" name="local_offset_ntuv" type="Vector3" default="Vector3(0, 0, 0)" />
+			<description>
+				Updates the dimensions, shape parameter, and NTUV surface offset of feature [param id].
+			</description>
+		</method>
+		<method name="update_topology_landmark_offset">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="normal_offset" type="float" />
+			<param index="2" name="planar_sharpness" type="float" default="-1.0" />
+			<description>
+				Updates the normal projection offset (and optionally planar sharpness when non-negative) of landmark [param id].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="archetype_preset" type="int" setter="set_archetype_preset" getter="get_archetype_preset" enum="BodyPlanArchetypePreset" default="0">
+			Active starter archetype preset applied to populate the base scaffold and rules.
+		</member>
+		<member name="base_scaffold" type="FormScaffoldResource" setter="set_base_scaffold" getter="get_base_scaffold">
+			Baseline volumetric [FormScaffoldResource] driven by this plan's ruler graph and parameter bounds.
+		</member>
+		<member name="bridge_rules" type="Array" setter="set_bridge_rules_list" getter="get_bridge_rules_list" default="[]">
+			Array of [Dictionary] descriptors defining smooth, crease, and deep-fold topological bridge thresholds.
+		</member>
+		<member name="coupling_rules" type="Array" setter="set_coupling_rules_list" getter="get_coupling_rules_list" default="[]">
+			Array of [Dictionary] descriptors pairing source parameters to coupled target parameters.
+		</member>
+		<member name="features" type="Array" setter="set_features_list" getter="get_features_list" default="[]">
+			Array of [Dictionary] descriptors defining discrete anatomical sub-features anchored onto landmarks.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional tutorial topic key queried by contextual help buttons.
+		</member>
+		<member name="landmarks" type="Array" setter="set_topology_landmarks_list" getter="get_topology_landmarks_list" default="[]">
+			Array of [Dictionary] descriptors positioning topology landmarks on host scaffold surfaces.
+		</member>
+		<member name="parameter_bounds" type="Array" setter="set_parameter_bounds_list" getter="get_parameter_bounds_list" default="[]">
+			Array of [Dictionary] entries specifying bounded editable character parameters.
+		</member>
+		<member name="semantic_tags" type="PackedStringArray" setter="set_semantic_tags" getter="get_semantic_tags" default="PackedStringArray()">
+			Searchable semantic tags describing this body plan archetype.
+		</member>
+		<member name="species_name" type="String" setter="set_species_name" getter="get_species_name" default="&quot;Loomis Humanoid&quot;">
+			Display name identifying the species or anatomical template.
+		</member>
+	</members>
+	<constants>
+		<constant name="BODY_PLAN_HUMANOID" value="0" enum="BodyPlanArchetypePreset">
+			Standard 7.5-head Andrew Loomis biped starter plan.
+		</constant>
+		<constant name="BODY_PLAN_QUADRUPED" value="1" enum="BodyPlanArchetypePreset">
+			Four-legged quadruped starter plan with spine and limb symmetry pairs.
+		</constant>
+		<constant name="BODY_PLAN_AVIAN" value="2" enum="BodyPlanArchetypePreset">
+			Avian starter plan anchored around keel-length ruler proportions and wings.
+		</constant>
+		<constant name="BODY_PLAN_IDEAL_MALE_8H" value="3" enum="BodyPlanArchetypePreset">
+			Classic 8-head ideal male heroic anatomy plan with landmarks and full rig bones.
+		</constant>
+	</constants>
+</class>

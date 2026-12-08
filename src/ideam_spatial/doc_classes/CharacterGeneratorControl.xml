@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterGeneratorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 DomainTool control for bounded parametric character generation, non-destructive details, and metamorphic mutations.
+	</brief_description>
+	<description>
+		[CharacterGeneratorControl] builds controls lazily inside [code]_ready()[/code] to drive a [LoomisCharacter3DResource]: dynamically generating bounded sliders from its [BodyPlanResource], offering seeded randomization and default resets, LOD selection, non-destructive Layer 4 detail toggles and quick presets, progressive metamorphic scaffold mutation presets, and live bridge/balance telemetry.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_lod" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently selected preview LOD level ([code]0..3[/code]).
+			</description>
+		</method>
+		<method name="get_character_instance" qualifiers="const">
+			<return type="LoomisCharacter3DResource" />
+			<description>
+				Returns the active [LoomisCharacter3DResource] controlled by this panel.
+			</description>
+		</method>
+		<method name="get_gallery_bank" qualifiers="const">
+			<return type="CharacterGalleryBankResource" />
+			<description>
+				Returns the [CharacterGalleryBankResource] supplying quick Layer 4 detail preset buttons.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the shared [ToolContext] providing undo/redo and contextual help dispatch.
+			</description>
+		</method>
+		<method name="set_character_instance">
+			<return type="void" />
+			<param index="0" name="instance" type="LoomisCharacter3DResource" />
+			<description>
+				Binds [param instance], snapshots its baseline scaffold for metamorphic mutations, and rebuilds bounded parameter sliders.
+			</description>
+		</method>
+		<method name="set_gallery_bank">
+			<return type="void" />
+			<param index="0" name="bank" type="CharacterGalleryBankResource" />
+			<description>
+				Sets the [CharacterGalleryBankResource] used when applying quick detail presets.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns the shared [ToolContext] and forwards its [IdeamUndoRedo] wrapper onto the bound character instance.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="lod_changed">
+			<param index="0" name="lod_level" type="int" />
+			<description>
+				Emitted when the user selects a different subdivision preview LOD ([code]0..3[/code]).
+			</description>
+		</signal>
+		<signal name="mutation_phase_changed">
+			<param index="0" name="phase" type="float" />
+			<description>
+				Emitted as the progressive metamorphic mutation phase slider changes ([code]0.0..1.0[/code]).
+			</description>
+		</signal>
+	</signals>
+</class>

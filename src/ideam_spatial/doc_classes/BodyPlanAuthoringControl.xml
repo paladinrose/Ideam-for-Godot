@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BodyPlanAuthoringControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 DomainTool authoring panel unifying scaffold, joint, ruler, constraint, and gallery bank editing for [BodyPlanResource].
+	</brief_description>
+	<description>
+		[BodyPlanAuthoringControl] composes [ScaffoldTreeEditor], [SocketJointEditor], [ProportionRulerEditor], [ConstraintRulesEditor], and a searchable [CharacterGalleryBankResource] browser lazily inside [code]_ready()[/code], alongside 1-click Loomis starter archetype builders and contextual tutorial help integration.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_body_plan" qualifiers="const">
+			<return type="BodyPlanResource" />
+			<description>
+				Returns the active [BodyPlanResource] schema bound to this workspace control.
+			</description>
+		</method>
+		<method name="get_gallery_bank" qualifiers="const">
+			<return type="CharacterGalleryBankResource" />
+			<description>
+				Returns the active [CharacterGalleryBankResource] preset bank backing the gallery browser tab.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the shared [ToolContext] providing undo/redo and contextual help dispatch.
+			</description>
+		</method>
+		<method name="set_body_plan">
+			<return type="void" />
+			<param index="0" name="body_plan" type="BodyPlanResource" />
+			<description>
+				Binds [param body_plan] across all child sub-editors and updates the active schema summary readout.
+			</description>
+		</method>
+		<method name="set_gallery_bank">
+			<return type="void" />
+			<param index="0" name="bank" type="CharacterGalleryBankResource" />
+			<description>
+				Assigns [param bank] and refreshes the filterable gallery preset list.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns the shared [ToolContext] and forwards its [IdeamUndoRedo] service onto the bound [BodyPlanResource].
+			</description>
+		</method>
+	</methods>
+</class>

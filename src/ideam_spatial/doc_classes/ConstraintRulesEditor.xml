@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ConstraintRulesEditor" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 domain UI panel providing CRUD editing for parameter bounds, coupling rules, landmarks, and bridge rules on a [BodyPlanResource].
+	</brief_description>
+	<description>
+		[ConstraintRulesEditor] builds controls lazily inside [code]_ready()[/code] with tabbed tables for editing bounded character parameters, proportional coupling rules, surface-anchored topology landmarks, and crease/deep-fold bridge rules stored in a [BodyPlanResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_body_plan" qualifiers="const">
+			<return type="BodyPlanResource" />
+			<description>
+				Returns the currently bound [BodyPlanResource] schema.
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Rebuilds the visible constraint entries list for the active rule tab.
+			</description>
+		</method>
+		<method name="set_body_plan">
+			<return type="void" />
+			<param index="0" name="body_plan" type="BodyPlanResource" />
+			<description>
+				Binds [param body_plan] to this editor and refreshes the active rule table.
+			</description>
+		</method>
+	</methods>
+</class>

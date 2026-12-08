@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ScaffoldTreeEditor" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 domain UI panel for inspecting and editing volumetric hierarchies inside a [BodyPlanResource].
+	</brief_description>
+	<description>
+		[ScaffoldTreeEditor] builds controls lazily inside [code]_ready()[/code] so authors can browse scaffold parent/child volumes, add analytic shapes or spline cages, mirror limbs across the X axis, toggle ground-support flags, and edit offsets, half-extents, and mass weights.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_body_plan" qualifiers="const">
+			<return type="BodyPlanResource" />
+			<description>
+				Returns the currently bound [BodyPlanResource] schema.
+			</description>
+		</method>
+		<method name="get_selected_node_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the integer scaffold node ID currently selected in the hierarchy tree, or [code]-1[/code] if none is selected.
+			</description>
+		</method>
+		<method name="refresh_ui">
+			<return type="void" />
+			<description>
+				Reloads the volume hierarchy tree and inspector spin boxes from the bound [BodyPlanResource].
+			</description>
+		</method>
+		<method name="set_body_plan">
+			<return type="void" />
+			<param index="0" name="body_plan" type="BodyPlanResource" />
+			<description>
+				Binds [param body_plan] to this editor and refreshes the scaffold volume tree.
+			</description>
+		</method>
+	</methods>
+</class>

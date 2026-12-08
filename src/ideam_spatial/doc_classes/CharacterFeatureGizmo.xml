@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterFeatureGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Two-state overview and isolated detail viewport gizmo for anatomical features on [LoomisCharacterNode3D].
+	</brief_description>
+	<description>
+		[CharacterFeatureGizmo] activates when the character tool mode is [code]&quot;features&quot;[/code]. Holding Shift or clearing selection enters Overview mode showing major feature rings; Shift+Clicking (or clicking when unfocused) isolates a single feature and exposes fine scale, shape parameter, and outward projection handles backed by [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_feature_id" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the ID of the currently isolated feature, or [code]-1[/code] when no feature is focused.
+			</description>
+		</method>
+		<method name="is_in_overview_state" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when Shift is held or no feature is focused, showing major feature overview rings.
+			</description>
+		</method>
+		<method name="set_active_feature_id">
+			<return type="void" />
+			<param index="0" name="feature_id" type="int" />
+			<description>
+				Focuses [param feature_id] for isolated detail editing, emits [signal feature_focused], and requests a gizmo redraw.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="feature_focused">
+			<param index="0" name="feature_id" type="int" />
+			<description>
+				Emitted when the user focuses or clears the active anatomical feature ID.
+			</description>
+		</signal>
+	</signals>
+</class>

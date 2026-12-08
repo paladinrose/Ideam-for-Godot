@@ -1,6 +1,7 @@
 #include "register_types.h"
 
 #include "godot/animation/animation_registration.h"
+#include "godot/characters/characters_registration.h"
 #include "godot/design/design_registration.h"
 #include "godot/geometry/geometry_registration.h"
 #include "godot/images/images_registration.h"
@@ -22,9 +23,11 @@ void initialize_ideam_spatial_module(godot::ModuleInitializationLevel p_level) {
     ideam::godot_ext::register_images_types(p_level);
     ideam::godot_ext::register_animation_types(p_level);
     ideam::godot_ext::register_design_types(p_level);
+    ideam::godot_ext::register_characters_types(p_level);
 }
 
 void uninitialize_ideam_spatial_module(godot::ModuleInitializationLevel p_level) {
+    ideam::godot_ext::unregister_characters_types(p_level);
     ideam::godot_ext::unregister_design_types(p_level);
     ideam::godot_ext::unregister_animation_types(p_level);
     ideam::godot_ext::unregister_images_types(p_level);

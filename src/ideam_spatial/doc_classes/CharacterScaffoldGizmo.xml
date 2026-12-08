@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterScaffoldGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment viewport gizmo for manipulating Loomis proportion rulers, clamped scaffold joints, and spline cages on [LoomisCharacterNode3D].
+	</brief_description>
+	<description>
+		[CharacterScaffoldGizmo] activates when the character tool mode is [code]&quot;scaffolding&quot;[/code] (or empty). It renders bone/socket links with angular limit fans, the canonical proportion ruler staff with a BodyPlan-clamped scale handle, the center-of-gravity plumb line and support ring, bilateral symmetry lockstep indicators, and delegates spline-cage control point handles through [code]SplineHandleKit[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

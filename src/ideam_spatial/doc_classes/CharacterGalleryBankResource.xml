@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterGalleryBankResource" inherits="SmartToolProfile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Searchable preset bank storing reusable scaffold, topology, feature, and detail presets for character authoring.
+	</brief_description>
+	<description>
+		[CharacterGalleryBankResource] extends [SmartToolProfile] to curate categorized Loomis starter presets across [code]BANK_SCAFFOLD[/code], [code]BANK_TOPOLOGY[/code], [code]BANK_FEATURE[/code], and [code]BANK_DETAIL[/code]. Presets can be filtered by name or tag and applied directly onto a [BodyPlanResource] or [LoomisCharacter3DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_custom_preset">
+			<return type="String" />
+			<param index="0" name="category" type="int" enum="CharacterBankCategory" />
+			<param index="1" name="display_name" type="String" />
+			<param index="2" name="description" type="String" />
+			<param index="3" name="tags" type="PackedStringArray" />
+			<param index="4" name="payload" type="Dictionary" />
+			<description>
+				Registers a custom preset entry into [param category] and returns its generated preset ID string.
+			</description>
+		</method>
+		<method name="apply_preset_to_body_plan" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="preset_id" type="String" />
+			<param index="1" name="body_plan" type="BodyPlanResource" />
+			<description>
+				Applies the scaffold, topology, or feature preset matching [param preset_id] onto [param body_plan].
+			</description>
+		</method>
+		<method name="apply_preset_to_character_instance" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="preset_id" type="String" />
+			<param index="1" name="instance" type="LoomisCharacter3DResource" />
+			<description>
+				Applies a detail preset matching [param preset_id] onto [param instance].
+			</description>
+		</method>
+		<method name="find_preset_by_id" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="preset_id" type="String" />
+			<description>
+				Searches all four preset banks for [param preset_id] and returns its metadata dictionary, or an empty dictionary if not found.
+			</description>
+		</method>
+		<method name="get_presets_for_bank" qualifiers="const">
+			<return type="Dictionary[]" />
+			<param index="0" name="category" type="int" enum="CharacterBankCategory" />
+			<param index="1" name="search_filter" type="String" default="&quot;&quot;" />
+			<description>
+				Returns all preset descriptors in [param category] matching optional substring [param search_filter].
+			</description>
+		</method>
+		<method name="populate_loomis_starter_banks">
+			<return type="void" />
+			<description>
+				Seeds all four gallery banks with curated Andrew Loomis archetype, proportion, feature, and surface detail presets.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="detail_presets" type="Array" setter="set_detail_presets" getter="get_detail_presets" default="[]">
+			Preset entries targeting Layer 4 asymmetric surface details on character instances.
+		</member>
+		<member name="feature_presets" type="Array" setter="set_feature_presets" getter="get_feature_presets" default="[]">
+			Preset entries adding facial or anatomical sub-features to body plans.
+		</member>
+		<member name="scaffold_presets" type="Array" setter="set_scaffold_presets" getter="get_scaffold_presets" default="[]">
+			Preset entries populating base volumetric scaffolds on body plans.
+		</member>
+		<member name="topology_presets" type="Array" setter="set_topology_presets" getter="get_topology_presets" default="[]">
+			Preset entries configuring landmarks and planar topology planes on body plans.
+		</member>
+	</members>
+	<constants>
+		<constant name="BANK_SCAFFOLD" value="0" enum="CharacterBankCategory">
+			Gallery category for base volumetric scaffold species templates.
+		</constant>
+		<constant name="BANK_TOPOLOGY" value="1" enum="CharacterBankCategory">
+			Gallery category for topology landmark and planar loop presets.
+		</constant>
+		<constant name="BANK_FEATURE" value="2" enum="CharacterBankCategory">
+			Gallery category for attached anatomical sub-features.
+		</constant>
+		<constant name="BANK_DETAIL" value="3" enum="CharacterBankCategory">
+			Gallery category for non-destructive Layer 4 surface detail overlays.
+		</constant>
+	</constants>
+</class>

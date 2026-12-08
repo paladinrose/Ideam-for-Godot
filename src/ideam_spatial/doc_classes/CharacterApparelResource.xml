@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterApparelResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Parametric garment attachment resource projecting apparel vertices onto a deformed [LoomisCharacter3DResource] surface.
+	</brief_description>
+	<description>
+		[CharacterApparelResource] stores surface-bound garment coordinates ([code]SurfaceGarmentBindPod[/code]), normal stand-off distance, partition filtering masks, and lightweight XPBD relaxation parameters so apparel tracks morphological edits and DOD deformation on a host [LoomisCharacter3DResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_refitted_apparel_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="character" type="LoomisCharacter3DResource" />
+			<description>
+				Evaluates all refitted garment vertex positions against [param character] and synthesizes a triangulated [ArrayMesh].
+			</description>
+		</method>
+		<method name="commit_set_normal_offset">
+			<return type="void" />
+			<param index="0" name="offset" type="float" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member normal_offset] through [param undo_redo].
+			</description>
+		</method>
+		<method name="commit_set_target_partition_mask">
+			<return type="void" />
+			<param index="0" name="mask" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member target_partition_mask] through [param undo_redo].
+			</description>
+		</method>
+		<method name="commit_set_xpbd_relax_iterations">
+			<return type="void" />
+			<param index="0" name="iterations" type="int" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member xpbd_relax_iterations] through [param undo_redo].
+			</description>
+		</method>
+		<method name="evaluate_refitted_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<param index="0" name="character" type="LoomisCharacter3DResource" />
+			<description>
+				Computes world/local garment vertex positions conformed to the current surface of [param character].
+			</description>
+		</method>
+		<method name="generate_default_bindings_for_character">
+			<return type="void" />
+			<param index="0" name="character" type="LoomisCharacter3DResource" />
+			<description>
+				Generates default surface-bound garment UV samples across the quads selected by [member target_partition_mask] on [param character].
+			</description>
+		</method>
+		<method name="get_garment_vertex_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of bound garment vertices stored in this resource.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="normal_offset" type="float" setter="set_normal_offset" getter="get_normal_offset" default="0.015">
+			Normal stand-off distance in meters separating garment vertices from the character skin surface.
+		</member>
+		<member name="semantic_tags" type="Resource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional opaque semantic metadata [Resource] stored without cross-pack linguistics coupling.
+		</member>
+		<member name="substeps_per_quad_axis" type="int" setter="set_substeps_per_quad_axis" getter="get_substeps_per_quad_axis" default="2">
+			Tessellation density along each host character quad axis when generating default bindings.
+		</member>
+		<member name="target_partition_mask" type="int" setter="set_target_partition_mask" getter="get_target_partition_mask" default="6">
+			Partition bitmask selecting which anatomical regions receive apparel bindings.
+		</member>
+		<member name="xpbd_compliance" type="float" setter="set_xpbd_compliance" getter="get_xpbd_compliance" default="0.0005">
+			XPBD constraint compliance controlling cloth stretch relaxation stiffness.
+		</member>
+		<member name="xpbd_relax_iterations" type="int" setter="set_xpbd_relax_iterations" getter="get_xpbd_relax_iterations" default="3">
+			Number of XPBD relaxation passes applied after surface refitting.
+		</member>
+	</members>
+</class>

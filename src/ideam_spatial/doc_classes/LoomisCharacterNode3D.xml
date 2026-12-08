@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LoomisCharacterNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified 3D scene node presenting a [LoomisCharacter3DResource] with live hierarchy sync, RID rendering, apparel refitting, and XR morph bridging.
+	</brief_description>
+	<description>
+		[LoomisCharacterNode3D] binds a [LoomisCharacter3DResource] and optional [CharacterApparelResource] into the Godot 3D scene graph. Depending on [member hierarchy_mode], it either synchronizes transparent scene child branches via [code]CharacterHierarchySynchronizer[/code] or renders a single baked [RenderingServer] mesh instance, while exposing 1-click [Skeleton3D] export and OpenXR trigger/grip digit curl morph mapping.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_xr_trigger_grip_morphs">
+			<return type="void" />
+			<param index="0" name="trigger" type="float" />
+			<param index="1" name="grip" type="float" />
+			<param index="2" name="thumb" type="float" default="-1.0" />
+			<description>
+				Maps OpenXR analog controller [param trigger], [param grip], and optional [param thumb] inputs onto sparse digit curl morph channels on [member character_resource].
+			</description>
+		</method>
+		<method name="build_skeleton_3d" qualifiers="const">
+			<return type="Skeleton3D" />
+			<description>
+				Constructs and returns a new [Skeleton3D] node populated from the bound character's skeleton export plan.
+			</description>
+		</method>
+		<method name="commit_set_character_resource">
+			<return type="void" />
+			<param index="0" name="character_resource" type="LoomisCharacter3DResource" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member character_resource] through [param undo_redo] (or the shared editor undo/redo service).
+			</description>
+		</method>
+		<method name="commit_set_primary_apparel">
+			<return type="void" />
+			<param index="0" name="apparel" type="CharacterApparelResource" />
+			<param index="1" name="undo_redo" type="IdeamUndoRedo" default="null" />
+			<description>
+				Commits a change to [member primary_apparel] through [param undo_redo] (or the shared editor undo/redo service).
+			</description>
+		</method>
+		<method name="get_built_apparel_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the most recently refitted garment [ArrayMesh] produced from [member primary_apparel].
+			</description>
+		</method>
+		<method name="get_built_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the most recently built character body [ArrayMesh] at the active [member lod_level].
+			</description>
+		</method>
+		<method name="get_character_telemetry_summary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary summarizing character metadata, LOD level, quad-loop vertex/quad counts, and apparel settings.
+			</description>
+		</method>
+		<method name="rebuild_character">
+			<return type="void" />
+			<description>
+				Re-evaluates character body and apparel meshes, updates RenderingServer geometry and scene hierarchy synchronization, and refreshes editor gizmos.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_rebuild_meshes" type="bool" setter="set_auto_rebuild_meshes" getter="get_auto_rebuild_meshes" default="true">
+			When [code]true[/code], automatically rebuilds character meshes whenever resources, LODs, or world transforms enter the scene.
+		</member>
+		<member name="character_resource" type="LoomisCharacter3DResource" setter="set_character_resource" getter="get_character_resource">
+			Primary [LoomisCharacter3DResource] evaluated and displayed by this node.
+		</member>
+		<member name="hierarchy_mode" type="int" setter="set_hierarchy_mode" getter="get_hierarchy_mode" enum="CharacterHierarchyMode" default="0">
+			Controls whether meshes are synchronized into scene child nodes or rendered as a single combined RID instance.
+		</member>
+		<member name="lod_level" type="int" setter="set_lod_level" getter="get_lod_level" default="0">
+			Active subdivision LOD level ([code]0..3[/code]) forwarded to [member character_resource].
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional [Material] applied to the generated character mesh surfaces.
+		</member>
+		<member name="primary_apparel" type="CharacterApparelResource" setter="set_primary_apparel" getter="get_primary_apparel">
+			Optional [CharacterApparelResource] refitted over the character surface on rebuild.
+		</member>
+	</members>
+	<constants>
+		<constant name="HIERARCHY_TRANSPARENT_LIVE" value="0" enum="CharacterHierarchyMode">
+			Default scene-tree mode synchronizing transparent child branches ([code]Scaffold/[/code], [code]Topology/[/code], [code]Features/[/code], [code]Rig/[/code]).
+		</constant>
+		<constant name="HIERARCHY_BAKED_COMBINED" value="1" enum="CharacterHierarchyMode">
+			Single [RenderingServer] RID mesh instance mode omitting managed child nodes for lighter runtime scenes.
+		</constant>
+	</constants>
+</class>
