@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameOptionsMenu" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tabbed runtime settings UI editing GameplayMode domain options with config persistence.
+	</brief_description>
+	<description>
+		[GameOptionsMenu] dynamically builds controls for [GameplayControlMap], [GameplayPerspective], [GameplayDifficulty], [GameplayAudioOption], [GameplayGraphicsOption], and [GameplayAccessibilityOption], supporting apply/cancel, display confirmation timers, and [ConfigFile] persistence.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_options">
+			<return type="void" />
+			<description>
+				Executes [method apply_options] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="build_options_menu">
+			<return type="void" />
+			<description>
+				Executes [method build_options_menu] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="cancel_options">
+			<return type="void" />
+			<description>
+				Executes [method cancel_options] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="close_options">
+			<return type="void" />
+			<description>
+				Executes [method close_options] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="load_options_from_config">
+			<return type="bool" />
+			<param index="0" name="path" type="String" default='""' />
+			<description>
+				Executes [method load_options_from_config] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="open_options">
+			<return type="void" />
+			<description>
+				Executes [method open_options] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="open_options_for_entity">
+			<return type="void" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method open_options_for_entity] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="refresh_ui_from_staged">
+			<return type="void" />
+			<description>
+				Executes [method refresh_ui_from_staged] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="reset_to_defaults">
+			<return type="void" />
+			<description>
+				Executes [method reset_to_defaults] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="save_options_to_config">
+			<return type="bool" />
+			<param index="0" name="path" type="String" default='""' />
+			<description>
+				Executes [method save_options_to_config] on [GameOptionsMenu].
+			</description>
+		</method>
+		<method name="validate_game">
+			<return type="void" />
+			<description>
+				Executes [method validate_game] on [GameOptionsMenu].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game" type="Game" setter="set_game" getter="get_game">
+			Configures [member game] on [GameOptionsMenu].
+		</member>
+		<member name="target_entity" type="GameEntity" setter="set_target_entity" getter="get_target_entity">
+			Configures [member target_entity] on [GameOptionsMenu].
+		</member>
+		<member name="game_menu" type="GameMenu" setter="set_game_menu" getter="get_game_menu">
+			Configures [member game_menu] on [GameOptionsMenu].
+		</member>
+		<member name="target_style" type="GameplayStyle" setter="set_target_style" getter="get_target_style">
+			Configures [member target_style] on [GameOptionsMenu].
+		</member>
+		<member name="target_mode" type="GameplayMode" setter="set_target_mode" getter="get_target_mode">
+			Configures [member target_mode] on [GameOptionsMenu].
+		</member>
+		<member name="active_mode_index" type="int" setter="set_active_mode_index" getter="get_active_mode_index">
+			Configures [member active_mode_index] on [GameOptionsMenu].
+		</member>
+		<member name="graphics_option" type="GameplayGraphicsOption" setter="set_graphics_option" getter="get_graphics_option">
+			Configures [member graphics_option] on [GameOptionsMenu].
+		</member>
+		<member name="audio_option" type="GameplayAudioOption" setter="set_audio_option" getter="get_audio_option">
+			Configures [member audio_option] on [GameOptionsMenu].
+		</member>
+		<member name="control_map" type="GameplayControlMap" setter="set_control_map" getter="get_control_map">
+			Configures [member control_map] on [GameOptionsMenu].
+		</member>
+		<member name="difficulty_option" type="GameplayDifficulty" setter="set_difficulty_option" getter="get_difficulty_option">
+			Configures [member difficulty_option] on [GameOptionsMenu].
+		</member>
+		<member name="perspective_option" type="GameplayPerspective" setter="set_perspective_option" getter="get_perspective_option">
+			Configures [member perspective_option] on [GameOptionsMenu].
+		</member>
+		<member name="accessibility_option" type="GameplayAccessibilityOption" setter="set_accessibility_option" getter="get_accessibility_option">
+			Configures [member accessibility_option] on [GameOptionsMenu].
+		</member>
+		<member name="auto_build_fallback_ui" type="bool" setter="set_auto_build_fallback_ui" getter="get_auto_build_fallback_ui">
+			Configures [member auto_build_fallback_ui] on [GameOptionsMenu].
+		</member>
+		<member name="live_preview_enabled" type="bool" setter="set_live_preview_enabled" getter="get_live_preview_enabled">
+			Configures [member live_preview_enabled] on [GameOptionsMenu].
+		</member>
+		<member name="auto_load_config_on_ready" type="bool" setter="set_auto_load_config_on_ready" getter="get_auto_load_config_on_ready">
+			Configures [member auto_load_config_on_ready] on [GameOptionsMenu].
+		</member>
+		<member name="auto_save_config_on_apply" type="bool" setter="set_auto_save_config_on_apply" getter="get_auto_save_config_on_apply">
+			Configures [member auto_save_config_on_apply] on [GameOptionsMenu].
+		</member>
+		<member name="config_file_path" type="String" setter="set_config_file_path" getter="get_config_file_path">
+			Configures [member config_file_path] on [GameOptionsMenu].
+		</member>
+		<member name="display_confirm_timeout" type="float" setter="set_display_confirm_timeout" getter="get_display_confirm_timeout">
+			Configures [member display_confirm_timeout] on [GameOptionsMenu].
+		</member>
+		<member name="context_label" type="Label" setter="set_context_label" getter="get_context_label">
+			Configures [member context_label] on [GameOptionsMenu].
+		</member>
+		<member name="mode_selector" type="OptionButton" setter="set_mode_selector" getter="get_mode_selector">
+			Configures [member mode_selector] on [GameOptionsMenu].
+		</member>
+		<member name="tabs" type="TabContainer" setter="set_tabs" getter="get_tabs">
+			Configures [member tabs] on [GameOptionsMenu].
+		</member>
+		<member name="graphics_tab" type="Control" setter="set_graphics_tab" getter="get_graphics_tab">
+			Configures [member graphics_tab] on [GameOptionsMenu].
+		</member>
+		<member name="audio_tab" type="Control" setter="set_audio_tab" getter="get_audio_tab">
+			Configures [member audio_tab] on [GameOptionsMenu].
+		</member>
+		<member name="controls_tab" type="Control" setter="set_controls_tab" getter="get_controls_tab">
+			Configures [member controls_tab] on [GameOptionsMenu].
+		</member>
+		<member name="difficulty_tab" type="Control" setter="set_difficulty_tab" getter="get_difficulty_tab">
+			Configures [member difficulty_tab] on [GameOptionsMenu].
+		</member>
+		<member name="perspective_tab" type="Control" setter="set_perspective_tab" getter="get_perspective_tab">
+			Configures [member perspective_tab] on [GameOptionsMenu].
+		</member>
+		<member name="accessibility_tab" type="Control" setter="set_accessibility_tab" getter="get_accessibility_tab">
+			Configures [member accessibility_tab] on [GameOptionsMenu].
+		</member>
+		<member name="reset_defaults_button" type="Button" setter="set_reset_defaults_button" getter="get_reset_defaults_button">
+			Configures [member reset_defaults_button] on [GameOptionsMenu].
+		</member>
+		<member name="apply_button" type="Button" setter="set_apply_button" getter="get_apply_button">
+			Configures [member apply_button] on [GameOptionsMenu].
+		</member>
+		<member name="cancel_button" type="Button" setter="set_cancel_button" getter="get_cancel_button">
+			Configures [member cancel_button] on [GameOptionsMenu].
+		</member>
+		<member name="display_confirm_dialog" type="ConfirmationDialog" setter="set_display_confirm_dialog" getter="get_display_confirm_dialog">
+			Configures [member display_confirm_dialog] on [GameOptionsMenu].
+		</member>
+	</members>
+	<signals>
+		<signal name="applied">
+			<description>
+				Emitted by [GameOptionsMenu] when [signal applied] occurs.
+			</description>
+		</signal>
+		<signal name="canceled">
+			<description>
+				Emitted by [GameOptionsMenu] when [signal canceled] occurs.
+			</description>
+		</signal>
+		<signal name="opened">
+			<description>
+				Emitted by [GameOptionsMenu] when [signal opened] occurs.
+			</description>
+		</signal>
+		<signal name="closed">
+			<description>
+				Emitted by [GameOptionsMenu] when [signal closed] occurs.
+			</description>
+		</signal>
+		<signal name="option_changed">
+			<param index="0" name="domain" type="StringName" />
+			<param index="1" name="property" type="StringName" />
+			<param index="2" name="value" type="Variant" />
+			<description>
+				Emitted by [GameOptionsMenu] when [signal option_changed] occurs.
+			</description>
+		</signal>
+		<signal name="mode_selected">
+			<param index="0" name="mode_index" type="int" />
+			<param index="1" name="mode" type="Object" />
+			<description>
+				Emitted by [GameOptionsMenu] when [signal mode_selected] occurs.
+			</description>
+		</signal>
+		<signal name="defaults_restored">
+			<description>
+				Emitted by [GameOptionsMenu] when [signal defaults_restored] occurs.
+			</description>
+		</signal>
+		<signal name="display_changes_reverted">
+			<description>
+				Emitted by [GameOptionsMenu] when [signal display_changes_reverted] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

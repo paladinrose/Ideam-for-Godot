@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayMode" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composable match/mode preset bundling control maps, perspective, difficulty, audio, graphics, and accessibility.
+	</brief_description>
+	<description>
+		[GameplayMode] aggregates compatible [GameplayControlMap], [GameplayPerspective], [GameplayDifficulty], [GameplayAudioOption], [GameplayGraphicsOption], and [GameplayAccessibilityOption] resources into a reusable mode package whose rules cascade into [GameplayStyle] at [constant GameplayRule.LAYER_MODE].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_mode">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayMode" />
+			<description>
+				Executes [method apply_mode] on [GameplayMode].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="perspectives" type="GameplayPerspective[]" setter="set_perspectives" getter="get_perspectives">
+			Configures [member perspectives] on [GameplayMode].
+		</member>
+		<member name="difficulties" type="GameplayDifficulty[]" setter="set_difficulties" getter="get_difficulties">
+			Configures [member difficulties] on [GameplayMode].
+		</member>
+		<member name="control_maps" type="GameplayControlMap[]" setter="set_control_maps" getter="get_control_maps">
+			Configures [member control_maps] on [GameplayMode].
+		</member>
+		<member name="accessibility_options" type="GameplayAccessibilityOption[]" setter="set_accessibility_options" getter="get_accessibility_options">
+			Configures [member accessibility_options] on [GameplayMode].
+		</member>
+		<member name="audio_options" type="GameplayAudioOption[]" setter="set_audio_options" getter="get_audio_options">
+			Configures [member audio_options] on [GameplayMode].
+		</member>
+		<member name="graphics_options" type="GameplayGraphicsOption[]" setter="set_graphics_options" getter="get_graphics_options">
+			Configures [member graphics_options] on [GameplayMode].
+		</member>
+	</members>
+</class>

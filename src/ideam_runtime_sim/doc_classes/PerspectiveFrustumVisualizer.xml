@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PerspectiveFrustumVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D top-down and side-elevation schematic control plotting GameplayPerspective camera framing.
+	</brief_description>
+	<description>
+		[PerspectiveFrustumVisualizer] renders horizontal/vertical FOV cones, boom offsets, near/far distance limits, and shoulder alignments for a bound [GameplayPerspective].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="perspective" type="GameplayPerspective" setter="set_perspective" getter="get_perspective">
+			Configures [member perspective] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="preview_aim_state" type="bool" setter="set_preview_aim_state" getter="get_preview_aim_state">
+			Configures [member preview_aim_state] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="show_side_elevation" type="bool" setter="set_show_side_elevation" getter="get_show_side_elevation">
+			Configures [member show_side_elevation] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="show_labels" type="bool" setter="set_show_labels" getter="get_show_labels">
+			Configures [member show_labels] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="custom_bg_color" type="Color" setter="set_custom_bg_color" getter="get_custom_bg_color">
+			Configures [member custom_bg_color] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="custom_frustum_color" type="Color" setter="set_custom_frustum_color" getter="get_custom_frustum_color">
+			Configures [member custom_frustum_color] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="custom_aim_frustum_color" type="Color" setter="set_custom_aim_frustum_color" getter="get_custom_aim_frustum_color">
+			Configures [member custom_aim_frustum_color] on [PerspectiveFrustumVisualizer].
+		</member>
+		<member name="custom_rig_color" type="Color" setter="set_custom_rig_color" getter="get_custom_rig_color">
+			Configures [member custom_rig_color] on [PerspectiveFrustumVisualizer].
+		</member>
+	</members>
+</class>

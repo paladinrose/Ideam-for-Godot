@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PhysicsSimBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared Godot scripting and runtime bridge over Tier 2 DOD XPBD soft-body, rope-chain constraint, boundary resolution, radial blast, kinetic energy, and broadphase spatial hashing kernels.
+	</brief_description>
+	<description>
+		[PhysicsSimBridge] exposes the pure C++26 DOD solvers from [code]ideam_runtime_sim/core/physics/[/code] to GDScript and downstream Tier 3 packs without duplicating physics math. It provides Extended Position-Based Dynamics (XPBD) vertex soft-body stepping, open XPBD rope-chain constraint solving (bridging [code]SplineRopeLinkPOD[/code] with [code]PhysicsRopeConstraintPOD[/code]), batch AABB boundary enforcement, quadratic-falloff radial blast impulses, rigid-body kinetic energy evaluation, and broadphase spatial island hashing.
+
+		[b]DOD Physics Task Domain:[/b] Alongside this bridge, [code]ideam_runtime_sim[/code] registers the [code]IdeamPhysics[/code] task domain pack (9 transform tasks, 2 query tasks, and 1 metadata task) into [IdeamTaskRegistry] for [TaskGraphHost] execution, covering Jolt3D body transform/velocity batch sync, batched raycasts, joint motor/limit/break sync, convex/heightfield/mesh collision shape sync, broadphase overlap queries, kinetic energy/sleep queries, collision layer/island metadata, symplectic Euler integration, boundary constraints, and XPBD vertex soft-body simulation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compute_kinetic_energy" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="linear_velocity" type="Vector3" />
+			<param index="1" name="angular_velocity" type="Vector3" />
+			<param index="2" name="mass" type="float" default="1.0" />
+			<param index="3" name="inertia" type="float" default="0.4" />
+			<description>
+				Evaluates translational plus rotational kinetic energy in Joules using [code]0.5 * mass * |linear_velocity|^2 + 0.5 * inertia * |angular_velocity|^2[/code]. Negative [param mass] or [param inertia] inputs are clamped to [code]0.0[/code].
+			</description>
+		</method>
+		<method name="compute_radial_blast_impulse" qualifiers="static">
+			<return type="Vector3" />
+			<param index="0" name="body_pos" type="Vector3" />
+			<param index="1" name="blast_origin" type="Vector3" />
+			<param index="2" name="blast_radius" type="float" />
+			<param index="3" name="peak_impulse" type="float" />
+			<param index="4" name="upward_bias" type="float" default="0.25" />
+			<description>
+				Computes a quadratic-falloff radial blast impulse vector for a rigid body at [param body_pos] relative to [param blast_origin] within [param blast_radius], scaled by [param peak_impulse] and lifted by [param upward_bias] along [code]+Y[/code]. Returns [code]Vector3.ZERO[/code] when outside [param blast_radius].
+			</description>
+		</method>
+		<method name="evaluate_boundary_constraints" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="velocities" type="PackedVector3Array" />
+			<param index="2" name="bounds_min" type="Vector3" />
+			<param index="3" name="bounds_max" type="Vector3" />
+			<param index="4" name="mode" type="int" default="0" />
+			<param index="5" name="bounce_dampening" type="float" default="0.8" />
+			<description>
+				Enforces 3D AABB boundary limits between [param bounds_min] and [param bounds_max] across [param positions] and optional [param velocities] using [param mode] ([constant BOUNDARY_CLAMP], [constant BOUNDARY_WRAP], or [constant BOUNDARY_BOUNCE]) and velocity reflection factor [param bounce_dampening]. Returns a [Dictionary] containing updated [code]positions[/code] and [code]velocities[/code] ([PackedVector3Array]).
+			</description>
+		</method>
+		<method name="hash_spatial_island_cell" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="cell_size" type="float" default="16.0" />
+			<description>
+				Quantizes [param position] by [param cell_size] meters and returns a deterministic 64-bit broadphase spatial cell / island partition hash.
+			</description>
+		</method>
+		<method name="step_rope_chain_xpbd" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="velocities" type="PackedVector3Array" />
+			<param index="2" name="rest_lengths" type="PackedFloat32Array" />
+			<param index="3" name="dt" type="float" />
+			<param index="4" name="gravity" type="Vector3" default="Vector3(0, -9.81, 0)" />
+			<param index="5" name="compliance" type="float" default="0.0" />
+			<param index="6" name="damping" type="float" default="0.02" />
+			<param index="7" name="solver_iterations" type="int" default="4" />
+			<param index="8" name="pin_start" type="bool" default="true" />
+			<param index="9" name="pin_end" type="bool" default="false" />
+			<description>
+				Integrates and projects XPBD distance constraints along an open chain of rope links defined by [param positions], [param velocities], and segment [param rest_lengths] over timestep [param dt] under [param gravity], [param compliance], and [param damping] for [param solver_iterations] Gauss-Seidel passes. Endpoints can be pinned via [param pin_start] and [param pin_end]. Returns a [Dictionary] containing updated [code]positions[/code] and [code]velocities[/code] ([PackedVector3Array]).
+			</description>
+		</method>
+		<method name="step_xpbd_soft_body" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="velocities" type="PackedVector3Array" />
+			<param index="2" name="rest_positions" type="PackedVector3Array" />
+			<param index="3" name="triangle_indices" type="PackedInt32Array" />
+			<param index="4" name="dt" type="float" />
+			<param index="5" name="gravity" type="Vector3" default="Vector3(0, -9.81, 0)" />
+			<param index="6" name="edge_compliance" type="float" default="0.0001" />
+			<param index="7" name="shape_matching_stiffness" type="float" default="0.15" />
+			<param index="8" name="volume_pressure" type="float" default="0.0" />
+			<param index="9" name="velocity_damping" type="float" default="0.02" />
+			<param index="10" name="solver_iterations" type="int" default="4" />
+			<description>
+				Advances an Extended Position-Based Dynamics (XPBD) vertex soft-body mesh by timestep [param dt] from [param positions] and [param velocities] using optional [param rest_positions] and [param triangle_indices] triplets. Applies [param gravity], [param velocity_damping], edge distance projection with inverse stiffness [param edge_compliance], rest-pose blend [param shape_matching_stiffness], and radial [param volume_pressure] across [param solver_iterations] sub-steps. Returns a [Dictionary] containing updated [code]positions[/code] and [code]velocities[/code] ([PackedVector3Array]).
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="BOUNDARY_CLAMP" value="0">
+			Clamps coordinates to the minimum/maximum AABB bounds.
+		</constant>
+		<constant name="BOUNDARY_WRAP" value="1">
+			Wraps coordinates across opposite AABB boundary planes.
+		</constant>
+		<constant name="BOUNDARY_BOUNCE" value="2">
+			Clamps coordinates and reflects/dampens the matching velocity component.
+		</constant>
+		<constant name="SHAPE_SYNC_CONCAVE_TRIMESH" value="0">
+			Packs indexed or unindexed triangle soup into a [ConcavePolygonShape3D] dictionary.
+		</constant>
+		<constant name="SHAPE_SYNC_CONVEX_POINT_CLOUD" value="1">
+			Packs strided active vertices into a [ConvexPolygonShape3D] point cloud.
+		</constant>
+		<constant name="SHAPE_SYNC_HEIGHTMAP_GRID" value="2">
+			Packs a 2D scalar height grid into a [HeightMapShape3D] dictionary with min/max bounds.
+		</constant>
+		<constant name="JOLT_SHAPE_CONVEX_HULL" value="0">
+			Updates a Jolt3D convex hull shape via [PackedVector3Array].
+		</constant>
+		<constant name="JOLT_SHAPE_HEIGHT_FIELD" value="1">
+			Updates a Jolt3D heightfield shape with width, depth, heights, and min/max bounds.
+		</constant>
+		<constant name="JOLT_SHAPE_STATIC_MESH" value="2">
+			Updates a Jolt3D static concave triangle mesh shape.
+		</constant>
+		<constant name="JOLT_JOINT_HINGE" value="0">
+			Targets a Jolt3D hinge joint motor and angular limits.
+		</constant>
+		<constant name="JOLT_JOINT_SLIDER" value="1">
+			Targets a Jolt3D slider joint linear limits.
+		</constant>
+		<constant name="JOLT_JOINT_GENERIC_6DOF_ANGULAR" value="2">
+			Targets a Jolt3D generic 6-DOF joint angular motors across X/Y/Z axes.
+		</constant>
+		<constant name="BODY_SYNC_IMPORT_JOLT_TO_DOD" value="0">
+			Imports rigid-body transforms and velocities from [PhysicsServer3D] into DOD buffers.
+		</constant>
+		<constant name="BODY_SYNC_EXPORT_DOD_TO_JOLT" value="1">
+			Pushes DOD buffer transforms and velocities to [PhysicsServer3D] bodies.
+		</constant>
+		<constant name="FORCE_CENTRAL_IMPULSE" value="0">
+			Applies a central linear impulse in [code]N*s[/code].
+		</constant>
+		<constant name="FORCE_CONTINUOUS_FORCE" value="1">
+			Applies a continuous central force in [code]N[/code].
+		</constant>
+		<constant name="FORCE_TORQUE_IMPULSE" value="2">
+			Applies an angular torque impulse in [code]N*m*s[/code].
+		</constant>
+		<constant name="FORCE_POSITIONED_IMPULSE" value="3">
+			Applies a linear impulse at a per-body local offset.
+		</constant>
+		<constant name="FORCE_RADIAL_BLAST_WAVE" value="4">
+			Applies a quadratic-falloff radial explosion impulse around a world-space origin.
+		</constant>
+		<constant name="JOINT_FLAG_NONE" value="0">
+			Empty joint constraint flag bitmask.
+		</constant>
+		<constant name="JOINT_FLAG_MOTOR_ENABLED" value="1">
+			Enables the joint motor drive.
+		</constant>
+		<constant name="JOINT_FLAG_LIMIT_ENABLED" value="2">
+			Enables joint lower/upper motion limits.
+		</constant>
+		<constant name="JOINT_FLAG_BREAKABLE" value="4">
+			Allows the joint to clear when applied strain exceeds its break threshold.
+		</constant>
+		<constant name="JOINT_FLAG_BROKEN" value="8">
+			Marks a joint constraint as severed.
+		</constant>
+		<constant name="JOINT_FLAG_SPRING_ENABLED" value="16">
+			Enables spring-damper restoration on the joint.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ChapterSelect" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		UI control listing available GameBoard chapters or levels for selection and loading.
+	</brief_description>
+	<description>
+		[ChapterSelect] binds to a [Game] instance, populates an [ItemList] from registered [GameBoard] titles, and triggers board loading or cancellation from menu flows.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_chapter_selector">
+			<return type="void" />
+			<description>
+				Executes [method build_chapter_selector] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="cancel_chapter_select">
+			<return type="void" />
+			<description>
+				Executes [method cancel_chapter_select] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="game_board_already_loaded">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<param index="1" name="game_board" type="GameBoard" />
+			<description>
+				Executes [method game_board_already_loaded] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="game_board_load_complete">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<param index="1" name="game_board" type="GameBoard" />
+			<description>
+				Executes [method game_board_load_complete] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="game_board_load_start">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<param index="1" name="game_board_id" type="int" />
+			<description>
+				Executes [method game_board_load_start] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="game_board_not_found">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<param index="1" name="game_board_id" type="int" />
+			<description>
+				Executes [method game_board_not_found] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="get_game_board_label">
+			<return type="String" />
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Executes [method get_game_board_label] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="load_chapter">
+			<return type="void" />
+			<description>
+				Executes [method load_chapter] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="select_chapter">
+			<return type="void" />
+			<param index="0" name="chapterID" type="int" />
+			<description>
+				Executes [method select_chapter] on [ChapterSelect].
+			</description>
+		</method>
+		<method name="validate_game">
+			<return type="void" />
+			<description>
+				Executes [method validate_game] on [ChapterSelect].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="chapters_list" type="ItemList" setter="set_chapters_list" getter="get_chapters_list">
+			Configures [member chapters_list] on [ChapterSelect].
+		</member>
+		<member name="load_chapter_button" type="Button" setter="set_load_chapter_button" getter="get_load_chapter_button">
+			Configures [member load_chapter_button] on [ChapterSelect].
+		</member>
+		<member name="cancel_button" type="Button" setter="set_cancel_button" getter="get_cancel_button">
+			Configures [member cancel_button] on [ChapterSelect].
+		</member>
+		<member name="message_label" type="Label" setter="set_message_label" getter="get_message_label">
+			Configures [member message_label] on [ChapterSelect].
+		</member>
+	</members>
+	<signals>
+		<signal name="chapter_loaded">
+			<description>
+				Emitted by [ChapterSelect] when [signal chapter_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="chapter_selected">
+			<description>
+				Emitted by [ChapterSelect] when [signal chapter_selected] occurs.
+			</description>
+		</signal>
+		<signal name="canceled">
+			<description>
+				Emitted by [ChapterSelect] when [signal canceled] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

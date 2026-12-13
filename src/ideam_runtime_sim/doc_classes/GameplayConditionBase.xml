@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayConditionBase" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract base resource for evaluable gameplay and narrative conditions.
+	</brief_description>
+	<description>
+		[GameplayConditionBase] defines the neutral Tier 2 condition contract shared between [GameplayRule] cascades in [code]ideam_runtime_sim[/code] and narrative condition subclasses in Tier 3 [code]ideam_narrative_ai[/code]. It manages reversible condition titles through [IdeamUndoRedo], tracks the cached [member last_status], and emits [signal met], [signal unmet], [signal cannot_meet], and [signal became_unknown] when evaluation transitions occur.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_title">
+			<return type="void" />
+			<param index="0" name="title" type="String" />
+			<param index="1" name="action_name" type="String" default='"Rename Condition"' />
+			<description>
+				Executes [method commit_title] on [GameplayConditionBase].
+			</description>
+		</method>
+		<method name="evaluate_condition">
+			<return type="int" />
+			<description>
+				Executes [method evaluate_condition] on [GameplayConditionBase].
+			</description>
+		</method>
+		<method name="initialize">
+			<return type="void" />
+			<description>
+				Executes [method initialize] on [GameplayConditionBase].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Configures [member undo_redo] on [GameplayConditionBase].
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title">
+			Configures [member title] on [GameplayConditionBase].
+		</member>
+		<member name="last_status" type="int" setter="set_last_status" getter="get_last_status">
+			Configures [member last_status] on [GameplayConditionBase].
+		</member>
+	</members>
+	<signals>
+		<signal name="met">
+			<description>
+				Emitted by [GameplayConditionBase] when [signal met] occurs.
+			</description>
+		</signal>
+		<signal name="unmet">
+			<description>
+				Emitted by [GameplayConditionBase] when [signal unmet] occurs.
+			</description>
+		</signal>
+		<signal name="cannot_meet">
+			<description>
+				Emitted by [GameplayConditionBase] when [signal cannot_meet] occurs.
+			</description>
+		</signal>
+		<signal name="became_unknown">
+			<description>
+				Emitted by [GameplayConditionBase] when [signal became_unknown] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="CANNOT_MEET" value="-2">
+			Enum constant [constant CANNOT_MEET] on [GameplayConditionBase].
+		</constant>
+		<constant name="NOT_MET" value="-1">
+			Enum constant [constant NOT_MET] on [GameplayConditionBase].
+		</constant>
+		<constant name="UNKNOWN" value="0">
+			Enum constant [constant UNKNOWN] on [GameplayConditionBase].
+		</constant>
+		<constant name="MET" value="1">
+			Enum constant [constant MET] on [GameplayConditionBase].
+		</constant>
+		<constant name="PERMANENT" value="2">
+			Enum constant [constant PERMANENT] on [GameplayConditionBase].
+		</constant>
+	</constants>
+</class>

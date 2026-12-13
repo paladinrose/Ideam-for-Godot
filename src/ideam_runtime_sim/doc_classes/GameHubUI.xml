@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameHubUI" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Runtime launcher UI binding to GameHub to browse, launch, and unload registered Games.
+	</brief_description>
+	<description>
+		[GameHubUI] discovers a [GameHub] in the scene tree and populates selectable game entries for launching and managing multi-game experiences.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_games_list">
+			<return type="void" />
+			<description>
+				Executes [method build_games_list] on [GameHubUI].
+			</description>
+		</method>
+		<method name="find_game_hub">
+			<return type="void" />
+			<description>
+				Executes [method find_game_hub] on [GameHubUI].
+			</description>
+		</method>
+		<method name="game_action">
+			<return type="void" />
+			<description>
+				Executes [method game_action] on [GameHubUI].
+			</description>
+		</method>
+		<method name="game_selected">
+			<return type="void" />
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Executes [method game_selected] on [GameHubUI].
+			</description>
+		</method>
+		<method name="get_game_state">
+			<return type="void" />
+			<description>
+				Executes [method get_game_state] on [GameHubUI].
+			</description>
+		</method>
+		<method name="validate_game_action_button">
+			<return type="void" />
+			<description>
+				Executes [method validate_game_action_button] on [GameHubUI].
+			</description>
+		</method>
+		<method name="validate_game_state_label">
+			<return type="void" />
+			<description>
+				Executes [method validate_game_state_label] on [GameHubUI].
+			</description>
+		</method>
+		<method name="validate_games_list">
+			<return type="void" />
+			<description>
+				Executes [method validate_games_list] on [GameHubUI].
+			</description>
+		</method>
+		<method name="validate_path_label">
+			<return type="void" />
+			<description>
+				Executes [method validate_path_label] on [GameHubUI].
+			</description>
+		</method>
+		<method name="validate_selected_game_field">
+			<return type="void" />
+			<description>
+				Executes [method validate_selected_game_field] on [GameHubUI].
+			</description>
+		</method>
+		<method name="validate_title_label">
+			<return type="void" />
+			<description>
+				Executes [method validate_title_label] on [GameHubUI].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_hub" type="GameHub" setter="set_game_hub" getter="get_game_hub">
+			Configures [member game_hub] on [GameHubUI].
+		</member>
+		<member name="games_list" type="ItemList" setter="set_games_list" getter="get_games_list">
+			Configures [member games_list] on [GameHubUI].
+		</member>
+		<member name="selected_game_field" type="Control" setter="set_selected_game_field" getter="get_selected_game_field">
+			Configures [member selected_game_field] on [GameHubUI].
+		</member>
+		<member name="title_label" type="Label" setter="set_title_label" getter="get_title_label">
+			Configures [member title_label] on [GameHubUI].
+		</member>
+		<member name="path_label" type="Label" setter="set_path_label" getter="get_path_label">
+			Configures [member path_label] on [GameHubUI].
+		</member>
+		<member name="game_state_label" type="Label" setter="set_game_state_label" getter="get_game_state_label">
+			Configures [member game_state_label] on [GameHubUI].
+		</member>
+		<member name="game_action_button" type="Button" setter="set_game_action_button" getter="get_game_action_button">
+			Configures [member game_action_button] on [GameHubUI].
+		</member>
+	</members>
+</class>

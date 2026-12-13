@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SceneTransition" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Threaded background scene loader and transition orchestrator with optional XR eye fades.
+	</brief_description>
+	<description>
+		[SceneTransition] wraps [ResourceLoader] threaded loading with progress tracking, configurable transition overlays or [XREyeFXNode3D] eye effects, and completion/failure signals used by [GameHub], [Game], and [GamePlayer].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="complete_transition">
+			<return type="void" />
+			<description>
+				Executes [method complete_transition] on [SceneTransition].
+			</description>
+		</method>
+		<method name="get_from">
+			<return type="Node" />
+			<description>
+				Executes [method get_from] on [SceneTransition].
+			</description>
+		</method>
+		<method name="get_to">
+			<return type="Node" />
+			<description>
+				Executes [method get_to] on [SceneTransition].
+			</description>
+		</method>
+		<method name="get_to_path">
+			<return type="String" />
+			<description>
+				Executes [method get_to_path] on [SceneTransition].
+			</description>
+		</method>
+		<method name="set_from">
+			<return type="void" />
+			<param index="0" name="from" type="Node" />
+			<description>
+				Executes [method set_from] on [SceneTransition].
+			</description>
+		</method>
+		<method name="set_to">
+			<return type="void" />
+			<param index="0" name="to" type="Node" />
+			<description>
+				Executes [method set_to] on [SceneTransition].
+			</description>
+		</method>
+		<method name="set_to_path">
+			<return type="void" />
+			<param index="0" name="to_path" type="String" />
+			<description>
+				Executes [method set_to_path] on [SceneTransition].
+			</description>
+		</method>
+		<method name="start_transition">
+			<return type="void" />
+			<param index="0" name="to_path" type="String" />
+			<param index="1" name="from" type="Node" default="null" />
+			<description>
+				Executes [method start_transition] on [SceneTransition].
+			</description>
+		</method>
+		<method name="to_scene_load_complete">
+			<return type="void" />
+			<description>
+				Executes [method to_scene_load_complete] on [SceneTransition].
+			</description>
+		</method>
+		<method name="transition">
+			<return type="void" />
+			<description>
+				Executes [method transition] on [SceneTransition].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="xr_eye_fx" type="XREyeFXNode3D" setter="set_xr_eye_fx" getter="get_xr_eye_fx">
+			Configures [member xr_eye_fx] on [SceneTransition].
+		</member>
+		<member name="transition_eye_effect" type="XREyeEffectResource" setter="set_transition_eye_effect" getter="get_transition_eye_effect">
+			Configures [member transition_eye_effect] on [SceneTransition].
+		</member>
+		<member name="transition_out_duration" type="float" setter="set_transition_out_duration" getter="get_transition_out_duration">
+			Configures [member transition_out_duration] on [SceneTransition].
+		</member>
+		<member name="transition_in_duration" type="float" setter="set_transition_in_duration" getter="get_transition_in_duration">
+			Configures [member transition_in_duration] on [SceneTransition].
+		</member>
+	</members>
+	<signals>
+		<signal name="transition_started">
+			<description>
+				Emitted by [SceneTransition] when [signal transition_started] occurs.
+			</description>
+		</signal>
+		<signal name="transition_completed">
+			<description>
+				Emitted by [SceneTransition] when [signal transition_completed] occurs.
+			</description>
+		</signal>
+		<signal name="to_scene_not_found">
+			<description>
+				Emitted by [SceneTransition] when [signal to_scene_not_found] occurs.
+			</description>
+		</signal>
+		<signal name="load_to_scene_started">
+			<description>
+				Emitted by [SceneTransition] when [signal load_to_scene_started] occurs.
+			</description>
+		</signal>
+		<signal name="load_to_scene_failed">
+			<description>
+				Emitted by [SceneTransition] when [signal load_to_scene_failed] occurs.
+			</description>
+		</signal>
+		<signal name="load_to_scene_completed">
+			<param index="0" name="to_scene" type="Object" />
+			<description>
+				Emitted by [SceneTransition] when [signal load_to_scene_completed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

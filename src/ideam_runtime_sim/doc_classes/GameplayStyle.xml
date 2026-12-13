@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayStyle" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cascading stylesheet container aggregating GameplayModes and ordered GameplayRules.
+	</brief_description>
+	<description>
+		[GameplayStyle] manages inheritance and precedence merging across [Game], [GameBoard], [GameAgent], and [GamePiece] hierarchies via [method merge_with_child] and [method apply_rules_to_entity]. It supports base-value caching, clean rollback, and live cascade inspection via [method inspect_cascade_for_object] and [GameplayStyleCascadeDock].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GameplayRule" />
+			<description>
+				Executes [method add_rule] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="apply_rules_to_entity">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method apply_rules_to_entity] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="apply_rules_to_object">
+			<return type="int" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<param index="2" name="restore_base_first" type="bool" default="true" />
+			<description>
+				Executes [method apply_rules_to_object] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="apply_style">
+			<return type="void" />
+			<param index="0" name="style" type="GameplayStyle" />
+			<description>
+				Executes [method apply_style] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="clear_rules">
+			<return type="void" />
+			<description>
+				Executes [method clear_rules] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="get_rule">
+			<return type="GameplayRule" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Executes [method get_rule] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="get_rule_count">
+			<return type="int" />
+			<description>
+				Executes [method get_rule_count] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="inspect_cascade_for_object">
+			<return type="Array" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method inspect_cascade_for_object] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="load_style">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_style] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="merge_with_child">
+			<return type="GameplayStyle" />
+			<param index="0" name="child_style" type="GameplayStyle" />
+			<description>
+				Executes [method merge_with_child] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="remove_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GameplayRule" />
+			<description>
+				Executes [method remove_rule] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="remove_rule_at">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Executes [method remove_rule_at] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="revert_rules_from_entity">
+			<return type="void" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method revert_rules_from_entity] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="revert_rules_from_object">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Executes [method revert_rules_from_object] on [GameplayStyle].
+			</description>
+		</method>
+		<method name="save_style">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_style] on [GameplayStyle].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_layer" type="int" setter="set_default_layer" getter="get_default_layer">
+			Configures [member default_layer] on [GameplayStyle].
+		</member>
+		<member name="modes" type="GameplayMode[]" setter="set_modes" getter="get_modes">
+			Configures [member modes] on [GameplayStyle].
+		</member>
+		<member name="rules" type="GameplayRule[]" setter="set_rules" getter="get_rules">
+			Configures [member rules] on [GameplayStyle].
+		</member>
+	</members>
+</class>

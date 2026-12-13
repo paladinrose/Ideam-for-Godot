@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameAgentActionSequencer" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		UI builder control for authoring ordered GamePieceAction steps inside a GameAgentAction.
+	</brief_description>
+	<description>
+		[GameAgentActionSequencer] composes [SelectionList] rows to add, reorder, and remove piece-action steps on a target [GameAgentAction].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_editor_root">
+			<return type="Variant" />
+			<description>
+				Executes [method get_editor_root] on [GameAgentActionSequencer].
+			</description>
+		</method>
+		<method name="get_undo_redo">
+			<return type="Variant" />
+			<description>
+				Executes [method get_undo_redo] on [GameAgentActionSequencer].
+			</description>
+		</method>
+		<method name="set_action_to_sequence">
+			<return type="void" />
+			<param index="0" name="to_sequence" type="Variant" />
+			<description>
+				Executes [method set_action_to_sequence] on [GameAgentActionSequencer].
+			</description>
+		</method>
+		<method name="set_editor_root">
+			<return type="void" />
+			<param index="0" name="editor_root" type="Variant" />
+			<description>
+				Executes [method set_editor_root] on [GameAgentActionSequencer].
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="Variant" />
+			<description>
+				Executes [method set_undo_redo] on [GameAgentActionSequencer].
+			</description>
+		</method>
+	</methods>
+</class>

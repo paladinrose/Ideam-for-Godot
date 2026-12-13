@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayPerspective" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative camera rig, projection, framing, and movement-basis perspective resource.
+	</brief_description>
+	<description>
+		[GameplayPerspective] configures camera projection mode, field of view, shoulder/boom offsets, distance bounds, and movement alignment frames for [GamePlayer] and [GameplayControlMap]. It can be inspected interactively with [PerspectiveFrustumVisualizer].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_perspective">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayPerspective" />
+			<description>
+				Executes [method apply_perspective] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="apply_perspective_preset">
+			<return type="void" />
+			<param index="0" name="type" type="int" />
+			<description>
+				Executes [method apply_perspective_preset] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="apply_to_camera_2d">
+			<return type="void" />
+			<param index="0" name="camera_2d" type="Camera2D" />
+			<param index="1" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method apply_to_camera_2d] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="apply_to_camera_rig">
+			<return type="void" />
+			<param index="0" name="pivot" type="Node3D" />
+			<param index="1" name="spring_arm" type="SpringArm3D" />
+			<param index="2" name="camera" type="Camera3D" />
+			<param index="3" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method apply_to_camera_rig] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="clamp_pitch_degrees">
+			<return type="float" />
+			<param index="0" name="pitch_deg" type="float" />
+			<description>
+				Executes [method clamp_pitch_degrees] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="clamp_yaw_degrees">
+			<return type="float" />
+			<param index="0" name="yaw_deg" type="float" />
+			<description>
+				Executes [method clamp_yaw_degrees] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="compute_camera_rig_transform">
+			<return type="Transform3D" />
+			<param index="0" name="target_origin" type="Vector3" />
+			<param index="1" name="yaw_deg" type="float" />
+			<param index="2" name="pitch_deg" type="float" />
+			<param index="3" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method compute_camera_rig_transform] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="get_effective_arm_length">
+			<return type="float" />
+			<param index="0" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method get_effective_arm_length] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="get_effective_camera_offset">
+			<return type="Vector3" />
+			<param index="0" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method get_effective_camera_offset] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="get_effective_fov">
+			<return type="float" />
+			<param index="0" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method get_effective_fov] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="get_effective_look_sensitivity">
+			<return type="Vector2" />
+			<param index="0" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method get_effective_look_sensitivity] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="get_effective_orthogonal_size">
+			<return type="float" />
+			<param index="0" name="is_aiming" type="bool" default="false" />
+			<description>
+				Executes [method get_effective_orthogonal_size] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="interpolate_with">
+			<return type="GameplayPerspective" />
+			<param index="0" name="target" type="GameplayPerspective" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Executes [method interpolate_with] on [GameplayPerspective].
+			</description>
+		</method>
+		<method name="swap_shoulder">
+			<return type="void" />
+			<description>
+				Executes [method swap_shoulder] on [GameplayPerspective].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="perspective_type" type="int" setter="set_perspective_type" getter="get_perspective_type">
+			Configures [member perspective_type] on [GameplayPerspective].
+		</member>
+		<member name="projection_mode" type="PerspectiveProjectionMode" setter="set_projection_mode" getter="get_projection_mode">
+			Configures [member projection_mode] on [GameplayPerspective].
+		</member>
+		<member name="fov" type="float" setter="set_fov" getter="get_fov">
+			Configures [member fov] on [GameplayPerspective].
+		</member>
+		<member name="aim_fov" type="float" setter="set_aim_fov" getter="get_aim_fov">
+			Configures [member aim_fov] on [GameplayPerspective].
+		</member>
+		<member name="orthogonal_size" type="float" setter="set_orthogonal_size" getter="get_orthogonal_size">
+			Configures [member orthogonal_size] on [GameplayPerspective].
+		</member>
+		<member name="aim_orthogonal_size" type="float" setter="set_aim_orthogonal_size" getter="get_aim_orthogonal_size">
+			Configures [member aim_orthogonal_size] on [GameplayPerspective].
+		</member>
+		<member name="near_clip" type="float" setter="set_near_clip" getter="get_near_clip">
+			Configures [member near_clip] on [GameplayPerspective].
+		</member>
+		<member name="far_clip" type="float" setter="set_far_clip" getter="get_far_clip">
+			Configures [member far_clip] on [GameplayPerspective].
+		</member>
+		<member name="frustum_offset" type="Vector2" setter="set_frustum_offset" getter="get_frustum_offset">
+			Configures [member frustum_offset] on [GameplayPerspective].
+		</member>
+		<member name="viewport_zoom_2d" type="Vector2" setter="set_viewport_zoom_2d" getter="get_viewport_zoom_2d">
+			Configures [member viewport_zoom_2d] on [GameplayPerspective].
+		</member>
+		<member name="pivot_offset" type="Vector3" setter="set_pivot_offset" getter="get_pivot_offset">
+			Configures [member pivot_offset] on [GameplayPerspective].
+		</member>
+		<member name="camera_local_offset" type="Vector3" setter="set_camera_local_offset" getter="get_camera_local_offset">
+			Configures [member camera_local_offset] on [GameplayPerspective].
+		</member>
+		<member name="aim_camera_local_offset" type="Vector3" setter="set_aim_camera_local_offset" getter="get_aim_camera_local_offset">
+			Configures [member aim_camera_local_offset] on [GameplayPerspective].
+		</member>
+		<member name="shoulder_side" type="ShoulderSide" setter="set_shoulder_side" getter="get_shoulder_side">
+			Configures [member shoulder_side] on [GameplayPerspective].
+		</member>
+		<member name="allow_shoulder_swap" type="bool" setter="set_allow_shoulder_swap" getter="get_allow_shoulder_swap">
+			Configures [member allow_shoulder_swap] on [GameplayPerspective].
+		</member>
+		<member name="arm_length" type="float" setter="set_arm_length" getter="get_arm_length">
+			Configures [member arm_length] on [GameplayPerspective].
+		</member>
+		<member name="aim_arm_length" type="float" setter="set_aim_arm_length" getter="get_aim_arm_length">
+			Configures [member aim_arm_length] on [GameplayPerspective].
+		</member>
+		<member name="min_arm_length" type="float" setter="set_min_arm_length" getter="get_min_arm_length">
+			Configures [member min_arm_length] on [GameplayPerspective].
+		</member>
+		<member name="max_arm_length" type="float" setter="set_max_arm_length" getter="get_max_arm_length">
+			Configures [member max_arm_length] on [GameplayPerspective].
+		</member>
+		<member name="spring_arm_collision_enabled" type="bool" setter="set_spring_arm_collision_enabled" getter="get_spring_arm_collision_enabled">
+			Configures [member spring_arm_collision_enabled] on [GameplayPerspective].
+		</member>
+		<member name="spring_arm_collision_mask" type="int" setter="set_spring_arm_collision_mask" getter="get_spring_arm_collision_mask">
+			Configures [member spring_arm_collision_mask] on [GameplayPerspective].
+		</member>
+		<member name="spring_arm_margin" type="float" setter="set_spring_arm_margin" getter="get_spring_arm_margin">
+			Configures [member spring_arm_margin] on [GameplayPerspective].
+		</member>
+		<member name="default_pitch_degrees" type="float" setter="set_default_pitch_degrees" getter="get_default_pitch_degrees">
+			Configures [member default_pitch_degrees] on [GameplayPerspective].
+		</member>
+		<member name="default_yaw_degrees" type="float" setter="set_default_yaw_degrees" getter="get_default_yaw_degrees">
+			Configures [member default_yaw_degrees] on [GameplayPerspective].
+		</member>
+		<member name="default_roll_degrees" type="float" setter="set_default_roll_degrees" getter="get_default_roll_degrees">
+			Configures [member default_roll_degrees] on [GameplayPerspective].
+		</member>
+		<member name="min_pitch_degrees" type="float" setter="set_min_pitch_degrees" getter="get_min_pitch_degrees">
+			Configures [member min_pitch_degrees] on [GameplayPerspective].
+		</member>
+		<member name="max_pitch_degrees" type="float" setter="set_max_pitch_degrees" getter="get_max_pitch_degrees">
+			Configures [member max_pitch_degrees] on [GameplayPerspective].
+		</member>
+		<member name="lock_pitch" type="bool" setter="set_lock_pitch" getter="get_lock_pitch">
+			Configures [member lock_pitch] on [GameplayPerspective].
+		</member>
+		<member name="lock_yaw" type="bool" setter="set_lock_yaw" getter="get_lock_yaw">
+			Configures [member lock_yaw] on [GameplayPerspective].
+		</member>
+		<member name="yaw_limits_enabled" type="bool" setter="set_yaw_limits_enabled" getter="get_yaw_limits_enabled">
+			Configures [member yaw_limits_enabled] on [GameplayPerspective].
+		</member>
+		<member name="min_yaw_degrees" type="float" setter="set_min_yaw_degrees" getter="get_min_yaw_degrees">
+			Configures [member min_yaw_degrees] on [GameplayPerspective].
+		</member>
+		<member name="max_yaw_degrees" type="float" setter="set_max_yaw_degrees" getter="get_max_yaw_degrees">
+			Configures [member max_yaw_degrees] on [GameplayPerspective].
+		</member>
+		<member name="yaw_snap_step_degrees" type="float" setter="set_yaw_snap_step_degrees" getter="get_yaw_snap_step_degrees">
+			Configures [member yaw_snap_step_degrees] on [GameplayPerspective].
+		</member>
+		<member name="position_follow_smoothing" type="float" setter="set_position_follow_smoothing" getter="get_position_follow_smoothing">
+			Configures [member position_follow_smoothing] on [GameplayPerspective].
+		</member>
+		<member name="rotation_smoothing" type="float" setter="set_rotation_smoothing" getter="get_rotation_smoothing">
+			Configures [member rotation_smoothing] on [GameplayPerspective].
+		</member>
+		<member name="fov_transition_speed" type="float" setter="set_fov_transition_speed" getter="get_fov_transition_speed">
+			Configures [member fov_transition_speed] on [GameplayPerspective].
+		</member>
+		<member name="perspective_blend_duration" type="float" setter="set_perspective_blend_duration" getter="get_perspective_blend_duration">
+			Configures [member perspective_blend_duration] on [GameplayPerspective].
+		</member>
+		<member name="look_sensitivity_x" type="float" setter="set_look_sensitivity_x" getter="get_look_sensitivity_x">
+			Configures [member look_sensitivity_x] on [GameplayPerspective].
+		</member>
+		<member name="look_sensitivity_y" type="float" setter="set_look_sensitivity_y" getter="get_look_sensitivity_y">
+			Configures [member look_sensitivity_y] on [GameplayPerspective].
+		</member>
+		<member name="aim_sensitivity_multiplier" type="float" setter="set_aim_sensitivity_multiplier" getter="get_aim_sensitivity_multiplier">
+			Configures [member aim_sensitivity_multiplier] on [GameplayPerspective].
+		</member>
+		<member name="invert_look_x" type="bool" setter="set_invert_look_x" getter="get_invert_look_x">
+			Configures [member invert_look_x] on [GameplayPerspective].
+		</member>
+		<member name="invert_look_y" type="bool" setter="set_invert_look_y" getter="get_invert_look_y">
+			Configures [member invert_look_y] on [GameplayPerspective].
+		</member>
+		<member name="movement_alignment" type="MovementAlignmentMode" setter="set_movement_alignment" getter="get_movement_alignment">
+			Configures [member movement_alignment] on [GameplayPerspective].
+		</member>
+		<member name="orient_player_to_camera" type="bool" setter="set_orient_player_to_camera" getter="get_orient_player_to_camera">
+			Configures [member orient_player_to_camera] on [GameplayPerspective].
+		</member>
+		<member name="orient_player_to_movement" type="bool" setter="set_orient_player_to_movement" getter="get_orient_player_to_movement">
+			Configures [member orient_player_to_movement] on [GameplayPerspective].
+		</member>
+		<member name="orient_player_on_aim" type="bool" setter="set_orient_player_on_aim" getter="get_orient_player_on_aim">
+			Configures [member orient_player_on_aim] on [GameplayPerspective].
+		</member>
+		<member name="player_mesh_visible" type="bool" setter="set_player_mesh_visible" getter="get_player_mesh_visible">
+			Configures [member player_mesh_visible] on [GameplayPerspective].
+		</member>
+		<member name="first_person_hide_mesh_distance" type="float" setter="set_first_person_hide_mesh_distance" getter="get_first_person_hide_mesh_distance">
+			Configures [member first_person_hide_mesh_distance] on [GameplayPerspective].
+		</member>
+		<member name="show_aim_reticle" type="bool" setter="set_show_aim_reticle" getter="get_show_aim_reticle">
+			Configures [member show_aim_reticle] on [GameplayPerspective].
+		</member>
+		<member name="occlude_environment_between_camera_and_player" type="bool" setter="set_occlude_environment_between_camera_and_player" getter="get_occlude_environment_between_camera_and_player">
+			Configures [member occlude_environment_between_camera_and_player] on [GameplayPerspective].
+		</member>
+		<member name="player_group_tag" type="StringName" setter="set_player_group_tag" getter="get_player_group_tag">
+			Configures [member player_group_tag] on [GameplayPerspective].
+		</member>
+	</members>
+	<constants>
+		<constant name="PERSPECTIVE_CUSTOM" value="0">
+			Enum constant [constant PERSPECTIVE_CUSTOM] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_FIRST_PERSON" value="1">
+			Enum constant [constant PERSPECTIVE_FIRST_PERSON] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_THIRD_PERSON_OTS" value="2">
+			Enum constant [constant PERSPECTIVE_THIRD_PERSON_OTS] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_THIRD_PERSON_ORBIT" value="3">
+			Enum constant [constant PERSPECTIVE_THIRD_PERSON_ORBIT] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_TOP_DOWN" value="4">
+			Enum constant [constant PERSPECTIVE_TOP_DOWN] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_THREE_QUARTER" value="5">
+			Enum constant [constant PERSPECTIVE_THREE_QUARTER] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_ISOMETRIC" value="6">
+			Enum constant [constant PERSPECTIVE_ISOMETRIC] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_DIMETRIC" value="7">
+			Enum constant [constant PERSPECTIVE_DIMETRIC] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_SIDE_SCROLLER" value="8">
+			Enum constant [constant PERSPECTIVE_SIDE_SCROLLER] on [GameplayPerspective].
+		</constant>
+		<constant name="PERSPECTIVE_FIXED_CINEMATIC" value="9">
+			Enum constant [constant PERSPECTIVE_FIXED_CINEMATIC] on [GameplayPerspective].
+		</constant>
+		<constant name="PROJECTION_PERSPECTIVE" value="0">
+			Enum constant [constant PROJECTION_PERSPECTIVE] on [GameplayPerspective].
+		</constant>
+		<constant name="PROJECTION_ORTHOGONAL" value="1">
+			Enum constant [constant PROJECTION_ORTHOGONAL] on [GameplayPerspective].
+		</constant>
+		<constant name="PROJECTION_FRUSTUM" value="2">
+			Enum constant [constant PROJECTION_FRUSTUM] on [GameplayPerspective].
+		</constant>
+		<constant name="SHOULDER_CENTER" value="0">
+			Enum constant [constant SHOULDER_CENTER] on [GameplayPerspective].
+		</constant>
+		<constant name="SHOULDER_RIGHT" value="1">
+			Enum constant [constant SHOULDER_RIGHT] on [GameplayPerspective].
+		</constant>
+		<constant name="SHOULDER_LEFT" value="2">
+			Enum constant [constant SHOULDER_LEFT] on [GameplayPerspective].
+		</constant>
+		<constant name="MOVEMENT_CAMERA_RELATIVE" value="0">
+			Enum constant [constant MOVEMENT_CAMERA_RELATIVE] on [GameplayPerspective].
+		</constant>
+		<constant name="MOVEMENT_CHARACTER_RELATIVE" value="1">
+			Enum constant [constant MOVEMENT_CHARACTER_RELATIVE] on [GameplayPerspective].
+		</constant>
+		<constant name="MOVEMENT_WORLD_AXIS_ALIGNED" value="2">
+			Enum constant [constant MOVEMENT_WORLD_AXIS_ALIGNED] on [GameplayPerspective].
+		</constant>
+		<constant name="MOVEMENT_CURSOR_DIRECTED" value="3">
+			Enum constant [constant MOVEMENT_CURSOR_DIRECTED] on [GameplayPerspective].
+		</constant>
+	</constants>
+</class>

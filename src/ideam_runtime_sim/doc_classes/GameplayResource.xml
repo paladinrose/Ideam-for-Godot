@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base configuration resource with StringName tag matching, rule collection, and ConfigFile I/O.
+	</brief_description>
+	<description>
+		[GameplayResource] is the foundational [Resource] for all declarative gameplay definitions ([GameplayStyle], [GameplayRule], [GameplayMode], and domain option resources). It provides O(1) interned [StringName] tag compatibility checks ([method is_compatible_with_tags], [method is_compatible_with_resource]), polymorphic [method collect_rules] synthesis, and unified [ConfigFile] / [Dictionary] persistence.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_associated_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GameplayRule" />
+			<description>
+				Executes [method add_associated_rule] on [GameplayResource].
+			</description>
+		</method>
+		<method name="add_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Executes [method add_tag] on [GameplayResource].
+			</description>
+		</method>
+		<method name="apply_resource">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayResource" />
+			<description>
+				Executes [method apply_resource] on [GameplayResource].
+			</description>
+		</method>
+		<method name="apply_rules_to_entity">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method apply_rules_to_entity] on [GameplayResource].
+			</description>
+		</method>
+		<method name="clear_associated_rules">
+			<return type="void" />
+			<description>
+				Executes [method clear_associated_rules] on [GameplayResource].
+			</description>
+		</method>
+		<method name="collect_rules">
+			<return type="GameplayRule[]" />
+			<description>
+				Executes [method collect_rules] on [GameplayResource].
+			</description>
+		</method>
+		<method name="get_effective_id">
+			<return type="StringName" />
+			<description>
+				Executes [method get_effective_id] on [GameplayResource].
+			</description>
+		</method>
+		<method name="has_tag">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Executes [method has_tag] on [GameplayResource].
+			</description>
+		</method>
+		<method name="is_compatible_with_resource">
+			<return type="bool" />
+			<param index="0" name="other" type="GameplayResource" />
+			<description>
+				Executes [method is_compatible_with_resource] on [GameplayResource].
+			</description>
+		</method>
+		<method name="is_compatible_with_tags">
+			<return type="bool" />
+			<param index="0" name="active_tags" type="StringName[]" />
+			<description>
+				Executes [method is_compatible_with_tags] on [GameplayResource].
+			</description>
+		</method>
+		<method name="load_from_config">
+			<return type="bool" />
+			<param index="0" name="config" type="ConfigFile" />
+			<param index="1" name="section" type="String" default='""' />
+			<description>
+				Executes [method load_from_config] on [GameplayResource].
+			</description>
+		</method>
+		<method name="load_from_config_file">
+			<return type="int" />
+			<param index="0" name="path" type="String" />
+			<param index="1" name="section" type="String" default='""' />
+			<description>
+				Executes [method load_from_config_file] on [GameplayResource].
+			</description>
+		</method>
+		<method name="load_resource">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_resource] on [GameplayResource].
+			</description>
+		</method>
+		<method name="matches_identity">
+			<return type="bool" />
+			<param index="0" name="other" type="GameplayResource" />
+			<description>
+				Executes [method matches_identity] on [GameplayResource].
+			</description>
+		</method>
+		<method name="remove_associated_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GameplayRule" />
+			<description>
+				Executes [method remove_associated_rule] on [GameplayResource].
+			</description>
+		</method>
+		<method name="remove_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Executes [method remove_tag] on [GameplayResource].
+			</description>
+		</method>
+		<method name="save_resource">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_resource] on [GameplayResource].
+			</description>
+		</method>
+		<method name="save_to_config">
+			<return type="bool" />
+			<param index="0" name="config" type="ConfigFile" />
+			<param index="1" name="section" type="String" default='""' />
+			<description>
+				Executes [method save_to_config] on [GameplayResource].
+			</description>
+		</method>
+		<method name="save_to_config_file">
+			<return type="int" />
+			<param index="0" name="path" type="String" />
+			<param index="1" name="section" type="String" default='""' />
+			<description>
+				Executes [method save_to_config_file] on [GameplayResource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="title" type="String" setter="set_title" getter="get_title">
+			Configures [member title] on [GameplayResource].
+		</member>
+		<member name="resource_id" type="StringName" setter="set_resource_id" getter="get_resource_id">
+			Configures [member resource_id] on [GameplayResource].
+		</member>
+		<member name="description" type="String" setter="set_description" getter="get_description">
+			Configures [member description] on [GameplayResource].
+		</member>
+		<member name="category" type="StringName" setter="set_category" getter="get_category">
+			Configures [member category] on [GameplayResource].
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="get_enabled">
+			Configures [member enabled] on [GameplayResource].
+		</member>
+		<member name="option_tags" type="StringName[]" setter="set_option_tags" getter="get_option_tags">
+			Configures [member option_tags] on [GameplayResource].
+		</member>
+		<member name="required_tags" type="StringName[]" setter="set_required_tags" getter="get_required_tags">
+			Configures [member required_tags] on [GameplayResource].
+		</member>
+		<member name="excluded_tags" type="StringName[]" setter="set_excluded_tags" getter="get_excluded_tags">
+			Configures [member excluded_tags] on [GameplayResource].
+		</member>
+		<member name="associated_rules" type="GameplayRule[]" setter="set_associated_rules" getter="get_associated_rules">
+			Configures [member associated_rules] on [GameplayResource].
+		</member>
+		<member name="config_section" type="String" setter="set_config_section" getter="get_config_section">
+			Configures [member config_section] on [GameplayResource].
+		</member>
+	</members>
+</class>

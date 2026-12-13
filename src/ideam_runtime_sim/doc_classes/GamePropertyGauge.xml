@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePropertyGauge" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		HUD telemetry gauge control composing CircularGauge for live OOP or zero-indirection DOD property display.
+	</brief_description>
+	<description>
+		[GamePropertyGauge] visualizes a [GameProperty] or a DOD property slot via [code]GaugeBatchTelemetryTransformLogic[/code] and [code]PropertyTelemetrySnapshotPOD[/code], smoothly interpolating base and modded values, min/max bounds, and exhausted/locked states.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_property_snapshot">
+			<return type="void" />
+			<param index="0" name="snapshot" type="Dictionary" />
+			<description>
+				Executes [method apply_property_snapshot] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="bind_to_entity">
+			<return type="void" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="property_title" type="StringName" />
+			<description>
+				Executes [method bind_to_entity] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="get_active_timed_modifier_count">
+			<return type="int" />
+			<description>
+				Executes [method get_active_timed_modifier_count] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="get_base_value">
+			<return type="int" />
+			<description>
+				Executes [method get_base_value] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="get_internal_circular_gauge">
+			<return type="void" />
+			<description>
+				Executes [method get_internal_circular_gauge] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="get_modded_value">
+			<return type="int" />
+			<description>
+				Executes [method get_modded_value] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="get_net_modifier_delta">
+			<return type="int" />
+			<description>
+				Executes [method get_net_modifier_delta] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="get_property_snapshot">
+			<return type="Dictionary" />
+			<description>
+				Executes [method get_property_snapshot] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="is_property_exhausted">
+			<return type="bool" />
+			<description>
+				Executes [method is_property_exhausted] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="is_property_locked">
+			<return type="bool" />
+			<description>
+				Executes [method is_property_locked] on [GamePropertyGauge].
+			</description>
+		</method>
+		<method name="refresh_from_bound_entity">
+			<return type="void" />
+			<description>
+				Executes [method refresh_from_bound_entity] on [GamePropertyGauge].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="target_entity" type="GameEntity" setter="set_target_entity" getter="get_target_entity">
+			Configures [member target_entity] on [GamePropertyGauge].
+		</member>
+		<member name="property_title" type="StringName" setter="set_property_title" getter="get_property_title">
+			Configures [member property_title] on [GamePropertyGauge].
+		</member>
+		<member name="custom_label" type="String" setter="set_custom_label" getter="get_custom_label">
+			Configures [member custom_label] on [GamePropertyGauge].
+		</member>
+		<member name="display_mode" type="PropertyGaugeDisplayMode" setter="set_display_mode" getter="get_display_mode">
+			Configures [member display_mode] on [GamePropertyGauge].
+		</member>
+		<member name="poll_bound_entity" type="bool" setter="set_poll_bound_entity" getter="get_poll_bound_entity">
+			Configures [member poll_bound_entity] on [GamePropertyGauge].
+		</member>
+		<member name="smooth_transitions" type="bool" setter="set_smooth_transitions" getter="get_smooth_transitions">
+			Configures [member smooth_transitions] on [GamePropertyGauge].
+		</member>
+		<member name="smoothing_speed" type="float" setter="set_smoothing_speed" getter="get_smoothing_speed">
+			Configures [member smoothing_speed] on [GamePropertyGauge].
+		</member>
+		<member name="show_numeric_text" type="bool" setter="set_show_numeric_text" getter="get_show_numeric_text">
+			Configures [member show_numeric_text] on [GamePropertyGauge].
+		</member>
+		<member name="show_modifier_rings" type="bool" setter="set_show_modifier_rings" getter="get_show_modifier_rings">
+			Configures [member show_modifier_rings] on [GamePropertyGauge].
+		</member>
+		<member name="segment_count" type="int" setter="set_segment_count" getter="get_segment_count">
+			Configures [member segment_count] on [GamePropertyGauge].
+		</member>
+		<member name="custom_base_color" type="Color" setter="set_custom_base_color" getter="get_custom_base_color">
+			Configures [member custom_base_color] on [GamePropertyGauge].
+		</member>
+		<member name="custom_buff_color" type="Color" setter="set_custom_buff_color" getter="get_custom_buff_color">
+			Configures [member custom_buff_color] on [GamePropertyGauge].
+		</member>
+		<member name="custom_debuff_color" type="Color" setter="set_custom_debuff_color" getter="get_custom_debuff_color">
+			Configures [member custom_debuff_color] on [GamePropertyGauge].
+		</member>
+		<member name="custom_timed_ring_color" type="Color" setter="set_custom_timed_ring_color" getter="get_custom_timed_ring_color">
+			Configures [member custom_timed_ring_color] on [GamePropertyGauge].
+		</member>
+		<member name="custom_bg_color" type="Color" setter="set_custom_bg_color" getter="get_custom_bg_color">
+			Configures [member custom_bg_color] on [GamePropertyGauge].
+		</member>
+	</members>
+	<signals>
+		<signal name="telemetry_updated">
+			<param index="0" name="base_value" type="int" />
+			<param index="1" name="modded_value" type="int" />
+			<param index="2" name="max_value" type="int" />
+			<description>
+				Emitted by [GamePropertyGauge] when [signal telemetry_updated] occurs.
+			</description>
+		</signal>
+		<signal name="property_exhausted">
+			<description>
+				Emitted by [GamePropertyGauge] when [signal property_exhausted] occurs.
+			</description>
+		</signal>
+		<signal name="property_restored">
+			<description>
+				Emitted by [GamePropertyGauge] when [signal property_restored] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="GAUGE_DISPLAY_RADIAL" value="0">
+			Enum constant [constant GAUGE_DISPLAY_RADIAL] on [GamePropertyGauge].
+		</constant>
+		<constant name="GAUGE_DISPLAY_LINEAR_BAR" value="1">
+			Enum constant [constant GAUGE_DISPLAY_LINEAR_BAR] on [GamePropertyGauge].
+		</constant>
+		<constant name="GAUGE_DISPLAY_COMPACT_HYBRID" value="2">
+			Enum constant [constant GAUGE_DISPLAY_COMPACT_HYBRID] on [GamePropertyGauge].
+		</constant>
+	</constants>
+</class>

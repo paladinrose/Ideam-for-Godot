@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayRule" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		CSS-inspired cascading selector and declaration rule targeting GameEntity and GameProperty hierarchies.
+	</brief_description>
+	<description>
+		[GameplayRule] pairs hierarchical and duck-typed selectors (target class, title/group, property sub-target, structural signature, runtime pseudo-state, and [GameplayConditionBase]) with non-destructive declarations ([constant SET], [constant ADD], [constant MULTIPLY], [constant MODIFIER_ADD], [constant CLAMP], group tags, interaction weighting, [SignalConnector], and [NodeRetargeter]). Rules resolve deterministically by [member is_important], [member cascade_layer], [member priority], and [method get_specificity], and compile into DOD rule tables in [DataOrientedGame].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="applies_to_descendants">
+			<return type="bool" />
+			<description>
+				Executes [method applies_to_descendants] on [GameplayRule].
+			</description>
+		</method>
+		<method name="applies_to_self">
+			<return type="bool" />
+			<description>
+				Executes [method applies_to_self] on [GameplayRule].
+			</description>
+		</method>
+		<method name="apply_to_entity">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method apply_to_entity] on [GameplayRule].
+			</description>
+		</method>
+		<method name="apply_to_object">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method apply_to_object] on [GameplayRule].
+			</description>
+		</method>
+		<method name="cache_base_value" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="property" type="StringName" />
+			<param index="2" name="value" type="Variant" />
+			<description>
+				Executes [method cache_base_value] on [GameplayRule].
+			</description>
+		</method>
+		<method name="compute_weighted_interaction_score">
+			<return type="int" />
+			<param index="0" name="instigator_value" type="int" />
+			<param index="1" name="competition_value" type="int" />
+			<description>
+				Executes [method compute_weighted_interaction_score] on [GameplayRule].
+			</description>
+		</method>
+		<method name="evaluate_interaction_score_for_object" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="interaction" type="Object" />
+			<param index="1" name="instigator_value" type="int" />
+			<param index="2" name="competition_value" type="int" />
+			<description>
+				Executes [method evaluate_interaction_score_for_object] on [GameplayRule].
+			</description>
+		</method>
+		<method name="find_target_game_property">
+			<return type="void" />
+			<param index="0" name="entity" type="Variant" />
+			<description>
+				Executes [method find_target_game_property] on [GameplayRule].
+			</description>
+		</method>
+		<method name="find_target_game_property_on_object">
+			<return type="void" />
+			<param index="0" name="object" type="Variant" />
+			<description>
+				Executes [method find_target_game_property_on_object] on [GameplayRule].
+			</description>
+		</method>
+		<method name="get_cached_base_value" qualifiers="static">
+			<return type="Variant" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="property" type="StringName" />
+			<param index="2" name="fallback" type="Variant" default="Variant()" />
+			<description>
+				Executes [method get_cached_base_value] on [GameplayRule].
+			</description>
+		</method>
+		<method name="get_specificity">
+			<return type="int" />
+			<description>
+				Executes [method get_specificity] on [GameplayRule].
+			</description>
+		</method>
+		<method name="has_cached_base_value" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="property" type="StringName" />
+			<description>
+				Executes [method has_cached_base_value] on [GameplayRule].
+			</description>
+		</method>
+		<method name="has_same_target">
+			<return type="bool" />
+			<param index="0" name="other" type="GameplayRule" />
+			<description>
+				Executes [method has_same_target] on [GameplayRule].
+			</description>
+		</method>
+		<method name="load_rule">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_rule] on [GameplayRule].
+			</description>
+		</method>
+		<method name="matches_entity">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method matches_entity] on [GameplayRule].
+			</description>
+		</method>
+		<method name="matches_object">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="is_self" type="bool" default="true" />
+			<description>
+				Executes [method matches_object] on [GameplayRule].
+			</description>
+		</method>
+		<method name="matches_part_signature">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Executes [method matches_part_signature] on [GameplayRule].
+			</description>
+		</method>
+		<method name="matches_pseudo_state">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Executes [method matches_pseudo_state] on [GameplayRule].
+			</description>
+		</method>
+		<method name="outweighs">
+			<return type="bool" />
+			<param index="0" name="other" type="GameplayRule" />
+			<description>
+				Executes [method outweighs] on [GameplayRule].
+			</description>
+		</method>
+		<method name="restore_all_base_values" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Executes [method restore_all_base_values] on [GameplayRule].
+			</description>
+		</method>
+		<method name="restore_base_value" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="property" type="StringName" />
+			<description>
+				Executes [method restore_base_value] on [GameplayRule].
+			</description>
+		</method>
+		<method name="revert_all_from_object" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Executes [method revert_all_from_object] on [GameplayRule].
+			</description>
+		</method>
+		<method name="revert_from_entity">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method revert_from_entity] on [GameplayRule].
+			</description>
+		</method>
+		<method name="revert_from_object">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Executes [method revert_from_object] on [GameplayRule].
+			</description>
+		</method>
+		<method name="save_rule">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_rule] on [GameplayRule].
+			</description>
+		</method>
+		<method name="scale_consequence_score">
+			<return type="int" />
+			<param index="0" name="score" type="int" />
+			<description>
+				Executes [method scale_consequence_score] on [GameplayRule].
+			</description>
+		</method>
+		<method name="scale_consequence_score_for_object" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="interaction" type="Object" />
+			<param index="1" name="score" type="int" />
+			<description>
+				Executes [method scale_consequence_score_for_object] on [GameplayRule].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="scope" type="int" setter="set_scope" getter="get_scope">
+			Configures [member scope] on [GameplayRule].
+		</member>
+		<member name="cascade_layer" type="int" setter="set_cascade_layer" getter="get_cascade_layer">
+			Configures [member cascade_layer] on [GameplayRule].
+		</member>
+		<member name="target_class" type="StringName" setter="set_target_class" getter="get_target_class">
+			Configures [member target_class] on [GameplayRule].
+		</member>
+		<member name="target_title_or_group" type="StringName" setter="set_target_title_or_group" getter="get_target_title_or_group">
+			Configures [member target_title_or_group] on [GameplayRule].
+		</member>
+		<member name="target_property" type="StringName" setter="set_target_property" getter="get_target_property">
+			Configures [member target_property] on [GameplayRule].
+		</member>
+		<member name="required_properties" type="StringName[]" setter="set_required_properties" getter="get_required_properties">
+			Configures [member required_properties] on [GameplayRule].
+		</member>
+		<member name="required_methods" type="StringName[]" setter="set_required_methods" getter="get_required_methods">
+			Configures [member required_methods] on [GameplayRule].
+		</member>
+		<member name="required_signals" type="StringName[]" setter="set_required_signals" getter="get_required_signals">
+			Configures [member required_signals] on [GameplayRule].
+		</member>
+		<member name="pseudo_state" type="StringName" setter="set_pseudo_state" getter="get_pseudo_state">
+			Configures [member pseudo_state] on [GameplayRule].
+		</member>
+		<member name="gameplay_condition" type="GameplayConditionBase" setter="set_gameplay_condition" getter="get_gameplay_condition">
+			Configures [member gameplay_condition] on [GameplayRule].
+		</member>
+		<member name="operation" type="int" setter="set_operation" getter="get_operation">
+			Configures [member operation] on [GameplayRule].
+		</member>
+		<member name="value" type="Variant" setter="set_value" getter="get_value">
+			Configures [member value] on [GameplayRule].
+		</member>
+		<member name="clamp_min" type="Variant" setter="set_clamp_min" getter="get_clamp_min">
+			Configures [member clamp_min] on [GameplayRule].
+		</member>
+		<member name="clamp_max" type="Variant" setter="set_clamp_max" getter="get_clamp_max">
+			Configures [member clamp_max] on [GameplayRule].
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority">
+			Configures [member priority] on [GameplayRule].
+		</member>
+		<member name="is_important" type="bool" setter="set_is_important" getter="get_is_important">
+			Configures [member is_important] on [GameplayRule].
+		</member>
+		<member name="property_target" type="int" setter="set_property_target" getter="get_property_target">
+			Configures [member property_target] on [GameplayRule].
+		</member>
+		<member name="modifier_type" type="int" setter="set_modifier_type" getter="get_modifier_type">
+			Configures [member modifier_type] on [GameplayRule].
+		</member>
+		<member name="modifier_time_limit" type="float" setter="set_modifier_time_limit" getter="get_modifier_time_limit">
+			Configures [member modifier_time_limit] on [GameplayRule].
+		</member>
+		<member name="instigator_weight" type="float" setter="set_instigator_weight" getter="get_instigator_weight">
+			Configures [member instigator_weight] on [GameplayRule].
+		</member>
+		<member name="competition_weight" type="float" setter="set_competition_weight" getter="get_competition_weight">
+			Configures [member competition_weight] on [GameplayRule].
+		</member>
+		<member name="consequence_score_multiplier" type="float" setter="set_consequence_score_multiplier" getter="get_consequence_score_multiplier">
+			Configures [member consequence_score_multiplier] on [GameplayRule].
+		</member>
+		<member name="signal_connector" type="SignalConnector" setter="set_signal_connector" getter="get_signal_connector">
+			Configures [member signal_connector] on [GameplayRule].
+		</member>
+		<member name="node_retargeter" type="NodeRetargeter" setter="set_node_retargeter" getter="get_node_retargeter">
+			Configures [member node_retargeter] on [GameplayRule].
+		</member>
+	</members>
+	<constants>
+		<constant name="SELF" value="0">
+			Enum constant [constant SELF] on [GameplayRule].
+		</constant>
+		<constant name="DESCENDANTS" value="1">
+			Enum constant [constant DESCENDANTS] on [GameplayRule].
+		</constant>
+		<constant name="ALL" value="2">
+			Enum constant [constant ALL] on [GameplayRule].
+		</constant>
+		<constant name="LAYER_BASE" value="0">
+			Enum constant [constant LAYER_BASE] on [GameplayRule].
+		</constant>
+		<constant name="LAYER_MODE" value="1">
+			Enum constant [constant LAYER_MODE] on [GameplayRule].
+		</constant>
+		<constant name="LAYER_DIFFICULTY" value="2">
+			Enum constant [constant LAYER_DIFFICULTY] on [GameplayRule].
+		</constant>
+		<constant name="LAYER_ENVIRONMENT" value="3">
+			Enum constant [constant LAYER_ENVIRONMENT] on [GameplayRule].
+		</constant>
+		<constant name="LAYER_PLAYER_ACCESSIBILITY" value="4">
+			Enum constant [constant LAYER_PLAYER_ACCESSIBILITY] on [GameplayRule].
+		</constant>
+		<constant name="LAYER_INLINE_LOCAL" value="5">
+			Enum constant [constant LAYER_INLINE_LOCAL] on [GameplayRule].
+		</constant>
+		<constant name="SET" value="0">
+			Enum constant [constant SET] on [GameplayRule].
+		</constant>
+		<constant name="ADD" value="1">
+			Enum constant [constant ADD] on [GameplayRule].
+		</constant>
+		<constant name="MULTIPLY" value="2">
+			Enum constant [constant MULTIPLY] on [GameplayRule].
+		</constant>
+		<constant name="MODIFIER_ADD" value="3">
+			Enum constant [constant MODIFIER_ADD] on [GameplayRule].
+		</constant>
+		<constant name="CLAMP" value="4">
+			Enum constant [constant CLAMP] on [GameplayRule].
+		</constant>
+		<constant name="MODIFIER_REMOVE" value="5">
+			Enum constant [constant MODIFIER_REMOVE] on [GameplayRule].
+		</constant>
+		<constant name="GROUP_ADD" value="6">
+			Enum constant [constant GROUP_ADD] on [GameplayRule].
+		</constant>
+		<constant name="GROUP_REMOVE" value="7">
+			Enum constant [constant GROUP_REMOVE] on [GameplayRule].
+		</constant>
+		<constant name="INTERACTION_WEIGHT" value="8">
+			Enum constant [constant INTERACTION_WEIGHT] on [GameplayRule].
+		</constant>
+		<constant name="SIGNAL_CONNECT" value="9">
+			Enum constant [constant SIGNAL_CONNECT] on [GameplayRule].
+		</constant>
+		<constant name="NODE_RETARGET" value="10">
+			Enum constant [constant NODE_RETARGET] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_VALUE" value="0">
+			Enum constant [constant PROP_TARGET_VALUE] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_MAX_VALUE" value="1">
+			Enum constant [constant PROP_TARGET_MAX_VALUE] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_MIN_VALUE" value="2">
+			Enum constant [constant PROP_TARGET_MIN_VALUE] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_LOCKED" value="3">
+			Enum constant [constant PROP_TARGET_LOCKED] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_RESTRICT_MAX" value="4">
+			Enum constant [constant PROP_TARGET_RESTRICT_MAX] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_RESTRICT_MIN" value="5">
+			Enum constant [constant PROP_TARGET_RESTRICT_MIN] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_ALLOW_VALUE_SET" value="6">
+			Enum constant [constant PROP_TARGET_ALLOW_VALUE_SET] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_ALLOW_VALUE_MODS" value="7">
+			Enum constant [constant PROP_TARGET_ALLOW_VALUE_MODS] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_ALLOW_MAX_SET" value="8">
+			Enum constant [constant PROP_TARGET_ALLOW_MAX_SET] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_ALLOW_MAX_MODS" value="9">
+			Enum constant [constant PROP_TARGET_ALLOW_MAX_MODS] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_ALLOW_MIN_SET" value="10">
+			Enum constant [constant PROP_TARGET_ALLOW_MIN_SET] on [GameplayRule].
+		</constant>
+		<constant name="PROP_TARGET_ALLOW_MIN_MODS" value="11">
+			Enum constant [constant PROP_TARGET_ALLOW_MIN_MODS] on [GameplayRule].
+		</constant>
+	</constants>
+</class>

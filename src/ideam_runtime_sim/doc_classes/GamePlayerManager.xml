@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePlayerManager" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree coordinator managing active GamePlayer slots, profiles, and local multiplayer join/leave.
+	</brief_description>
+	<description>
+		[GamePlayerManager] tracks connected [GamePlayer] nodes, assigns player indices, and synchronizes [GamePlayerProfile] persistence for single-player and local multiplayer games.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="load_player_profile">
+			<return type="void" />
+			<param index="0" name="profile_path" type="String" />
+			<param index="1" name="player" type="GamePlayer" />
+			<description>
+				Executes [method load_player_profile] on [GamePlayerManager].
+			</description>
+		</method>
+		<method name="login_player">
+			<return type="void" />
+			<param index="0" name="player" type="GamePlayer" />
+			<description>
+				Executes [method login_player] on [GamePlayerManager].
+			</description>
+		</method>
+		<method name="logout_player">
+			<return type="void" />
+			<param index="0" name="player" type="GamePlayer" />
+			<description>
+				Executes [method logout_player] on [GamePlayerManager].
+			</description>
+		</method>
+		<method name="save_player_profile">
+			<return type="void" />
+			<param index="0" name="player" type="GamePlayer" />
+			<description>
+				Executes [method save_player_profile] on [GamePlayerManager].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="use_player_profiles" type="bool" setter="set_use_player_profiles" getter="get_use_player_profiles">
+			Configures [member use_player_profiles] on [GamePlayerManager].
+		</member>
+		<member name="default_player_profile" type="GamePlayerProfile" setter="set_default_player_profile" getter="get_default_player_profile">
+			Configures [member default_player_profile] on [GamePlayerManager].
+		</member>
+		<member name="players" type="GamePlayer[]" setter="set_players" getter="get_players">
+			Configures [member players] on [GamePlayerManager].
+		</member>
+	</members>
+	<signals>
+		<signal name="player_logged_in">
+			<param index="0" name="player" type="Object" />
+			<description>
+				Emitted by [GamePlayerManager] when [signal player_logged_in] occurs.
+			</description>
+		</signal>
+		<signal name="player_logged_out">
+			<param index="0" name="player" type="Object" />
+			<description>
+				Emitted by [GamePlayerManager] when [signal player_logged_out] occurs.
+			</description>
+		</signal>
+		<signal name="default_player_profile_changed">
+			<param index="0" name="default_player_profile" type="Object" />
+			<description>
+				Emitted by [GamePlayerManager] when [signal default_player_profile_changed] occurs.
+			</description>
+		</signal>
+		<signal name="players_changed">
+			<param index="0" name="players" type="Array" />
+			<description>
+				Emitted by [GamePlayerManager] when [signal players_changed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

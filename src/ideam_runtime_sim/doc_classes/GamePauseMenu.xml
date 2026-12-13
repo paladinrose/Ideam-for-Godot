@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePauseMenu" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		In-game pause overlay UI supporting live mode, perspective, shoulder-swap, and difficulty switching.
+	</brief_description>
+	<description>
+		[GamePauseMenu] intercepts pause input when active, pauses the owning [Game], displays active [GameplayMode] / tag context, and allows on-the-fly option switching or returning to menus.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_pause_menu">
+			<return type="void" />
+			<description>
+				Executes [method build_pause_menu] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="close_pause_menu">
+			<return type="void" />
+			<description>
+				Executes [method close_pause_menu] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="load_game_pressed">
+			<return type="void" />
+			<description>
+				Executes [method load_game_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="main_menu_pressed">
+			<return type="void" />
+			<description>
+				Executes [method main_menu_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="open_pause_menu">
+			<return type="void" />
+			<description>
+				Executes [method open_pause_menu] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="options_pressed">
+			<return type="void" />
+			<description>
+				Executes [method options_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="quit_pressed">
+			<return type="void" />
+			<description>
+				Executes [method quit_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="refresh_pause_telemetry">
+			<return type="void" />
+			<description>
+				Executes [method refresh_pause_telemetry] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="restart_board_pressed">
+			<return type="void" />
+			<description>
+				Executes [method restart_board_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="resume_pressed">
+			<return type="void" />
+			<description>
+				Executes [method resume_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="save_game_pressed">
+			<return type="void" />
+			<description>
+				Executes [method save_game_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="swap_shoulder_pressed">
+			<return type="void" />
+			<description>
+				Executes [method swap_shoulder_pressed] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="toggle_pause_menu">
+			<return type="void" />
+			<description>
+				Executes [method toggle_pause_menu] on [GamePauseMenu].
+			</description>
+		</method>
+		<method name="validate_pause_context">
+			<return type="void" />
+			<description>
+				Executes [method validate_pause_context] on [GamePauseMenu].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game" type="Game" setter="set_game" getter="get_game">
+			Configures [member game] on [GamePauseMenu].
+		</member>
+		<member name="active_board" type="GameBoard" setter="set_active_board" getter="get_active_board">
+			Configures [member active_board] on [GamePauseMenu].
+		</member>
+		<member name="controlled_agent" type="GameAgent" setter="set_controlled_agent" getter="get_controlled_agent">
+			Configures [member controlled_agent] on [GamePauseMenu].
+		</member>
+		<member name="game_menu" type="GameMenu" setter="set_game_menu" getter="get_game_menu">
+			Configures [member game_menu] on [GamePauseMenu].
+		</member>
+		<member name="options_menu" type="GameOptionsMenu" setter="set_options_menu" getter="get_options_menu">
+			Configures [member options_menu] on [GamePauseMenu].
+		</member>
+		<member name="auto_build_fallback_ui" type="bool" setter="set_auto_build_fallback_ui" getter="get_auto_build_fallback_ui">
+			Configures [member auto_build_fallback_ui] on [GamePauseMenu].
+		</member>
+		<member name="handle_pause_input" type="bool" setter="set_handle_pause_input" getter="get_handle_pause_input">
+			Configures [member handle_pause_input] on [GamePauseMenu].
+		</member>
+		<member name="fallback_pause_action" type="StringName" setter="set_fallback_pause_action" getter="get_fallback_pause_action">
+			Configures [member fallback_pause_action] on [GamePauseMenu].
+		</member>
+		<member name="pause_title_label" type="Label" setter="set_pause_title_label" getter="get_pause_title_label">
+			Configures [member pause_title_label] on [GamePauseMenu].
+		</member>
+		<member name="context_status_label" type="Label" setter="set_context_status_label" getter="get_context_status_label">
+			Configures [member context_status_label] on [GamePauseMenu].
+		</member>
+		<member name="active_tags_label" type="Label" setter="set_active_tags_label" getter="get_active_tags_label">
+			Configures [member active_tags_label] on [GamePauseMenu].
+		</member>
+		<member name="mode_selector" type="OptionButton" setter="set_mode_selector" getter="get_mode_selector">
+			Configures [member mode_selector] on [GamePauseMenu].
+		</member>
+		<member name="perspective_selector" type="OptionButton" setter="set_perspective_selector" getter="get_perspective_selector">
+			Configures [member perspective_selector] on [GamePauseMenu].
+		</member>
+		<member name="swap_shoulder_button" type="Button" setter="set_swap_shoulder_button" getter="get_swap_shoulder_button">
+			Configures [member swap_shoulder_button] on [GamePauseMenu].
+		</member>
+		<member name="difficulty_selector" type="OptionButton" setter="set_difficulty_selector" getter="get_difficulty_selector">
+			Configures [member difficulty_selector] on [GamePauseMenu].
+		</member>
+		<member name="resume_button" type="Button" setter="set_resume_button" getter="get_resume_button">
+			Configures [member resume_button] on [GamePauseMenu].
+		</member>
+		<member name="save_game_button" type="Button" setter="set_save_game_button" getter="get_save_game_button">
+			Configures [member save_game_button] on [GamePauseMenu].
+		</member>
+		<member name="load_game_button" type="Button" setter="set_load_game_button" getter="get_load_game_button">
+			Configures [member load_game_button] on [GamePauseMenu].
+		</member>
+		<member name="restart_board_button" type="Button" setter="set_restart_board_button" getter="get_restart_board_button">
+			Configures [member restart_board_button] on [GamePauseMenu].
+		</member>
+		<member name="options_button" type="Button" setter="set_options_button" getter="get_options_button">
+			Configures [member options_button] on [GamePauseMenu].
+		</member>
+		<member name="main_menu_button" type="Button" setter="set_main_menu_button" getter="get_main_menu_button">
+			Configures [member main_menu_button] on [GamePauseMenu].
+		</member>
+		<member name="quit_button" type="Button" setter="set_quit_button" getter="get_quit_button">
+			Configures [member quit_button] on [GamePauseMenu].
+		</member>
+	</members>
+	<signals>
+		<signal name="opened">
+			<description>
+				Emitted by [GamePauseMenu] when [signal opened] occurs.
+			</description>
+		</signal>
+		<signal name="closed">
+			<description>
+				Emitted by [GamePauseMenu] when [signal closed] occurs.
+			</description>
+		</signal>
+		<signal name="resumed">
+			<description>
+				Emitted by [GamePauseMenu] when [signal resumed] occurs.
+			</description>
+		</signal>
+		<signal name="options_requested">
+			<description>
+				Emitted by [GamePauseMenu] when [signal options_requested] occurs.
+			</description>
+		</signal>
+		<signal name="restart_board_requested">
+			<description>
+				Emitted by [GamePauseMenu] when [signal restart_board_requested] occurs.
+			</description>
+		</signal>
+		<signal name="return_to_menu_requested">
+			<description>
+				Emitted by [GamePauseMenu] when [signal return_to_menu_requested] occurs.
+			</description>
+		</signal>
+		<signal name="quit_requested">
+			<description>
+				Emitted by [GamePauseMenu] when [signal quit_requested] occurs.
+			</description>
+		</signal>
+		<signal name="mode_switched">
+			<param index="0" name="mode_index" type="int" />
+			<param index="1" name="mode" type="Object" />
+			<description>
+				Emitted by [GamePauseMenu] when [signal mode_switched] occurs.
+			</description>
+		</signal>
+		<signal name="perspective_switched">
+			<param index="0" name="perspective_type" type="int" />
+			<description>
+				Emitted by [GamePauseMenu] when [signal perspective_switched] occurs.
+			</description>
+		</signal>
+		<signal name="difficulty_switched">
+			<param index="0" name="difficulty_level" type="int" />
+			<description>
+				Emitted by [GamePauseMenu] when [signal difficulty_switched] occurs.
+			</description>
+		</signal>
+		<signal name="shoulder_swapped">
+			<description>
+				Emitted by [GamePauseMenu] when [signal shoulder_swapped] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

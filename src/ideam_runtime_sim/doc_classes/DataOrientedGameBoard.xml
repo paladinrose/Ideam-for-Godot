@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedGameBoard" inherits="GameBoard" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		DOD-backed GameBoard partition supporting pure-DOD entity spawning and distance-based tier LOD.
+	</brief_description>
+	<description>
+		[DataOrientedGameBoard] extends [GameBoard] with a [code]GameBoardDOD[/code] partition inside [DataOrientedGame], enabling pure-DOD entity spawning without SceneTree overhead, seamless promotion/demotion between DOD slots and nodes, radial distance simulation-tier evaluation, and board-scoped [TaskGraphDOD] task injection.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compile_board_gameplay_style_to_dod">
+			<return type="int" />
+			<description>
+				Executes [method compile_board_gameplay_style_to_dod] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="demote_node_to_pure_dod">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="target_tier" type="int" default="SIM_TIER_PURE_DOD" />
+			<description>
+				Executes [method demote_node_to_pure_dod] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="evaluate_distance_simulation_tiers">
+			<return type="Vector4i" />
+			<param index="0" name="reference_position" type="Vector3" />
+			<description>
+				Executes [method evaluate_distance_simulation_tiers] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="get_board_dod_entity_slot">
+			<return type="int" />
+			<description>
+				Executes [method get_board_dod_entity_slot] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="get_dod_slot_world_position">
+			<return type="Vector3" />
+			<param index="0" name="entity_slot" type="int" />
+			<description>
+				Executes [method get_dod_slot_world_position] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="get_resident_dod_entity_slots">
+			<return type="PackedInt32Array" />
+			<description>
+				Executes [method get_resident_dod_entity_slots] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="get_slot_simulation_tier">
+			<return type="int" />
+			<param index="0" name="entity_slot" type="int" />
+			<description>
+				Executes [method get_slot_simulation_tier] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="inject_board_partition_task">
+			<return type="int" />
+			<param index="0" name="resolution_mode" type="int" default="BOARD_PARTITION_DIRECT_OR_ANCESTOR" />
+			<param index="1" name="filter_to_this_board" type="bool" default="true" />
+			<param index="2" name="priority" type="int" default="0" />
+			<description>
+				Executes [method inject_board_partition_task] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="inject_board_rule_tasks">
+			<return type="PackedInt32Array" />
+			<param index="0" name="required_archetype_mask" type="int" default="ENTITY_ARCHETYPE_ALL" />
+			<param index="1" name="required_group_mask" type="int" default="0" />
+			<param index="2" name="priority" type="int" default="0" />
+			<description>
+				Executes [method inject_board_rule_tasks] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="promote_dod_entity_to_node">
+			<return type="bool" />
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="node" type="GameEntity" />
+			<param index="2" name="target_tier" type="int" default="SIM_TIER_HYBRID_SYNCED" />
+			<description>
+				Executes [method promote_dod_entity_to_node] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="register_entity_on_board_dod">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="simulation_tier" type="int" default="-1" />
+			<description>
+				Executes [method register_entity_on_board_dod] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="set_all_board_entities_simulation_tier">
+			<return type="void" />
+			<param index="0" name="tier" type="int" />
+			<description>
+				Executes [method set_all_board_entities_simulation_tier] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="set_dod_slot_world_position">
+			<return type="void" />
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="position" type="Vector3" />
+			<description>
+				Executes [method set_dod_slot_world_position] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="set_entity_simulation_tier">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="tier" type="int" />
+			<description>
+				Executes [method set_entity_simulation_tier] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="set_slot_simulation_tier">
+			<return type="bool" />
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="tier" type="int" />
+			<description>
+				Executes [method set_slot_simulation_tier] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="spawn_pure_dod_entity">
+			<return type="int" />
+			<param index="0" name="archetype_mask" type="int" default="ENTITY_ARCHETYPE_PIECE" />
+			<param index="1" name="parent_entity_slot" type="int" default="-1" />
+			<param index="2" name="local_time_scale" type="float" default="1.0" />
+			<param index="3" name="group_mask" type="int" default="0" />
+			<description>
+				Executes [method spawn_pure_dod_entity] on [DataOrientedGameBoard].
+			</description>
+		</method>
+		<method name="unregister_entity_from_board_dod">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method unregister_entity_from_board_dod] on [DataOrientedGameBoard].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="board_partition_id" type="int" setter="set_board_partition_id" getter="get_board_partition_id">
+			Configures [member board_partition_id] on [DataOrientedGameBoard].
+		</member>
+		<member name="default_simulation_tier" type="int" setter="set_default_simulation_tier" getter="get_default_simulation_tier">
+			Configures [member default_simulation_tier] on [DataOrientedGameBoard].
+		</member>
+		<member name="auto_register_board_entities" type="bool" setter="set_auto_register_board_entities" getter="get_auto_register_board_entities">
+			Configures [member auto_register_board_entities] on [DataOrientedGameBoard].
+		</member>
+		<member name="suppress_oop_process_for_dod_entities" type="bool" setter="set_suppress_oop_process_for_dod_entities" getter="get_suppress_oop_process_for_dod_entities">
+			Configures [member suppress_oop_process_for_dod_entities] on [DataOrientedGameBoard].
+		</member>
+		<member name="distance_tier_culling_enabled" type="bool" setter="set_distance_tier_culling_enabled" getter="get_distance_tier_culling_enabled">
+			Configures [member distance_tier_culling_enabled] on [DataOrientedGameBoard].
+		</member>
+		<member name="full_oop_radius" type="float" setter="set_full_oop_radius" getter="get_full_oop_radius">
+			Configures [member full_oop_radius] on [DataOrientedGameBoard].
+		</member>
+		<member name="hybrid_sync_radius" type="float" setter="set_hybrid_sync_radius" getter="get_hybrid_sync_radius">
+			Configures [member hybrid_sync_radius] on [DataOrientedGameBoard].
+		</member>
+		<member name="dod_rendered_radius" type="float" setter="set_dod_rendered_radius" getter="get_dod_rendered_radius">
+			Configures [member dod_rendered_radius] on [DataOrientedGameBoard].
+		</member>
+	</members>
+	<signals>
+		<signal name="entity_simulation_tier_changed">
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="old_tier" type="int" />
+			<param index="2" name="new_tier" type="int" />
+			<description>
+				Emitted by [DataOrientedGameBoard] when [signal entity_simulation_tier_changed] occurs.
+			</description>
+		</signal>
+		<signal name="dod_entity_promoted_to_node">
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="entity_node" type="Object" />
+			<description>
+				Emitted by [DataOrientedGameBoard] when [signal dod_entity_promoted_to_node] occurs.
+			</description>
+		</signal>
+		<signal name="node_demoted_to_dod_entity">
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="entity_node" type="Object" />
+			<description>
+				Emitted by [DataOrientedGameBoard] when [signal node_demoted_to_dod_entity] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

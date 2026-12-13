@@ -1,29 +1,36 @@
 #include "register_types.h"
 
+#include "godot/games/games_registration.h"
+#include "godot/physics/physics_registration.h"
+
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 
 void initialize_ideam_runtime_sim_module(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
-        // Register runtime SCENE-level domain units here in topological order.
+        ideam::godot_ext::register_physics_types(p_level);
+        ideam::godot_ext::register_games_types(p_level);
     }
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        // Register editor-only tools, inspectors, gizmos, and plugins here.
+        ideam::godot_ext::register_physics_types(p_level);
+        ideam::godot_ext::register_games_types(p_level);
     }
 #endif
 }
 
 void uninitialize_ideam_runtime_sim_module(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
-        // Clean up static registries / singletons owned by ideam_runtime_sim.
+        ideam::godot_ext::unregister_games_types(p_level);
+        ideam::godot_ext::unregister_physics_types(p_level);
     }
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        // Editor-only teardown.
+        ideam::godot_ext::unregister_games_types(p_level);
+        ideam::godot_ext::unregister_physics_types(p_level);
     }
 #endif
 }

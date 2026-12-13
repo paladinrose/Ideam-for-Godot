@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ControlActionRebindMatrix" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive UI matrix for rebinding semantic actions, agent mappings, and USB/HID calibration.
+	</brief_description>
+	<description>
+		[ControlActionRebindMatrix] binds to a [GameplayControlMap] to capture keyboard/mouse/gamepad bindings interactively, edit action-to-agent mappings, and test or calibrate custom serial/USB HID input channels.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="begin_listening_for_action">
+			<return type="void" />
+			<param index="0" name="semantic_action" type="StringName" />
+			<description>
+				Executes [method begin_listening_for_action] on [ControlActionRebindMatrix].
+			</description>
+		</method>
+		<method name="cancel_listening">
+			<return type="void" />
+			<description>
+				Executes [method cancel_listening] on [ControlActionRebindMatrix].
+			</description>
+		</method>
+		<method name="is_listening_for_input">
+			<return type="bool" />
+			<description>
+				Executes [method is_listening_for_input] on [ControlActionRebindMatrix].
+			</description>
+		</method>
+		<method name="reset_all_remaps">
+			<return type="void" />
+			<description>
+				Executes [method reset_all_remaps] on [ControlActionRebindMatrix].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="control_map" type="GameplayControlMap" setter="set_control_map" getter="get_control_map">
+			Configures [member control_map] on [ControlActionRebindMatrix].
+		</member>
+		<member name="show_agent_action_column" type="bool" setter="set_show_agent_action_column" getter="get_show_agent_action_column">
+			Configures [member show_agent_action_column] on [ControlActionRebindMatrix].
+		</member>
+		<member name="show_usb_calibrator" type="bool" setter="set_show_usb_calibrator" getter="get_show_usb_calibrator">
+			Configures [member show_usb_calibrator] on [ControlActionRebindMatrix].
+		</member>
+	</members>
+	<signals>
+		<signal name="action_rebound">
+			<param index="0" name="semantic_action" type="StringName" />
+			<param index="1" name="binding_description" type="String" />
+			<description>
+				Emitted by [ControlActionRebindMatrix] when [signal action_rebound] occurs.
+			</description>
+		</signal>
+		<signal name="binding_conflict_detected">
+			<param index="0" name="action_a" type="StringName" />
+			<param index="1" name="action_b" type="StringName" />
+			<description>
+				Emitted by [ControlActionRebindMatrix] when [signal binding_conflict_detected] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

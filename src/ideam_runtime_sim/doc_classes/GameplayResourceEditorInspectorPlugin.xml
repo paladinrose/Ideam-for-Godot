@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayResourceEditorInspectorPlugin" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin embedding live visualizers for GameplayResource option subclasses.
+	</brief_description>
+	<description>
+		[GameplayResourceEditorInspectorPlugin] is an editor-only ([code]TOOLS_ENABLED[/code]) [IdeamEditorInspectorPlugin] mounting [AccessibilityLivePreviewCard], [ControlStickDeadzoneVisualizer], [DifficultyProfileRadar], and [PerspectiveFrustumVisualizer] directly inside the Inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

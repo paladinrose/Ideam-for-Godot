@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedGame" inherits="Game" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-Oriented Design (DOD) master coordinator bridging SceneTree Game hierarchies with TaskGraphDOD.
+	</brief_description>
+	<description>
+		[DataOrientedGame] extends [Game] to allocate and orchestrate the five contiguous DOD simulation tables inside [MemoryManagerDOD] via [code]GameDOD[/code] and [TaskGraphDOD]. It supports five execution modes ([constant DOD_EXEC_DISABLED], [constant DOD_EXEC_COMPOSABLE_STAGES], [constant DOD_EXEC_CUSTOM_GRAPH_RESOURCE], [constant DOD_EXEC_SHARED_TASK_HOST], and [constant DOD_EXEC_MANUAL_GRAPH]), live entity promotion/demotion across simulation tiers, zero-indirection [GamePropertyGauge] telemetry, and D1.5a2 agent representation-tier streaming via [code]AgentStreamingChannelHandler[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_custom_reflection_task_node">
+			<return type="int" />
+			<param index="0" name="target" type="Object" />
+			<param index="1" name="method" type="StringName" />
+			<param index="2" name="priority" type="int" default="0" />
+			<description>
+				Executes [method add_custom_reflection_task_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="add_dod_property_modifier">
+			<return type="int" />
+			<param index="0" name="target_property_slot" type="int" />
+			<param index="1" name="value" type="int" />
+			<param index="2" name="mod_type" type="int" default="MOD_TYPE_STATIC" />
+			<param index="3" name="time_limit" type="float" default="0.0" />
+			<param index="4" name="target_channel" type="int" default="MOD_CHANNEL_VALUE" />
+			<description>
+				Executes [method add_dod_property_modifier] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="add_games_metadata_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<param index="4" name="view" type="int" default="0" />
+			<param index="5" name="strategy" type="int" default="0" />
+			<param index="6" name="element_type" type="int" default="2" />
+			<description>
+				Executes [method add_games_metadata_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="add_games_query_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="query_op" type="int" default="0" />
+			<param index="2" name="properties" type="Dictionary" default="{}" />
+			<param index="3" name="priority" type="int" default="0" />
+			<param index="4" name="use_registry_factory" type="bool" default="false" />
+			<param index="5" name="view" type="int" default="0" />
+			<param index="6" name="strategy" type="int" default="0" />
+			<param index="7" name="element_type" type="int" default="2" />
+			<description>
+				Executes [method add_games_query_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="add_games_transform_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<param index="4" name="view" type="int" default="0" />
+			<param index="5" name="strategy" type="int" default="0" />
+			<param index="6" name="element_type" type="int" default="2" />
+			<description>
+				Executes [method add_games_transform_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="bind_property_gauge_to_dod_slot">
+			<return type="void" />
+			<param index="0" name="gauge" type="GamePropertyGauge" />
+			<param index="1" name="property_slot" type="int" />
+			<description>
+				Executes [method bind_property_gauge_to_dod_slot] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="bind_to_agent_streaming_handler">
+			<return type="void" />
+			<description>
+				Executes [method bind_to_agent_streaming_handler] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="compile_gameplay_rule_to_dod">
+			<return type="int" />
+			<param index="0" name="rule" type="GameplayRule" />
+			<param index="1" name="scope_root_entity_slot" type="int" default="-1" />
+			<description>
+				Executes [method compile_gameplay_rule_to_dod] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="compile_gameplay_style_to_dod">
+			<return type="PackedInt32Array" />
+			<param index="0" name="style" type="GameplayStyle" />
+			<param index="1" name="scope_root_entity_slot" type="int" default="-1" />
+			<description>
+				Executes [method compile_gameplay_style_to_dod] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="connect_task_nodes">
+			<return type="int" />
+			<param index="0" name="from_node" type="int" />
+			<param index="1" name="to_node" type="int" />
+			<param index="2" name="from_port" type="int" default="0" />
+			<param index="3" name="to_port" type="int" default="0" />
+			<description>
+				Executes [method connect_task_nodes] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="create_dod_property">
+			<return type="int" />
+			<param index="0" name="owner_entity_slot" type="int" />
+			<param index="1" name="property_name" type="StringName" />
+			<param index="2" name="base_value" type="int" default="100" />
+			<param index="3" name="min_value" type="int" default="0" />
+			<param index="4" name="max_value" type="int" default="100" />
+			<param index="5" name="flags" type="int" default="PROP_FLAG_DEFAULT_MASK" />
+			<description>
+				Executes [method create_dod_property] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="create_pure_dod_entity">
+			<return type="int" />
+			<param index="0" name="archetype_mask" type="int" default="ENTITY_ARCHETYPE_PIECE" />
+			<param index="1" name="parent_slot" type="int" default="-1" />
+			<param index="2" name="board_partition_id" type="int" default="-1" />
+			<param index="3" name="local_time_scale" type="float" default="1.0" />
+			<param index="4" name="group_mask" type="int" default="0" />
+			<description>
+				Executes [method create_pure_dod_entity] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="demote_node_to_dod_slot">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="target_tier" type="int" default="DOD_SIM_TIER_PURE_DOD" />
+			<description>
+				Executes [method demote_node_to_dod_slot] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="execute_dod_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes [method execute_dod_step] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="free_dod_entity">
+			<return type="bool" />
+			<param index="0" name="entity_slot" type="int" />
+			<description>
+				Executes [method free_dod_entity] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_active_dod_action_count">
+			<return type="int" />
+			<description>
+				Executes [method get_active_dod_action_count] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_active_dod_entity_count">
+			<return type="int" />
+			<description>
+				Executes [method get_active_dod_entity_count] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_active_dod_interaction_count">
+			<return type="int" />
+			<description>
+				Executes [method get_active_dod_interaction_count] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_active_dod_modifier_count">
+			<return type="int" />
+			<description>
+				Executes [method get_active_dod_modifier_count] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_active_dod_property_count">
+			<return type="int" />
+			<description>
+				Executes [method get_active_dod_property_count] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_agent_streaming_stats">
+			<return type="Dictionary" />
+			<description>
+				Executes [method get_agent_streaming_stats] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_buffer_id">
+			<return type="int" />
+			<param index="0" name="semantic_name" type="StringName" />
+			<description>
+				Executes [method get_buffer_id] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_buffer_manifest_dictionary">
+			<return type="Dictionary" />
+			<description>
+				Executes [method get_buffer_manifest_dictionary] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_dod_property_base_value">
+			<return type="int" />
+			<param index="0" name="property_slot" type="int" />
+			<description>
+				Executes [method get_dod_property_base_value] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_dod_property_modded_value">
+			<return type="int" />
+			<param index="0" name="property_slot" type="int" />
+			<description>
+				Executes [method get_dod_property_modded_value] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_dod_property_snapshot_dict">
+			<return type="Dictionary" />
+			<param index="0" name="property_slot" type="int" />
+			<description>
+				Executes [method get_dod_property_snapshot_dict] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_entity_dod_slot">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method get_entity_dod_slot] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_entity_for_dod_slot">
+			<return type="GameEntity" />
+			<param index="0" name="entity_slot" type="int" />
+			<description>
+				Executes [method get_entity_for_dod_slot] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_property_dod_slot">
+			<return type="int" />
+			<param index="0" name="property" type="GameProperty" />
+			<description>
+				Executes [method get_property_dod_slot] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_slot_simulation_tier">
+			<return type="int" />
+			<param index="0" name="entity_slot" type="int" />
+			<description>
+				Executes [method get_slot_simulation_tier] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_stage_entry_node">
+			<return type="int" />
+			<param index="0" name="stage_flag" type="int" />
+			<description>
+				Executes [method get_stage_entry_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="get_stage_exit_node">
+			<return type="int" />
+			<param index="0" name="stage_flag" type="int" />
+			<description>
+				Executes [method get_stage_exit_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="promote_dod_slot_to_node">
+			<return type="bool" />
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="node" type="GameEntity" />
+			<param index="2" name="target_tier" type="int" default="DOD_SIM_TIER_HYBRID_SYNCED" />
+			<description>
+				Executes [method promote_dod_slot_to_node] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="rebuild_dod_task_graph">
+			<return type="void" />
+			<description>
+				Executes [method rebuild_dod_task_graph] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_game_agent_action">
+			<return type="int" />
+			<param index="0" name="action" type="GameAgentAction" />
+			<param index="1" name="owner_agent_slot" type="int" default="-1" />
+			<description>
+				Executes [method register_game_agent_action] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_game_entity">
+			<return type="int" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="simulation_tier" type="int" default="DOD_SIM_TIER_HYBRID_SYNCED" />
+			<param index="2" name="board_partition_id" type="int" default="-1" />
+			<description>
+				Executes [method register_game_entity] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_game_interaction">
+			<return type="int" />
+			<param index="0" name="interaction" type="GameInteraction" />
+			<description>
+				Executes [method register_game_interaction] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_game_piece_action">
+			<return type="int" />
+			<param index="0" name="action" type="GamePieceAction" />
+			<param index="1" name="owner_piece_slot" type="int" default="-1" />
+			<description>
+				Executes [method register_game_piece_action] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_game_property">
+			<return type="int" />
+			<param index="0" name="property" type="GameProperty" />
+			<param index="1" name="owner_entity_slot" type="int" default="-1" />
+			<description>
+				Executes [method register_game_property] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_game_property_modifier">
+			<return type="int" />
+			<param index="0" name="modifier" type="GamePropertyModifier" />
+			<param index="1" name="target_property_slot" type="int" />
+			<param index="2" name="target_channel" type="int" default="MOD_CHANNEL_VALUE" />
+			<description>
+				Executes [method register_game_property_modifier] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="register_streaming_agent_archetype">
+			<return type="void" />
+			<param index="0" name="archetype_id" type="int" />
+			<param index="1" name="scene" type="PackedScene" />
+			<param index="2" name="parent_path" type="NodePath" default='NodePath("")' />
+			<param index="3" name="default_agent_count" type="int" default="4" />
+			<description>
+				Executes [method register_streaming_agent_archetype] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="remove_dod_property_modifier">
+			<return type="bool" />
+			<param index="0" name="modifier_slot" type="int" />
+			<description>
+				Executes [method remove_dod_property_modifier] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="schedule_node_between_stages">
+			<return type="bool" />
+			<param index="0" name="upstream_stage_flag" type="int" />
+			<param index="1" name="downstream_stage_flag" type="int" />
+			<param index="2" name="custom_node_id" type="int" />
+			<description>
+				Executes [method schedule_node_between_stages] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="schedule_node_with_stage">
+			<return type="bool" />
+			<param index="0" name="stage_flag" type="int" />
+			<param index="1" name="custom_node_id" type="int" />
+			<param index="2" name="join_downstream" type="bool" default="false" />
+			<description>
+				Executes [method schedule_node_with_stage] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="set_dod_property_base_value">
+			<return type="void" />
+			<param index="0" name="property_slot" type="int" />
+			<param index="1" name="base_value" type="int" />
+			<description>
+				Executes [method set_dod_property_base_value] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="set_entity_simulation_tier">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<param index="1" name="tier" type="int" />
+			<description>
+				Executes [method set_entity_simulation_tier] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="set_slot_simulation_tier">
+			<return type="bool" />
+			<param index="0" name="entity_slot" type="int" />
+			<param index="1" name="tier" type="int" />
+			<description>
+				Executes [method set_slot_simulation_tier] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="setup_dod_pipeline">
+			<return type="void" />
+			<description>
+				Executes [method setup_dod_pipeline] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="sync_entity_from_dod">
+			<return type="void" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method sync_entity_from_dod] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="sync_entity_to_dod">
+			<return type="void" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method sync_entity_to_dod] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="unbind_from_agent_streaming_handler">
+			<return type="void" />
+			<description>
+				Executes [method unbind_from_agent_streaming_handler] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="unbind_property_gauge">
+			<return type="void" />
+			<param index="0" name="gauge" type="GamePropertyGauge" />
+			<description>
+				Executes [method unbind_property_gauge] on [DataOrientedGame].
+			</description>
+		</method>
+		<method name="unregister_game_entity">
+			<return type="bool" />
+			<param index="0" name="entity" type="GameEntity" />
+			<description>
+				Executes [method unregister_game_entity] on [DataOrientedGame].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="dod_execution_mode" type="int" setter="set_dod_execution_mode" getter="get_dod_execution_mode">
+			Configures [member dod_execution_mode] on [DataOrientedGame].
+		</member>
+		<member name="pipeline_stage_mask" type="int" setter="set_pipeline_stage_mask" getter="get_pipeline_stage_mask">
+			Configures [member pipeline_stage_mask] on [DataOrientedGame].
+		</member>
+		<member name="auto_connect_pipeline_stages" type="bool" setter="set_auto_connect_pipeline_stages" getter="get_auto_connect_pipeline_stages">
+			Configures [member auto_connect_pipeline_stages] on [DataOrientedGame].
+		</member>
+		<member name="auto_drain_consequences_to_oop" type="bool" setter="set_auto_drain_consequences_to_oop" getter="get_auto_drain_consequences_to_oop">
+			Configures [member auto_drain_consequences_to_oop] on [DataOrientedGame].
+		</member>
+		<member name="auto_sync_gauges" type="bool" setter="set_auto_sync_gauges" getter="get_auto_sync_gauges">
+			Configures [member auto_sync_gauges] on [DataOrientedGame].
+		</member>
+		<member name="custom_task_graph_resource" type="TaskGraphResource" setter="set_custom_task_graph_resource" getter="get_custom_task_graph_resource">
+			Configures [member custom_task_graph_resource] on [DataOrientedGame].
+		</member>
+		<member name="shared_task_host_path" type="NodePath" setter="set_shared_task_host_path" getter="get_shared_task_host_path">
+			Configures [member shared_task_host_path] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_entities" type="int" setter="set_max_dod_entities" getter="get_max_dod_entities">
+			Configures [member max_dod_entities] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_properties" type="int" setter="set_max_dod_properties" getter="get_max_dod_properties">
+			Configures [member max_dod_properties] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_modifiers" type="int" setter="set_max_dod_modifiers" getter="get_max_dod_modifiers">
+			Configures [member max_dod_modifiers] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_actions" type="int" setter="set_max_dod_actions" getter="get_max_dod_actions">
+			Configures [member max_dod_actions] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_interactions" type="int" setter="set_max_dod_interactions" getter="get_max_dod_interactions">
+			Configures [member max_dod_interactions] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_rules" type="int" setter="set_max_dod_rules" getter="get_max_dod_rules">
+			Configures [member max_dod_rules] on [DataOrientedGame].
+		</member>
+		<member name="max_dod_consequence_commands" type="int" setter="set_max_dod_consequence_commands" getter="get_max_dod_consequence_commands">
+			Configures [member max_dod_consequence_commands] on [DataOrientedGame].
+		</member>
+	</members>
+	<signals>
+		<signal name="dod_pipeline_ready">
+			<description>
+				Emitted by [DataOrientedGame] when [signal dod_pipeline_ready] occurs.
+			</description>
+		</signal>
+		<signal name="dod_step_completed">
+			<param index="0" name="delta" type="float" />
+			<description>
+				Emitted by [DataOrientedGame] when [signal dod_step_completed] occurs.
+			</description>
+		</signal>
+		<signal name="dod_consequence_applied">
+			<param index="0" name="target_slot" type="int" />
+			<param index="1" name="score_delta" type="int" />
+			<param index="2" name="consequence_mask" type="int" />
+			<description>
+				Emitted by [DataOrientedGame] when [signal dod_consequence_applied] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="DOD_EXEC_DISABLED" value="0">
+			Enum constant [constant DOD_EXEC_DISABLED] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_EXEC_COMPOSABLE_STAGES" value="1">
+			Enum constant [constant DOD_EXEC_COMPOSABLE_STAGES] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_EXEC_CUSTOM_GRAPH_RESOURCE" value="2">
+			Enum constant [constant DOD_EXEC_CUSTOM_GRAPH_RESOURCE] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_EXEC_SHARED_TASK_HOST" value="3">
+			Enum constant [constant DOD_EXEC_SHARED_TASK_HOST] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_EXEC_MANUAL_GRAPH" value="4">
+			Enum constant [constant DOD_EXEC_MANUAL_GRAPH] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_SIM_TIER_PURE_DOD" value="0">
+			Enum constant [constant DOD_SIM_TIER_PURE_DOD] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_SIM_TIER_DOD_RENDERED" value="1">
+			Enum constant [constant DOD_SIM_TIER_DOD_RENDERED] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_SIM_TIER_HYBRID_SYNCED" value="2">
+			Enum constant [constant DOD_SIM_TIER_HYBRID_SYNCED] on [DataOrientedGame].
+		</constant>
+		<constant name="DOD_SIM_TIER_FULL_OOP" value="3">
+			Enum constant [constant DOD_SIM_TIER_FULL_OOP] on [DataOrientedGame].
+		</constant>
+	</constants>
+</class>

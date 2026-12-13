@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameAgentActionTool" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		UI workflow panel for creating a new GameAgentAction alongside new GamePieces and actions.
+	</brief_description>
+	<description>
+		[GameAgentActionTool] lets designers compose a [GameAgentAction], attach new or existing [GamePiece]s and [GamePieceAction]s, and commit them into the edited scene. Editor close notifications are decoupled via [ObjectID] dynamic dispatch and [signal action_tool_closed].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="cancel_and_close">
+			<return type="void" />
+			<description>
+				Executes [method cancel_and_close] on [GameAgentActionTool].
+			</description>
+		</method>
+		<method name="close_tool">
+			<return type="void" />
+			<description>
+				Executes [method close_tool] on [GameAgentActionTool].
+			</description>
+		</method>
+		<method name="confirm_and_create">
+			<return type="void" />
+			<description>
+				Executes [method confirm_and_create] on [GameAgentActionTool].
+			</description>
+		</method>
+		<method name="new_game_piece">
+			<return type="void" />
+			<description>
+				Executes [method new_game_piece] on [GameAgentActionTool].
+			</description>
+		</method>
+		<method name="open_tool">
+			<return type="void" />
+			<param index="0" name="agent" type="GameAgent" />
+			<param index="1" name="editor" type="Object" default="null" />
+			<description>
+				Executes [method open_tool] on [GameAgentActionTool].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="name_entry" type="LineEdit" setter="set_name_entry" getter="get_name_entry">
+			Configures [member name_entry] on [GameAgentActionTool].
+		</member>
+		<member name="new_piece_button" type="Button" setter="set_new_piece_button" getter="get_new_piece_button">
+			Configures [member new_piece_button] on [GameAgentActionTool].
+		</member>
+		<member name="game_pieces_list" type="Container" setter="set_game_pieces_list" getter="get_game_pieces_list">
+			Configures [member game_pieces_list] on [GameAgentActionTool].
+		</member>
+		<member name="game_pieces_scroll" type="ScrollContainer" setter="set_game_pieces_scroll" getter="get_game_pieces_scroll">
+			Configures [member game_pieces_scroll] on [GameAgentActionTool].
+		</member>
+		<member name="action_sequencer" type="GameAgentActionSequencer" setter="set_action_sequencer" getter="get_action_sequencer">
+			Configures [member action_sequencer] on [GameAgentActionTool].
+		</member>
+		<member name="confirm_button" type="Button" setter="set_confirm_button" getter="get_confirm_button">
+			Configures [member confirm_button] on [GameAgentActionTool].
+		</member>
+		<member name="cancel_button" type="Button" setter="set_cancel_button" getter="get_cancel_button">
+			Configures [member cancel_button] on [GameAgentActionTool].
+		</member>
+	</members>
+	<signals>
+		<signal name="action_tool_closed">
+			<description>
+				Emitted by [GameAgentActionTool] when [signal action_tool_closed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

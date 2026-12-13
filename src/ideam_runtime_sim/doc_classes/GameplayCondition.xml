@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayCondition" inherits="GameplayConditionBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Concrete gameplay-driven condition resource for rule and narrative evaluation.
+	</brief_description>
+	<description>
+		[GameplayCondition] extends [GameplayConditionBase] with an explicit mutable [member gameplay_status] and convenience transition methods ([method set_condition_met], [method set_condition_not_met], [method set_condition_unknown], [method set_condition_permanent], and [method set_condition_cannot_meet]). Once a condition reaches [constant GameplayConditionBase.PERMANENT] or [constant GameplayConditionBase.CANNOT_MEET], further non-terminal transitions are ignored.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="set_condition_cannot_meet">
+			<return type="void" />
+			<description>
+				Executes [method set_condition_cannot_meet] on [GameplayCondition].
+			</description>
+		</method>
+		<method name="set_condition_met">
+			<return type="void" />
+			<description>
+				Executes [method set_condition_met] on [GameplayCondition].
+			</description>
+		</method>
+		<method name="set_condition_not_met">
+			<return type="void" />
+			<description>
+				Executes [method set_condition_not_met] on [GameplayCondition].
+			</description>
+		</method>
+		<method name="set_condition_permanent">
+			<return type="void" />
+			<description>
+				Executes [method set_condition_permanent] on [GameplayCondition].
+			</description>
+		</method>
+		<method name="set_condition_unknown">
+			<return type="void" />
+			<description>
+				Executes [method set_condition_unknown] on [GameplayCondition].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="gameplay_status" type="int" setter="set_gameplay_status" getter="get_gameplay_status">
+			Configures [member gameplay_status] on [GameplayCondition].
+		</member>
+	</members>
+</class>

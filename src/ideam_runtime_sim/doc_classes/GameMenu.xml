@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameMenu" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Primary runtime title and campaign menu UI coordinating new game, continue, load, and options.
+	</brief_description>
+	<description>
+		[GameMenu] connects [Game], [ChapterSelect], and [GameOptionsMenu] controls to start, resume, load, or quit a match.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_game_menu">
+			<return type="void" />
+			<description>
+				Executes [method build_game_menu] on [GameMenu].
+			</description>
+		</method>
+		<method name="close_chapter_select">
+			<return type="void" />
+			<description>
+				Executes [method close_chapter_select] on [GameMenu].
+			</description>
+		</method>
+		<method name="close_menu">
+			<return type="void" />
+			<description>
+				Executes [method close_menu] on [GameMenu].
+			</description>
+		</method>
+		<method name="continue_game_pressed">
+			<return type="void" />
+			<description>
+				Executes [method continue_game_pressed] on [GameMenu].
+			</description>
+		</method>
+		<method name="load_game_pressed">
+			<return type="void" />
+			<description>
+				Executes [method load_game_pressed] on [GameMenu].
+			</description>
+		</method>
+		<method name="new_game_pressed">
+			<return type="void" />
+			<description>
+				Executes [method new_game_pressed] on [GameMenu].
+			</description>
+		</method>
+		<method name="open_menu">
+			<return type="void" />
+			<description>
+				Executes [method open_menu] on [GameMenu].
+			</description>
+		</method>
+		<method name="options_pressed">
+			<return type="void" />
+			<description>
+				Executes [method options_pressed] on [GameMenu].
+			</description>
+		</method>
+		<method name="quit_pressed">
+			<return type="void" />
+			<description>
+				Executes [method quit_pressed] on [GameMenu].
+			</description>
+		</method>
+		<method name="save_game_pressed">
+			<return type="void" />
+			<description>
+				Executes [method save_game_pressed] on [GameMenu].
+			</description>
+		</method>
+		<method name="validate_game">
+			<return type="void" />
+			<description>
+				Executes [method validate_game] on [GameMenu].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game" type="Game" setter="set_game" getter="get_game">
+			Configures [member game] on [GameMenu].
+		</member>
+		<member name="game_title" type="Label" setter="set_game_title" getter="get_game_title">
+			Configures [member game_title] on [GameMenu].
+		</member>
+		<member name="new_game_button" type="Button" setter="set_new_game_button" getter="get_new_game_button">
+			Configures [member new_game_button] on [GameMenu].
+		</member>
+		<member name="continue_game_button" type="Button" setter="set_continue_game_button" getter="get_continue_game_button">
+			Configures [member continue_game_button] on [GameMenu].
+		</member>
+		<member name="load_game_button" type="Button" setter="set_load_game_button" getter="get_load_game_button">
+			Configures [member load_game_button] on [GameMenu].
+		</member>
+		<member name="save_game_button" type="Button" setter="set_save_game_button" getter="get_save_game_button">
+			Configures [member save_game_button] on [GameMenu].
+		</member>
+		<member name="options_button" type="Button" setter="set_options_button" getter="get_options_button">
+			Configures [member options_button] on [GameMenu].
+		</member>
+		<member name="quit_button" type="Button" setter="set_quit_button" getter="get_quit_button">
+			Configures [member quit_button] on [GameMenu].
+		</member>
+		<member name="popup" type="PopupPanel" setter="set_popup" getter="get_popup">
+			Configures [member popup] on [GameMenu].
+		</member>
+		<member name="chapter_select" type="ChapterSelect" setter="set_chapter_select" getter="get_chapter_select">
+			Configures [member chapter_select] on [GameMenu].
+		</member>
+		<member name="options_menu" type="GameOptionsMenu" setter="set_options_menu" getter="get_options_menu">
+			Configures [member options_menu] on [GameMenu].
+		</member>
+	</members>
+	<signals>
+		<signal name="opened">
+			<description>
+				Emitted by [GameMenu] when [signal opened] occurs.
+			</description>
+		</signal>
+		<signal name="closed">
+			<description>
+				Emitted by [GameMenu] when [signal closed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

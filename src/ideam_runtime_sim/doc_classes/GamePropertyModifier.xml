@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePropertyModifier" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Timed, diminishing, static, or resource-backed delta modifier attached to a GameProperty.
+	</brief_description>
+	<description>
+		[GamePropertyModifier] adjusts a parent [GameProperty]'s value, minimum, or maximum bounds using [constant STATIC], [constant TIMED], [constant TIMED_DIMINISHING], or [constant RESOURCE] lifetime semantics scaled by the owning entity's effective time scale.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="game_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes [method game_process] on [GamePropertyModifier].
+			</description>
+		</method>
+		<method name="game_process_clear">
+			<return type="void" />
+			<description>
+				Executes [method game_process_clear] on [GamePropertyModifier].
+			</description>
+		</method>
+		<method name="load_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_data] on [GamePropertyModifier].
+			</description>
+		</method>
+		<method name="modifier_start">
+			<return type="void" />
+			<description>
+				Executes [method modifier_start] on [GamePropertyModifier].
+			</description>
+		</method>
+		<method name="modifier_stop">
+			<return type="void" />
+			<description>
+				Executes [method modifier_stop] on [GamePropertyModifier].
+			</description>
+		</method>
+		<method name="save_data">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_data] on [GamePropertyModifier].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="type" type="int" setter="set_type" getter="get_type">
+			Configures [member type] on [GamePropertyModifier].
+		</member>
+		<member name="value" type="int" setter="set_value" getter="get_value">
+			Configures [member value] on [GamePropertyModifier].
+		</member>
+		<member name="time_limit" type="float" setter="set_time_limit" getter="get_time_limit">
+			Configures [member time_limit] on [GamePropertyModifier].
+		</member>
+	</members>
+	<signals>
+		<signal name="started_modifying">
+			<description>
+				Emitted by [GamePropertyModifier] when [signal started_modifying] occurs.
+			</description>
+		</signal>
+		<signal name="stopped_modifying">
+			<description>
+				Emitted by [GamePropertyModifier] when [signal stopped_modifying] occurs.
+			</description>
+		</signal>
+		<signal name="value_changed">
+			<param index="0" name="value" type="int" />
+			<description>
+				Emitted by [GamePropertyModifier] when [signal value_changed] occurs.
+			</description>
+		</signal>
+		<signal name="type_changed">
+			<param index="0" name="type" type="int" />
+			<description>
+				Emitted by [GamePropertyModifier] when [signal type_changed] occurs.
+			</description>
+		</signal>
+		<signal name="time_limit_changed">
+			<param index="0" name="time_limit" type="float" />
+			<description>
+				Emitted by [GamePropertyModifier] when [signal time_limit_changed] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="STATIC" value="0">
+			Enum constant [constant STATIC] on [GamePropertyModifier].
+		</constant>
+		<constant name="TIMED" value="1">
+			Enum constant [constant TIMED] on [GamePropertyModifier].
+		</constant>
+		<constant name="TIMED_DIMINISHING" value="2">
+			Enum constant [constant TIMED_DIMINISHING] on [GamePropertyModifier].
+		</constant>
+		<constant name="RESOURCE" value="3">
+			Enum constant [constant RESOURCE] on [GamePropertyModifier].
+		</constant>
+	</constants>
+</class>

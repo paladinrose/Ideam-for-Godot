@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameEntity" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Abstract SceneTree base node for all actors, boards, pieces, actions, and interactions.
+	</brief_description>
+	<description>
+		[GameEntity] provides the shared hierarchical lifecycle ([method enter_game], [method game_start], [method game_pause], [method game_continue], [method game_end], [method exit_game], and [method game_process]), local/effective time scaling, recursive [GameplayStyle] cascade resolution, and deferred consequence queueing across [GameBoard], [GameAgent], [GamePiece], [GameAgentAction], and [GameInteraction]. In DOD mode, [DataOrientedGame] mirrors and simulates registered entities in contiguous buffers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="action_consequences">
+			<return type="void" />
+			<param index="0" name="score" type="int" />
+			<param index="1" name="consequences" type="Dictionary" />
+			<description>
+				Executes [method action_consequences] on [GameEntity].
+			</description>
+		</method>
+		<method name="apply_gameplay_style">
+			<return type="void" />
+			<param index="0" name="newStyle" type="GameplayStyle" />
+			<description>
+				Executes [method apply_gameplay_style] on [GameEntity].
+			</description>
+		</method>
+		<method name="disable_game_entity">
+			<return type="void" />
+			<description>
+				Executes [method disable_game_entity] on [GameEntity].
+			</description>
+		</method>
+		<method name="enable_game_entity">
+			<return type="void" />
+			<description>
+				Executes [method enable_game_entity] on [GameEntity].
+			</description>
+		</method>
+		<method name="enter_game">
+			<return type="void" />
+			<description>
+				Executes [method enter_game] on [GameEntity].
+			</description>
+		</method>
+		<method name="exit_game">
+			<return type="void" />
+			<description>
+				Executes [method exit_game] on [GameEntity].
+			</description>
+		</method>
+		<method name="game_continue">
+			<return type="void" />
+			<description>
+				Executes [method game_continue] on [GameEntity].
+			</description>
+		</method>
+		<method name="game_end">
+			<return type="void" />
+			<description>
+				Executes [method game_end] on [GameEntity].
+			</description>
+		</method>
+		<method name="game_pause">
+			<return type="void" />
+			<description>
+				Executes [method game_pause] on [GameEntity].
+			</description>
+		</method>
+		<method name="game_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes [method game_process] on [GameEntity].
+			</description>
+		</method>
+		<method name="game_process_clear">
+			<return type="void" />
+			<description>
+				Executes [method game_process_clear] on [GameEntity].
+			</description>
+		</method>
+		<method name="game_start">
+			<return type="void" />
+			<description>
+				Executes [method game_start] on [GameEntity].
+			</description>
+		</method>
+		<method name="get_hover_dwell_times">
+			<return type="PackedFloat32Array" />
+			<description>
+				Executes [method get_hover_dwell_times] on [GameEntity].
+			</description>
+		</method>
+		<method name="get_hovering_ray_count">
+			<return type="int" />
+			<description>
+				Executes [method get_hovering_ray_count] on [GameEntity].
+			</description>
+		</method>
+		<method name="get_ray_dwell_time">
+			<return type="float" />
+			<param index="0" name="ray" type="Node" default="null" />
+			<description>
+				Executes [method get_ray_dwell_time] on [GameEntity].
+			</description>
+		</method>
+		<method name="get_resolved_gameplay_style">
+			<return type="GameplayStyle" />
+			<description>
+				Executes [method get_resolved_gameplay_style] on [GameEntity].
+			</description>
+		</method>
+		<method name="is_ray_hovering">
+			<return type="bool" />
+			<description>
+				Executes [method is_ray_hovering] on [GameEntity].
+			</description>
+		</method>
+		<method name="load_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_data] on [GameEntity].
+			</description>
+		</method>
+		<method name="on_ray_entered">
+			<return type="void" />
+			<param index="0" name="ray" type="Node" />
+			<description>
+				Executes [method on_ray_entered] on [GameEntity].
+			</description>
+		</method>
+		<method name="on_ray_exited">
+			<return type="void" />
+			<param index="0" name="ray" type="Node" />
+			<description>
+				Executes [method on_ray_exited] on [GameEntity].
+			</description>
+		</method>
+		<method name="on_ray_stay">
+			<return type="void" />
+			<param index="0" name="ray" type="Node" />
+			<param index="1" name="delta" type="float" />
+			<description>
+				Executes [method on_ray_stay] on [GameEntity].
+			</description>
+		</method>
+		<method name="save_data">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_data] on [GameEntity].
+			</description>
+		</method>
+		<method name="toggle_game_entity_enabled">
+			<return type="void" />
+			<description>
+				Executes [method toggle_game_entity_enabled] on [GameEntity].
+			</description>
+		</method>
+		<method name="use_target_action">
+			<return type="void" />
+			<param index="0" name="instigator" type="Node" default="null" />
+			<description>
+				Executes [method use_target_action] on [GameEntity].
+			</description>
+		</method>
+		<method name="validate_game">
+			<return type="void" />
+			<description>
+				Executes [method validate_game] on [GameEntity].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="enabled" type="bool" setter="set_enabled" getter="get_enabled">
+			Configures [member enabled] on [GameEntity].
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title">
+			Configures [member title] on [GameEntity].
+		</member>
+		<member name="root_node" type="Node" setter="set_root_node" getter="get_root_node">
+			Configures [member root_node] on [GameEntity].
+		</member>
+		<member name="game" type="Game" setter="set_game" getter="get_game">
+			Configures [member game] on [GameEntity].
+		</member>
+		<member name="time_scale" type="float" setter="set_time_scale" getter="get_time_scale">
+			Configures [member time_scale] on [GameEntity].
+		</member>
+		<member name="gameplay_style" type="GameplayStyle" setter="set_gameplay_style" getter="get_gameplay_style">
+			Configures [member gameplay_style] on [GameEntity].
+		</member>
+		<member name="ray_target_enabled" type="bool" setter="set_ray_target_enabled" getter="get_ray_target_enabled">
+			Configures [member ray_target_enabled] on [GameEntity].
+		</member>
+		<member name="default_target_action_id" type="int" setter="set_default_target_action_id" getter="get_default_target_action_id">
+			Configures [member default_target_action_id] on [GameEntity].
+		</member>
+	</members>
+	<signals>
+		<signal name="game_entered">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal game_entered] occurs.
+			</description>
+		</signal>
+		<signal name="game_started">
+			<description>
+				Emitted by [GameEntity] when [signal game_started] occurs.
+			</description>
+		</signal>
+		<signal name="game_ended">
+			<description>
+				Emitted by [GameEntity] when [signal game_ended] occurs.
+			</description>
+		</signal>
+		<signal name="game_exited">
+			<description>
+				Emitted by [GameEntity] when [signal game_exited] occurs.
+			</description>
+		</signal>
+		<signal name="game_paused">
+			<description>
+				Emitted by [GameEntity] when [signal game_paused] occurs.
+			</description>
+		</signal>
+		<signal name="game_continued">
+			<description>
+				Emitted by [GameEntity] when [signal game_continued] occurs.
+			</description>
+		</signal>
+		<signal name="ray_entered">
+			<param index="0" name="ray" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal ray_entered] occurs.
+			</description>
+		</signal>
+		<signal name="ray_over">
+			<param index="0" name="ray" type="Object" />
+			<param index="1" name="dwell_time" type="float" />
+			<description>
+				Emitted by [GameEntity] when [signal ray_over] occurs.
+			</description>
+		</signal>
+		<signal name="ray_exited">
+			<param index="0" name="ray" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal ray_exited] occurs.
+			</description>
+		</signal>
+		<signal name="action_used">
+			<param index="0" name="instigator" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal action_used] occurs.
+			</description>
+		</signal>
+		<signal name="entity_enabled">
+			<description>
+				Emitted by [GameEntity] when [signal entity_enabled] occurs.
+			</description>
+		</signal>
+		<signal name="entity_disabled">
+			<description>
+				Emitted by [GameEntity] when [signal entity_disabled] occurs.
+			</description>
+		</signal>
+		<signal name="title_changed">
+			<param index="0" name="title" type="String" />
+			<description>
+				Emitted by [GameEntity] when [signal title_changed] occurs.
+			</description>
+		</signal>
+		<signal name="root_node_changed">
+			<param index="0" name="root_node" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal root_node_changed] occurs.
+			</description>
+		</signal>
+		<signal name="game_changed">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal game_changed] occurs.
+			</description>
+		</signal>
+		<signal name="time_scale_changed">
+			<param index="0" name="time_scale" type="float" />
+			<description>
+				Emitted by [GameEntity] when [signal time_scale_changed] occurs.
+			</description>
+		</signal>
+		<signal name="gameplay_style_changed">
+			<param index="0" name="gameplay_style" type="Object" />
+			<description>
+				Emitted by [GameEntity] when [signal gameplay_style_changed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

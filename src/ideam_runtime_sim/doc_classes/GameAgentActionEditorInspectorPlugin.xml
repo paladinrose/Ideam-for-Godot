@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameAgentActionEditorInspectorPlugin" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin embedding GameAgentActionSequencer inside GameAgentAction inspectors.
+	</brief_description>
+	<description>
+		[GameAgentActionEditorInspectorPlugin] is an editor-only ([code]TOOLS_ENABLED[/code]) [IdeamEditorInspectorPlugin] that attaches a [GameAgentActionSequencer] UI for editing action sequences directly in the Godot Inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="editor_root" type="Control" setter="set_editor_root" getter="get_editor_root">
+			Configures [member editor_root] on [GameAgentActionEditorInspectorPlugin].
+		</member>
+	</members>
+</class>

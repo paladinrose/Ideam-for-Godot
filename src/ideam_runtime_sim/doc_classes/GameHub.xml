@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameHub" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Top-level multi-game launcher, player registry, and OpenXR session lifecycle coordinator.
+	</brief_description>
+	<description>
+		[GameHub] discovers and loads registered [Game] scenes via [SceneTransition], manages connected [GamePlayer] instances, and coordinates OpenXR immersive/windowed session transitions and editor debugger handoff.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_game">
+			<return type="int" />
+			<param index="0" name="gamePath" type="String" />
+			<description>
+				Executes [method add_game] on [GameHub].
+			</description>
+		</method>
+		<method name="connect_to_player">
+			<return type="void" />
+			<param index="0" name="player" type="GamePlayer" />
+			<description>
+				Executes [method connect_to_player] on [GameHub].
+			</description>
+		</method>
+		<method name="disable_hub_scene">
+			<return type="void" />
+			<description>
+				Executes [method disable_hub_scene] on [GameHub].
+			</description>
+		</method>
+		<method name="enable_hub_scene">
+			<return type="void" />
+			<description>
+				Executes [method enable_hub_scene] on [GameHub].
+			</description>
+		</method>
+		<method name="end_xr">
+			<return type="void" />
+			<description>
+				Executes [method end_xr] on [GameHub].
+			</description>
+		</method>
+		<method name="game_load_complete">
+			<return type="void" />
+			<param index="0" name="game_node" type="Node" />
+			<description>
+				Executes [method game_load_complete] on [GameHub].
+			</description>
+		</method>
+		<method name="game_load_fail">
+			<return type="void" />
+			<description>
+				Executes [method game_load_fail] on [GameHub].
+			</description>
+		</method>
+		<method name="get_loaded_games">
+			<return type="Dictionary" />
+			<description>
+				Executes [method get_loaded_games] on [GameHub].
+			</description>
+		</method>
+		<method name="get_xr_is_focussed">
+			<return type="bool" />
+			<description>
+				Executes [method get_xr_is_focussed] on [GameHub].
+			</description>
+		</method>
+		<method name="get_xr_is_started">
+			<return type="bool" />
+			<description>
+				Executes [method get_xr_is_started] on [GameHub].
+			</description>
+		</method>
+		<method name="load_game">
+			<return type="void" />
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Executes [method load_game] on [GameHub].
+			</description>
+		</method>
+		<method name="load_startup_game">
+			<return type="void" />
+			<description>
+				Executes [method load_startup_game] on [GameHub].
+			</description>
+		</method>
+		<method name="remove_game">
+			<return type="void" />
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Executes [method remove_game] on [GameHub].
+			</description>
+		</method>
+		<method name="start_xr">
+			<return type="bool" />
+			<description>
+				Executes [method start_xr] on [GameHub].
+			</description>
+		</method>
+		<method name="switch_to_immersive_mode">
+			<return type="bool" />
+			<description>
+				Executes [method switch_to_immersive_mode] on [GameHub].
+			</description>
+		</method>
+		<method name="switch_to_windowed_mode">
+			<return type="bool" />
+			<description>
+				Executes [method switch_to_windowed_mode] on [GameHub].
+			</description>
+		</method>
+		<method name="unload_game">
+			<return type="void" />
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Executes [method unload_game] on [GameHub].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_paths" type="String[]" setter="set_game_paths" getter="get_game_paths">
+			Configures [member game_paths] on [GameHub].
+		</member>
+		<member name="game_titles" type="String[]" setter="set_game_titles" getter="get_game_titles">
+			Configures [member game_titles] on [GameHub].
+		</member>
+		<member name="startup_game" type="int" setter="set_startup_game" getter="get_startup_game">
+			Configures [member startup_game] on [GameHub].
+		</member>
+		<member name="game_loader" type="SceneTransition" setter="set_game_loader" getter="get_game_loader">
+			Configures [member game_loader] on [GameHub].
+		</member>
+		<member name="hub_scene" type="Node" setter="set_hub_scene" getter="get_hub_scene">
+			Configures [member hub_scene] on [GameHub].
+		</member>
+		<member name="disable_hub_scene_on_game_load" type="bool" setter="set_disable_hub_scene_on_game_load" getter="get_disable_hub_scene_on_game_load">
+			Configures [member disable_hub_scene_on_game_load] on [GameHub].
+		</member>
+		<member name="graphics_option" type="GameplayGraphicsOption" setter="set_graphics_option" getter="get_graphics_option">
+			Configures [member graphics_option] on [GameHub].
+		</member>
+		<member name="xr_is_enabled" type="bool" setter="set_xr_is_enabled" getter="get_xr_is_enabled">
+			Configures [member xr_is_enabled] on [GameHub].
+		</member>
+		<member name="pause_games_on_xr_focus_lost" type="bool" setter="set_pause_games_on_xr_focus_lost" getter="get_pause_games_on_xr_focus_lost">
+			Configures [member pause_games_on_xr_focus_lost] on [GameHub].
+		</member>
+	</members>
+	<signals>
+		<signal name="game_not_found">
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Emitted by [GameHub] when [signal game_not_found] occurs.
+			</description>
+		</signal>
+		<signal name="load_game_started">
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Emitted by [GameHub] when [signal load_game_started] occurs.
+			</description>
+		</signal>
+		<signal name="load_game_canceled">
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Emitted by [GameHub] when [signal load_game_canceled] occurs.
+			</description>
+		</signal>
+		<signal name="load_game_completed">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GameHub] when [signal load_game_completed] occurs.
+			</description>
+		</signal>
+		<signal name="game_already_loaded">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GameHub] when [signal game_already_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="game_unloaded">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GameHub] when [signal game_unloaded] occurs.
+			</description>
+		</signal>
+		<signal name="xr_started">
+			<description>
+				Emitted by [GameHub] when [signal xr_started] occurs.
+			</description>
+		</signal>
+		<signal name="xr_enabled">
+			<description>
+				Emitted by [GameHub] when [signal xr_enabled] occurs.
+			</description>
+		</signal>
+		<signal name="xr_failed">
+			<description>
+				Emitted by [GameHub] when [signal xr_failed] occurs.
+			</description>
+		</signal>
+		<signal name="xr_disabled">
+			<description>
+				Emitted by [GameHub] when [signal xr_disabled] occurs.
+			</description>
+		</signal>
+		<signal name="xr_stopped">
+			<description>
+				Emitted by [GameHub] when [signal xr_stopped] occurs.
+			</description>
+		</signal>
+		<signal name="entered_immersive_mode">
+			<description>
+				Emitted by [GameHub] when [signal entered_immersive_mode] occurs.
+			</description>
+		</signal>
+		<signal name="entered_windowed_mode">
+			<description>
+				Emitted by [GameHub] when [signal entered_windowed_mode] occurs.
+			</description>
+		</signal>
+		<signal name="focus_lost">
+			<description>
+				Emitted by [GameHub] when [signal focus_lost] occurs.
+			</description>
+		</signal>
+		<signal name="focus_gained">
+			<description>
+				Emitted by [GameHub] when [signal focus_gained] occurs.
+			</description>
+		</signal>
+		<signal name="pose_recentered">
+			<description>
+				Emitted by [GameHub] when [signal pose_recentered] occurs.
+			</description>
+		</signal>
+		<signal name="game_paths_changed">
+			<param index="0" name="game_paths" type="Array" />
+			<description>
+				Emitted by [GameHub] when [signal game_paths_changed] occurs.
+			</description>
+		</signal>
+		<signal name="game_titles_changed">
+			<param index="0" name="game_titles" type="Array" />
+			<description>
+				Emitted by [GameHub] when [signal game_titles_changed] occurs.
+			</description>
+		</signal>
+		<signal name="startup_game_changed">
+			<param index="0" name="startup_game" type="int" />
+			<description>
+				Emitted by [GameHub] when [signal startup_game_changed] occurs.
+			</description>
+		</signal>
+		<signal name="game_loader_changed">
+			<param index="0" name="game_loader" type="Object" />
+			<description>
+				Emitted by [GameHub] when [signal game_loader_changed] occurs.
+			</description>
+		</signal>
+		<signal name="hub_scene_changed">
+			<param index="0" name="hub_scene" type="Object" />
+			<description>
+				Emitted by [GameHub] when [signal hub_scene_changed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

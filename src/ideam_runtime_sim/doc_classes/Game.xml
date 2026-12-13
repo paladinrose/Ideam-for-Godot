@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Game" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Root match coordinator managing GameBoards, save/load persistence, time scale, and interactions.
+	</brief_description>
+	<description>
+		[Game] orchestrates the full match state machine ([constant UNINITIALIZED], [constant PREGAME], [constant PLAYING], [constant PAUSED], [constant RESOLUTION], [constant COMPLETE]), loads and toggles [GameBoard] partitions, pools [GameInteraction] instances, propagates global [GameplayStyle] cascades, and handles playstate/file save serialization.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_gameplay_style">
+			<return type="void" />
+			<param index="0" name="newStyle" type="GameplayStyle" />
+			<description>
+				Executes [method apply_gameplay_style] on [Game].
+			</description>
+		</method>
+		<method name="continue_in_progress">
+			<return type="void" />
+			<description>
+				Executes [method continue_in_progress] on [Game].
+			</description>
+		</method>
+		<method name="create_game_directory">
+			<return type="void" />
+			<description>
+				Executes [method create_game_directory] on [Game].
+			</description>
+		</method>
+		<method name="game_board_load_complete">
+			<return type="void" />
+			<param index="0" name="game_board_node" type="Node" />
+			<description>
+				Executes [method game_board_load_complete] on [Game].
+			</description>
+		</method>
+		<method name="game_board_load_fail">
+			<return type="void" />
+			<description>
+				Executes [method game_board_load_fail] on [Game].
+			</description>
+		</method>
+		<method name="game_loaded_from_game_hub">
+			<return type="void" />
+			<description>
+				Executes [method game_loaded_from_game_hub] on [Game].
+			</description>
+		</method>
+		<method name="get_continue_play_state">
+			<return type="String" />
+			<description>
+				Executes [method get_continue_play_state] on [Game].
+			</description>
+		</method>
+		<method name="get_resolved_gameplay_style">
+			<return type="GameplayStyle" />
+			<description>
+				Executes [method get_resolved_gameplay_style] on [Game].
+			</description>
+		</method>
+		<method name="load_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_data] on [Game].
+			</description>
+		</method>
+		<method name="load_dependencies">
+			<return type="void" />
+			<param index="0" name="dependencies" type="String[]" />
+			<description>
+				Executes [method load_dependencies] on [Game].
+			</description>
+		</method>
+		<method name="load_game">
+			<return type="void" />
+			<param index="0" name="fileID" type="int" />
+			<description>
+				Executes [method load_game] on [Game].
+			</description>
+		</method>
+		<method name="load_game_board">
+			<return type="void" />
+			<param index="0" name="game_board_ID" type="int" />
+			<description>
+				Executes [method load_game_board] on [Game].
+			</description>
+		</method>
+		<method name="new_game">
+			<return type="void" />
+			<description>
+				Executes [method new_game] on [Game].
+			</description>
+		</method>
+		<method name="path_safe">
+			<return type="String" />
+			<param index="0" name="unsafe_path" type="String" />
+			<description>
+				Executes [method path_safe] on [Game].
+			</description>
+		</method>
+		<method name="pause_game">
+			<return type="void" />
+			<description>
+				Executes [method pause_game] on [Game].
+			</description>
+		</method>
+		<method name="quit_game">
+			<return type="void" />
+			<description>
+				Executes [method quit_game] on [Game].
+			</description>
+		</method>
+		<method name="request_game_interaction">
+			<return type="GameInteraction" />
+			<description>
+				Executes [method request_game_interaction] on [Game].
+			</description>
+		</method>
+		<method name="reset_to_menu">
+			<return type="void" />
+			<description>
+				Executes [method reset_to_menu] on [Game].
+			</description>
+		</method>
+		<method name="save_data">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_data] on [Game].
+			</description>
+		</method>
+		<method name="save_game">
+			<return type="void" />
+			<description>
+				Executes [method save_game] on [Game].
+			</description>
+		</method>
+		<method name="start_game">
+			<return type="void" />
+			<description>
+				Executes [method start_game] on [Game].
+			</description>
+		</method>
+		<method name="toggle_game_board_enabled">
+			<return type="void" />
+			<param index="0" name="board_id" type="int" />
+			<description>
+				Executes [method toggle_game_board_enabled] on [Game].
+			</description>
+		</method>
+		<method name="unload_game_board">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method unload_game_board] on [Game].
+			</description>
+		</method>
+		<method name="validate_continue_play_state">
+			<return type="void" />
+			<description>
+				Executes [method validate_continue_play_state] on [Game].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_root" type="Node" setter="set_game_root" getter="get_game_root">
+			Configures [member game_root] on [Game].
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title">
+			Configures [member title] on [Game].
+		</member>
+		<member name="time_scale" type="float" setter="set_time_scale" getter="get_time_scale">
+			Configures [member time_scale] on [Game].
+		</member>
+		<member name="game_state" type="int" setter="set_game_state" getter="get_game_state">
+			Configures [member game_state] on [Game].
+		</member>
+		<member name="close_hub_on_quit" type="bool" setter="set_close_hub_on_quit" getter="get_close_hub_on_quit">
+			Configures [member close_hub_on_quit] on [Game].
+		</member>
+		<member name="save_path" type="String" setter="set_save_path" getter="get_save_path">
+			Configures [member save_path] on [Game].
+		</member>
+		<member name="save_options" type="int" setter="set_save_options" getter="get_save_options">
+			Configures [member save_options] on [Game].
+		</member>
+		<member name="max_save_files" type="int" setter="set_max_save_files" getter="get_max_save_files">
+			Configures [member max_save_files] on [Game].
+		</member>
+		<member name="load_options" type="int" setter="set_load_options" getter="get_load_options">
+			Configures [member load_options] on [Game].
+		</member>
+		<member name="new_game_board" type="int" setter="set_new_game_board" getter="get_new_game_board">
+			Configures [member new_game_board] on [Game].
+		</member>
+		<member name="unload_game_menu_scene_on_start" type="bool" setter="set_unload_game_menu_scene_on_start" getter="get_unload_game_menu_scene_on_start">
+			Configures [member unload_game_menu_scene_on_start] on [Game].
+		</member>
+		<member name="game_menu_scene" type="Node" setter="set_game_menu_scene" getter="get_game_menu_scene">
+			Configures [member game_menu_scene] on [Game].
+		</member>
+		<member name="start_game_on_load" type="bool" setter="set_start_game_on_load" getter="get_start_game_on_load">
+			Configures [member start_game_on_load] on [Game].
+		</member>
+		<member name="game_board_paths" type="String[]" setter="set_game_board_paths" getter="get_game_board_paths">
+			Configures [member game_board_paths] on [Game].
+		</member>
+		<member name="game_board_titles" type="String[]" setter="set_game_board_titles" getter="get_game_board_titles">
+			Configures [member game_board_titles] on [Game].
+		</member>
+		<member name="game_board_loader" type="SceneTransition" setter="set_game_board_loader" getter="get_game_board_loader">
+			Configures [member game_board_loader] on [Game].
+		</member>
+		<member name="maximum_interactions" type="int" setter="set_maximum_interactions" getter="get_maximum_interactions">
+			Configures [member maximum_interactions] on [Game].
+		</member>
+		<member name="gameplay_style" type="GameplayStyle" setter="set_gameplay_style" getter="get_gameplay_style">
+			Configures [member gameplay_style] on [Game].
+		</member>
+		<member name="game_hub_ID" type="int" setter="set_game_hub_ID" getter="get_game_hub_ID">
+			Configures [member game_hub_ID] on [Game].
+		</member>
+	</members>
+	<signals>
+		<signal name="loaded_from_game_hub">
+			<description>
+				Emitted by [Game] when [signal loaded_from_game_hub] occurs.
+			</description>
+		</signal>
+		<signal name="unloaded_by_game_hub">
+			<description>
+				Emitted by [Game] when [signal unloaded_by_game_hub] occurs.
+			</description>
+		</signal>
+		<signal name="dependencies_loaded">
+			<description>
+				Emitted by [Game] when [signal dependencies_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="game_started">
+			<description>
+				Emitted by [Game] when [signal game_started] occurs.
+			</description>
+		</signal>
+		<signal name="new_game_started">
+			<description>
+				Emitted by [Game] when [signal new_game_started] occurs.
+			</description>
+		</signal>
+		<signal name="game_ended">
+			<param index="0" name="game_hub_id" type="int" />
+			<description>
+				Emitted by [Game] when [signal game_ended] occurs.
+			</description>
+		</signal>
+		<signal name="game_paused">
+			<description>
+				Emitted by [Game] when [signal game_paused] occurs.
+			</description>
+		</signal>
+		<signal name="game_continued">
+			<description>
+				Emitted by [Game] when [signal game_continued] occurs.
+			</description>
+		</signal>
+		<signal name="game_processed">
+			<param index="0" name="deltaTime" type="float" />
+			<description>
+				Emitted by [Game] when [signal game_processed] occurs.
+			</description>
+		</signal>
+		<signal name="game_file_saved">
+			<description>
+				Emitted by [Game] when [signal game_file_saved] occurs.
+			</description>
+		</signal>
+		<signal name="game_file_loaded">
+			<description>
+				Emitted by [Game] when [signal game_file_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="game_file_deleted">
+			<description>
+				Emitted by [Game] when [signal game_file_deleted] occurs.
+			</description>
+		</signal>
+		<signal name="loading_game_board_started">
+			<param index="0" name="game" type="Object" />
+			<param index="1" name="boardID" type="int" />
+			<description>
+				Emitted by [Game] when [signal loading_game_board_started] occurs.
+			</description>
+		</signal>
+		<signal name="game_board_loaded">
+			<param index="0" name="game" type="Object" />
+			<param index="1" name="board" type="Object" />
+			<description>
+				Emitted by [Game] when [signal game_board_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="game_board_already_loaded">
+			<param index="0" name="game" type="Object" />
+			<param index="1" name="board" type="Object" />
+			<description>
+				Emitted by [Game] when [signal game_board_already_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="game_board_not_found">
+			<param index="0" name="game" type="Object" />
+			<param index="1" name="boardID" type="int" />
+			<description>
+				Emitted by [Game] when [signal game_board_not_found] occurs.
+			</description>
+		</signal>
+		<signal name="game_board_disabled">
+			<param index="0" name="board" type="Object" />
+			<description>
+				Emitted by [Game] when [signal game_board_disabled] occurs.
+			</description>
+		</signal>
+		<signal name="game_board_enabled">
+			<param index="0" name="board" type="Object" />
+			<description>
+				Emitted by [Game] when [signal game_board_enabled] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="UNINITIALIZED" value="0">
+			Enum constant [constant UNINITIALIZED] on [Game].
+		</constant>
+		<constant name="PREGAME" value="1">
+			Enum constant [constant PREGAME] on [Game].
+		</constant>
+		<constant name="PLAYING" value="2">
+			Enum constant [constant PLAYING] on [Game].
+		</constant>
+		<constant name="PAUSED" value="3">
+			Enum constant [constant PAUSED] on [Game].
+		</constant>
+		<constant name="RESOLUTION" value="4">
+			Enum constant [constant RESOLUTION] on [Game].
+		</constant>
+		<constant name="COMPLETE" value="5">
+			Enum constant [constant COMPLETE] on [Game].
+		</constant>
+		<constant name="NO_SAVE" value="0">
+			Enum constant [constant NO_SAVE] on [Game].
+		</constant>
+		<constant name="PLAYSTATE_SAVE" value="1">
+			Enum constant [constant PLAYSTATE_SAVE] on [Game].
+		</constant>
+		<constant name="SAVE_FILES" value="2">
+			Enum constant [constant SAVE_FILES] on [Game].
+		</constant>
+		<constant name="FULL_SAVE" value="3">
+			Enum constant [constant FULL_SAVE] on [Game].
+		</constant>
+		<constant name="NO_LOAD" value="0">
+			Enum constant [constant NO_LOAD] on [Game].
+		</constant>
+		<constant name="RESUME_PLAYSTATE" value="1">
+			Enum constant [constant RESUME_PLAYSTATE] on [Game].
+		</constant>
+		<constant name="LOAD_FILES" value="2">
+			Enum constant [constant LOAD_FILES] on [Game].
+		</constant>
+		<constant name="FULL_LOAD" value="3">
+			Enum constant [constant FULL_LOAD] on [Game].
+		</constant>
+	</constants>
+</class>

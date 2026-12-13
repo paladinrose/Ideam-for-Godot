@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayStyleCascadeDock" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor bottom panel inspecting resolved GameplayRule cascades and shadowed declarations on selected nodes.
+	</brief_description>
+	<description>
+		[GameplayStyleCascadeDock] is an editor-only ([code]TOOLS_ENABLED[/code]) dock inspecting the active [Game] or [GameEntity] cascade to display winning vs. shadowed rules, layers, and computed base/modded values.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_inspected_node">
+			<return type="void" />
+			<description>
+				Executes [method get_inspected_node] on [GameplayStyleCascadeDock].
+			</description>
+		</method>
+		<method name="get_scene_root">
+			<return type="void" />
+			<description>
+				Executes [method get_scene_root] on [GameplayStyleCascadeDock].
+			</description>
+		</method>
+		<method name="inspect_node">
+			<return type="void" />
+			<param index="0" name="node" type="Node" />
+			<description>
+				Executes [method inspect_node] on [GameplayStyleCascadeDock].
+			</description>
+		</method>
+		<method name="refresh_cascade_view">
+			<return type="void" />
+			<description>
+				Executes [method refresh_cascade_view] on [GameplayStyleCascadeDock].
+			</description>
+		</method>
+		<method name="set_scene_root">
+			<return type="void" />
+			<param index="0" name="root" type="Node" />
+			<description>
+				Executes [method set_scene_root] on [GameplayStyleCascadeDock].
+			</description>
+		</method>
+	</methods>
+</class>

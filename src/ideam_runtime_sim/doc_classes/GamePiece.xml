@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePiece" inherits="GameEntity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composable sub-entity node attached to a GameAgent or GameBoard owning GameProperties and actions.
+	</brief_description>
+	<description>
+		[GamePiece] represents modular parts, equipment, limbs, or board tokens that aggregate [GameProperty] attributes and [GamePieceAction] capabilities under a parent [GameEntity].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_action">
+			<return type="int" />
+			<param index="0" name="new_action" type="GamePieceAction" />
+			<description>
+				Executes [method add_action] on [GamePiece].
+			</description>
+		</method>
+		<method name="add_property">
+			<return type="int" />
+			<param index="0" name="property" type="GameProperty" />
+			<description>
+				Executes [method add_property] on [GamePiece].
+			</description>
+		</method>
+		<method name="add_sub_piece">
+			<return type="int" />
+			<param index="0" name="sub_piece" type="GamePiece" />
+			<description>
+				Executes [method add_sub_piece] on [GamePiece].
+			</description>
+		</method>
+		<method name="can_accept_sub_piece">
+			<return type="bool" />
+			<param index="0" name="sub" type="GamePiece" />
+			<description>
+				Executes [method can_accept_sub_piece] on [GamePiece].
+			</description>
+		</method>
+		<method name="clear_actions">
+			<return type="void" />
+			<description>
+				Executes [method clear_actions] on [GamePiece].
+			</description>
+		</method>
+		<method name="clear_properties">
+			<return type="void" />
+			<description>
+				Executes [method clear_properties] on [GamePiece].
+			</description>
+		</method>
+		<method name="collect_actions">
+			<return type="void" />
+			<description>
+				Executes [method collect_actions] on [GamePiece].
+			</description>
+		</method>
+		<method name="collect_properties">
+			<return type="void" />
+			<description>
+				Executes [method collect_properties] on [GamePiece].
+			</description>
+		</method>
+		<method name="exhaust_property">
+			<return type="void" />
+			<param index="0" name="game_property" type="GameProperty" />
+			<description>
+				Executes [method exhaust_property] on [GamePiece].
+			</description>
+		</method>
+		<method name="find_and_remove_sub_piece">
+			<return type="void" />
+			<param index="0" name="on" type="Variant" />
+			<description>
+				Executes [method find_and_remove_sub_piece] on [GamePiece].
+			</description>
+		</method>
+		<method name="find_best_action">
+			<return type="Array" />
+			<param index="0" name="instigating_action" type="GamePieceAction" />
+			<description>
+				Executes [method find_best_action] on [GamePiece].
+			</description>
+		</method>
+		<method name="find_sub_piece">
+			<return type="void" />
+			<param index="0" name="on" type="Variant" />
+			<description>
+				Executes [method find_sub_piece] on [GamePiece].
+			</description>
+		</method>
+		<method name="get_action_id">
+			<return type="int" />
+			<param index="0" name="action" type="GamePieceAction" />
+			<description>
+				Executes [method get_action_id] on [GamePiece].
+			</description>
+		</method>
+		<method name="get_action_id_from_title">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Executes [method get_action_id_from_title] on [GamePiece].
+			</description>
+		</method>
+		<method name="get_action_value">
+			<return type="int" />
+			<param index="0" name="action_id" type="int" />
+			<description>
+				Executes [method get_action_value] on [GamePiece].
+			</description>
+		</method>
+		<method name="get_property">
+			<return type="GameProperty" />
+			<param index="0" name="property_name" type="String" />
+			<description>
+				Executes [method get_property] on [GamePiece].
+			</description>
+		</method>
+		<method name="get_property_id">
+			<return type="int" />
+			<param index="0" name="property_name" type="String" />
+			<description>
+				Executes [method get_property_id] on [GamePiece].
+			</description>
+		</method>
+		<method name="get_sub_piece_id">
+			<return type="int" />
+			<param index="0" name="sub_piece" type="GamePiece" />
+			<description>
+				Executes [method get_sub_piece_id] on [GamePiece].
+			</description>
+		</method>
+		<method name="has_action">
+			<return type="bool" />
+			<param index="0" name="action" type="GamePieceAction" />
+			<description>
+				Executes [method has_action] on [GamePiece].
+			</description>
+		</method>
+		<method name="has_property">
+			<return type="void" />
+			<param index="0" name="property_name" type="Variant" />
+			<description>
+				Executes [method has_property] on [GamePiece].
+			</description>
+		</method>
+		<method name="interact">
+			<return type="GameInteraction" />
+			<param index="0" name="action_id" type="int" />
+			<description>
+				Executes [method interact] on [GamePiece].
+			</description>
+		</method>
+		<method name="is_in_sub_piece_chain">
+			<return type="bool" />
+			<param index="0" name="sub_piece" type="GamePiece" />
+			<description>
+				Executes [method is_in_sub_piece_chain] on [GamePiece].
+			</description>
+		</method>
+		<method name="join_interaction">
+			<return type="void" />
+			<param index="0" name="interaction" type="GameInteraction" />
+			<description>
+				Executes [method join_interaction] on [GamePiece].
+			</description>
+		</method>
+		<method name="remove_action">
+			<return type="bool" />
+			<param index="0" name="action" type="GamePieceAction" />
+			<description>
+				Executes [method remove_action] on [GamePiece].
+			</description>
+		</method>
+		<method name="remove_action_at">
+			<return type="bool" />
+			<param index="0" name="action_ID" type="int" />
+			<description>
+				Executes [method remove_action_at] on [GamePiece].
+			</description>
+		</method>
+		<method name="remove_property">
+			<return type="bool" />
+			<param index="0" name="game_property" type="GameProperty" />
+			<description>
+				Executes [method remove_property] on [GamePiece].
+			</description>
+		</method>
+		<method name="remove_property_at">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method remove_property_at] on [GamePiece].
+			</description>
+		</method>
+		<method name="remove_sub_piece">
+			<return type="bool" />
+			<param index="0" name="sub_piece" type="GamePiece" />
+			<description>
+				Executes [method remove_sub_piece] on [GamePiece].
+			</description>
+		</method>
+		<method name="remove_sub_piece_at">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method remove_sub_piece_at] on [GamePiece].
+			</description>
+		</method>
+		<method name="request_agents">
+			<return type="GameAgent[]" />
+			<description>
+				Executes [method request_agents] on [GamePiece].
+			</description>
+		</method>
+		<method name="stop_acting">
+			<return type="void" />
+			<param index="0" name="action_id" type="int" />
+			<description>
+				Executes [method stop_acting] on [GamePiece].
+			</description>
+		</method>
+		<method name="take_action">
+			<return type="void" />
+			<param index="0" name="action_id" type="int" />
+			<description>
+				Executes [method take_action] on [GamePiece].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_properties" type="GameProperty[]" setter="set_game_properties" getter="get_game_properties">
+			Configures [member game_properties] on [GamePiece].
+		</member>
+		<member name="actions" type="GamePieceAction[]" setter="set_actions" getter="get_actions">
+			Configures [member actions] on [GamePiece].
+		</member>
+		<member name="sub_game_pieces" type="GamePiece[]" setter="set_sub_game_pieces" getter="get_sub_game_pieces">
+			Configures [member sub_game_pieces] on [GamePiece].
+		</member>
+		<member name="max_sub_pieces" type="int" setter="set_max_sub_pieces" getter="get_max_sub_pieces">
+			Configures [member max_sub_pieces] on [GamePiece].
+		</member>
+	</members>
+	<signals>
+		<signal name="action_started">
+			<param index="0" name="action" type="Object" />
+			<param index="1" name="value" type="int" />
+			<description>
+				Emitted by [GamePiece] when [signal action_started] occurs.
+			</description>
+		</signal>
+		<signal name="action_ended">
+			<param index="0" name="action" type="Object" />
+			<description>
+				Emitted by [GamePiece] when [signal action_ended] occurs.
+			</description>
+		</signal>
+		<signal name="action_added">
+			<param index="0" name="new_action" type="Object" />
+			<description>
+				Emitted by [GamePiece] when [signal action_added] occurs.
+			</description>
+		</signal>
+		<signal name="action_removed">
+			<param index="0" name="removed" type="Object" />
+			<description>
+				Emitted by [GamePiece] when [signal action_removed] occurs.
+			</description>
+		</signal>
+		<signal name="sub_piece_added">
+			<param index="0" name="sub_piece" type="Object" />
+			<description>
+				Emitted by [GamePiece] when [signal sub_piece_added] occurs.
+			</description>
+		</signal>
+		<signal name="sub_piece_removed">
+			<param index="0" name="sub_piece" type="Object" />
+			<description>
+				Emitted by [GamePiece] when [signal sub_piece_removed] occurs.
+			</description>
+		</signal>
+		<signal name="agent_requested">
+			<param index="0" name="piece" type="Object" />
+			<description>
+				Emitted by [GamePiece] when [signal agent_requested] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

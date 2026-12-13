@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AccessibilityLivePreviewCard" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Live preview swatch control simulating color-vision deficiency and contrast settings.
+	</brief_description>
+	<description>
+		[AccessibilityLivePreviewCard] renders side-by-side baseline and Daltonized/adjusted enemy, interactable, and hazard swatches driven by a [GameplayAccessibilityOption].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="simulate_accessible_color">
+			<return type="Color" />
+			<param index="0" name="input" type="Color" />
+			<param index="1" name="mode" type="int" />
+			<param index="2" name="cvd_strength" type="float" />
+			<param index="3" name="brightness" type="float" default="1.0" />
+			<param index="4" name="contrast" type="float" default="1.0" />
+			<param index="5" name="saturation" type="float" default="1.0" />
+			<description>
+				Executes [method simulate_accessible_color] on [AccessibilityLivePreviewCard].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="accessibility_option" type="GameplayAccessibilityOption" setter="set_accessibility_option" getter="get_accessibility_option">
+			Configures [member accessibility_option] on [AccessibilityLivePreviewCard].
+		</member>
+		<member name="sample_speaker_name" type="String" setter="set_sample_speaker_name" getter="get_sample_speaker_name">
+			Configures [member sample_speaker_name] on [AccessibilityLivePreviewCard].
+		</member>
+		<member name="sample_caption_text" type="String" setter="set_sample_caption_text" getter="get_sample_caption_text">
+			Configures [member sample_caption_text] on [AccessibilityLivePreviewCard].
+		</member>
+		<member name="show_cymatic_sound_ring" type="bool" setter="set_show_cymatic_sound_ring" getter="get_show_cymatic_sound_ring">
+			Configures [member show_cymatic_sound_ring] on [AccessibilityLivePreviewCard].
+		</member>
+	</members>
+</class>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ControlStickDeadzoneVisualizer" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D diagnostic visualizer plotting raw/filtered stick vectors, deadzones, and response curves.
+	</brief_description>
+	<description>
+		[ControlStickDeadzoneVisualizer] renders radial, axial, or cubic deadzone boundaries, response power curves, and trigger thresholds for a bound [GameplayControlMap].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_filtered_left_stick">
+			<return type="Vector2" />
+			<description>
+				Executes [method get_filtered_left_stick] on [ControlStickDeadzoneVisualizer].
+			</description>
+		</method>
+		<method name="get_filtered_right_stick">
+			<return type="Vector2" />
+			<description>
+				Executes [method get_filtered_right_stick] on [ControlStickDeadzoneVisualizer].
+			</description>
+		</method>
+		<method name="get_raw_left_stick">
+			<return type="Vector2" />
+			<description>
+				Executes [method get_raw_left_stick] on [ControlStickDeadzoneVisualizer].
+			</description>
+		</method>
+		<method name="get_raw_right_stick">
+			<return type="Vector2" />
+			<description>
+				Executes [method get_raw_right_stick] on [ControlStickDeadzoneVisualizer].
+			</description>
+		</method>
+		<method name="set_simulated_stick_inputs">
+			<return type="void" />
+			<param index="0" name="left_raw" type="Vector2" />
+			<param index="1" name="right_raw" type="Vector2" />
+			<description>
+				Executes [method set_simulated_stick_inputs] on [ControlStickDeadzoneVisualizer].
+			</description>
+		</method>
+		<method name="set_simulated_trigger_inputs">
+			<return type="void" />
+			<param index="0" name="left_trigger" type="float" />
+			<param index="1" name="right_trigger" type="float" />
+			<description>
+				Executes [method set_simulated_trigger_inputs] on [ControlStickDeadzoneVisualizer].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="control_map" type="GameplayControlMap" setter="set_control_map" getter="get_control_map">
+			Configures [member control_map] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="poll_live_hardware" type="bool" setter="set_poll_live_hardware" getter="get_poll_live_hardware">
+			Configures [member poll_live_hardware] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="joypad_device_id" type="int" setter="set_joypad_device_id" getter="get_joypad_device_id">
+			Configures [member joypad_device_id] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="show_response_curve" type="bool" setter="set_show_response_curve" getter="get_show_response_curve">
+			Configures [member show_response_curve] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="show_trigger_bars" type="bool" setter="set_show_trigger_bars" getter="get_show_trigger_bars">
+			Configures [member show_trigger_bars] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="show_labels" type="bool" setter="set_show_labels" getter="get_show_labels">
+			Configures [member show_labels] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="custom_bg_color" type="Color" setter="set_custom_bg_color" getter="get_custom_bg_color">
+			Configures [member custom_bg_color] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="custom_deadzone_color" type="Color" setter="set_custom_deadzone_color" getter="get_custom_deadzone_color">
+			Configures [member custom_deadzone_color] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="custom_active_color" type="Color" setter="set_custom_active_color" getter="get_custom_active_color">
+			Configures [member custom_active_color] on [ControlStickDeadzoneVisualizer].
+		</member>
+		<member name="custom_raw_color" type="Color" setter="set_custom_raw_color" getter="get_custom_raw_color">
+			Configures [member custom_raw_color] on [ControlStickDeadzoneVisualizer].
+		</member>
+	</members>
+</class>

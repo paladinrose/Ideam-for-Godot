@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayRuleEditorInspectorPlugin" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin showing live scene match counts and precedence scores for GameplayRule.
+	</brief_description>
+	<description>
+		[GameplayRuleEditorInspectorPlugin] is an editor-only ([code]TOOLS_ENABLED[/code]) [IdeamEditorInspectorPlugin] that evaluates a [GameplayRule] against the edited scene and displays matching nodes, specificity, and cascade precedence.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

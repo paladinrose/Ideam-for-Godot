@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGamesPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin coordinating IdeamGames inspectors, cascade dock, debugger, script templates, and task domain.
+	</brief_description>
+	<description>
+		[IdeamGamesPlugin] is the editor-only ([code]TOOLS_ENABLED[/code]) [IdeamEditorPlugin] that mounts the entity/gameplay inspector plugins, [GameplayStyleCascadeDock], [GameplayEditorDebuggerPlugin], [IdeamProjectContributionRegistry] scaffolding manifest, [code]ideam.editor_undo_redo[/code] service hook, and the [code]IdeamGames[/code] DOD task domain pack.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_agent_action_tool">
+			<return type="void" />
+			<description>
+				Executes [method close_agent_action_tool] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="get_cascade_dock">
+			<return type="GameplayStyleCascadeDock" />
+			<description>
+				Executes [method get_cascade_dock] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="get_gameplay_debugger">
+			<return type="GameplayEditorDebuggerPlugin" />
+			<description>
+				Executes [method get_gameplay_debugger] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="get_task_domain_name">
+			<return type="StringName" />
+			<description>
+				Executes [method get_task_domain_name] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="open_action_tool_window" qualifiers="static">
+			<return type="Window" />
+			<param index="0" name="agent" type="GameAgent" />
+			<param index="1" name="editor" type="Object" />
+			<description>
+				Executes [method open_action_tool_window] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="open_agent_action_tool">
+			<return type="void" />
+			<description>
+				Executes [method open_agent_action_tool] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="register_task_domain_pack">
+			<return type="void" />
+			<description>
+				Executes [method register_task_domain_pack] on [IdeamGamesPlugin].
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="void" />
+			<description>
+				Executes [method undo_redo] on [IdeamGamesPlugin].
+			</description>
+		</method>
+	</methods>
+</class>

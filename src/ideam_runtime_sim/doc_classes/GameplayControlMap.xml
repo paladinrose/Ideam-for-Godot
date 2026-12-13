@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayControlMap" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified multi-device input mapping resource supporting keyboard/mouse, gamepad, USB/HID, and XR.
+	</brief_description>
+	<description>
+		[GameplayControlMap] normalizes desktop keyboard/mouse, gamepad thumbsticks (radial, axial, and cubic deadzone curves), custom Arduino/USB serial/HID channels, and 6DoF OpenXR tracked controllers into semantic action strengths, input buffers, click-vs-hold timers, and world-space movement vectors. It also supplies VR locomotion profiles to [IdeamVRSpatialRig3D] via the Tier 0 [ToolRegistry] hook.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_axis_deadzone" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="raw_value" type="float" />
+			<param index="1" name="inner_deadzone" type="float" />
+			<param index="2" name="outer_deadzone" type="float" default="0.95" />
+			<description>
+				Executes [method apply_axis_deadzone] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="apply_context_preset">
+			<return type="void" />
+			<param index="0" name="mode" type="int" />
+			<description>
+				Executes [method apply_context_preset] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="apply_control_map">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayControlMap" />
+			<description>
+				Executes [method apply_control_map] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="apply_mouse_mode_to_engine">
+			<return type="void" />
+			<description>
+				Executes [method apply_mouse_mode_to_engine] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="apply_stick_deadzone" qualifiers="static">
+			<return type="Vector2" />
+			<param index="0" name="raw" type="Vector2" />
+			<param index="1" name="inner_deadzone" type="float" />
+			<param index="2" name="outer_deadzone" type="float" default="0.95" />
+			<param index="3" name="curve" type="int" default="DEADZONE_RADIAL_SCALED" />
+			<param index="4" name="response_exponent" type="float" default="1.0" />
+			<description>
+				Executes [method apply_stick_deadzone] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="apply_to_agent">
+			<return type="int" />
+			<param index="0" name="agent" type="GameAgent" />
+			<description>
+				Executes [method apply_to_agent] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="apply_vr_analog_to_animation_target">
+			<return type="void" />
+			<param index="0" name="target" type="Node" />
+			<param index="1" name="hand" type="int" default="-1" />
+			<description>
+				Executes [method apply_vr_analog_to_animation_target] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="begin_sequence">
+			<return type="void" />
+			<description>
+				Executes [method begin_sequence] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="blend_with_control_map">
+			<return type="GameplayControlMap" />
+			<param index="0" name="target" type="GameplayControlMap" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Executes [method blend_with_control_map] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="buffer_action_press">
+			<return type="void" />
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Executes [method buffer_action_press] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="complete_sequence">
+			<return type="void" />
+			<description>
+				Executes [method complete_sequence] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="fail_sequence">
+			<return type="void" />
+			<description>
+				Executes [method fail_sequence] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="feed_custom_hid_bytes">
+			<return type="bool" />
+			<param index="0" name="bytes" type="PackedByteArray" />
+			<param index="1" name="sixteen_bit_channels" type="bool" default="false" />
+			<description>
+				Executes [method feed_custom_hid_bytes] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="feed_custom_serial_line">
+			<return type="bool" />
+			<param index="0" name="line" type="String" />
+			<description>
+				Executes [method feed_custom_serial_line] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="feed_input_event">
+			<return type="void" />
+			<param index="0" name="event" type="InputEvent" />
+			<description>
+				Executes [method feed_input_event] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="feed_vr_controller_state">
+			<return type="void" />
+			<param index="0" name="tracker_index" type="int" />
+			<param index="1" name="pose" type="Transform3D" />
+			<param index="2" name="linear_velocity" type="Vector3" />
+			<param index="3" name="angular_velocity" type="Vector3" />
+			<param index="4" name="thumbstick" type="Vector2" />
+			<param index="5" name="trigger" type="float" />
+			<param index="6" name="grip" type="float" />
+			<param index="7" name="button_mask" type="int" default="0" />
+			<description>
+				Executes [method feed_vr_controller_state] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_action_hold_duration">
+			<return type="float" />
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Executes [method get_action_hold_duration] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_action_strength">
+			<return type="float" />
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Executes [method get_action_strength] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_custom_channel_value">
+			<return type="float" />
+			<param index="0" name="channel" type="StringName" />
+			<description>
+				Executes [method get_custom_channel_value] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_unified_look_vector">
+			<return type="Vector2" />
+			<description>
+				Executes [method get_unified_look_vector] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_unified_move_vector">
+			<return type="Vector2" />
+			<description>
+				Executes [method get_unified_move_vector] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_vr_grip_value">
+			<return type="float" />
+			<param index="0" name="hand" type="int" default="-1" />
+			<description>
+				Executes [method get_vr_grip_value] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_vr_tracker_angular_velocity">
+			<return type="Vector3" />
+			<param index="0" name="tracker_index" type="int" />
+			<description>
+				Executes [method get_vr_tracker_angular_velocity] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_vr_tracker_linear_velocity">
+			<return type="Vector3" />
+			<param index="0" name="tracker_index" type="int" />
+			<description>
+				Executes [method get_vr_tracker_linear_velocity] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_vr_tracker_pose">
+			<return type="Transform3D" />
+			<param index="0" name="tracker_index" type="int" />
+			<description>
+				Executes [method get_vr_tracker_pose] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_vr_trigger_value">
+			<return type="float" />
+			<param index="0" name="hand" type="int" default="-1" />
+			<description>
+				Executes [method get_vr_trigger_value] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="get_world_move_direction">
+			<return type="Vector3" />
+			<param index="0" name="camera_or_head_transform" type="Transform3D" />
+			<param index="1" name="agent_transform" type="Transform3D" />
+			<param index="2" name="perspective" type="GameplayPerspective" default="null" />
+			<description>
+				Executes [method get_world_move_direction] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="is_action_just_pressed">
+			<return type="bool" />
+			<param index="0" name="action" type="StringName" />
+			<param index="1" name="consume_buffer" type="bool" default="true" />
+			<description>
+				Executes [method is_action_just_pressed] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="is_action_pressed">
+			<return type="bool" />
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Executes [method is_action_pressed] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="is_action_toggled">
+			<return type="bool" />
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Executes [method is_action_toggled] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="map_input_to_agent_action">
+			<return type="void" />
+			<param index="0" name="input_action" type="StringName" />
+			<param index="1" name="agent_action_title_or_id" type="Variant" />
+			<description>
+				Executes [method map_input_to_agent_action] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="process_input">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes [method process_input] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="remap_action">
+			<return type="void" />
+			<param index="0" name="semantic_action" type="StringName" />
+			<param index="1" name="target_input_action" type="StringName" />
+			<description>
+				Executes [method remap_action] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="reset_runtime_state">
+			<return type="void" />
+			<description>
+				Executes [method reset_runtime_state] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="set_custom_channel_value">
+			<return type="void" />
+			<param index="0" name="channel" type="StringName" />
+			<param index="1" name="value" type="float" />
+			<param index="2" name="is_raw_adc" type="bool" default="false" />
+			<description>
+				Executes [method set_custom_channel_value] on [GameplayControlMap].
+			</description>
+		</method>
+		<method name="trigger_haptic_pulse">
+			<return type="void" />
+			<param index="0" name="weak_magnitude" type="float" />
+			<param index="1" name="strong_magnitude" type="float" />
+			<param index="2" name="duration_sec" type="float" default="0.15" />
+			<description>
+				Executes [method trigger_haptic_pulse] on [GameplayControlMap].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="root_input" type="String" setter="set_root_input" getter="get_root_input">
+			Configures [member root_input] on [GameplayControlMap].
+		</member>
+		<member name="root_action" type="StringName" setter="set_root_action" getter="get_root_action">
+			Configures [member root_action] on [GameplayControlMap].
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority">
+			Configures [member priority] on [GameplayControlMap].
+		</member>
+		<member name="timeout" type="float" setter="set_timeout" getter="get_timeout">
+			Configures [member timeout] on [GameplayControlMap].
+		</member>
+		<member name="context_mode" type="int" setter="set_context_mode" getter="get_context_mode">
+			Configures [member context_mode] on [GameplayControlMap].
+		</member>
+		<member name="preferred_device_family" type="int" setter="set_preferred_device_family" getter="get_preferred_device_family">
+			Configures [member preferred_device_family] on [GameplayControlMap].
+		</member>
+		<member name="active_device_family" type="int" setter="set_active_device_family" getter="get_active_device_family">
+			Configures [member active_device_family] on [GameplayControlMap].
+		</member>
+		<member name="device_id" type="int" setter="set_device_id" getter="get_device_id">
+			Configures [member device_id] on [GameplayControlMap].
+		</member>
+		<member name="input_buffer_window" type="float" setter="set_input_buffer_window" getter="get_input_buffer_window">
+			Configures [member input_buffer_window] on [GameplayControlMap].
+		</member>
+		<member name="mode_transition_smoothing" type="float" setter="set_mode_transition_smoothing" getter="get_mode_transition_smoothing">
+			Configures [member mode_transition_smoothing] on [GameplayControlMap].
+		</member>
+		<member name="click_time" type="float" setter="set_click_time" getter="get_click_time">
+			Configures [member click_time] on [GameplayControlMap].
+		</member>
+		<member name="toggle_on_click" type="bool" setter="set_toggle_on_click" getter="get_toggle_on_click">
+			Configures [member toggle_on_click] on [GameplayControlMap].
+		</member>
+		<member name="move_forward_action" type="StringName" setter="set_move_forward_action" getter="get_move_forward_action">
+			Configures [member move_forward_action] on [GameplayControlMap].
+		</member>
+		<member name="move_backward_action" type="StringName" setter="set_move_backward_action" getter="get_move_backward_action">
+			Configures [member move_backward_action] on [GameplayControlMap].
+		</member>
+		<member name="move_left_action" type="StringName" setter="set_move_left_action" getter="get_move_left_action">
+			Configures [member move_left_action] on [GameplayControlMap].
+		</member>
+		<member name="move_right_action" type="StringName" setter="set_move_right_action" getter="get_move_right_action">
+			Configures [member move_right_action] on [GameplayControlMap].
+		</member>
+		<member name="look_up_action" type="StringName" setter="set_look_up_action" getter="get_look_up_action">
+			Configures [member look_up_action] on [GameplayControlMap].
+		</member>
+		<member name="look_down_action" type="StringName" setter="set_look_down_action" getter="get_look_down_action">
+			Configures [member look_down_action] on [GameplayControlMap].
+		</member>
+		<member name="look_left_action" type="StringName" setter="set_look_left_action" getter="get_look_left_action">
+			Configures [member look_left_action] on [GameplayControlMap].
+		</member>
+		<member name="look_right_action" type="StringName" setter="set_look_right_action" getter="get_look_right_action">
+			Configures [member look_right_action] on [GameplayControlMap].
+		</member>
+		<member name="primary_action" type="StringName" setter="set_primary_action" getter="get_primary_action">
+			Configures [member primary_action] on [GameplayControlMap].
+		</member>
+		<member name="secondary_action" type="StringName" setter="set_secondary_action" getter="get_secondary_action">
+			Configures [member secondary_action] on [GameplayControlMap].
+		</member>
+		<member name="interact_action" type="StringName" setter="set_interact_action" getter="get_interact_action">
+			Configures [member interact_action] on [GameplayControlMap].
+		</member>
+		<member name="jump_action" type="StringName" setter="set_jump_action" getter="get_jump_action">
+			Configures [member jump_action] on [GameplayControlMap].
+		</member>
+		<member name="sprint_action" type="StringName" setter="set_sprint_action" getter="get_sprint_action">
+			Configures [member sprint_action] on [GameplayControlMap].
+		</member>
+		<member name="crouch_action" type="StringName" setter="set_crouch_action" getter="get_crouch_action">
+			Configures [member crouch_action] on [GameplayControlMap].
+		</member>
+		<member name="pause_action" type="StringName" setter="set_pause_action" getter="get_pause_action">
+			Configures [member pause_action] on [GameplayControlMap].
+		</member>
+		<member name="action_to_agent_action_map" type="Dictionary" setter="set_action_to_agent_action_map" getter="get_action_to_agent_action_map">
+			Configures [member action_to_agent_action_map] on [GameplayControlMap].
+		</member>
+		<member name="action_remap_table" type="Dictionary" setter="set_action_remap_table" getter="get_action_remap_table">
+			Configures [member action_remap_table] on [GameplayControlMap].
+		</member>
+		<member name="mouse_sensitivity" type="Vector2" setter="set_mouse_sensitivity" getter="get_mouse_sensitivity">
+			Configures [member mouse_sensitivity] on [GameplayControlMap].
+		</member>
+		<member name="mouse_raw_input" type="bool" setter="set_mouse_raw_input" getter="get_mouse_raw_input">
+			Configures [member mouse_raw_input] on [GameplayControlMap].
+		</member>
+		<member name="mouse_smoothing_factor" type="float" setter="set_mouse_smoothing_factor" getter="get_mouse_smoothing_factor">
+			Configures [member mouse_smoothing_factor] on [GameplayControlMap].
+		</member>
+		<member name="mouse_capture_in_gameplay" type="bool" setter="set_mouse_capture_in_gameplay" getter="get_mouse_capture_in_gameplay">
+			Configures [member mouse_capture_in_gameplay] on [GameplayControlMap].
+		</member>
+		<member name="invert_mouse_x" type="bool" setter="set_invert_mouse_x" getter="get_invert_mouse_x">
+			Configures [member invert_mouse_x] on [GameplayControlMap].
+		</member>
+		<member name="invert_mouse_y" type="bool" setter="set_invert_mouse_y" getter="get_invert_mouse_y">
+			Configures [member invert_mouse_y] on [GameplayControlMap].
+		</member>
+		<member name="left_stick_deadzone_inner" type="float" setter="set_left_stick_deadzone_inner" getter="get_left_stick_deadzone_inner">
+			Configures [member left_stick_deadzone_inner] on [GameplayControlMap].
+		</member>
+		<member name="left_stick_deadzone_outer" type="float" setter="set_left_stick_deadzone_outer" getter="get_left_stick_deadzone_outer">
+			Configures [member left_stick_deadzone_outer] on [GameplayControlMap].
+		</member>
+		<member name="right_stick_deadzone_inner" type="float" setter="set_right_stick_deadzone_inner" getter="get_right_stick_deadzone_inner">
+			Configures [member right_stick_deadzone_inner] on [GameplayControlMap].
+		</member>
+		<member name="right_stick_deadzone_outer" type="float" setter="set_right_stick_deadzone_outer" getter="get_right_stick_deadzone_outer">
+			Configures [member right_stick_deadzone_outer] on [GameplayControlMap].
+		</member>
+		<member name="trigger_deadzone" type="float" setter="set_trigger_deadzone" getter="get_trigger_deadzone">
+			Configures [member trigger_deadzone] on [GameplayControlMap].
+		</member>
+		<member name="trigger_hair_trigger_mode" type="bool" setter="set_trigger_hair_trigger_mode" getter="get_trigger_hair_trigger_mode">
+			Configures [member trigger_hair_trigger_mode] on [GameplayControlMap].
+		</member>
+		<member name="deadzone_curve_shape" type="int" setter="set_deadzone_curve_shape" getter="get_deadzone_curve_shape">
+			Configures [member deadzone_curve_shape] on [GameplayControlMap].
+		</member>
+		<member name="gamepad_look_sensitivity" type="Vector2" setter="set_gamepad_look_sensitivity" getter="get_gamepad_look_sensitivity">
+			Configures [member gamepad_look_sensitivity] on [GameplayControlMap].
+		</member>
+		<member name="gamepad_response_exponent" type="float" setter="set_gamepad_response_exponent" getter="get_gamepad_response_exponent">
+			Configures [member gamepad_response_exponent] on [GameplayControlMap].
+		</member>
+		<member name="invert_gamepad_x" type="bool" setter="set_invert_gamepad_x" getter="get_invert_gamepad_x">
+			Configures [member invert_gamepad_x] on [GameplayControlMap].
+		</member>
+		<member name="invert_gamepad_y" type="bool" setter="set_invert_gamepad_y" getter="get_invert_gamepad_y">
+			Configures [member invert_gamepad_y] on [GameplayControlMap].
+		</member>
+		<member name="swap_thumbsticks" type="bool" setter="set_swap_thumbsticks" getter="get_swap_thumbsticks">
+			Configures [member swap_thumbsticks] on [GameplayControlMap].
+		</member>
+		<member name="vibration_enabled" type="bool" setter="set_vibration_enabled" getter="get_vibration_enabled">
+			Configures [member vibration_enabled] on [GameplayControlMap].
+		</member>
+		<member name="vibration_strength" type="float" setter="set_vibration_strength" getter="get_vibration_strength">
+			Configures [member vibration_strength] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_enabled" type="bool" setter="set_custom_usb_enabled" getter="get_custom_usb_enabled">
+			Configures [member custom_usb_enabled] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_protocol" type="int" setter="set_custom_usb_protocol" getter="get_custom_usb_protocol">
+			Configures [member custom_usb_protocol] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_port_hint" type="String" setter="set_custom_usb_port_hint" getter="get_custom_usb_port_hint">
+			Configures [member custom_usb_port_hint] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_baud_rate" type="int" setter="set_custom_usb_baud_rate" getter="get_custom_usb_baud_rate">
+			Configures [member custom_usb_baud_rate] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_vendor_id" type="int" setter="set_custom_usb_vendor_id" getter="get_custom_usb_vendor_id">
+			Configures [member custom_usb_vendor_id] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_product_id" type="int" setter="set_custom_usb_product_id" getter="get_custom_usb_product_id">
+			Configures [member custom_usb_product_id] on [GameplayControlMap].
+		</member>
+		<member name="custom_adc_resolution_max" type="int" setter="set_custom_adc_resolution_max" getter="get_custom_adc_resolution_max">
+			Configures [member custom_adc_resolution_max] on [GameplayControlMap].
+		</member>
+		<member name="custom_adc_center_value" type="int" setter="set_custom_adc_center_value" getter="get_custom_adc_center_value">
+			Configures [member custom_adc_center_value] on [GameplayControlMap].
+		</member>
+		<member name="custom_usb_deadzone" type="float" setter="set_custom_usb_deadzone" getter="get_custom_usb_deadzone">
+			Configures [member custom_usb_deadzone] on [GameplayControlMap].
+		</member>
+		<member name="custom_channel_to_action_map" type="Dictionary" setter="set_custom_channel_to_action_map" getter="get_custom_channel_to_action_map">
+			Configures [member custom_channel_to_action_map] on [GameplayControlMap].
+		</member>
+		<member name="custom_channel_calibration" type="Dictionary" setter="set_custom_channel_calibration" getter="get_custom_channel_calibration">
+			Configures [member custom_channel_calibration] on [GameplayControlMap].
+		</member>
+		<member name="vr_input_enabled" type="bool" setter="set_vr_input_enabled" getter="get_vr_input_enabled">
+			Configures [member vr_input_enabled] on [GameplayControlMap].
+		</member>
+		<member name="vr_locomotion_mode" type="int" setter="set_vr_locomotion_mode" getter="get_vr_locomotion_mode">
+			Configures [member vr_locomotion_mode] on [GameplayControlMap].
+		</member>
+		<member name="vr_turn_mode" type="int" setter="set_vr_turn_mode" getter="get_vr_turn_mode">
+			Configures [member vr_turn_mode] on [GameplayControlMap].
+		</member>
+		<member name="vr_snap_turn_degrees" type="float" setter="set_vr_snap_turn_degrees" getter="get_vr_snap_turn_degrees">
+			Configures [member vr_snap_turn_degrees] on [GameplayControlMap].
+		</member>
+		<member name="vr_smooth_turn_speed" type="float" setter="set_vr_smooth_turn_speed" getter="get_vr_smooth_turn_speed">
+			Configures [member vr_smooth_turn_speed] on [GameplayControlMap].
+		</member>
+		<member name="vr_trigger_threshold" type="float" setter="set_vr_trigger_threshold" getter="get_vr_trigger_threshold">
+			Configures [member vr_trigger_threshold] on [GameplayControlMap].
+		</member>
+		<member name="vr_grip_threshold" type="float" setter="set_vr_grip_threshold" getter="get_vr_grip_threshold">
+			Configures [member vr_grip_threshold] on [GameplayControlMap].
+		</member>
+		<member name="vr_dominant_hand" type="int" setter="set_vr_dominant_hand" getter="get_vr_dominant_hand">
+			Configures [member vr_dominant_hand] on [GameplayControlMap].
+		</member>
+		<member name="vr_gesture_velocity_threshold" type="float" setter="set_vr_gesture_velocity_threshold" getter="get_vr_gesture_velocity_threshold">
+			Configures [member vr_gesture_velocity_threshold] on [GameplayControlMap].
+		</member>
+		<member name="vr_comfort_vignette_on_move" type="bool" setter="set_vr_comfort_vignette_on_move" getter="get_vr_comfort_vignette_on_move">
+			Configures [member vr_comfort_vignette_on_move] on [GameplayControlMap].
+		</member>
+		<member name="allow_vertical_hand_flight" type="bool" setter="set_allow_vertical_hand_flight" getter="get_allow_vertical_hand_flight">
+			Configures [member allow_vertical_hand_flight] on [GameplayControlMap].
+		</member>
+		<member name="vr_trigger_animation_parameter" type="StringName" setter="set_vr_trigger_animation_parameter" getter="get_vr_trigger_animation_parameter">
+			Configures [member vr_trigger_animation_parameter] on [GameplayControlMap].
+		</member>
+		<member name="vr_grip_animation_parameter" type="StringName" setter="set_vr_grip_animation_parameter" getter="get_vr_grip_animation_parameter">
+			Configures [member vr_grip_animation_parameter] on [GameplayControlMap].
+		</member>
+		<member name="vr_gesture_to_action_map" type="Dictionary" setter="set_vr_gesture_to_action_map" getter="get_vr_gesture_to_action_map">
+			Configures [member vr_gesture_to_action_map] on [GameplayControlMap].
+		</member>
+		<member name="player_group_tag" type="StringName" setter="set_player_group_tag" getter="get_player_group_tag">
+			Configures [member player_group_tag] on [GameplayControlMap].
+		</member>
+	</members>
+	<signals>
+		<signal name="begun">
+			<description>
+				Emitted by [GameplayControlMap] when [signal begun] occurs.
+			</description>
+		</signal>
+		<signal name="timed_out">
+			<description>
+				Emitted by [GameplayControlMap] when [signal timed_out] occurs.
+			</description>
+		</signal>
+		<signal name="completed">
+			<description>
+				Emitted by [GameplayControlMap] when [signal completed] occurs.
+			</description>
+		</signal>
+		<signal name="failed">
+			<description>
+				Emitted by [GameplayControlMap] when [signal failed] occurs.
+			</description>
+		</signal>
+		<signal name="device_family_changed">
+			<param index="0" name="new_family" type="int" />
+			<param index="1" name="previous_family" type="int" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal device_family_changed] occurs.
+			</description>
+		</signal>
+		<signal name="action_triggered">
+			<param index="0" name="action" type="StringName" />
+			<param index="1" name="strength" type="float" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal action_triggered] occurs.
+			</description>
+		</signal>
+		<signal name="action_released">
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal action_released] occurs.
+			</description>
+		</signal>
+		<signal name="action_short_clicked">
+			<param index="0" name="action" type="StringName" />
+			<param index="1" name="hold_duration" type="float" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal action_short_clicked] occurs.
+			</description>
+		</signal>
+		<signal name="action_hold_started">
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal action_hold_started] occurs.
+			</description>
+		</signal>
+		<signal name="action_hold_released">
+			<param index="0" name="action" type="StringName" />
+			<param index="1" name="hold_duration" type="float" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal action_hold_released] occurs.
+			</description>
+		</signal>
+		<signal name="custom_packet_received">
+			<param index="0" name="channel_values" type="Dictionary" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal custom_packet_received] occurs.
+			</description>
+		</signal>
+		<signal name="vr_gesture_detected">
+			<param index="0" name="gesture" type="StringName" />
+			<param index="1" name="hand" type="int" />
+			<param index="2" name="speed" type="float" />
+			<description>
+				Emitted by [GameplayControlMap] when [signal vr_gesture_detected] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="DEVICE_AUTO_DETECT" value="0">
+			Enum constant [constant DEVICE_AUTO_DETECT] on [GameplayControlMap].
+		</constant>
+		<constant name="DEVICE_KEYBOARD_MOUSE" value="1">
+			Enum constant [constant DEVICE_KEYBOARD_MOUSE] on [GameplayControlMap].
+		</constant>
+		<constant name="DEVICE_GAMEPAD" value="2">
+			Enum constant [constant DEVICE_GAMEPAD] on [GameplayControlMap].
+		</constant>
+		<constant name="DEVICE_CUSTOM_USB_HID" value="3">
+			Enum constant [constant DEVICE_CUSTOM_USB_HID] on [GameplayControlMap].
+		</constant>
+		<constant name="DEVICE_VR_XR" value="4">
+			Enum constant [constant DEVICE_VR_XR] on [GameplayControlMap].
+		</constant>
+		<constant name="DEVICE_TOUCH_VIRTUAL" value="5">
+			Enum constant [constant DEVICE_TOUCH_VIRTUAL] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_EXPLORATION" value="0">
+			Enum constant [constant CONTROL_CONTEXT_EXPLORATION] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_COMBAT" value="1">
+			Enum constant [constant CONTROL_CONTEXT_COMBAT] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_VEHICLE_MOUNT" value="2">
+			Enum constant [constant CONTROL_CONTEXT_VEHICLE_MOUNT] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_PUZZLE_INSPECT" value="3">
+			Enum constant [constant CONTROL_CONTEXT_PUZZLE_INSPECT] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_UI_MENU" value="4">
+			Enum constant [constant CONTROL_CONTEXT_UI_MENU] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_VR_IMMERSIVE" value="5">
+			Enum constant [constant CONTROL_CONTEXT_VR_IMMERSIVE] on [GameplayControlMap].
+		</constant>
+		<constant name="CONTROL_CONTEXT_CUSTOM" value="6">
+			Enum constant [constant CONTROL_CONTEXT_CUSTOM] on [GameplayControlMap].
+		</constant>
+		<constant name="DEADZONE_RADIAL_SCALED" value="0">
+			Enum constant [constant DEADZONE_RADIAL_SCALED] on [GameplayControlMap].
+		</constant>
+		<constant name="DEADZONE_AXIAL_INDEPENDENT" value="1">
+			Enum constant [constant DEADZONE_AXIAL_INDEPENDENT] on [GameplayControlMap].
+		</constant>
+		<constant name="DEADZONE_CUBIC_PRECISION" value="2">
+			Enum constant [constant DEADZONE_CUBIC_PRECISION] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_LOCOMOTION_CONTINUOUS_HEAD" value="0">
+			Enum constant [constant VR_LOCOMOTION_CONTINUOUS_HEAD] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_LOCOMOTION_CONTINUOUS_HAND" value="1">
+			Enum constant [constant VR_LOCOMOTION_CONTINUOUS_HAND] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_LOCOMOTION_TELEPORT_BLINK" value="2">
+			Enum constant [constant VR_LOCOMOTION_TELEPORT_BLINK] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_LOCOMOTION_ARM_SWING" value="3">
+			Enum constant [constant VR_LOCOMOTION_ARM_SWING] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_TURN_SNAP" value="0">
+			Enum constant [constant VR_TURN_SNAP] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_TURN_SMOOTH" value="1">
+			Enum constant [constant VR_TURN_SMOOTH] on [GameplayControlMap].
+		</constant>
+		<constant name="VR_TURN_PHYSICAL_ONLY" value="2">
+			Enum constant [constant VR_TURN_PHYSICAL_ONLY] on [GameplayControlMap].
+		</constant>
+		<constant name="USB_PROTOCOL_KEY_VALUE_ASCII" value="0">
+			Enum constant [constant USB_PROTOCOL_KEY_VALUE_ASCII] on [GameplayControlMap].
+		</constant>
+		<constant name="USB_PROTOCOL_CSV_CHANNELS" value="1">
+			Enum constant [constant USB_PROTOCOL_CSV_CHANNELS] on [GameplayControlMap].
+		</constant>
+		<constant name="USB_PROTOCOL_JSON_OBJECT" value="2">
+			Enum constant [constant USB_PROTOCOL_JSON_OBJECT] on [GameplayControlMap].
+		</constant>
+		<constant name="USB_PROTOCOL_RAW_HID_BYTES" value="3">
+			Enum constant [constant USB_PROTOCOL_RAW_HID_BYTES] on [GameplayControlMap].
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameAgentAction" inherits="GameEntity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite multi-step action sequence owned by a GameAgent coordinating GamePieceActions and interactions.
+	</brief_description>
+	<description>
+		[GameAgentAction] sequences multiple [GamePieceAction] steps, manages competition group exclusivity masks, and initiates [GameInteraction] contests against opposing agents or pieces.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_game_piece">
+			<return type="int" />
+			<param index="0" name="new_game_piece" type="GamePiece" />
+			<description>
+				Executes [method add_game_piece] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="add_piece_step">
+			<return type="void" />
+			<param index="0" name="sequence_step" type="int" />
+			<param index="1" name="new_step" type="Array" />
+			<description>
+				Executes [method add_piece_step] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="add_sequence_step">
+			<return type="void" />
+			<param index="0" name="new_sequence_step" type="Array" />
+			<description>
+				Executes [method add_sequence_step] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="apply_action_value">
+			<return type="void" />
+			<description>
+				Executes [method apply_action_value] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="complete_action">
+			<return type="void" />
+			<param index="0" name="margin_of_victory" type="int" />
+			<description>
+				Executes [method complete_action] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="end_action">
+			<return type="void" />
+			<description>
+				Executes [method end_action] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="fail_action">
+			<return type="void" />
+			<param index="0" name="margin_of_failure" type="int" />
+			<description>
+				Executes [method fail_action] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="gather_game_piece_titles">
+			<return type="String[]" />
+			<description>
+				Executes [method gather_game_piece_titles] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="get_current_value">
+			<return type="int" />
+			<description>
+				Executes [method get_current_value] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="get_game_piece_id">
+			<return type="int" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method get_game_piece_id] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="has_game_piece">
+			<return type="bool" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method has_game_piece] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="interrupt_action">
+			<return type="void" />
+			<description>
+				Executes [method interrupt_action] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="new_piece_step">
+			<return type="void" />
+			<param index="0" name="sequence_step" type="int" />
+			<description>
+				Executes [method new_piece_step] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="remove_game_piece">
+			<return type="bool" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method remove_game_piece] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="remove_game_piece_at">
+			<return type="bool" />
+			<param index="0" name="game_piece_ID" type="int" />
+			<description>
+				Executes [method remove_game_piece_at] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="remove_piece_step_at">
+			<return type="void" />
+			<param index="0" name="sequence_step" type="int" />
+			<param index="1" name="id" type="int" />
+			<description>
+				Executes [method remove_piece_step_at] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="remove_sequence_step_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method remove_sequence_step_at] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="sequence_step">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method sequence_step] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="sequence_step_backward">
+			<return type="void" />
+			<description>
+				Executes [method sequence_step_backward] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="sequence_step_forward">
+			<return type="void" />
+			<description>
+				Executes [method sequence_step_forward] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="start_action">
+			<return type="void" />
+			<param index="0" name="target_id" type="int" default="-1" />
+			<description>
+				Executes [method start_action] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="start_targeted_action">
+			<return type="void" />
+			<param index="0" name="target" type="GamePiece" />
+			<description>
+				Executes [method start_targeted_action] on [GameAgentAction].
+			</description>
+		</method>
+		<method name="target_for_sequence">
+			<return type="void" />
+			<param index="0" name="target" type="GamePiece" />
+			<description>
+				Executes [method target_for_sequence] on [GameAgentAction].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_pieces" type="GamePiece[]" setter="set_game_pieces" getter="get_game_pieces">
+			Configures [member game_pieces] on [GameAgentAction].
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority">
+			Configures [member priority] on [GameAgentAction].
+		</member>
+		<member name="sequence" type="Array" setter="set_sequence" getter="get_sequence">
+			Configures [member sequence] on [GameAgentAction].
+		</member>
+		<member name="competes_with_groups" type="String[]" setter="set_competes_with_groups" getter="get_competes_with_groups">
+			Configures [member competes_with_groups] on [GameAgentAction].
+		</member>
+	</members>
+	<signals>
+		<signal name="game_piece_added">
+			<param index="0" name="new_piece" type="Object" />
+			<description>
+				Emitted by [GameAgentAction] when [signal game_piece_added] occurs.
+			</description>
+		</signal>
+		<signal name="game_piece_removed">
+			<param index="0" name="removed" type="Object" />
+			<description>
+				Emitted by [GameAgentAction] when [signal game_piece_removed] occurs.
+			</description>
+		</signal>
+		<signal name="started">
+			<description>
+				Emitted by [GameAgentAction] when [signal started] occurs.
+			</description>
+		</signal>
+		<signal name="entered_interaction">
+			<param index="0" name="interaction" type="Object" />
+			<description>
+				Emitted by [GameAgentAction] when [signal entered_interaction] occurs.
+			</description>
+		</signal>
+		<signal name="sequence_stepped">
+			<param index="0" name="current_step" type="int" />
+			<description>
+				Emitted by [GameAgentAction] when [signal sequence_stepped] occurs.
+			</description>
+		</signal>
+		<signal name="sequence_step_added">
+			<param index="0" name="id" type="int" />
+			<description>
+				Emitted by [GameAgentAction] when [signal sequence_step_added] occurs.
+			</description>
+		</signal>
+		<signal name="sequence_step_removed">
+			<param index="0" name="id" type="int" />
+			<description>
+				Emitted by [GameAgentAction] when [signal sequence_step_removed] occurs.
+			</description>
+		</signal>
+		<signal name="exited_interaction">
+			<param index="0" name="interaction" type="Object" />
+			<description>
+				Emitted by [GameAgentAction] when [signal exited_interaction] occurs.
+			</description>
+		</signal>
+		<signal name="interrupted">
+			<description>
+				Emitted by [GameAgentAction] when [signal interrupted] occurs.
+			</description>
+		</signal>
+		<signal name="failed">
+			<description>
+				Emitted by [GameAgentAction] when [signal failed] occurs.
+			</description>
+		</signal>
+		<signal name="completed">
+			<description>
+				Emitted by [GameAgentAction] when [signal completed] occurs.
+			</description>
+		</signal>
+		<signal name="action_applied">
+			<param index="0" name="value" type="int" />
+			<description>
+				Emitted by [GameAgentAction] when [signal action_applied] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

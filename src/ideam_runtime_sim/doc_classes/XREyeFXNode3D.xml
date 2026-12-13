@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="XREyeFXNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Stereoscopic per-eye shader overlay controller node for VR/XR cameras.
+	</brief_description>
+	<description>
+		[XREyeFXNode3D] manages both-eyes, left-eye, and right-eye overlay meshes attached to an XR camera, blending multiple concurrent [XREyeEffectResource] layers with priority, additive, average, or priority-weighted conflict resolution and exposing [method blink], [method fade_out], and [method fade_in] transition helpers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_effect">
+			<return type="int" />
+			<param index="0" name="effect" type="XREyeEffectResource" />
+			<description>
+				Executes [method add_effect] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="apply_all_effects">
+			<return type="void" />
+			<description>
+				Executes [method apply_all_effects] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="blink">
+			<return type="void" />
+			<param index="0" name="duration" type="float" default="0.2" />
+			<description>
+				Executes [method blink] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="clear_effects">
+			<return type="void" />
+			<description>
+				Executes [method clear_effects] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="fade_in">
+			<return type="void" />
+			<param index="0" name="duration" type="float" default="0.35" />
+			<description>
+				Executes [method fade_in] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="fade_out">
+			<return type="void" />
+			<param index="0" name="duration" type="float" default="0.35" />
+			<description>
+				Executes [method fade_out] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="get_effect_count">
+			<return type="int" />
+			<description>
+				Executes [method get_effect_count] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="get_effect_value">
+			<return type="float" />
+			<param index="0" name="effect_index" type="int" />
+			<description>
+				Executes [method get_effect_value] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="remove_effect">
+			<return type="bool" />
+			<param index="0" name="effect" type="XREyeEffectResource" />
+			<description>
+				Executes [method remove_effect] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="remove_effect_at">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Executes [method remove_effect_at] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="set_effect_value">
+			<return type="void" />
+			<param index="0" name="effect_index" type="int" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Executes [method set_effect_value] on [XREyeFXNode3D].
+			</description>
+		</method>
+		<method name="tween_effect">
+			<return type="void" />
+			<param index="0" name="effect_index" type="int" />
+			<param index="1" name="to_value" type="float" />
+			<param index="2" name="tween_time" type="float" default="-1.0" />
+			<description>
+				Executes [method tween_effect] on [XREyeFXNode3D].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="both_eyes_overlay" type="MeshInstance3D" setter="set_both_eyes_overlay" getter="get_both_eyes_overlay">
+			Configures [member both_eyes_overlay] on [XREyeFXNode3D].
+		</member>
+		<member name="left_eye_overlay" type="MeshInstance3D" setter="set_left_eye_overlay" getter="get_left_eye_overlay">
+			Configures [member left_eye_overlay] on [XREyeFXNode3D].
+		</member>
+		<member name="right_eye_overlay" type="MeshInstance3D" setter="set_right_eye_overlay" getter="get_right_eye_overlay">
+			Configures [member right_eye_overlay] on [XREyeFXNode3D].
+		</member>
+		<member name="auto_create_overlays_if_missing" type="bool" setter="set_auto_create_overlays_if_missing" getter="get_auto_create_overlays_if_missing">
+			Configures [member auto_create_overlays_if_missing] on [XREyeFXNode3D].
+		</member>
+		<member name="effects" type="XREyeEffectResource[]" setter="set_effects" getter="get_effects">
+			Configures [member effects] on [XREyeFXNode3D].
+		</member>
+		<member name="float_resolutions" type="Dictionary" setter="set_float_resolutions" getter="get_float_resolutions">
+			Configures [member float_resolutions] on [XREyeFXNode3D].
+		</member>
+		<member name="color_resolutions" type="Dictionary" setter="set_color_resolutions" getter="get_color_resolutions">
+			Configures [member color_resolutions] on [XREyeFXNode3D].
+		</member>
+	</members>
+	<signals>
+		<signal name="effect_tween_completed">
+			<param index="0" name="effect_index" type="int" />
+			<param index="1" name="final_value" type="float" />
+			<description>
+				Emitted by [XREyeFXNode3D] when [signal effect_tween_completed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

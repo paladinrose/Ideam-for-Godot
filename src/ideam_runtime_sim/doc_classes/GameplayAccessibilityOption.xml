@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayAccessibilityOption" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative visual, UI scaling, motion, audio/cymatic, and motor accessibility profile.
+	</brief_description>
+	<description>
+		[GameplayAccessibilityOption] configures color-vision deficiency filters, high-contrast theme overrides via [ThemeRegistry], photosensitive flash/shake reduction, closed captions, cymatic visual sound indicators, and motor/cognitive assists (aim assist, hold-to-toggle inputs, enemy time scaling, and damage multipliers). Its [method collect_rules] override synthesizes [code]!important[/code] [GameplayRule] entries that outrank standard difficulty rules.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_accessibility_option">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayAccessibilityOption" />
+			<description>
+				Executes [method apply_accessibility_option] on [GameplayAccessibilityOption].
+			</description>
+		</method>
+		<method name="apply_to_scene">
+			<return type="void" />
+			<param index="0" name="window" type="Window" />
+			<param index="1" name="environment" type="Environment" />
+			<param index="2" name="scene_root" type="Node" />
+			<description>
+				Executes [method apply_to_scene] on [GameplayAccessibilityOption].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="ui_theme_override" type="Theme" setter="set_ui_theme_override" getter="get_ui_theme_override">
+			Configures [member ui_theme_override] on [GameplayAccessibilityOption].
+		</member>
+		<member name="theme_registry" type="ThemeRegistry" setter="set_theme_registry" getter="get_theme_registry">
+			Configures [member theme_registry] on [GameplayAccessibilityOption].
+		</member>
+		<member name="theme_registry_index" type="int" setter="set_theme_registry_index" getter="get_theme_registry_index">
+			Configures [member theme_registry_index] on [GameplayAccessibilityOption].
+		</member>
+		<member name="high_contrast_preset" type="int" setter="set_high_contrast_preset" getter="get_high_contrast_preset">
+			Configures [member high_contrast_preset] on [GameplayAccessibilityOption].
+		</member>
+		<member name="ui_scale" type="float" setter="set_ui_scale" getter="get_ui_scale">
+			Configures [member ui_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="font_scale" type="float" setter="set_font_scale" getter="get_font_scale">
+			Configures [member font_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="dyslexia_friendly_font" type="Font" setter="set_dyslexia_friendly_font" getter="get_dyslexia_friendly_font">
+			Configures [member dyslexia_friendly_font] on [GameplayAccessibilityOption].
+		</member>
+		<member name="stylebox_border_width_scale" type="float" setter="set_stylebox_border_width_scale" getter="get_stylebox_border_width_scale">
+			Configures [member stylebox_border_width_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="ui_background_opacity" type="float" setter="set_ui_background_opacity" getter="get_ui_background_opacity">
+			Configures [member ui_background_opacity] on [GameplayAccessibilityOption].
+		</member>
+		<member name="color_vision_mode" type="int" setter="set_color_vision_mode" getter="get_color_vision_mode">
+			Configures [member color_vision_mode] on [GameplayAccessibilityOption].
+		</member>
+		<member name="color_vision_strength" type="float" setter="set_color_vision_strength" getter="get_color_vision_strength">
+			Configures [member color_vision_strength] on [GameplayAccessibilityOption].
+		</member>
+		<member name="color_correction_lut" type="Texture2D" setter="set_color_correction_lut" getter="get_color_correction_lut">
+			Configures [member color_correction_lut] on [GameplayAccessibilityOption].
+		</member>
+		<member name="screen_post_process_material" type="ShaderMaterial" setter="set_screen_post_process_material" getter="get_screen_post_process_material">
+			Configures [member screen_post_process_material] on [GameplayAccessibilityOption].
+		</member>
+		<member name="high_contrast_entity_outlines" type="bool" setter="set_high_contrast_entity_outlines" getter="get_high_contrast_entity_outlines">
+			Configures [member high_contrast_entity_outlines] on [GameplayAccessibilityOption].
+		</member>
+		<member name="entity_highlight_material" type="Material" setter="set_entity_highlight_material" getter="get_entity_highlight_material">
+			Configures [member entity_highlight_material] on [GameplayAccessibilityOption].
+		</member>
+		<member name="enemy_highlight_color" type="Color" setter="set_enemy_highlight_color" getter="get_enemy_highlight_color">
+			Configures [member enemy_highlight_color] on [GameplayAccessibilityOption].
+		</member>
+		<member name="interactable_highlight_color" type="Color" setter="set_interactable_highlight_color" getter="get_interactable_highlight_color">
+			Configures [member interactable_highlight_color] on [GameplayAccessibilityOption].
+		</member>
+		<member name="hazard_highlight_color" type="Color" setter="set_hazard_highlight_color" getter="get_hazard_highlight_color">
+			Configures [member hazard_highlight_color] on [GameplayAccessibilityOption].
+		</member>
+		<member name="highlight_target_groups" type="StringName[]" setter="set_highlight_target_groups" getter="get_highlight_target_groups">
+			Configures [member highlight_target_groups] on [GameplayAccessibilityOption].
+		</member>
+		<member name="brightness_adjustment" type="float" setter="set_brightness_adjustment" getter="get_brightness_adjustment">
+			Configures [member brightness_adjustment] on [GameplayAccessibilityOption].
+		</member>
+		<member name="contrast_adjustment" type="float" setter="set_contrast_adjustment" getter="get_contrast_adjustment">
+			Configures [member contrast_adjustment] on [GameplayAccessibilityOption].
+		</member>
+		<member name="saturation_adjustment" type="float" setter="set_saturation_adjustment" getter="get_saturation_adjustment">
+			Configures [member saturation_adjustment] on [GameplayAccessibilityOption].
+		</member>
+		<member name="disable_volumetric_fog_for_clarity" type="bool" setter="set_disable_volumetric_fog_for_clarity" getter="get_disable_volumetric_fog_for_clarity">
+			Configures [member disable_volumetric_fog_for_clarity] on [GameplayAccessibilityOption].
+		</member>
+		<member name="reduce_flashing_lights" type="bool" setter="set_reduce_flashing_lights" getter="get_reduce_flashing_lights">
+			Configures [member reduce_flashing_lights] on [GameplayAccessibilityOption].
+		</member>
+		<member name="flash_intensity_cap" type="float" setter="set_flash_intensity_cap" getter="get_flash_intensity_cap">
+			Configures [member flash_intensity_cap] on [GameplayAccessibilityOption].
+		</member>
+		<member name="screen_shake_scale" type="float" setter="set_screen_shake_scale" getter="get_screen_shake_scale">
+			Configures [member screen_shake_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="motion_blur_scale" type="float" setter="set_motion_blur_scale" getter="get_motion_blur_scale">
+			Configures [member motion_blur_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="reduce_camera_bob" type="bool" setter="set_reduce_camera_bob" getter="get_reduce_camera_bob">
+			Configures [member reduce_camera_bob] on [GameplayAccessibilityOption].
+		</member>
+		<member name="reticle_scale" type="float" setter="set_reticle_scale" getter="get_reticle_scale">
+			Configures [member reticle_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="fov_override" type="float" setter="set_fov_override" getter="get_fov_override">
+			Configures [member fov_override] on [GameplayAccessibilityOption].
+		</member>
+		<member name="closed_captions_enabled" type="bool" setter="set_closed_captions_enabled" getter="get_closed_captions_enabled">
+			Configures [member closed_captions_enabled] on [GameplayAccessibilityOption].
+		</member>
+		<member name="caption_text_scale" type="float" setter="set_caption_text_scale" getter="get_caption_text_scale">
+			Configures [member caption_text_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="caption_background_opacity" type="float" setter="set_caption_background_opacity" getter="get_caption_background_opacity">
+			Configures [member caption_background_opacity] on [GameplayAccessibilityOption].
+		</member>
+		<member name="caption_speaker_labels" type="bool" setter="set_caption_speaker_labels" getter="get_caption_speaker_labels">
+			Configures [member caption_speaker_labels] on [GameplayAccessibilityOption].
+		</member>
+		<member name="mono_audio_downmix" type="bool" setter="set_mono_audio_downmix" getter="get_mono_audio_downmix">
+			Configures [member mono_audio_downmix] on [GameplayAccessibilityOption].
+		</member>
+		<member name="visual_sound_indicators" type="bool" setter="set_visual_sound_indicators" getter="get_visual_sound_indicators">
+			Configures [member visual_sound_indicators] on [GameplayAccessibilityOption].
+		</member>
+		<member name="cymatic_visual_gain" type="float" setter="set_cymatic_visual_gain" getter="get_cymatic_visual_gain">
+			Configures [member cymatic_visual_gain] on [GameplayAccessibilityOption].
+		</member>
+		<member name="game_speed_scale" type="float" setter="set_game_speed_scale" getter="get_game_speed_scale">
+			Configures [member game_speed_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="enemy_time_scale" type="float" setter="set_enemy_time_scale" getter="get_enemy_time_scale">
+			Configures [member enemy_time_scale] on [GameplayAccessibilityOption].
+		</member>
+		<member name="enemy_attack_charge_multiplier" type="float" setter="set_enemy_attack_charge_multiplier" getter="get_enemy_attack_charge_multiplier">
+			Configures [member enemy_attack_charge_multiplier] on [GameplayAccessibilityOption].
+		</member>
+		<member name="player_damage_taken_multiplier" type="float" setter="set_player_damage_taken_multiplier" getter="get_player_damage_taken_multiplier">
+			Configures [member player_damage_taken_multiplier] on [GameplayAccessibilityOption].
+		</member>
+		<member name="interaction_timeout_multiplier" type="float" setter="set_interaction_timeout_multiplier" getter="get_interaction_timeout_multiplier">
+			Configures [member interaction_timeout_multiplier] on [GameplayAccessibilityOption].
+		</member>
+		<member name="aim_assist_mode" type="int" setter="set_aim_assist_mode" getter="get_aim_assist_mode">
+			Configures [member aim_assist_mode] on [GameplayAccessibilityOption].
+		</member>
+		<member name="aim_assist_strength" type="float" setter="set_aim_assist_strength" getter="get_aim_assist_strength">
+			Configures [member aim_assist_strength] on [GameplayAccessibilityOption].
+		</member>
+		<member name="aim_magnetism_radius" type="float" setter="set_aim_magnetism_radius" getter="get_aim_magnetism_radius">
+			Configures [member aim_magnetism_radius] on [GameplayAccessibilityOption].
+		</member>
+		<member name="hold_to_toggle_aim" type="bool" setter="set_hold_to_toggle_aim" getter="get_hold_to_toggle_aim">
+			Configures [member hold_to_toggle_aim] on [GameplayAccessibilityOption].
+		</member>
+		<member name="hold_to_toggle_crouch" type="bool" setter="set_hold_to_toggle_crouch" getter="get_hold_to_toggle_crouch">
+			Configures [member hold_to_toggle_crouch] on [GameplayAccessibilityOption].
+		</member>
+		<member name="hold_to_toggle_sprint" type="bool" setter="set_hold_to_toggle_sprint" getter="get_hold_to_toggle_sprint">
+			Configures [member hold_to_toggle_sprint] on [GameplayAccessibilityOption].
+		</member>
+		<member name="auto_fire_on_hold" type="bool" setter="set_auto_fire_on_hold" getter="get_auto_fire_on_hold">
+			Configures [member auto_fire_on_hold] on [GameplayAccessibilityOption].
+		</member>
+		<member name="single_stick_camera_assist" type="bool" setter="set_single_stick_camera_assist" getter="get_single_stick_camera_assist">
+			Configures [member single_stick_camera_assist] on [GameplayAccessibilityOption].
+		</member>
+		<member name="enemy_group_tag" type="StringName" setter="set_enemy_group_tag" getter="get_enemy_group_tag">
+			Configures [member enemy_group_tag] on [GameplayAccessibilityOption].
+		</member>
+		<member name="enemy_weapon_group_tag" type="StringName" setter="set_enemy_weapon_group_tag" getter="get_enemy_weapon_group_tag">
+			Configures [member enemy_weapon_group_tag] on [GameplayAccessibilityOption].
+		</member>
+		<member name="player_group_tag" type="StringName" setter="set_player_group_tag" getter="get_player_group_tag">
+			Configures [member player_group_tag] on [GameplayAccessibilityOption].
+		</member>
+	</members>
+	<constants>
+		<constant name="CVD_NONE" value="0">
+			Enum constant [constant CVD_NONE] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CVD_PROTANOPIA" value="1">
+			Enum constant [constant CVD_PROTANOPIA] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CVD_DEUTERANOPIA" value="2">
+			Enum constant [constant CVD_DEUTERANOPIA] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CVD_TRITANOPIA" value="3">
+			Enum constant [constant CVD_TRITANOPIA] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CVD_ACHROMATOPSIA" value="4">
+			Enum constant [constant CVD_ACHROMATOPSIA] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CVD_CUSTOM_LUT" value="5">
+			Enum constant [constant CVD_CUSTOM_LUT] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CONTRAST_DEFAULT" value="0">
+			Enum constant [constant CONTRAST_DEFAULT] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CONTRAST_HIGH_DARK" value="1">
+			Enum constant [constant CONTRAST_HIGH_DARK] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CONTRAST_HIGH_LIGHT" value="2">
+			Enum constant [constant CONTRAST_HIGH_LIGHT] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CONTRAST_YELLOW_ON_BLACK" value="3">
+			Enum constant [constant CONTRAST_YELLOW_ON_BLACK] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="CONTRAST_CUSTOM" value="4">
+			Enum constant [constant CONTRAST_CUSTOM] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="AIM_ASSIST_NONE" value="0">
+			Enum constant [constant AIM_ASSIST_NONE] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="AIM_ASSIST_FRICTION" value="1">
+			Enum constant [constant AIM_ASSIST_FRICTION] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="AIM_ASSIST_MAGNETISM" value="2">
+			Enum constant [constant AIM_ASSIST_MAGNETISM] on [GameplayAccessibilityOption].
+		</constant>
+		<constant name="AIM_ASSIST_SNAP_LOCK" value="3">
+			Enum constant [constant AIM_ASSIST_SNAP_LOCK] on [GameplayAccessibilityOption].
+		</constant>
+	</constants>
+</class>

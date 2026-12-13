@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameAgentEditorInspectorPlugin" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin adding GameAgent action-authoring and NodeRetargeter tooling.
+	</brief_description>
+	<description>
+		[GameAgentEditorInspectorPlugin] is an editor-only ([code]TOOLS_ENABLED[/code]) [IdeamEditorInspectorPlugin] that injects the New Action Wizard trigger and player node-retargeter inspector controls on [GameAgent] objects.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="new_action_tool_close">
+			<return type="void" />
+			<description>
+				Executes [method new_action_tool_close] on [GameAgentEditorInspectorPlugin].
+			</description>
+		</method>
+		<method name="open_new_action_tool_window">
+			<return type="void" />
+			<param index="0" name="agent" type="GameAgent" />
+			<param index="1" name="editor" type="GameAgentEditorInspectorPlugin" />
+			<description>
+				Executes [method open_new_action_tool_window] on [GameAgentEditorInspectorPlugin].
+			</description>
+		</method>
+	</methods>
+</class>

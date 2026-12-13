@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePieceAction" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Atomic capability node owned by a GamePiece with cooldown, scoring, and property bindings.
+	</brief_description>
+	<description>
+		[GamePieceAction] represents a discrete piece-level action (such as an attack, move, or ability) with refresh timers, priority, availability status, and [GameProperty] score contributions.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="action_consequences">
+			<return type="void" />
+			<param index="0" name="score" type="int" />
+			<param index="1" name="consequences" type="Dictionary" />
+			<description>
+				Executes [method action_consequences] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="action_failure">
+			<return type="void" />
+			<description>
+				Executes [method action_failure] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="action_success">
+			<return type="void" />
+			<description>
+				Executes [method action_success] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="add_property">
+			<return type="int" />
+			<param index="0" name="property" type="GameProperty" />
+			<param index="1" name="use_value" type="int" default="0" />
+			<param index="2" name="lock" type="bool" default="false" />
+			<description>
+				Executes [method add_property] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="end_action">
+			<return type="void" />
+			<description>
+				Executes [method end_action] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="exhaust_property">
+			<return type="void" />
+			<param index="0" name="local_property_id" type="int" />
+			<description>
+				Executes [method exhaust_property] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="gather_game_property_titles">
+			<return type="String[]" />
+			<description>
+				Executes [method gather_game_property_titles] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="get_action_value">
+			<return type="int" />
+			<description>
+				Executes [method get_action_value] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="get_property">
+			<return type="GameProperty" />
+			<param index="0" name="property_name" type="String" />
+			<description>
+				Executes [method get_property] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="get_property_id">
+			<return type="int" />
+			<param index="0" name="property_name" type="String" />
+			<description>
+				Executes [method get_property_id] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="has_property">
+			<return type="bool" />
+			<param index="0" name="property_name" type="String" />
+			<description>
+				Executes [method has_property] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="interrupt_action">
+			<return type="void" />
+			<param index="0" name="interrupter" type="GamePieceAction" />
+			<description>
+				Executes [method interrupt_action] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="load_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_data] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="missing_properties">
+			<return type="bool" />
+			<description>
+				Executes [method missing_properties] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="refresh_action">
+			<return type="void" />
+			<description>
+				Executes [method refresh_action] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="remove_property">
+			<return type="bool" />
+			<param index="0" name="game_property" type="GameProperty" />
+			<description>
+				Executes [method remove_property] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="remove_property_at">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method remove_property_at] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="restore_property">
+			<return type="int" />
+			<param index="0" name="property" type="GameProperty" />
+			<description>
+				Executes [method restore_property] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="save_data">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_data] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="start_action">
+			<return type="void" />
+			<description>
+				Executes [method start_action] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="stop_action">
+			<return type="void" />
+			<description>
+				Executes [method stop_action] on [GamePieceAction].
+			</description>
+		</method>
+		<method name="update_action">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="valueChange" type="int" />
+			<description>
+				Executes [method update_action] on [GamePieceAction].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="lock_piece" type="bool" setter="set_lock_piece" getter="get_lock_piece">
+			Configures [member lock_piece] on [GamePieceAction].
+		</member>
+		<member name="game_properties" type="GameProperty[]" setter="set_game_properties" getter="get_game_properties">
+			Configures [member game_properties] on [GamePieceAction].
+		</member>
+		<member name="property_locks" type="bool[]" setter="set_property_locks" getter="get_property_locks">
+			Configures [member property_locks] on [GamePieceAction].
+		</member>
+		<member name="property_use_values" type="int[]" setter="set_property_use_values" getter="get_property_use_values">
+			Configures [member property_use_values] on [GamePieceAction].
+		</member>
+		<member name="refresh_time" type="float" setter="set_refresh_time" getter="get_refresh_time">
+			Configures [member refresh_time] on [GamePieceAction].
+		</member>
+		<member name="competes_with_groups" type="String[]" setter="set_competes_with_groups" getter="get_competes_with_groups">
+			Configures [member competes_with_groups] on [GamePieceAction].
+		</member>
+		<member name="status" type="int" setter="set_status" getter="get_status">
+			Configures [member status] on [GamePieceAction].
+		</member>
+		<member name="success_consequences" type="Dictionary" setter="set_success_consequences" getter="get_success_consequences">
+			Configures [member success_consequences] on [GamePieceAction].
+		</member>
+		<member name="failure_consequences" type="Dictionary" setter="set_failure_consequences" getter="get_failure_consequences">
+			Configures [member failure_consequences] on [GamePieceAction].
+		</member>
+		<member name="interruption_consequences" type="Dictionary" setter="set_interruption_consequences" getter="get_interruption_consequences">
+			Configures [member interruption_consequences] on [GamePieceAction].
+		</member>
+	</members>
+	<signals>
+		<signal name="action_started">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_started] occurs.
+			</description>
+		</signal>
+		<signal name="action_already_started">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_already_started] occurs.
+			</description>
+		</signal>
+		<signal name="action_updated">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_updated] occurs.
+			</description>
+		</signal>
+		<signal name="action_refreshed">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_refreshed] occurs.
+			</description>
+		</signal>
+		<signal name="action_interrupted">
+			<param index="0" name="interrupter" type="Object" />
+			<description>
+				Emitted by [GamePieceAction] when [signal action_interrupted] occurs.
+			</description>
+		</signal>
+		<signal name="action_ended">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_ended] occurs.
+			</description>
+		</signal>
+		<signal name="action_succeeded">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_succeeded] occurs.
+			</description>
+		</signal>
+		<signal name="action_failed">
+			<description>
+				Emitted by [GamePieceAction] when [signal action_failed] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="IDLE" value="0">
+			Enum constant [constant IDLE] on [GamePieceAction].
+		</constant>
+		<constant name="STARTED" value="1">
+			Enum constant [constant STARTED] on [GamePieceAction].
+		</constant>
+		<constant name="IN_PROGRESS" value="2">
+			Enum constant [constant IN_PROGRESS] on [GamePieceAction].
+		</constant>
+		<constant name="INTERRUPTED" value="3">
+			Enum constant [constant INTERRUPTED] on [GamePieceAction].
+		</constant>
+		<constant name="SUCCESSFUL" value="4">
+			Enum constant [constant SUCCESSFUL] on [GamePieceAction].
+		</constant>
+		<constant name="FAILED" value="5">
+			Enum constant [constant FAILED] on [GamePieceAction].
+		</constant>
+	</constants>
+</class>

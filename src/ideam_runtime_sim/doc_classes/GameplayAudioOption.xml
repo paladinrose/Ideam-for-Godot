@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayAudioOption" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative audio bus volume, spatialization, dynamic range, and acoustic profile resource.
+	</brief_description>
+	<description>
+		[GameplayAudioOption] encapsulates master, music, SFX, voice, and ambient bus levels, acoustic propagation quality, AI hearing sensitivity scaling, and cymatic visualization parameters consumed by [CymaticAudioCompass] and [GameplayMode] presets.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_audio_option">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayAudioOption" />
+			<description>
+				Executes [method apply_audio_option] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="apply_to_audio_server">
+			<return type="void" />
+			<description>
+				Executes [method apply_to_audio_server] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="db_to_linear_safe" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="db" type="float" />
+			<description>
+				Executes [method db_to_linear_safe] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="get_bus_linear_volume">
+			<return type="float" />
+			<param index="0" name="bus_name" type="StringName" />
+			<description>
+				Executes [method get_bus_linear_volume] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="is_bus_muted">
+			<return type="bool" />
+			<param index="0" name="bus_name" type="StringName" />
+			<description>
+				Executes [method is_bus_muted] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="linear_to_db_safe" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="linear" type="float" />
+			<description>
+				Executes [method linear_to_db_safe] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="set_bus_linear_volume">
+			<return type="void" />
+			<param index="0" name="bus_name" type="StringName" />
+			<param index="1" name="linear" type="float" />
+			<description>
+				Executes [method set_bus_linear_volume] on [GameplayAudioOption].
+			</description>
+		</method>
+		<method name="set_bus_muted">
+			<return type="void" />
+			<param index="0" name="bus_name" type="StringName" />
+			<param index="1" name="muted" type="bool" />
+			<description>
+				Executes [method set_bus_muted] on [GameplayAudioOption].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="master_volume" type="float" setter="set_master_volume" getter="get_master_volume">
+			Configures [member master_volume] on [GameplayAudioOption].
+		</member>
+		<member name="master_muted" type="bool" setter="set_master_muted" getter="get_master_muted">
+			Configures [member master_muted] on [GameplayAudioOption].
+		</member>
+		<member name="music_volume" type="float" setter="set_music_volume" getter="get_music_volume">
+			Configures [member music_volume] on [GameplayAudioOption].
+		</member>
+		<member name="music_muted" type="bool" setter="set_music_muted" getter="get_music_muted">
+			Configures [member music_muted] on [GameplayAudioOption].
+		</member>
+		<member name="sfx_volume" type="float" setter="set_sfx_volume" getter="get_sfx_volume">
+			Configures [member sfx_volume] on [GameplayAudioOption].
+		</member>
+		<member name="sfx_muted" type="bool" setter="set_sfx_muted" getter="get_sfx_muted">
+			Configures [member sfx_muted] on [GameplayAudioOption].
+		</member>
+		<member name="voice_volume" type="float" setter="set_voice_volume" getter="get_voice_volume">
+			Configures [member voice_volume] on [GameplayAudioOption].
+		</member>
+		<member name="voice_muted" type="bool" setter="set_voice_muted" getter="get_voice_muted">
+			Configures [member voice_muted] on [GameplayAudioOption].
+		</member>
+		<member name="ambient_volume" type="float" setter="set_ambient_volume" getter="get_ambient_volume">
+			Configures [member ambient_volume] on [GameplayAudioOption].
+		</member>
+		<member name="ambient_muted" type="bool" setter="set_ambient_muted" getter="get_ambient_muted">
+			Configures [member ambient_muted] on [GameplayAudioOption].
+		</member>
+		<member name="ui_volume" type="float" setter="set_ui_volume" getter="get_ui_volume">
+			Configures [member ui_volume] on [GameplayAudioOption].
+		</member>
+		<member name="ui_muted" type="bool" setter="set_ui_muted" getter="get_ui_muted">
+			Configures [member ui_muted] on [GameplayAudioOption].
+		</member>
+		<member name="custom_bus_volumes" type="Dictionary" setter="set_custom_bus_volumes" getter="get_custom_bus_volumes">
+			Configures [member custom_bus_volumes] on [GameplayAudioOption].
+		</member>
+		<member name="custom_bus_mutes" type="Dictionary" setter="set_custom_bus_mutes" getter="get_custom_bus_mutes">
+			Configures [member custom_bus_mutes] on [GameplayAudioOption].
+		</member>
+		<member name="master_bus_name" type="StringName" setter="set_master_bus_name" getter="get_master_bus_name">
+			Configures [member master_bus_name] on [GameplayAudioOption].
+		</member>
+		<member name="music_bus_name" type="StringName" setter="set_music_bus_name" getter="get_music_bus_name">
+			Configures [member music_bus_name] on [GameplayAudioOption].
+		</member>
+		<member name="sfx_bus_name" type="StringName" setter="set_sfx_bus_name" getter="get_sfx_bus_name">
+			Configures [member sfx_bus_name] on [GameplayAudioOption].
+		</member>
+		<member name="voice_bus_name" type="StringName" setter="set_voice_bus_name" getter="get_voice_bus_name">
+			Configures [member voice_bus_name] on [GameplayAudioOption].
+		</member>
+		<member name="ambient_bus_name" type="StringName" setter="set_ambient_bus_name" getter="get_ambient_bus_name">
+			Configures [member ambient_bus_name] on [GameplayAudioOption].
+		</member>
+		<member name="ui_bus_name" type="StringName" setter="set_ui_bus_name" getter="get_ui_bus_name">
+			Configures [member ui_bus_name] on [GameplayAudioOption].
+		</member>
+		<member name="speaker_mode" type="AudioSpeakerMode" setter="set_speaker_mode" getter="get_speaker_mode">
+			Configures [member speaker_mode] on [GameplayAudioOption].
+		</member>
+		<member name="dynamic_range_preset" type="AudioDynamicRangePreset" setter="set_dynamic_range_preset" getter="get_dynamic_range_preset">
+			Configures [member dynamic_range_preset] on [GameplayAudioOption].
+		</member>
+		<member name="mute_when_unfocused" type="bool" setter="set_mute_when_unfocused" getter="get_mute_when_unfocused">
+			Configures [member mute_when_unfocused] on [GameplayAudioOption].
+		</member>
+		<member name="playback_speed_scales_with_time" type="bool" setter="set_playback_speed_scales_with_time" getter="get_playback_speed_scales_with_time">
+			Configures [member playback_speed_scales_with_time] on [GameplayAudioOption].
+		</member>
+		<member name="playback_speed_scale" type="float" setter="set_playback_speed_scale" getter="get_playback_speed_scale">
+			Configures [member playback_speed_scale] on [GameplayAudioOption].
+		</member>
+		<member name="voice_ducking_enabled" type="bool" setter="set_voice_ducking_enabled" getter="get_voice_ducking_enabled">
+			Configures [member voice_ducking_enabled] on [GameplayAudioOption].
+		</member>
+		<member name="voice_ducking_attenuation_db" type="float" setter="set_voice_ducking_attenuation_db" getter="get_voice_ducking_attenuation_db">
+			Configures [member voice_ducking_attenuation_db] on [GameplayAudioOption].
+		</member>
+		<member name="acoustic_quality" type="AcousticQualityPreset" setter="set_acoustic_quality" getter="get_acoustic_quality">
+			Configures [member acoustic_quality] on [GameplayAudioOption].
+		</member>
+		<member name="acoustic_occlusion_enabled" type="bool" setter="set_acoustic_occlusion_enabled" getter="get_acoustic_occlusion_enabled">
+			Configures [member acoustic_occlusion_enabled] on [GameplayAudioOption].
+		</member>
+		<member name="dynamic_reverb_enabled" type="bool" setter="set_dynamic_reverb_enabled" getter="get_dynamic_reverb_enabled">
+			Configures [member dynamic_reverb_enabled] on [GameplayAudioOption].
+		</member>
+		<member name="cymatic_simulation_frequency_hz" type="int" setter="set_cymatic_simulation_frequency_hz" getter="get_cymatic_simulation_frequency_hz">
+			Configures [member cymatic_simulation_frequency_hz] on [GameplayAudioOption].
+		</member>
+		<member name="ai_hearing_sensitivity_multiplier" type="float" setter="set_ai_hearing_sensitivity_multiplier" getter="get_ai_hearing_sensitivity_multiplier">
+			Configures [member ai_hearing_sensitivity_multiplier] on [GameplayAudioOption].
+		</member>
+		<member name="enemy_group_tag" type="StringName" setter="set_enemy_group_tag" getter="get_enemy_group_tag">
+			Configures [member enemy_group_tag] on [GameplayAudioOption].
+		</member>
+	</members>
+	<constants>
+		<constant name="DYNAMIC_RANGE_FULL" value="0">
+			Enum constant [constant DYNAMIC_RANGE_FULL] on [GameplayAudioOption].
+		</constant>
+		<constant name="DYNAMIC_RANGE_STANDARD" value="1">
+			Enum constant [constant DYNAMIC_RANGE_STANDARD] on [GameplayAudioOption].
+		</constant>
+		<constant name="DYNAMIC_RANGE_MEDIUM_COMPRESSED" value="2">
+			Enum constant [constant DYNAMIC_RANGE_MEDIUM_COMPRESSED] on [GameplayAudioOption].
+		</constant>
+		<constant name="DYNAMIC_RANGE_NIGHT_MODE" value="3">
+			Enum constant [constant DYNAMIC_RANGE_NIGHT_MODE] on [GameplayAudioOption].
+		</constant>
+		<constant name="SPEAKER_STEREO" value="0">
+			Enum constant [constant SPEAKER_STEREO] on [GameplayAudioOption].
+		</constant>
+		<constant name="SPEAKER_HEADPHONES_BINAURAL" value="1">
+			Enum constant [constant SPEAKER_HEADPHONES_BINAURAL] on [GameplayAudioOption].
+		</constant>
+		<constant name="SPEAKER_SURROUND_5_1" value="2">
+			Enum constant [constant SPEAKER_SURROUND_5_1] on [GameplayAudioOption].
+		</constant>
+		<constant name="SPEAKER_SURROUND_7_1" value="3">
+			Enum constant [constant SPEAKER_SURROUND_7_1] on [GameplayAudioOption].
+		</constant>
+		<constant name="SPEAKER_MONO" value="4">
+			Enum constant [constant SPEAKER_MONO] on [GameplayAudioOption].
+		</constant>
+		<constant name="ACOUSTIC_DISABLED" value="0">
+			Enum constant [constant ACOUSTIC_DISABLED] on [GameplayAudioOption].
+		</constant>
+		<constant name="ACOUSTIC_RAYCAST_BASIC" value="1">
+			Enum constant [constant ACOUSTIC_RAYCAST_BASIC] on [GameplayAudioOption].
+		</constant>
+		<constant name="ACOUSTIC_CYMATIC_WAVE_2D" value="2">
+			Enum constant [constant ACOUSTIC_CYMATIC_WAVE_2D] on [GameplayAudioOption].
+		</constant>
+		<constant name="ACOUSTIC_CYMATIC_WAVE_3D" value="3">
+			Enum constant [constant ACOUSTIC_CYMATIC_WAVE_3D] on [GameplayAudioOption].
+		</constant>
+	</constants>
+</class>

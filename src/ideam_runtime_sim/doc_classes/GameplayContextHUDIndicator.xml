@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayContextHUDIndicator" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Context-sensitive HUD bar displaying active input prompts, device family, mode toasts, and XR vignette.
+	</brief_description>
+	<description>
+		[GameplayContextHUDIndicator] tracks live [GameplayControlMap] action strengths, displays semantic prompt pills and transition toasts, and renders optional VR comfort movement vignettes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_binding_glyph_for_action">
+			<return type="String" />
+			<param index="0" name="action" type="StringName" />
+			<description>
+				Executes [method get_binding_glyph_for_action] on [GameplayContextHUDIndicator].
+			</description>
+		</method>
+		<method name="get_current_vignette_weight">
+			<return type="float" />
+			<description>
+				Executes [method get_current_vignette_weight] on [GameplayContextHUDIndicator].
+			</description>
+		</method>
+		<method name="get_displayed_device_family">
+			<return type="int" />
+			<description>
+				Executes [method get_displayed_device_family] on [GameplayContextHUDIndicator].
+			</description>
+		</method>
+		<method name="pulse_action_prompt">
+			<return type="void" />
+			<param index="0" name="action" type="StringName" />
+			<param index="1" name="strength" type="float" default="1.0" />
+			<description>
+				Executes [method pulse_action_prompt] on [GameplayContextHUDIndicator].
+			</description>
+		</method>
+		<method name="set_manual_vignette_intensity">
+			<return type="void" />
+			<param index="0" name="weight" type="float" />
+			<description>
+				Executes [method set_manual_vignette_intensity] on [GameplayContextHUDIndicator].
+			</description>
+		</method>
+		<method name="show_mode_transition_toast">
+			<return type="void" />
+			<param index="0" name="headline" type="String" />
+			<param index="1" name="subtext" type="String" default='""' />
+			<description>
+				Executes [method show_mode_transition_toast] on [GameplayContextHUDIndicator].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game" type="Game" setter="set_game" getter="get_game">
+			Configures [member game] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="active_board" type="GameBoard" setter="set_active_board" getter="get_active_board">
+			Configures [member active_board] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="possessed_agent" type="GameAgent" setter="set_possessed_agent" getter="get_possessed_agent">
+			Configures [member possessed_agent] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="control_map" type="GameplayControlMap" setter="set_control_map" getter="get_control_map">
+			Configures [member control_map] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="active_style" type="GameplayStyle" setter="set_active_style" getter="get_active_style">
+			Configures [member active_style] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="active_mode" type="GameplayMode" setter="set_active_mode" getter="get_active_mode">
+			Configures [member active_mode] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="show_device_badge" type="bool" setter="set_show_device_badge" getter="get_show_device_badge">
+			Configures [member show_device_badge] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="show_action_prompts" type="bool" setter="set_show_action_prompts" getter="get_show_action_prompts">
+			Configures [member show_action_prompts] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="show_transition_toast" type="bool" setter="set_show_transition_toast" getter="get_show_transition_toast">
+			Configures [member show_transition_toast] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="enable_comfort_vignette" type="bool" setter="set_enable_comfort_vignette" getter="get_enable_comfort_vignette">
+			Configures [member enable_comfort_vignette] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="toast_duration" type="float" setter="set_toast_duration" getter="get_toast_duration">
+			Configures [member toast_duration] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="vignette_max_intensity" type="float" setter="set_vignette_max_intensity" getter="get_vignette_max_intensity">
+			Configures [member vignette_max_intensity] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="vignette_smoothing" type="float" setter="set_vignette_smoothing" getter="get_vignette_smoothing">
+			Configures [member vignette_smoothing] on [GameplayContextHUDIndicator].
+		</member>
+		<member name="tracked_actions" type="StringName[]" setter="set_tracked_actions" getter="get_tracked_actions">
+			Configures [member tracked_actions] on [GameplayContextHUDIndicator].
+		</member>
+	</members>
+	<signals>
+		<signal name="hud_device_family_switched">
+			<param index="0" name="new_family" type="int" />
+			<param index="1" name="family_label" type="String" />
+			<description>
+				Emitted by [GameplayContextHUDIndicator] when [signal hud_device_family_switched] occurs.
+			</description>
+		</signal>
+		<signal name="hud_mode_toast_displayed">
+			<param index="0" name="headline" type="String" />
+			<param index="1" name="subtext" type="String" />
+			<description>
+				Emitted by [GameplayContextHUDIndicator] when [signal hud_mode_toast_displayed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

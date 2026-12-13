@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameAgent" inherits="GameEntity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Possessable actor entity node coordinating GamePieces, GameAgentActions, NodeRetargeter, and input.
+	</brief_description>
+	<description>
+		[GameAgent] represents an autonomous or player-possessed character/actor in a [GameBoard], handling player possession blending, [SignalConnector] / [NodeRetargeter] bindings, exclusivity constraints, and [GameplayStyle] cascades.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="complete_height_match">
+			<return type="void" />
+			<description>
+				Executes [method complete_height_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="complete_position_match">
+			<return type="void" />
+			<description>
+				Executes [method complete_position_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="complete_rotation_match">
+			<return type="void" />
+			<description>
+				Executes [method complete_rotation_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="complete_scale_match">
+			<return type="void" />
+			<description>
+				Executes [method complete_scale_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="find_best_action">
+			<return type="Array" />
+			<param index="0" name="instigating_action" type="GameAgentAction" />
+			<description>
+				Executes [method find_best_action] on [GameAgent].
+			</description>
+		</method>
+		<method name="handle_agent_request">
+			<return type="void" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method handle_agent_request] on [GameAgent].
+			</description>
+		</method>
+		<method name="start_height_match">
+			<return type="void" />
+			<param index="0" name="player_to_match" type="GamePlayer" default="null" />
+			<description>
+				Executes [method start_height_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="start_position_match">
+			<return type="void" />
+			<param index="0" name="player_to_match" type="GamePlayer" default="null" />
+			<description>
+				Executes [method start_position_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="start_rotation_match">
+			<return type="void" />
+			<param index="0" name="player_to_match" type="GamePlayer" default="null" />
+			<description>
+				Executes [method start_rotation_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="start_scale_match">
+			<return type="void" />
+			<param index="0" name="player_to_match" type="GamePlayer" default="null" />
+			<description>
+				Executes [method start_scale_match] on [GameAgent].
+			</description>
+		</method>
+		<method name="targeted_action">
+			<return type="void" />
+			<param index="0" name="action_id" type="int" />
+			<param index="1" name="target" type="GamePiece" />
+			<description>
+				Executes [method targeted_action] on [GameAgent].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="player" type="GamePlayer" setter="set_player" getter="get_player">
+			Configures [member player] on [GameAgent].
+		</member>
+		<member name="player_parent_target" type="Node" setter="set_player_parent_target" getter="get_player_parent_target">
+			Configures [member player_parent_target] on [GameAgent].
+		</member>
+		<member name="exclusivity" type="int" setter="set_exclusivity" getter="get_exclusivity">
+			Configures [member exclusivity] on [GameAgent].
+		</member>
+		<member name="match_position" type="AgentMatching" setter="set_match_position" getter="get_match_position">
+			Configures [member match_position] on [GameAgent].
+		</member>
+		<member name="player_reposition_time" type="float" setter="set_player_reposition_time" getter="get_player_reposition_time">
+			Configures [member player_reposition_time] on [GameAgent].
+		</member>
+		<member name="match_rotation" type="AgentMatching" setter="set_match_rotation" getter="get_match_rotation">
+			Configures [member match_rotation] on [GameAgent].
+		</member>
+		<member name="player_reorient_time" type="float" setter="set_player_reorient_time" getter="get_player_reorient_time">
+			Configures [member player_reorient_time] on [GameAgent].
+		</member>
+		<member name="match_scale" type="AgentMatching" setter="set_match_scale" getter="get_match_scale">
+			Configures [member match_scale] on [GameAgent].
+		</member>
+		<member name="player_rescale_time" type="float" setter="set_player_rescale_time" getter="get_player_rescale_time">
+			Configures [member player_rescale_time] on [GameAgent].
+		</member>
+		<member name="agent_height" type="float" setter="set_agent_height" getter="get_agent_height">
+			Configures [member agent_height] on [GameAgent].
+		</member>
+		<member name="match_height" type="AgentMatching" setter="set_match_height" getter="get_match_height">
+			Configures [member match_height] on [GameAgent].
+		</member>
+		<member name="player_height_change_time" type="float" setter="set_player_height_change_time" getter="get_player_height_change_time">
+			Configures [member player_height_change_time] on [GameAgent].
+		</member>
+		<member name="head_assignments" type="NodeRetargeter" setter="set_head_assignments" getter="get_head_assignments">
+			Configures [member head_assignments] on [GameAgent].
+		</member>
+		<member name="head_control_anchor" type="Node3D" setter="set_head_control_anchor" getter="get_head_control_anchor">
+			Configures [member head_control_anchor] on [GameAgent].
+		</member>
+		<member name="eye_effects" type="XREyeEffectResource[]" setter="set_eye_effects" getter="get_eye_effects">
+			Configures [member eye_effects] on [GameAgent].
+		</member>
+		<member name="left_hand_assignments" type="NodeRetargeter" setter="set_left_hand_assignments" getter="get_left_hand_assignments">
+			Configures [member left_hand_assignments] on [GameAgent].
+		</member>
+		<member name="left_hand_control_anchor" type="Node3D" setter="set_left_hand_control_anchor" getter="get_left_hand_control_anchor">
+			Configures [member left_hand_control_anchor] on [GameAgent].
+		</member>
+		<member name="right_hand_assignments" type="NodeRetargeter" setter="set_right_hand_assignments" getter="get_right_hand_assignments">
+			Configures [member right_hand_assignments] on [GameAgent].
+		</member>
+		<member name="right_hand_control_anchor" type="Node3D" setter="set_right_hand_control_anchor" getter="get_right_hand_control_anchor">
+			Configures [member right_hand_control_anchor] on [GameAgent].
+		</member>
+	</members>
+	<signals>
+		<signal name="action_added">
+			<param index="0" name="action" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal action_added] occurs.
+			</description>
+		</signal>
+		<signal name="action_removed">
+			<param index="0" name="action" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal action_removed] occurs.
+			</description>
+		</signal>
+		<signal name="game_piece_added">
+			<param index="0" name="new_piece" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal game_piece_added] occurs.
+			</description>
+		</signal>
+		<signal name="game_piece_removed">
+			<param index="0" name="removed" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal game_piece_removed] occurs.
+			</description>
+		</signal>
+		<signal name="player_control_started">
+			<param index="0" name="by" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal player_control_started] occurs.
+			</description>
+		</signal>
+		<signal name="player_controlled">
+			<param index="0" name="by" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal player_controlled] occurs.
+			</description>
+		</signal>
+		<signal name="player_control_release_started">
+			<param index="0" name="by" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal player_control_release_started] occurs.
+			</description>
+		</signal>
+		<signal name="player_released">
+			<param index="0" name="by" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal player_released] occurs.
+			</description>
+		</signal>
+		<signal name="match_position_started">
+			<description>
+				Emitted by [GameAgent] when [signal match_position_started] occurs.
+			</description>
+		</signal>
+		<signal name="match_position_completed">
+			<description>
+				Emitted by [GameAgent] when [signal match_position_completed] occurs.
+			</description>
+		</signal>
+		<signal name="match_rotation_started">
+			<description>
+				Emitted by [GameAgent] when [signal match_rotation_started] occurs.
+			</description>
+		</signal>
+		<signal name="match_rotation_completed">
+			<description>
+				Emitted by [GameAgent] when [signal match_rotation_completed] occurs.
+			</description>
+		</signal>
+		<signal name="match_scale_started">
+			<description>
+				Emitted by [GameAgent] when [signal match_scale_started] occurs.
+			</description>
+		</signal>
+		<signal name="match_scale_completed">
+			<description>
+				Emitted by [GameAgent] when [signal match_scale_completed] occurs.
+			</description>
+		</signal>
+		<signal name="match_height_started">
+			<description>
+				Emitted by [GameAgent] when [signal match_height_started] occurs.
+			</description>
+		</signal>
+		<signal name="match_height_completed">
+			<description>
+				Emitted by [GameAgent] when [signal match_height_completed] occurs.
+			</description>
+		</signal>
+		<signal name="head_controlled">
+			<param index="0" name="head" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal head_controlled] occurs.
+			</description>
+		</signal>
+		<signal name="eyes_controlled">
+			<param index="0" name="eyes" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal eyes_controlled] occurs.
+			</description>
+		</signal>
+		<signal name="left_hand_controlled">
+			<param index="0" name="left_hand" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal left_hand_controlled] occurs.
+			</description>
+		</signal>
+		<signal name="right_hand_controlled">
+			<param index="0" name="right_hand" type="Object" />
+			<description>
+				Emitted by [GameAgent] when [signal right_hand_controlled] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="NONE" value="0">
+			Enum constant [constant NONE] on [GameAgent].
+		</constant>
+		<constant name="EXCLUSIVE" value="1">
+			Enum constant [constant EXCLUSIVE] on [GameAgent].
+		</constant>
+		<constant name="GROUP_INCLUSIVE" value="2">
+			Enum constant [constant GROUP_INCLUSIVE] on [GameAgent].
+		</constant>
+		<constant name="GROUP_EXCLUSIVE" value="3">
+			Enum constant [constant GROUP_EXCLUSIVE] on [GameAgent].
+		</constant>
+		<constant name="MATCH_NONE" value="0">
+			Enum constant [constant MATCH_NONE] on [GameAgent].
+		</constant>
+		<constant name="PLAYER_TO_AGENT" value="1">
+			Enum constant [constant PLAYER_TO_AGENT] on [GameAgent].
+		</constant>
+		<constant name="AGENT_TO_PLAYER" value="2">
+			Enum constant [constant AGENT_TO_PLAYER] on [GameAgent].
+		</constant>
+		<constant name="AVERAGE" value="3">
+			Enum constant [constant AVERAGE] on [GameAgent].
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GamePlayer" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Player controller node managing viewport/camera rig, XR eye effects, menus, and possessed GameAgents.
+	</brief_description>
+	<description>
+		[GamePlayer] connects human input, [GamePlayerProfile], optional [XREyeFXNode3D] overlays, and [GameMenu] UI to one or more possessed [GameAgent] instances across [GameBoard]s.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_game_menu">
+			<return type="void" />
+			<description>
+				Executes [method close_game_menu] on [GamePlayer].
+			</description>
+		</method>
+		<method name="control_game_agent">
+			<return type="void" />
+			<param index="0" name="new_agent" type="GameAgent" />
+			<description>
+				Executes [method control_game_agent] on [GamePlayer].
+			</description>
+		</method>
+		<method name="estimate_body_forward_dir">
+			<return type="Vector3" />
+			<description>
+				Executes [method estimate_body_forward_dir] on [GamePlayer].
+			</description>
+		</method>
+		<method name="find_and_control_game_agents">
+			<return type="void" />
+			<param index="0" name="on" type="Node" />
+			<description>
+				Executes [method find_and_control_game_agents] on [GamePlayer].
+			</description>
+		</method>
+		<method name="find_and_control_player_agent">
+			<return type="void" />
+			<param index="0" name="on" type="Node" />
+			<description>
+				Executes [method find_and_control_player_agent] on [GamePlayer].
+			</description>
+		</method>
+		<method name="find_and_release_game_agents">
+			<return type="void" />
+			<param index="0" name="on" type="Node" />
+			<description>
+				Executes [method find_and_release_game_agents] on [GamePlayer].
+			</description>
+		</method>
+		<method name="find_current_game">
+			<return type="void" />
+			<description>
+				Executes [method find_current_game] on [GamePlayer].
+			</description>
+		</method>
+		<method name="find_game_player_manager">
+			<return type="void" />
+			<param index="0" name="on" type="Node" default="null" />
+			<description>
+				Executes [method find_game_player_manager] on [GamePlayer].
+			</description>
+		</method>
+		<method name="get_game_id">
+			<return type="int" />
+			<param index="0" name="game" type="Game" />
+			<description>
+				Executes [method get_game_id] on [GamePlayer].
+			</description>
+		</method>
+		<method name="join_game">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<description>
+				Executes [method join_game] on [GamePlayer].
+			</description>
+		</method>
+		<method name="leave_game">
+			<return type="void" />
+			<param index="0" name="gameID" type="int" />
+			<description>
+				Executes [method leave_game] on [GamePlayer].
+			</description>
+		</method>
+		<method name="load_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_data] on [GamePlayer].
+			</description>
+		</method>
+		<method name="load_game_board_completed">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<param index="1" name="game_board" type="GameBoard" />
+			<description>
+				Executes [method load_game_board_completed] on [GamePlayer].
+			</description>
+		</method>
+		<method name="load_game_board_started">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<param index="1" name="game_board_id" type="int" />
+			<description>
+				Executes [method load_game_board_started] on [GamePlayer].
+			</description>
+		</method>
+		<method name="load_game_completed">
+			<return type="void" />
+			<param index="0" name="game" type="Game" />
+			<description>
+				Executes [method load_game_completed] on [GamePlayer].
+			</description>
+		</method>
+		<method name="load_game_started">
+			<return type="void" />
+			<param index="0" name="game_id" type="int" />
+			<description>
+				Executes [method load_game_started] on [GamePlayer].
+			</description>
+		</method>
+		<method name="login">
+			<return type="void" />
+			<description>
+				Executes [method login] on [GamePlayer].
+			</description>
+		</method>
+		<method name="logout">
+			<return type="void" />
+			<description>
+				Executes [method logout] on [GamePlayer].
+			</description>
+		</method>
+		<method name="open_game_menu">
+			<return type="void" />
+			<description>
+				Executes [method open_game_menu] on [GamePlayer].
+			</description>
+		</method>
+		<method name="recenter_player">
+			<return type="void" />
+			<description>
+				Executes [method recenter_player] on [GamePlayer].
+			</description>
+		</method>
+		<method name="release_game_agent">
+			<return type="void" />
+			<param index="0" name="toRelease" type="GameAgent" />
+			<description>
+				Executes [method release_game_agent] on [GamePlayer].
+			</description>
+		</method>
+		<method name="release_game_agent_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Executes [method release_game_agent_at] on [GamePlayer].
+			</description>
+		</method>
+		<method name="reparent_to_agent">
+			<return type="void" />
+			<param index="0" name="agent" type="GameAgent" />
+			<description>
+				Executes [method reparent_to_agent] on [GamePlayer].
+			</description>
+		</method>
+		<method name="save_data">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_data] on [GamePlayer].
+			</description>
+		</method>
+		<method name="set_game_player_manager">
+			<return type="void" />
+			<param index="0" name="gpm" type="GamePlayerManager" />
+			<description>
+				Executes [method set_game_player_manager] on [GamePlayer].
+			</description>
+		</method>
+		<method name="validate_agents">
+			<return type="void" />
+			<description>
+				Executes [method validate_agents] on [GamePlayer].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="player_profile" type="GamePlayerProfile" setter="set_player_profile" getter="get_player_profile">
+			Configures [member player_profile] on [GamePlayer].
+		</member>
+		<member name="player_root" type="Node" setter="set_player_root" getter="get_player_root">
+			Configures [member player_root] on [GamePlayer].
+		</member>
+		<member name="player_agent_name" type="String" setter="set_player_agent_name" getter="get_player_agent_name">
+			Configures [member player_agent_name] on [GamePlayer].
+		</member>
+		<member name="allow_agent_reparenting" type="bool" setter="set_allow_agent_reparenting" getter="get_allow_agent_reparenting">
+			Configures [member allow_agent_reparenting] on [GamePlayer].
+		</member>
+		<member name="join_game_on_load" type="bool" setter="set_join_game_on_load" getter="get_join_game_on_load">
+			Configures [member join_game_on_load] on [GamePlayer].
+		</member>
+		<member name="game_transition" type="SceneTransition" setter="set_game_transition" getter="get_game_transition">
+			Configures [member game_transition] on [GamePlayer].
+		</member>
+		<member name="board_transition" type="SceneTransition" setter="set_board_transition" getter="get_board_transition">
+			Configures [member board_transition] on [GamePlayer].
+		</member>
+		<member name="default_agent" type="GameAgent" setter="set_default_agent" getter="get_default_agent">
+			Configures [member default_agent] on [GamePlayer].
+		</member>
+		<member name="agent_node_assignments" type="NodeRetargeter" setter="set_agent_node_assignments" getter="get_agent_node_assignments">
+			Configures [member agent_node_assignments] on [GamePlayer].
+		</member>
+		<member name="agent_signal_assignments" type="SignalConnector" setter="set_agent_signal_assignments" getter="get_agent_signal_assignments">
+			Configures [member agent_signal_assignments] on [GamePlayer].
+		</member>
+		<member name="xr_origin" type="XROrigin3D" setter="set_xr_origin" getter="get_xr_origin">
+			Configures [member xr_origin] on [GamePlayer].
+		</member>
+		<member name="xr_head" type="XRCamera3D" setter="set_xr_head" getter="get_xr_head">
+			Configures [member xr_head] on [GamePlayer].
+		</member>
+		<member name="xr_eyes" type="XREyeFXNode3D" setter="set_xr_eyes" getter="get_xr_eyes">
+			Configures [member xr_eyes] on [GamePlayer].
+		</member>
+		<member name="xr_ears" type="Node3D" setter="set_xr_ears" getter="get_xr_ears">
+			Configures [member xr_ears] on [GamePlayer].
+		</member>
+		<member name="xr_left_hand" type="XRController3D" setter="set_xr_left_hand" getter="get_xr_left_hand">
+			Configures [member xr_left_hand] on [GamePlayer].
+		</member>
+		<member name="xr_right_hand" type="XRController3D" setter="set_xr_right_hand" getter="get_xr_right_hand">
+			Configures [member xr_right_hand] on [GamePlayer].
+		</member>
+		<member name="head_assignments" type="NodeRetargeter" setter="set_head_assignments" getter="get_head_assignments">
+			Configures [member head_assignments] on [GamePlayer].
+		</member>
+		<member name="eye_assignments" type="NodeRetargeter" setter="set_eye_assignments" getter="get_eye_assignments">
+			Configures [member eye_assignments] on [GamePlayer].
+		</member>
+		<member name="ear_assignments" type="NodeRetargeter" setter="set_ear_assignments" getter="get_ear_assignments">
+			Configures [member ear_assignments] on [GamePlayer].
+		</member>
+		<member name="left_hand_assignments" type="NodeRetargeter" setter="set_left_hand_assignments" getter="get_left_hand_assignments">
+			Configures [member left_hand_assignments] on [GamePlayer].
+		</member>
+		<member name="right_hand_assignments" type="NodeRetargeter" setter="set_right_hand_assignments" getter="get_right_hand_assignments">
+			Configures [member right_hand_assignments] on [GamePlayer].
+		</member>
+		<member name="player_height" type="float" setter="set_player_height" getter="get_player_height">
+			Configures [member player_height] on [GamePlayer].
+		</member>
+		<member name="current_height" type="float" setter="set_current_height" getter="get_current_height">
+			Configures [member current_height] on [GamePlayer].
+		</member>
+	</members>
+	<signals>
+		<signal name="logged_in">
+			<description>
+				Emitted by [GamePlayer] when [signal logged_in] occurs.
+			</description>
+		</signal>
+		<signal name="logged_out">
+			<description>
+				Emitted by [GamePlayer] when [signal logged_out] occurs.
+			</description>
+		</signal>
+		<signal name="joined_game">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal joined_game] occurs.
+			</description>
+		</signal>
+		<signal name="left_game">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal left_game] occurs.
+			</description>
+		</signal>
+		<signal name="game_menu_opened">
+			<description>
+				Emitted by [GamePlayer] when [signal game_menu_opened] occurs.
+			</description>
+		</signal>
+		<signal name="game_menu_closed">
+			<description>
+				Emitted by [GamePlayer] when [signal game_menu_closed] occurs.
+			</description>
+		</signal>
+		<signal name="agent_controlled">
+			<param index="0" name="agent" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal agent_controlled] occurs.
+			</description>
+		</signal>
+		<signal name="agent_released">
+			<param index="0" name="agent" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal agent_released] occurs.
+			</description>
+		</signal>
+		<signal name="loading_game_board_started">
+			<description>
+				Emitted by [GamePlayer] when [signal loading_game_board_started] occurs.
+			</description>
+		</signal>
+		<signal name="game_board_loaded">
+			<param index="0" name="game_board" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal game_board_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="loading_game_started">
+			<description>
+				Emitted by [GamePlayer] when [signal loading_game_started] occurs.
+			</description>
+		</signal>
+		<signal name="game_loaded">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal game_loaded] occurs.
+			</description>
+		</signal>
+		<signal name="pose_recentered">
+			<description>
+				Emitted by [GamePlayer] when [signal pose_recentered] occurs.
+			</description>
+		</signal>
+		<signal name="player_height_changed">
+			<param index="0" name="height" type="float" />
+			<description>
+				Emitted by [GamePlayer] when [signal player_height_changed] occurs.
+			</description>
+		</signal>
+		<signal name="player_profile_changed">
+			<param index="0" name="player_profile" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal player_profile_changed] occurs.
+			</description>
+		</signal>
+		<signal name="player_root_changed">
+			<param index="0" name="player_root" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal player_root_changed] occurs.
+			</description>
+		</signal>
+		<signal name="player_agent_name_changed">
+			<param index="0" name="player_agent_name" type="String" />
+			<description>
+				Emitted by [GamePlayer] when [signal player_agent_name_changed] occurs.
+			</description>
+		</signal>
+		<signal name="game_transition_changed">
+			<param index="0" name="game_transition" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal game_transition_changed] occurs.
+			</description>
+		</signal>
+		<signal name="board_transition_changed">
+			<param index="0" name="board_transition" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal board_transition_changed] occurs.
+			</description>
+		</signal>
+		<signal name="default_agent_changed">
+			<param index="0" name="default_agent" type="Object" />
+			<description>
+				Emitted by [GamePlayer] when [signal default_agent_changed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

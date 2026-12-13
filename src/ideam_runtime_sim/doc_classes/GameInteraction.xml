@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameInteraction" inherits="GameEntity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Contested tug-of-war resolution entity comparing instigator and competitor action scores.
+	</brief_description>
+	<description>
+		[GameInteraction] resolves opposed [GameAgentAction] / [GamePieceAction] participants by evaluating weighted instigator versus competition scores (respecting [GameplayRule] weight overrides) and emitting deferred consequences.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_consequences">
+			<return type="void" />
+			<param index="0" name="participant" type="GameEntity" />
+			<param index="1" name="score" type="int" />
+			<param index="2" name="consequences" type="Dictionary" />
+			<description>
+				Executes [method apply_consequences] on [GameInteraction].
+			</description>
+		</method>
+		<method name="begin_interacting">
+			<return type="void" />
+			<param index="0" name="inst" type="Array" />
+			<description>
+				Executes [method begin_interacting] on [GameInteraction].
+			</description>
+		</method>
+		<method name="competition_id">
+			<return type="int" />
+			<param index="0" name="entity" type="Object" />
+			<description>
+				Executes [method competition_id] on [GameInteraction].
+			</description>
+		</method>
+		<method name="cooperation_id">
+			<return type="int" />
+			<param index="0" name="entity" type="Object" />
+			<description>
+				Executes [method cooperation_id] on [GameInteraction].
+			</description>
+		</method>
+		<method name="evaluate_interaction">
+			<return type="void" />
+			<param index="0" name="sequence_id" type="int" />
+			<param index="1" name="stepped_agent" type="GameAgent" />
+			<description>
+				Executes [method evaluate_interaction] on [GameInteraction].
+			</description>
+		</method>
+		<method name="is_interaction_active">
+			<return type="bool" />
+			<description>
+				Executes [method is_interaction_active] on [GameInteraction].
+			</description>
+		</method>
+		<method name="join_competition">
+			<return type="void" />
+			<param index="0" name="c" type="Array" />
+			<description>
+				Executes [method join_competition] on [GameInteraction].
+			</description>
+		</method>
+		<method name="join_cooperation">
+			<return type="void" />
+			<param index="0" name="c" type="Array" />
+			<description>
+				Executes [method join_cooperation] on [GameInteraction].
+			</description>
+		</method>
+		<method name="leave">
+			<return type="void" />
+			<param index="0" name="entity" type="Object" />
+			<description>
+				Executes [method leave] on [GameInteraction].
+			</description>
+		</method>
+		<method name="leave_competition">
+			<return type="void" />
+			<param index="0" name="cid" type="int" />
+			<description>
+				Executes [method leave_competition] on [GameInteraction].
+			</description>
+		</method>
+		<method name="leave_cooperation">
+			<return type="void" />
+			<param index="0" name="cid" type="int" />
+			<description>
+				Executes [method leave_cooperation] on [GameInteraction].
+			</description>
+		</method>
+		<method name="prep_participant">
+			<return type="void" />
+			<param index="0" name="participant" type="Array" />
+			<description>
+				Executes [method prep_participant] on [GameInteraction].
+			</description>
+		</method>
+		<method name="resolve_participant">
+			<return type="void" />
+			<param index="0" name="participant" type="Array" />
+			<param index="1" name="score_diff" type="int" />
+			<description>
+				Executes [method resolve_participant] on [GameInteraction].
+			</description>
+		</method>
+		<method name="score_participant">
+			<return type="int" />
+			<param index="0" name="participant" type="Array" />
+			<description>
+				Executes [method score_participant] on [GameInteraction].
+			</description>
+		</method>
+		<method name="stop_interacting">
+			<return type="void" />
+			<description>
+				Executes [method stop_interacting] on [GameInteraction].
+			</description>
+		</method>
+		<method name="stop_participant">
+			<return type="void" />
+			<param index="0" name="participant" type="Array" />
+			<description>
+				Executes [method stop_participant] on [GameInteraction].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="instigator" type="Array" setter="set_instigator" getter="get_instigator">
+			Configures [member instigator] on [GameInteraction].
+		</member>
+		<member name="cooperation" type="Array" setter="set_cooperation" getter="get_cooperation">
+			Configures [member cooperation] on [GameInteraction].
+		</member>
+		<member name="competition" type="Array" setter="set_competition" getter="get_competition">
+			Configures [member competition] on [GameInteraction].
+		</member>
+	</members>
+	<signals>
+		<signal name="begun">
+			<description>
+				Emitted by [GameInteraction] when [signal begun] occurs.
+			</description>
+		</signal>
+		<signal name="concluded">
+			<description>
+				Emitted by [GameInteraction] when [signal concluded] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

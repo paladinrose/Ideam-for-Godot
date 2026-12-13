@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameBoard" inherits="GameEntity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Partitioned arena or level node managing resident GameAgents, GamePieces, and board-scoped rules.
+	</brief_description>
+	<description>
+		[GameBoard] groups spatial or logical gameplay state under a [Game], propagating board-level [constant GameplayRule.LAYER_ENVIRONMENT] [GameplayStyle] cascades, time scales, and enabled/paused lifecycle transitions to child entities.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_game_agent">
+			<return type="int" />
+			<param index="0" name="new_game_agent" type="GameAgent" />
+			<description>
+				Executes [method add_game_agent] on [GameBoard].
+			</description>
+		</method>
+		<method name="add_game_piece">
+			<return type="int" />
+			<param index="0" name="new_game_piece" type="GamePiece" />
+			<description>
+				Executes [method add_game_piece] on [GameBoard].
+			</description>
+		</method>
+		<method name="gather_game_agent_titles">
+			<return type="String[]" />
+			<description>
+				Executes [method gather_game_agent_titles] on [GameBoard].
+			</description>
+		</method>
+		<method name="gather_game_piece_titles">
+			<return type="String[]" />
+			<description>
+				Executes [method gather_game_piece_titles] on [GameBoard].
+			</description>
+		</method>
+		<method name="get_controlling_agents">
+			<return type="GameAgent[]" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method get_controlling_agents] on [GameBoard].
+			</description>
+		</method>
+		<method name="get_game_agent_id">
+			<return type="int" />
+			<param index="0" name="game_agent" type="GameAgent" />
+			<description>
+				Executes [method get_game_agent_id] on [GameBoard].
+			</description>
+		</method>
+		<method name="get_game_piece_id">
+			<return type="int" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method get_game_piece_id] on [GameBoard].
+			</description>
+		</method>
+		<method name="has_game_agent">
+			<return type="bool" />
+			<param index="0" name="game_agent" type="GameAgent" />
+			<description>
+				Executes [method has_game_agent] on [GameBoard].
+			</description>
+		</method>
+		<method name="has_game_piece">
+			<return type="bool" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method has_game_piece] on [GameBoard].
+			</description>
+		</method>
+		<method name="remove_game_agent">
+			<return type="bool" />
+			<param index="0" name="game_agent" type="GameAgent" />
+			<description>
+				Executes [method remove_game_agent] on [GameBoard].
+			</description>
+		</method>
+		<method name="remove_game_agent_at">
+			<return type="bool" />
+			<param index="0" name="game_agent_ID" type="int" />
+			<description>
+				Executes [method remove_game_agent_at] on [GameBoard].
+			</description>
+		</method>
+		<method name="remove_game_piece">
+			<return type="bool" />
+			<param index="0" name="game_piece" type="GamePiece" />
+			<description>
+				Executes [method remove_game_piece] on [GameBoard].
+			</description>
+		</method>
+		<method name="remove_game_piece_at">
+			<return type="bool" />
+			<param index="0" name="game_piece_ID" type="int" />
+			<description>
+				Executes [method remove_game_piece_at] on [GameBoard].
+			</description>
+		</method>
+		<method name="request_pause_game">
+			<return type="void" />
+			<description>
+				Executes [method request_pause_game] on [GameBoard].
+			</description>
+		</method>
+		<method name="request_quit_game">
+			<return type="void" />
+			<description>
+				Executes [method request_quit_game] on [GameBoard].
+			</description>
+		</method>
+		<method name="reset_game_board">
+			<return type="void" />
+			<description>
+				Executes [method reset_game_board] on [GameBoard].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="game_agents" type="GameAgent[]" setter="set_game_agents" getter="get_game_agents">
+			Configures [member game_agents] on [GameBoard].
+		</member>
+		<member name="game_pieces" type="GamePiece[]" setter="set_game_pieces" getter="get_game_pieces">
+			Configures [member game_pieces] on [GameBoard].
+		</member>
+	</members>
+	<signals>
+		<signal name="game_agent_added">
+			<param index="0" name="game_agent" type="Object" />
+			<description>
+				Emitted by [GameBoard] when [signal game_agent_added] occurs.
+			</description>
+		</signal>
+		<signal name="game_agent_removed">
+			<param index="0" name="game_agent" type="Object" />
+			<description>
+				Emitted by [GameBoard] when [signal game_agent_removed] occurs.
+			</description>
+		</signal>
+		<signal name="game_piece_added">
+			<param index="0" name="game_piece" type="Object" />
+			<description>
+				Emitted by [GameBoard] when [signal game_piece_added] occurs.
+			</description>
+		</signal>
+		<signal name="game_piece_removed">
+			<param index="0" name="game_piece" type="Object" />
+			<description>
+				Emitted by [GameBoard] when [signal game_piece_removed] occurs.
+			</description>
+		</signal>
+		<signal name="loaded_from_game">
+			<param index="0" name="game" type="Object" />
+			<description>
+				Emitted by [GameBoard] when [signal loaded_from_game] occurs.
+			</description>
+		</signal>
+		<signal name="board_reset_requested">
+			<description>
+				Emitted by [GameBoard] when [signal board_reset_requested] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>

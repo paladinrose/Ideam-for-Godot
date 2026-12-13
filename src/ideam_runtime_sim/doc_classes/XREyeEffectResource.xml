@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="XREyeEffectResource" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Spline-driven stereoscopic eye overlay effect resource for XR transitions and comfort vignettes.
+	</brief_description>
+	<description>
+		[XREyeEffectResource] replaces legacy Curve/Gradient nodes with [Spline1DResource] float tracks and [Spline4DResource] RGBA/HSVA color tracks that drive per-eye or binocular uniforms on [XREyeFXNode3D] using [code]xr_eye_overlay.gdshader[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_color_track">
+			<return type="void" />
+			<param index="0" name="param_name" type="StringName" />
+			<param index="1" name="spline" type="Spline4DResource" />
+			<description>
+				Executes [method add_color_track] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="add_float_track">
+			<return type="void" />
+			<param index="0" name="param_name" type="StringName" />
+			<param index="1" name="spline" type="Spline1DResource" />
+			<description>
+				Executes [method add_float_track] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="create_blink_effect" qualifiers="static">
+			<return type="XREyeEffectResource" />
+			<param index="0" name="default_tween_time" type="float" default="0.15" />
+			<param index="1" name="closed_color" type="Color" default="Color(0.0f, 0.0f, 0.0f, 1.0f)" />
+			<param index="2" name="target" type="int" default="EYE_TARGET_BOTH" />
+			<description>
+				Executes [method create_blink_effect] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="create_comfort_vignette_effect" qualifiers="static">
+			<return type="XREyeEffectResource" />
+			<param index="0" name="min_eye_open" type="float" default="0.55" />
+			<param index="1" name="feather" type="float" default="0.35" />
+			<param index="2" name="vignette_color" type="Color" default="Color(0.0f, 0.0f, 0.0f, 1.0f)" />
+			<description>
+				Executes [method create_comfort_vignette_effect] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="create_fade_effect" qualifiers="static">
+			<return type="XREyeEffectResource" />
+			<param index="0" name="default_tween_time" type="float" default="0.35" />
+			<param index="1" name="fade_color" type="Color" default="Color(0.0f, 0.0f, 0.0f, 1.0f)" />
+			<param index="2" name="target" type="int" default="EYE_TARGET_BOTH" />
+			<description>
+				Executes [method create_fade_effect] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="evaluate_at">
+			<return type="Dictionary" />
+			<param index="0" name="percent" type="float" />
+			<description>
+				Executes [method evaluate_at] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="sample_color_track">
+			<return type="Color" />
+			<param index="0" name="track_index" type="int" />
+			<param index="1" name="percent" type="float" />
+			<description>
+				Executes [method sample_color_track] on [XREyeEffectResource].
+			</description>
+		</method>
+		<method name="sample_float_track">
+			<return type="float" />
+			<param index="0" name="track_index" type="int" />
+			<param index="1" name="percent" type="float" />
+			<description>
+				Executes [method sample_float_track] on [XREyeEffectResource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="effect_priority" type="int" setter="set_effect_priority" getter="get_effect_priority">
+			Configures [member effect_priority] on [XREyeEffectResource].
+		</member>
+		<member name="effect_target" type="int" setter="set_effect_target" getter="get_effect_target">
+			Configures [member effect_target] on [XREyeEffectResource].
+		</member>
+		<member name="float_resolution_mode" type="int" setter="set_float_resolution_mode" getter="get_float_resolution_mode">
+			Configures [member float_resolution_mode] on [XREyeEffectResource].
+		</member>
+		<member name="color_resolution_mode" type="int" setter="set_color_resolution_mode" getter="get_color_resolution_mode">
+			Configures [member color_resolution_mode] on [XREyeEffectResource].
+		</member>
+		<member name="target_colors" type="StringName[]" setter="set_target_colors" getter="get_target_colors">
+			Configures [member target_colors] on [XREyeEffectResource].
+		</member>
+		<member name="target_color_splines" type="Spline4DResource[]" setter="set_target_color_splines" getter="get_target_color_splines">
+			Configures [member target_color_splines] on [XREyeEffectResource].
+		</member>
+		<member name="use_hsva_color_splines" type="bool" setter="set_use_hsva_color_splines" getter="get_use_hsva_color_splines">
+			Configures [member use_hsva_color_splines] on [XREyeEffectResource].
+		</member>
+		<member name="target_floats" type="StringName[]" setter="set_target_floats" getter="get_target_floats">
+			Configures [member target_floats] on [XREyeEffectResource].
+		</member>
+		<member name="target_float_splines" type="Spline1DResource[]" setter="set_target_float_splines" getter="get_target_float_splines">
+			Configures [member target_float_splines] on [XREyeEffectResource].
+		</member>
+		<member name="default_effect_value" type="float" setter="set_default_effect_value" getter="get_default_effect_value">
+			Configures [member default_effect_value] on [XREyeEffectResource].
+		</member>
+		<member name="default_tween_time" type="float" setter="set_default_tween_time" getter="get_default_tween_time">
+			Configures [member default_tween_time] on [XREyeEffectResource].
+		</member>
+		<member name="current_value" type="float" setter="set_current_value" getter="get_current_value">
+			Configures [member current_value] on [XREyeEffectResource].
+		</member>
+	</members>
+	<signals>
+		<signal name="effect_changed">
+			<param index="0" name="new_value" type="float" />
+			<description>
+				Emitted by [XREyeEffectResource] when [signal effect_changed] occurs.
+			</description>
+		</signal>
+		<signal name="request_tween">
+			<param index="0" name="to_value" type="float" />
+			<param index="1" name="tween_time" type="float" />
+			<description>
+				Emitted by [XREyeEffectResource] when [signal request_tween] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="EYE_TARGET_BOTH" value="0">
+			Enum constant [constant EYE_TARGET_BOTH] on [XREyeEffectResource].
+		</constant>
+		<constant name="EYE_TARGET_LEFT" value="1">
+			Enum constant [constant EYE_TARGET_LEFT] on [XREyeEffectResource].
+		</constant>
+		<constant name="EYE_TARGET_RIGHT" value="2">
+			Enum constant [constant EYE_TARGET_RIGHT] on [XREyeEffectResource].
+		</constant>
+		<constant name="EYE_RESOLUTION_PRIORITY" value="0">
+			Enum constant [constant EYE_RESOLUTION_PRIORITY] on [XREyeEffectResource].
+		</constant>
+		<constant name="EYE_RESOLUTION_ADD" value="1">
+			Enum constant [constant EYE_RESOLUTION_ADD] on [XREyeEffectResource].
+		</constant>
+		<constant name="EYE_RESOLUTION_AVERAGE" value="2">
+			Enum constant [constant EYE_RESOLUTION_AVERAGE] on [XREyeEffectResource].
+		</constant>
+		<constant name="EYE_RESOLUTION_PRIORITY_AVERAGE" value="3">
+			Enum constant [constant EYE_RESOLUTION_PRIORITY_AVERAGE] on [XREyeEffectResource].
+		</constant>
+	</constants>
+</class>

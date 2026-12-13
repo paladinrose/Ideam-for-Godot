@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DifficultyProfileRadar" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-axis spider/radar chart control visualizing GameplayDifficulty scalar balances.
+	</brief_description>
+	<description>
+		[DifficultyProfileRadar] plots enemy damage, health, aggression, resource scarcity, and player assist scalars from [GameplayDifficulty] alongside optional accessibility overrides.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="difficulty" type="GameplayDifficulty" setter="set_difficulty" getter="get_difficulty">
+			Configures [member difficulty] on [DifficultyProfileRadar].
+		</member>
+		<member name="accessibility_overlay" type="GameplayAccessibilityOption" setter="set_accessibility_overlay" getter="get_accessibility_overlay">
+			Configures [member accessibility_overlay] on [DifficultyProfileRadar].
+		</member>
+		<member name="max_scalar_radius" type="float" setter="set_max_scalar_radius" getter="get_max_scalar_radius">
+			Configures [member max_scalar_radius] on [DifficultyProfileRadar].
+		</member>
+		<member name="concentric_rings" type="int" setter="set_concentric_rings" getter="get_concentric_rings">
+			Configures [member concentric_rings] on [DifficultyProfileRadar].
+		</member>
+		<member name="show_baseline_ring" type="bool" setter="set_show_baseline_ring" getter="get_show_baseline_ring">
+			Configures [member show_baseline_ring] on [DifficultyProfileRadar].
+		</member>
+		<member name="show_accessibility_overlay" type="bool" setter="set_show_accessibility_overlay" getter="get_show_accessibility_overlay">
+			Configures [member show_accessibility_overlay] on [DifficultyProfileRadar].
+		</member>
+		<member name="show_axis_labels" type="bool" setter="set_show_axis_labels" getter="get_show_axis_labels">
+			Configures [member show_axis_labels] on [DifficultyProfileRadar].
+		</member>
+		<member name="custom_bg_color" type="Color" setter="set_custom_bg_color" getter="get_custom_bg_color">
+			Configures [member custom_bg_color] on [DifficultyProfileRadar].
+		</member>
+		<member name="custom_fill_color" type="Color" setter="set_custom_fill_color" getter="get_custom_fill_color">
+			Configures [member custom_fill_color] on [DifficultyProfileRadar].
+		</member>
+		<member name="custom_assist_color" type="Color" setter="set_custom_assist_color" getter="get_custom_assist_color">
+			Configures [member custom_assist_color] on [DifficultyProfileRadar].
+		</member>
+		<member name="custom_baseline_color" type="Color" setter="set_custom_baseline_color" getter="get_custom_baseline_color">
+			Configures [member custom_baseline_color] on [DifficultyProfileRadar].
+		</member>
+	</members>
+</class>

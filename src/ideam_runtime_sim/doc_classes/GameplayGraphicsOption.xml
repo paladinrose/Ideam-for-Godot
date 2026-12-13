@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayGraphicsOption" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative rendering, quality preset, and OpenXR session configuration resource.
+	</brief_description>
+	<description>
+		[GameplayGraphicsOption] manages viewport resolution scaling, frame rate caps, VSync, anti-aliasing, shadow/GI quality presets, and OpenXR stereoscopic session initialization used by [GameHub] and [GameOptionsMenu].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_graphics_option">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayGraphicsOption" />
+			<description>
+				Executes [method apply_graphics_option] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="apply_quality_preset">
+			<return type="void" />
+			<param index="0" name="preset" type="int" />
+			<description>
+				Executes [method apply_quality_preset] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="apply_to_scene">
+			<return type="void" />
+			<param index="0" name="window" type="Window" />
+			<param index="1" name="environment" type="Environment" />
+			<param index="2" name="scene_root" type="Node" />
+			<description>
+				Executes [method apply_to_scene] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="end_xr_session">
+			<return type="void" />
+			<param index="0" name="viewport" type="Viewport" default="null" />
+			<description>
+				Executes [method end_xr_session] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="get_cached_original_vsync_mode">
+			<return type="DisplayServer::VSyncMode" />
+			<description>
+				Executes [method get_cached_original_vsync_mode] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="get_effective_scale_filter">
+			<return type="Viewport::Scaling3DMode" />
+			<description>
+				Executes [method get_effective_scale_filter] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="get_resolution_scale_preset">
+			<return type="ResolutionScalePreset" />
+			<description>
+				Executes [method get_resolution_scale_preset] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="is_metalfx_supported" qualifiers="static">
+			<return type="bool" />
+			<description>
+				Executes [method is_metalfx_supported] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="load_from_tps_config">
+			<return type="bool" />
+			<param index="0" name="config" type="ConfigFile" />
+			<description>
+				Executes [method load_from_tps_config] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="preset_to_resolution_scale" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="preset" type="ResolutionScalePreset" />
+			<description>
+				Executes [method preset_to_resolution_scale] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="resolution_scale_to_preset" qualifiers="static">
+			<return type="ResolutionScalePreset" />
+			<param index="0" name="scale" type="float" />
+			<description>
+				Executes [method resolution_scale_to_preset] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="save_to_tps_config">
+			<return type="bool" />
+			<param index="0" name="config" type="ConfigFile" />
+			<description>
+				Executes [method save_to_tps_config] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="set_resolution_scale_preset">
+			<return type="void" />
+			<param index="0" name="preset" type="ResolutionScalePreset" />
+			<description>
+				Executes [method set_resolution_scale_preset] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="start_xr_session">
+			<return type="bool" />
+			<param index="0" name="viewport" type="Viewport" default="null" />
+			<description>
+				Executes [method start_xr_session] on [GameplayGraphicsOption].
+			</description>
+		</method>
+		<method name="toggle_fullscreen">
+			<return type="void" />
+			<param index="0" name="window" type="Window" />
+			<description>
+				Executes [method toggle_fullscreen] on [GameplayGraphicsOption].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="quality_preset" type="int" setter="set_quality_preset" getter="get_quality_preset">
+			Configures [member quality_preset] on [GameplayGraphicsOption].
+		</member>
+		<member name="display_mode" type="Window::Mode" setter="set_display_mode" getter="get_display_mode">
+			Configures [member display_mode] on [GameplayGraphicsOption].
+		</member>
+		<member name="vsync_mode" type="DisplayServer::VSyncMode" setter="set_vsync_mode" getter="get_vsync_mode">
+			Configures [member vsync_mode] on [GameplayGraphicsOption].
+		</member>
+		<member name="max_fps" type="int" setter="set_max_fps" getter="get_max_fps">
+			Configures [member max_fps] on [GameplayGraphicsOption].
+		</member>
+		<member name="resolution_scale" type="float" setter="set_resolution_scale" getter="get_resolution_scale">
+			Configures [member resolution_scale] on [GameplayGraphicsOption].
+		</member>
+		<member name="scale_filter" type="Viewport::Scaling3DMode" setter="set_scale_filter" getter="get_scale_filter">
+			Configures [member scale_filter] on [GameplayGraphicsOption].
+		</member>
+		<member name="fsr_sharpness" type="float" setter="set_fsr_sharpness" getter="get_fsr_sharpness">
+			Configures [member fsr_sharpness] on [GameplayGraphicsOption].
+		</member>
+		<member name="taa_enabled" type="bool" setter="set_taa_enabled" getter="get_taa_enabled">
+			Configures [member taa_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="msaa_3d" type="Viewport::MSAA" setter="set_msaa_3d" getter="get_msaa_3d">
+			Configures [member msaa_3d] on [GameplayGraphicsOption].
+		</member>
+		<member name="screen_space_aa" type="Viewport::ScreenSpaceAA" setter="set_screen_space_aa" getter="get_screen_space_aa">
+			Configures [member screen_space_aa] on [GameplayGraphicsOption].
+		</member>
+		<member name="shadow_mapping_enabled" type="bool" setter="set_shadow_mapping_enabled" getter="get_shadow_mapping_enabled">
+			Configures [member shadow_mapping_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="positional_shadow_atlas_size" type="int" setter="set_positional_shadow_atlas_size" getter="get_positional_shadow_atlas_size">
+			Configures [member positional_shadow_atlas_size] on [GameplayGraphicsOption].
+		</member>
+		<member name="gi_type" type="GraphicsGIType" setter="set_gi_type" getter="get_gi_type">
+			Configures [member gi_type] on [GameplayGraphicsOption].
+		</member>
+		<member name="gi_quality" type="GraphicsGIQuality" setter="set_gi_quality" getter="get_gi_quality">
+			Configures [member gi_quality] on [GameplayGraphicsOption].
+		</member>
+		<member name="ssao_quality" type="GraphicsEffectQuality" setter="set_ssao_quality" getter="get_ssao_quality">
+			Configures [member ssao_quality] on [GameplayGraphicsOption].
+		</member>
+		<member name="ssil_quality" type="GraphicsEffectQuality" setter="set_ssil_quality" getter="get_ssil_quality">
+			Configures [member ssil_quality] on [GameplayGraphicsOption].
+		</member>
+		<member name="ssr_quality" type="GraphicsEffectQuality" setter="set_ssr_quality" getter="get_ssr_quality">
+			Configures [member ssr_quality] on [GameplayGraphicsOption].
+		</member>
+		<member name="bloom_enabled" type="bool" setter="set_bloom_enabled" getter="get_bloom_enabled">
+			Configures [member bloom_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="volumetric_fog_enabled" type="bool" setter="set_volumetric_fog_enabled" getter="get_volumetric_fog_enabled">
+			Configures [member volumetric_fog_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="mesh_lod_threshold" type="float" setter="set_mesh_lod_threshold" getter="get_mesh_lod_threshold">
+			Configures [member mesh_lod_threshold] on [GameplayGraphicsOption].
+		</member>
+		<member name="debris_budget_multiplier" type="float" setter="set_debris_budget_multiplier" getter="get_debris_budget_multiplier">
+			Configures [member debris_budget_multiplier] on [GameplayGraphicsOption].
+		</member>
+		<member name="xr_enabled" type="bool" setter="set_xr_enabled" getter="get_xr_enabled">
+			Configures [member xr_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="xr_maximum_refresh_rate" type="int" setter="set_xr_maximum_refresh_rate" getter="get_xr_maximum_refresh_rate">
+			Configures [member xr_maximum_refresh_rate] on [GameplayGraphicsOption].
+		</member>
+		<member name="xr_foveation_enabled" type="bool" setter="set_xr_foveation_enabled" getter="get_xr_foveation_enabled">
+			Configures [member xr_foveation_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="xr_passthrough_enabled" type="bool" setter="set_xr_passthrough_enabled" getter="get_xr_passthrough_enabled">
+			Configures [member xr_passthrough_enabled] on [GameplayGraphicsOption].
+		</member>
+		<member name="xr_lock_physics_ticks_to_refresh_rate" type="bool" setter="set_xr_lock_physics_ticks_to_refresh_rate" getter="get_xr_lock_physics_ticks_to_refresh_rate">
+			Configures [member xr_lock_physics_ticks_to_refresh_rate] on [GameplayGraphicsOption].
+		</member>
+	</members>
+	<constants>
+		<constant name="QUALITY_CUSTOM" value="0">
+			Enum constant [constant QUALITY_CUSTOM] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="QUALITY_LOW" value="1">
+			Enum constant [constant QUALITY_LOW] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="QUALITY_MEDIUM" value="2">
+			Enum constant [constant QUALITY_MEDIUM] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="QUALITY_HIGH" value="3">
+			Enum constant [constant QUALITY_HIGH] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="QUALITY_ULTRA" value="4">
+			Enum constant [constant QUALITY_ULTRA] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_ULTRA_PERFORMANCE" value="0">
+			Enum constant [constant RES_SCALE_ULTRA_PERFORMANCE] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_PERFORMANCE" value="1">
+			Enum constant [constant RES_SCALE_PERFORMANCE] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_BALANCED" value="2">
+			Enum constant [constant RES_SCALE_BALANCED] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_QUALITY" value="3">
+			Enum constant [constant RES_SCALE_QUALITY] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_ULTRA_QUALITY" value="4">
+			Enum constant [constant RES_SCALE_ULTRA_QUALITY] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_NATIVE" value="5">
+			Enum constant [constant RES_SCALE_NATIVE] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="RES_SCALE_CUSTOM" value="6">
+			Enum constant [constant RES_SCALE_CUSTOM] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="GI_TYPE_SDFGI" value="0">
+			Enum constant [constant GI_TYPE_SDFGI] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="GI_TYPE_VOXEL_GI" value="1">
+			Enum constant [constant GI_TYPE_VOXEL_GI] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="GI_TYPE_LIGHTMAP_GI" value="2">
+			Enum constant [constant GI_TYPE_LIGHTMAP_GI] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="GI_QUALITY_DISABLED" value="0">
+			Enum constant [constant GI_QUALITY_DISABLED] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="GI_QUALITY_LOW" value="1">
+			Enum constant [constant GI_QUALITY_LOW] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="GI_QUALITY_HIGH" value="2">
+			Enum constant [constant GI_QUALITY_HIGH] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="EFFECT_DISABLED" value="-1">
+			Enum constant [constant EFFECT_DISABLED] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="EFFECT_VERY_LOW" value="0">
+			Enum constant [constant EFFECT_VERY_LOW] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="EFFECT_LOW" value="1">
+			Enum constant [constant EFFECT_LOW] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="EFFECT_MEDIUM" value="2">
+			Enum constant [constant EFFECT_MEDIUM] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="EFFECT_HIGH" value="3">
+			Enum constant [constant EFFECT_HIGH] on [GameplayGraphicsOption].
+		</constant>
+		<constant name="EFFECT_ULTRA" value="4">
+			Enum constant [constant EFFECT_ULTRA] on [GameplayGraphicsOption].
+		</constant>
+	</constants>
+</class>

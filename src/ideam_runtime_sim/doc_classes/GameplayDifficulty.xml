@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameplayDifficulty" inherits="GameplayResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative difficulty profile scaling enemy lethality, resources, AI aggression, and timers.
+	</brief_description>
+	<description>
+		[GameplayDifficulty] defines normalized challenge scalars and synthesizes [constant GameplayRule.LAYER_DIFFICULTY] [GameplayRule] declarations through [method collect_rules]. It pairs directly with [DifficultyProfileRadar] for visual inspection and live tuning.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_combat_preset">
+			<return type="void" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method apply_combat_preset] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="apply_difficulty">
+			<return type="void" />
+			<param index="0" name="other" type="GameplayDifficulty" />
+			<description>
+				Executes [method apply_difficulty] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="apply_overall_preset">
+			<return type="void" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method apply_overall_preset] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="apply_puzzle_preset">
+			<return type="void" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method apply_puzzle_preset] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="apply_stealth_preset">
+			<return type="void" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method apply_stealth_preset] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="apply_survival_preset">
+			<return type="void" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method apply_survival_preset] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="get_aspect_level">
+			<return type="int" />
+			<param index="0" name="aspect" type="StringName" />
+			<param index="1" name="default_level" type="int" default="DIFFICULTY_NORMAL" />
+			<description>
+				Executes [method get_aspect_level] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="get_aspect_multiplier">
+			<return type="float" />
+			<param index="0" name="aspect" type="StringName" />
+			<param index="1" name="default_multiplier" type="float" default="1.0" />
+			<description>
+				Executes [method get_aspect_multiplier] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="level_to_name" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method level_to_name] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="level_to_scalar" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="level" type="int" />
+			<description>
+				Executes [method level_to_scalar] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="set_aspect_level">
+			<return type="void" />
+			<param index="0" name="aspect" type="StringName" />
+			<param index="1" name="level" type="int" />
+			<description>
+				Executes [method set_aspect_level] on [GameplayDifficulty].
+			</description>
+		</method>
+		<method name="set_aspect_multiplier">
+			<return type="void" />
+			<param index="0" name="aspect" type="StringName" />
+			<param index="1" name="multiplier" type="float" />
+			<description>
+				Executes [method set_aspect_multiplier] on [GameplayDifficulty].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="scale_mode" type="DifficultyScaleMode" setter="set_scale_mode" getter="get_scale_mode">
+			Configures [member scale_mode] on [GameplayDifficulty].
+		</member>
+		<member name="overall_level" type="int" setter="set_overall_level" getter="get_overall_level">
+			Configures [member overall_level] on [GameplayDifficulty].
+		</member>
+		<member name="combat_level" type="int" setter="set_combat_level" getter="get_combat_level">
+			Configures [member combat_level] on [GameplayDifficulty].
+		</member>
+		<member name="puzzle_level" type="int" setter="set_puzzle_level" getter="get_puzzle_level">
+			Configures [member puzzle_level] on [GameplayDifficulty].
+		</member>
+		<member name="stealth_level" type="int" setter="set_stealth_level" getter="get_stealth_level">
+			Configures [member stealth_level] on [GameplayDifficulty].
+		</member>
+		<member name="survival_level" type="int" setter="set_survival_level" getter="get_survival_level">
+			Configures [member survival_level] on [GameplayDifficulty].
+		</member>
+		<member name="custom_aspect_levels" type="Dictionary" setter="set_custom_aspect_levels" getter="get_custom_aspect_levels">
+			Configures [member custom_aspect_levels] on [GameplayDifficulty].
+		</member>
+		<member name="difficulty_tags" type="String[]" setter="set_difficulty_tags" getter="get_difficulty_tags">
+			Configures [member difficulty_tags] on [GameplayDifficulty].
+		</member>
+		<member name="allow_mid_game_change" type="bool" setter="set_allow_mid_game_change" getter="get_allow_mid_game_change">
+			Configures [member allow_mid_game_change] on [GameplayDifficulty].
+		</member>
+		<member name="dynamic_difficulty_adjustment" type="bool" setter="set_dynamic_difficulty_adjustment" getter="get_dynamic_difficulty_adjustment">
+			Configures [member dynamic_difficulty_adjustment] on [GameplayDifficulty].
+		</member>
+		<member name="dynamic_difficulty_bounds" type="Vector2" setter="set_dynamic_difficulty_bounds" getter="get_dynamic_difficulty_bounds">
+			Configures [member dynamic_difficulty_bounds] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_health_multiplier" type="float" setter="set_enemy_health_multiplier" getter="get_enemy_health_multiplier">
+			Configures [member enemy_health_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_damage_multiplier" type="float" setter="set_enemy_damage_multiplier" getter="get_enemy_damage_multiplier">
+			Configures [member enemy_damage_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_speed_multiplier" type="float" setter="set_enemy_speed_multiplier" getter="get_enemy_speed_multiplier">
+			Configures [member enemy_speed_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_aggression_multiplier" type="float" setter="set_enemy_aggression_multiplier" getter="get_enemy_aggression_multiplier">
+			Configures [member enemy_aggression_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_attack_charge_multiplier" type="float" setter="set_enemy_attack_charge_multiplier" getter="get_enemy_attack_charge_multiplier">
+			Configures [member enemy_attack_charge_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="player_damage_dealt_multiplier" type="float" setter="set_player_damage_dealt_multiplier" getter="get_player_damage_dealt_multiplier">
+			Configures [member player_damage_dealt_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="player_health_multiplier" type="float" setter="set_player_health_multiplier" getter="get_player_health_multiplier">
+			Configures [member player_health_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="friendly_fire_enabled" type="bool" setter="set_friendly_fire_enabled" getter="get_friendly_fire_enabled">
+			Configures [member friendly_fire_enabled] on [GameplayDifficulty].
+		</member>
+		<member name="puzzle_complexity_tier" type="int" setter="set_puzzle_complexity_tier" getter="get_puzzle_complexity_tier">
+			Configures [member puzzle_complexity_tier] on [GameplayDifficulty].
+		</member>
+		<member name="puzzle_hint_availability" type="float" setter="set_puzzle_hint_availability" getter="get_puzzle_hint_availability">
+			Configures [member puzzle_hint_availability] on [GameplayDifficulty].
+		</member>
+		<member name="puzzle_time_limit_multiplier" type="float" setter="set_puzzle_time_limit_multiplier" getter="get_puzzle_time_limit_multiplier">
+			Configures [member puzzle_time_limit_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="allow_puzzle_skip" type="bool" setter="set_allow_puzzle_skip" getter="get_allow_puzzle_skip">
+			Configures [member allow_puzzle_skip] on [GameplayDifficulty].
+		</member>
+		<member name="waypoint_guidance_enabled" type="bool" setter="set_waypoint_guidance_enabled" getter="get_waypoint_guidance_enabled">
+			Configures [member waypoint_guidance_enabled] on [GameplayDifficulty].
+		</member>
+		<member name="map_auto_marking_enabled" type="bool" setter="set_map_auto_marking_enabled" getter="get_map_auto_marking_enabled">
+			Configures [member map_auto_marking_enabled] on [GameplayDifficulty].
+		</member>
+		<member name="ai_vision_range_multiplier" type="float" setter="set_ai_vision_range_multiplier" getter="get_ai_vision_range_multiplier">
+			Configures [member ai_vision_range_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="ai_hearing_range_multiplier" type="float" setter="set_ai_hearing_range_multiplier" getter="get_ai_hearing_range_multiplier">
+			Configures [member ai_hearing_range_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="ai_detection_speed_multiplier" type="float" setter="set_ai_detection_speed_multiplier" getter="get_ai_detection_speed_multiplier">
+			Configures [member ai_detection_speed_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="alert_decay_rate_multiplier" type="float" setter="set_alert_decay_rate_multiplier" getter="get_alert_decay_rate_multiplier">
+			Configures [member alert_decay_rate_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="loot_abundance_multiplier" type="float" setter="set_loot_abundance_multiplier" getter="get_loot_abundance_multiplier">
+			Configures [member loot_abundance_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="healing_efficacy_multiplier" type="float" setter="set_healing_efficacy_multiplier" getter="get_healing_efficacy_multiplier">
+			Configures [member healing_efficacy_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="stamina_drain_multiplier" type="float" setter="set_stamina_drain_multiplier" getter="get_stamina_drain_multiplier">
+			Configures [member stamina_drain_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="hazard_damage_multiplier" type="float" setter="set_hazard_damage_multiplier" getter="get_hazard_damage_multiplier">
+			Configures [member hazard_damage_multiplier] on [GameplayDifficulty].
+		</member>
+		<member name="save_limit_enabled" type="bool" setter="set_save_limit_enabled" getter="get_save_limit_enabled">
+			Configures [member save_limit_enabled] on [GameplayDifficulty].
+		</member>
+		<member name="permadeath_enabled" type="bool" setter="set_permadeath_enabled" getter="get_permadeath_enabled">
+			Configures [member permadeath_enabled] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_group_tag" type="StringName" setter="set_enemy_group_tag" getter="get_enemy_group_tag">
+			Configures [member enemy_group_tag] on [GameplayDifficulty].
+		</member>
+		<member name="enemy_weapon_group_tag" type="StringName" setter="set_enemy_weapon_group_tag" getter="get_enemy_weapon_group_tag">
+			Configures [member enemy_weapon_group_tag] on [GameplayDifficulty].
+		</member>
+		<member name="player_group_tag" type="StringName" setter="set_player_group_tag" getter="get_player_group_tag">
+			Configures [member player_group_tag] on [GameplayDifficulty].
+		</member>
+		<member name="puzzle_group_tag" type="StringName" setter="set_puzzle_group_tag" getter="get_puzzle_group_tag">
+			Configures [member puzzle_group_tag] on [GameplayDifficulty].
+		</member>
+	</members>
+	<constants>
+		<constant name="DIFFICULTY_STORY" value="0">
+			Enum constant [constant DIFFICULTY_STORY] on [GameplayDifficulty].
+		</constant>
+		<constant name="DIFFICULTY_EASY" value="1">
+			Enum constant [constant DIFFICULTY_EASY] on [GameplayDifficulty].
+		</constant>
+		<constant name="DIFFICULTY_NORMAL" value="2">
+			Enum constant [constant DIFFICULTY_NORMAL] on [GameplayDifficulty].
+		</constant>
+		<constant name="DIFFICULTY_HARD" value="3">
+			Enum constant [constant DIFFICULTY_HARD] on [GameplayDifficulty].
+		</constant>
+		<constant name="DIFFICULTY_NIGHTMARE" value="4">
+			Enum constant [constant DIFFICULTY_NIGHTMARE] on [GameplayDifficulty].
+		</constant>
+		<constant name="DIFFICULTY_CUSTOM" value="5">
+			Enum constant [constant DIFFICULTY_CUSTOM] on [GameplayDifficulty].
+		</constant>
+		<constant name="SCALE_MODE_UNIFIED" value="0">
+			Enum constant [constant SCALE_MODE_UNIFIED] on [GameplayDifficulty].
+		</constant>
+		<constant name="SCALE_MODE_SPLIT_ASPECTS" value="1">
+			Enum constant [constant SCALE_MODE_SPLIT_ASPECTS] on [GameplayDifficulty].
+		</constant>
+	</constants>
+</class>

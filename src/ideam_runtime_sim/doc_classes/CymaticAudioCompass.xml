@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CymaticAudioCompass" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Directional acoustic radar and 2D cymatic heatmap HUD indicator combining CircularGauge and HeatmapGrid.
+	</brief_description>
+	<description>
+		[CymaticAudioCompass] visualizes directional sound impulses, cymatic field intensity, and AI hearing alert radii around a controlled [GameAgent] using [GameplayAudioOption] and [GameplayAccessibilityOption] settings.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_telemetry">
+			<return type="void" />
+			<description>
+				Executes [method clear_telemetry] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="get_ai_alert_ratio">
+			<return type="float" />
+			<description>
+				Executes [method get_ai_alert_ratio] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="get_compass_ring">
+			<return type="void" />
+			<description>
+				Executes [method get_compass_ring] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="get_effective_ai_hearing_range">
+			<return type="float" />
+			<description>
+				Executes [method get_effective_ai_hearing_range] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="get_heatmap_grid">
+			<return type="void" />
+			<description>
+				Executes [method get_heatmap_grid] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="get_sector_energies">
+			<return type="PackedFloat32Array" />
+			<description>
+				Executes [method get_sector_energies] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="is_ai_hearing_alert_active">
+			<return type="bool" />
+			<description>
+				Executes [method is_ai_hearing_alert_active] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="push_directional_impulse">
+			<return type="void" />
+			<param index="0" name="angle_degrees" type="float" />
+			<param index="1" name="energy" type="float" />
+			<param index="2" name="category" type="int" default="ACOUSTIC_CUE_AMBIENT" />
+			<description>
+				Executes [method push_directional_impulse] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="push_world_acoustic_event">
+			<return type="void" />
+			<param index="0" name="source_pos" type="Vector3" />
+			<param index="1" name="listener_pos" type="Vector3" />
+			<param index="2" name="listener_yaw_deg" type="float" />
+			<param index="3" name="energy" type="float" />
+			<param index="4" name="category" type="int" default="ACOUSTIC_CUE_AMBIENT" />
+			<description>
+				Executes [method push_world_acoustic_event] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="set_cymatic_grid_bytes">
+			<return type="void" />
+			<param index="0" name="bytes" type="PackedByteArray" />
+			<param index="1" name="columns" type="int" default="12" />
+			<description>
+				Executes [method set_cymatic_grid_bytes] on [CymaticAudioCompass].
+			</description>
+		</method>
+		<method name="set_sector_energies">
+			<return type="void" />
+			<param index="0" name="energies" type="PackedFloat32Array" />
+			<param index="1" name="category" type="int" default="0" />
+			<description>
+				Executes [method set_sector_energies] on [CymaticAudioCompass].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="controlled_agent" type="GameAgent" setter="set_controlled_agent" getter="get_controlled_agent">
+			Configures [member controlled_agent] on [CymaticAudioCompass].
+		</member>
+		<member name="active_board" type="GameBoard" setter="set_active_board" getter="get_active_board">
+			Configures [member active_board] on [CymaticAudioCompass].
+		</member>
+		<member name="cymatic_map_node" type="Node" setter="set_cymatic_map_node" getter="get_cymatic_map_node">
+			Configures [member cymatic_map_node] on [CymaticAudioCompass].
+		</member>
+		<member name="audio_option" type="GameplayAudioOption" setter="set_audio_option" getter="get_audio_option">
+			Configures [member audio_option] on [CymaticAudioCompass].
+		</member>
+		<member name="accessibility_option" type="GameplayAccessibilityOption" setter="set_accessibility_option" getter="get_accessibility_option">
+			Configures [member accessibility_option] on [CymaticAudioCompass].
+		</member>
+		<member name="display_mode" type="int" setter="set_display_mode" getter="get_display_mode">
+			Configures [member display_mode] on [CymaticAudioCompass].
+		</member>
+		<member name="respect_accessibility_toggle" type="bool" setter="set_respect_accessibility_toggle" getter="get_respect_accessibility_toggle">
+			Configures [member respect_accessibility_toggle] on [CymaticAudioCompass].
+		</member>
+		<member name="sector_count" type="int" setter="set_sector_count" getter="get_sector_count">
+			Configures [member sector_count] on [CymaticAudioCompass].
+		</member>
+		<member name="heatmap_columns" type="int" setter="set_heatmap_columns" getter="get_heatmap_columns">
+			Configures [member heatmap_columns] on [CymaticAudioCompass].
+		</member>
+		<member name="decay_rate" type="float" setter="set_decay_rate" getter="get_decay_rate">
+			Configures [member decay_rate] on [CymaticAudioCompass].
+		</member>
+		<member name="max_detection_radius" type="float" setter="set_max_detection_radius" getter="get_max_detection_radius">
+			Configures [member max_detection_radius] on [CymaticAudioCompass].
+		</member>
+		<member name="baseline_ai_hearing_range" type="float" setter="set_baseline_ai_hearing_range" getter="get_baseline_ai_hearing_range">
+			Configures [member baseline_ai_hearing_range] on [CymaticAudioCompass].
+		</member>
+		<member name="player_acoustic_footprint" type="float" setter="set_player_acoustic_footprint" getter="get_player_acoustic_footprint">
+			Configures [member player_acoustic_footprint] on [CymaticAudioCompass].
+		</member>
+		<member name="reference_yaw_degrees" type="float" setter="set_reference_yaw_degrees" getter="get_reference_yaw_degrees">
+			Configures [member reference_yaw_degrees] on [CymaticAudioCompass].
+		</member>
+	</members>
+	<signals>
+		<signal name="ai_hearing_alert_changed">
+			<param index="0" name="alert_active" type="bool" />
+			<param index="1" name="alert_ratio" type="float" />
+			<description>
+				Emitted by [CymaticAudioCompass] when [signal ai_hearing_alert_changed] occurs.
+			</description>
+		</signal>
+		<signal name="acoustic_impulse_registered">
+			<param index="0" name="sector_index" type="int" />
+			<param index="1" name="energy" type="float" />
+			<param index="2" name="category" type="int" />
+			<description>
+				Emitted by [CymaticAudioCompass] when [signal acoustic_impulse_registered] occurs.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="COMPASS_RADIAL_ARCS" value="0">
+			Enum constant [constant COMPASS_RADIAL_ARCS] on [CymaticAudioCompass].
+		</constant>
+		<constant name="COMPASS_HEATMAP_OVERLAY" value="1">
+			Enum constant [constant COMPASS_HEATMAP_OVERLAY] on [CymaticAudioCompass].
+		</constant>
+		<constant name="COMPASS_COMBINED_RING_AND_GRID" value="2">
+			Enum constant [constant COMPASS_COMBINED_RING_AND_GRID] on [CymaticAudioCompass].
+		</constant>
+		<constant name="ACOUSTIC_CUE_AMBIENT" value="0">
+			Enum constant [constant ACOUSTIC_CUE_AMBIENT] on [CymaticAudioCompass].
+		</constant>
+		<constant name="ACOUSTIC_CUE_ENEMY" value="1">
+			Enum constant [constant ACOUSTIC_CUE_ENEMY] on [CymaticAudioCompass].
+		</constant>
+		<constant name="ACOUSTIC_CUE_HAZARD" value="2">
+			Enum constant [constant ACOUSTIC_CUE_HAZARD] on [CymaticAudioCompass].
+		</constant>
+		<constant name="ACOUSTIC_CUE_INTERACTABLE" value="3">
+			Enum constant [constant ACOUSTIC_CUE_INTERACTABLE] on [CymaticAudioCompass].
+		</constant>
+		<constant name="ACOUSTIC_CUE_VOICE" value="4">
+			Enum constant [constant ACOUSTIC_CUE_VOICE] on [CymaticAudioCompass].
+		</constant>
+	</constants>
+</class>

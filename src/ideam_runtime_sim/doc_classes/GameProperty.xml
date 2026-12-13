@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GameProperty" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Bounded integer gameplay attribute supporting stacked modifiers, locks, and exhaustion signals.
+	</brief_description>
+	<description>
+		[GameProperty] manages a base value alongside [member min_value] and [member max_value] channels, accumulating child [GamePropertyModifier] instances and emitting exhaustion, restoration, lock, and modification signals. In DOD pipelines, [DataOrientedGame] mirrors properties into contiguous columns and pushes [code]PropertyTelemetrySnapshotPOD[/code] updates directly to [GamePropertyGauge] controls.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="action_consequences">
+			<return type="void" />
+			<param index="0" name="score" type="int" />
+			<param index="1" name="consequences" type="Dictionary" />
+			<description>
+				Executes [method action_consequences] on [GameProperty].
+			</description>
+		</method>
+		<method name="add_max_modifier">
+			<return type="void" />
+			<param index="0" name="mod" type="GamePropertyModifier" />
+			<description>
+				Executes [method add_max_modifier] on [GameProperty].
+			</description>
+		</method>
+		<method name="add_min_modifier">
+			<return type="void" />
+			<param index="0" name="mod" type="GamePropertyModifier" />
+			<description>
+				Executes [method add_min_modifier] on [GameProperty].
+			</description>
+		</method>
+		<method name="add_modifier">
+			<return type="void" />
+			<param index="0" name="mod" type="GamePropertyModifier" />
+			<description>
+				Executes [method add_modifier] on [GameProperty].
+			</description>
+		</method>
+		<method name="game_process">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes [method game_process] on [GameProperty].
+			</description>
+		</method>
+		<method name="game_process_clear">
+			<return type="void" />
+			<description>
+				Executes [method game_process_clear] on [GameProperty].
+			</description>
+		</method>
+		<method name="get_modded_max_value">
+			<return type="int" />
+			<description>
+				Executes [method get_modded_max_value] on [GameProperty].
+			</description>
+		</method>
+		<method name="get_modded_min_value">
+			<return type="int" />
+			<description>
+				Executes [method get_modded_min_value] on [GameProperty].
+			</description>
+		</method>
+		<method name="get_modded_value">
+			<return type="int" />
+			<description>
+				Executes [method get_modded_value] on [GameProperty].
+			</description>
+		</method>
+		<method name="get_passive_value">
+			<return type="int" />
+			<description>
+				Executes [method get_passive_value] on [GameProperty].
+			</description>
+		</method>
+		<method name="load_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Executes [method load_data] on [GameProperty].
+			</description>
+		</method>
+		<method name="remove_max_modifier">
+			<return type="void" />
+			<param index="0" name="modifier" type="GamePropertyModifier" />
+			<description>
+				Executes [method remove_max_modifier] on [GameProperty].
+			</description>
+		</method>
+		<method name="remove_min_modifier">
+			<return type="void" />
+			<param index="0" name="modifier" type="GamePropertyModifier" />
+			<description>
+				Executes [method remove_min_modifier] on [GameProperty].
+			</description>
+		</method>
+		<method name="remove_modifier">
+			<return type="void" />
+			<param index="0" name="modifier" type="GamePropertyModifier" />
+			<description>
+				Executes [method remove_modifier] on [GameProperty].
+			</description>
+		</method>
+		<method name="save_data">
+			<return type="Dictionary" />
+			<description>
+				Executes [method save_data] on [GameProperty].
+			</description>
+		</method>
+		<method name="send_modded_value_label">
+			<return type="void" />
+			<description>
+				Executes [method send_modded_value_label] on [GameProperty].
+			</description>
+		</method>
+		<method name="use_as_resource">
+			<return type="int" />
+			<param index="0" name="useValue" type="int" />
+			<description>
+				Executes [method use_as_resource] on [GameProperty].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="title" type="String" setter="set_title" getter="get_title">
+			Configures [member title] on [GameProperty].
+		</member>
+		<member name="restrict_value_to_current_max_value" type="bool" setter="set_restrict_value_to_current_max_value" getter="get_restrict_value_to_current_max_value">
+			Configures [member restrict_value_to_current_max_value] on [GameProperty].
+		</member>
+		<member name="restrict_value_to_current_min_value" type="bool" setter="set_restrict_value_to_current_min_value" getter="get_restrict_value_to_current_min_value">
+			Configures [member restrict_value_to_current_min_value] on [GameProperty].
+		</member>
+		<member name="allow_value_set" type="bool" setter="set_allow_value_set" getter="get_allow_value_set">
+			Configures [member allow_value_set] on [GameProperty].
+		</member>
+		<member name="allow_value_modifiers" type="bool" setter="set_allow_value_modifiers" getter="get_allow_value_modifiers">
+			Configures [member allow_value_modifiers] on [GameProperty].
+		</member>
+		<member name="value" type="int" setter="set_value" getter="get_value">
+			Configures [member value] on [GameProperty].
+		</member>
+		<member name="allow_max_value_set" type="bool" setter="set_allow_max_value_set" getter="get_allow_max_value_set">
+			Configures [member allow_max_value_set] on [GameProperty].
+		</member>
+		<member name="allow_max_modifiers" type="bool" setter="set_allow_max_modifiers" getter="get_allow_max_modifiers">
+			Configures [member allow_max_modifiers] on [GameProperty].
+		</member>
+		<member name="max_value" type="int" setter="set_max_value" getter="get_max_value">
+			Configures [member max_value] on [GameProperty].
+		</member>
+		<member name="allow_min_value_set" type="bool" setter="set_allow_min_value_set" getter="get_allow_min_value_set">
+			Configures [member allow_min_value_set] on [GameProperty].
+		</member>
+		<member name="allow_min_modifiers" type="bool" setter="set_allow_min_modifiers" getter="get_allow_min_modifiers">
+			Configures [member allow_min_modifiers] on [GameProperty].
+		</member>
+		<member name="min_value" type="int" setter="set_min_value" getter="get_min_value">
+			Configures [member min_value] on [GameProperty].
+		</member>
+	</members>
+	<signals>
+		<signal name="used_as_resource">
+			<param index="0" name="useValue" type="int" />
+			<param index="1" name="actionValue" type="int" />
+			<description>
+				Emitted by [GameProperty] when [signal used_as_resource] occurs.
+			</description>
+		</signal>
+		<signal name="value_changed">
+			<param index="0" name="oldValue" type="int" />
+			<param index="1" name="newValue" type="int" />
+			<description>
+				Emitted by [GameProperty] when [signal value_changed] occurs.
+			</description>
+		</signal>
+		<signal name="value_restored">
+			<description>
+				Emitted by [GameProperty] when [signal value_restored] occurs.
+			</description>
+		</signal>
+		<signal name="value_exhausted">
+			<description>
+				Emitted by [GameProperty] when [signal value_exhausted] occurs.
+			</description>
+		</signal>
+		<signal name="value_no_longer_exhausted">
+			<description>
+				Emitted by [GameProperty] when [signal value_no_longer_exhausted] occurs.
+			</description>
+		</signal>
+		<signal name="modifier_added">
+			<param index="0" name="mod" type="Object" />
+			<description>
+				Emitted by [GameProperty] when [signal modifier_added] occurs.
+			</description>
+		</signal>
+		<signal name="modifier_removed">
+			<param index="0" name="mod" type="Object" />
+			<description>
+				Emitted by [GameProperty] when [signal modifier_removed] occurs.
+			</description>
+		</signal>
+		<signal name="relabeled">
+			<param index="0" name="new_label" type="String" />
+			<description>
+				Emitted by [GameProperty] when [signal relabeled] occurs.
+			</description>
+		</signal>
+		<signal name="max_value_changed">
+			<param index="0" name="oldValue" type="int" />
+			<param index="1" name="newValue" type="int" />
+			<description>
+				Emitted by [GameProperty] when [signal max_value_changed] occurs.
+			</description>
+		</signal>
+		<signal name="max_modifier_added">
+			<param index="0" name="maxMod" type="Object" />
+			<description>
+				Emitted by [GameProperty] when [signal max_modifier_added] occurs.
+			</description>
+		</signal>
+		<signal name="max_modifier_removed">
+			<param index="0" name="maxMod" type="Object" />
+			<description>
+				Emitted by [GameProperty] when [signal max_modifier_removed] occurs.
+			</description>
+		</signal>
+		<signal name="min_value_changed">
+			<param index="0" name="oldValue" type="int" />
+			<param index="1" name="newValue" type="int" />
+			<description>
+				Emitted by [GameProperty] when [signal min_value_changed] occurs.
+			</description>
+		</signal>
+		<signal name="min_modifier_added">
+			<param index="0" name="minMod" type="Object" />
+			<description>
+				Emitted by [GameProperty] when [signal min_modifier_added] occurs.
+			</description>
+		</signal>
+		<signal name="min_modifier_removed">
+			<param index="0" name="minMod" type="Object" />
+			<description>
+				Emitted by [GameProperty] when [signal min_modifier_removed] occurs.
+			</description>
+		</signal>
+		<signal name="title_changed">
+			<param index="0" name="title" type="String" />
+			<description>
+				Emitted by [GameProperty] when [signal title_changed] occurs.
+			</description>
+		</signal>
+	</signals>
+</class>
