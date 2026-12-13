@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GenerationRule" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cascading procedural constraint rule governing archetype admission, parent acceptance, child cardinality, and sibling dependencies.
+	</brief_description>
+	<description>
+		[GenerationRule] is compiled into 64-byte cache-aligned POD rules inside [ProceduralPattern] and evaluated by both [DataOrientedProceduralGeneration] and [WFCSolverNode]. Optional [member semantic_tags] metadata is bridged via neutral [ToolRegistry] reflection without hard coupling to [code]ideam_narrative_ai[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compute_specificity" qualifiers="const">
+			<return type="int" />
+			<description>
+				Computes and returns the CSS cascade specificity score for this [GenerationRule].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="allowed_relatives" type="PackedStringArray" setter="set_allowed_relatives" getter="get_allowed_relatives" default="PackedStringArray()">
+			Token names admitted as valid parents, children, or spatial neighbors depending on [member operation].
+		</member>
+		<member name="cascade_layer" type="int" setter="set_cascade_layer" getter="get_cascade_layer" default="0">
+			Cascade precedence layer ([code]Domain:0[/code], [code]HierarchyParent:1[/code], [code]SiblingDependency:2[/code], [code]ChildCardinality:3[/code], [code]SpatialSocket:4[/code], [code]VariantDetail:5[/code], [code]PinnedOverride:6[/code]).
+		</member>
+		<member name="child_rules" type="GenerationRule[]" setter="set_child_rules" getter="get_child_rules" default="[]">
+			Nested child [GenerationRule] entries recursively flattened during [ProceduralPattern] compilation.
+		</member>
+		<member name="forbidden_sibling" type="StringName" setter="set_forbidden_sibling" getter="get_forbidden_sibling" default="&amp;&quot;&quot;">
+			Optional sibling token name forbidden from co-occurring under the same parent slot.
+		</member>
+		<member name="is_important" type="bool" setter="set_is_important" getter="get_is_important" default="false">
+			Marks this rule as an elevated override during cascade sorting.
+		</member>
+		<member name="max_occurrences" type="int" setter="set_max_occurrences" getter="get_max_occurrences" default="1">
+			Maximum permitted child occurrences for [code]AcceptChildrenCardinality[/code] rules.
+		</member>
+		<member name="min_occurrences" type="int" setter="set_min_occurrences" getter="get_min_occurrences" default="0">
+			Minimum required child occurrences for [code]AcceptChildrenCardinality[/code] rules.
+		</member>
+		<member name="name_prefix" type="String" setter="set_name_prefix" getter="get_name_prefix" default="&quot;&quot;">
+			Optional node/token name prefix selector.
+		</member>
+		<member name="name_suffix" type="String" setter="set_name_suffix" getter="get_name_suffix" default="&quot;&quot;">
+			Optional node/token name suffix selector.
+		</member>
+		<member name="operation" type="int" setter="set_operation" getter="get_operation" default="0">
+			Constraint operation ([code]AdmitArchetype:0[/code], [code]AcceptParents:1[/code], [code]AcceptChildrenCardinality:2[/code], [code]RequireSibling:3[/code], [code]ForbidSibling:4[/code], [code]AllowSpatialNeighbor:5[/code], [code]ConstrainPropertyRange:6[/code]).
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Rule tie-breaker priority within [member cascade_layer].
+		</member>
+		<member name="required_sibling" type="StringName" setter="set_required_sibling" getter="get_required_sibling" default="&amp;&quot;&quot;">
+			Optional sibling token name required under the same parent whenever this rule's target child appears.
+		</member>
+		<member name="scope" type="int" setter="set_scope" getter="get_scope" default="0">
+			Constraint relationship scope ([code]Self:0[/code], [code]Children:1[/code], [code]Descendants:2[/code], [code]Siblings:3[/code], [code]All:4[/code]).
+		</member>
+		<member name="semantic_tags" type="Resource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional semantic tag-set [Resource] queried via neutral reflection or [ToolRegistry] hooks for nuclear seme bitmask filtering.
+		</member>
+		<member name="subject_token_name" type="StringName" setter="set_subject_token_name" getter="get_subject_token_name" default="&amp;&quot;&quot;">
+			Canonical token archetype name targeted by this rule.
+		</member>
+		<member name="target_class" type="StringName" setter="set_target_class" getter="get_target_class" default="&amp;&quot;&quot;">
+			Optional Godot class selector matched against token reflection signatures.
+		</member>
+	</members>
+</class>

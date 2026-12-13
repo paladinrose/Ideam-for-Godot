@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PointerStateHorizonVisualizer" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor and composer tool widget visualizing Quantum Darwinism conflict horizons, pointer states, and outward wavefronts.
+	</brief_description>
+	<description>
+		Implements [code]DomainToolInterface[/code] for registration inside [ProceduralComposer] and the [IdeamQuantumDarwinismPlugin] tool palette. Lazily constructs its inspector-style UI controls on [code]_ready()[/code] to inspect pointer-state redundancy scores, horizon partitions, coherence bridges, and outward wavefront steps on selected Quantum Darwinism nodes or resources.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

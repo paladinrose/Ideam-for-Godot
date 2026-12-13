@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralGeneratorResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base [Resource] for deterministic procedural generators with seed management, semantic tags, and [IdeamUndoRedo] snapshot support.
+	</brief_description>
+	<description>
+		[ProceduralGeneratorResource] provides shared deterministic SplitMix64 seed configuration, opaque [member semantic_tags] attachment, and snapshot-based undo/redo commit helpers inherited by [ProceduralPattern] and [WFCRuleTensorResource] in [code]ideam_worldgen[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores generator properties from a snapshot dictionary previously captured by [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="commit_seed_change">
+			<return type="void" />
+			<param index="0" name="new_seed" type="int" />
+			<param index="1" name="action_name" type="String" default="&quot;Change Procedural Generator Seed&quot;" />
+			<description>
+				Updates [member master_seed] to [param new_seed] as a named undoable action via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures the serializable state of this generator resource as a [Dictionary] for undo/redo snapshots.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="deterministic_mode" type="bool" setter="set_deterministic_mode" getter="get_deterministic_mode" default="true">
+			Enables reproducible SplitMix64 seed streams when evaluating procedural solvers.
+		</member>
+		<member name="master_seed" type="int" setter="set_master_seed" getter="get_master_seed" default="1337">
+			64-bit master seed driving deterministic procedural generation and tie-breaking.
+		</member>
+		<member name="semantic_tags" type="Resource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional semantic tag-set [Resource] queried via neutral reflection or [ToolRegistry] hooks.
+		</member>
+	</members>
+</class>

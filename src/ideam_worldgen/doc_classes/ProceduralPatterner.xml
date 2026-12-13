@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralPatterner" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot reflection harvester synthesizing a [ProceduralPattern] from [PackedScene], live [Object] trees, or hierarchy dicts.
+	</brief_description>
+	<description>
+		[ProceduralPatterner] evaluates an optional [member analysis_style] ([AnalysisStyle]) over [SceneState] data, live [Node] hierarchies, or dictionary arrays to extract parent acceptance, child cardinality budgets, and sibling requirements into a [ProceduralPattern].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_pattern_from_hierarchy_dicts" qualifiers="const">
+			<return type="ProceduralPattern" />
+			<param index="0" name="hierarchy_nodes" type="Array" />
+			<description>
+				Synthesizes a [ProceduralPattern] from an [Array] of dictionaries containing [code]class_name[/code], [code]node_name[/code], and [code]parent_index[/code] keys.
+			</description>
+		</method>
+		<method name="create_pattern_from_object" qualifiers="const">
+			<return type="ProceduralPattern" />
+			<param index="0" name="root_object" type="Object" />
+			<description>
+				Recursively inspects a live [Object] or [Node] subtree (including groups and optional linguistic seme metadata) to build a [ProceduralPattern].
+			</description>
+		</method>
+		<method name="create_pattern_from_packed_scene" qualifiers="const">
+			<return type="ProceduralPattern" />
+			<param index="0" name="scene" type="PackedScene" />
+			<description>
+				Inspects [method PackedScene.get_state] without instantiating the scene to synthesize a [ProceduralPattern].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="analysis_style" type="AnalysisStyle" setter="set_analysis_style" getter="get_analysis_style">
+			Optional [AnalysisStyle] filtering and narrowing harvested reflection descriptors.
+		</member>
+	</members>
+</class>

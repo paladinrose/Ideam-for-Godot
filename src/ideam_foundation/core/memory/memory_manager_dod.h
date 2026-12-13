@@ -80,6 +80,21 @@ private:
     std::vector<uint8_t> buffer_dirty_flags; // Bit 0: CPU Dirty, Bit 1: GPU Dirty
     std::vector<BufferScalingPolicy> buffer_scaling_policies; // Parallel smart-scaling metadata
 
+    static constexpr size_t INVALID_PAGE_OFFSET = ~static_cast<size_t>(0);
+
+    struct PagedBufferState {
+        std::vector<size_t> page_offsets;      // Master-block byte offset per virtual page, or INVALID_PAGE_OFFSET if uncommitted
+        std::vector<uint16_t> pin_counts;      // Per-page pin reference count (pinned pages cannot be evicted)
+        std::vector<uint8_t> dirty_flags;      // Per-page dirty flag (1 = dirty, 0 = clean)
+        std::vector<size_t> free_page_offsets; // Reusable physical page-frame offsets belonging to this buffer's pool
+        uint32_t max_resident_pages = 0;       // 0 = unbounded
+        uint32_t resident_count     = 0;
+        uint64_t commit_count       = 0;
+        uint64_t evict_count        = 0;
+        bool configured             = false;
+    };
+    std::vector<PagedBufferState> paged_states;
+
     // Sparse Array Map: O(1) Cache-Friendly lookups. Index == buffer_id, Value == internal vector index.
     std::vector<uint32_t> id_to_index;
 
@@ -110,11 +125,13 @@ private:
     std::mutex command_ring_mutex;
 
     // Internal Helpers
+    MemoryManagerDOD(const HardwareMemoryProfilePOD& p_profile, godot::RenderingDevice* p_rd);
     void _rebase_master_block_unlocked(size_t p_new_capacity);
     void _reallocate_master_block_exact_unlocked(size_t p_new_capacity);
     void _insert_free_block_unlocked(size_t p_offset, size_t p_size);
     bool _try_allocate_from_free_blocks_unlocked(size_t p_size_bytes, uint32_t p_alignment, size_t& r_out_offset);
     bool _try_allocate_slice_no_rebase_unlocked(size_t p_size_bytes, uint32_t p_alignment, size_t& r_out_offset);
+    bool _allocate_paged_frame_unlocked(uint32_t p_buf_idx, uint32_t p_page_size, uint32_t p_alignment, size_t& r_out_offset);
     bool _free_buffer_unlocked(uint32_t p_id);
     bool _resize_buffer_unlocked(uint32_t p_id, size_t p_new_size_bytes);
     size_t _compact_step_unlocked(size_t p_max_bytes_budget);
@@ -122,6 +139,9 @@ private:
     void _sync_buffer_to_vram(uint32_t p_index);
     void _initialize_system_buffers();
     void _resolve_selection_pointers(uint32_t p_data_buffer_id, MemoryBufferSelectionPOD& r_selection);
+    [[nodiscard]] size_t _get_ring_available_read_bytes_unlocked(const MemoryBufferPOD& p_buf) const noexcept;
+    bool _ring_push_unlocked_rw(uint32_t p_id, const void* p_data, size_t p_size);
+    bool _ring_pop_unlocked_rw(uint32_t p_id, void* r_dest, size_t p_size);
     
     /**
      * _check_and_apply_selection_to_mask
@@ -158,8 +178,94 @@ public:
     bool resize_buffer(uint32_t p_id, size_t p_new_size_bytes);
     void configure_buffer_columns(uint32_t p_id, const std::vector<ColumnMetadata>& p_columns);
     void configure_tiled_soa(uint32_t p_id, uint32_t p_elements_per_tile);
-    void configure_paged(uint32_t p_id, uint32_t p_page_size_bytes);
+
+    /**
+     * @brief Configures a buffer as a SPARSE_SET with an explicit entity-ID universe size.
+     * @param p_id Target buffer ID.
+     * @param p_sparse_universe_size Number of entity IDs in the sparse lookup table.
+     */
+    void configure_sparse_set(uint32_t p_id, uint32_t p_sparse_universe_size);
+
+    /**
+     * @brief Configures a buffer as PAGED with optional sparse virtual-page backing.
+     * @param p_id Target buffer ID.
+     * @param p_page_size_bytes Power-of-two page size in bytes.
+     * @param p_virtual_page_count Total virtual page count (0 derives from initial capacity).
+     * @param p_commit_all When true, commits all initial pages immediately (legacy behavior);
+     *                     when false, places pre-allocated frames into the buffer's free-page pool.
+     */
+    void configure_paged(uint32_t p_id, uint32_t p_page_size_bytes, uint32_t p_virtual_page_count = 0, bool p_commit_all = true);
     bool expand_paged_buffer(uint32_t p_id, size_t p_new_size_bytes);
+
+    /**
+     * @brief Sets the maximum number of resident physical pages allowed for a PAGED buffer (0 = unbounded).
+     * @param p_id Target PAGED buffer ID.
+     * @param p_max_resident_pages Resident page cap.
+     */
+    void configure_paged_pool(uint32_t p_id, uint32_t p_max_resident_pages);
+
+    /**
+     * @brief Commits a physical page frame for virtual page `p_page_index` (no-op if already resident).
+     * @param p_id Target PAGED buffer ID.
+     * @param p_page_index Virtual page index.
+     * @param p_zero_init Whether to zero-initialize newly committed frames.
+     * @return Host pointer to the committed page, or nullptr on failure/pool-exhaustion.
+     */
+    [[nodiscard]] uint8_t* commit_page(uint32_t p_id, uint32_t p_page_index, bool p_zero_init = true);
+
+    /**
+     * @brief Evicts a resident virtual page, returning its physical frame to the pool or free-block list.
+     * @param p_id Target PAGED buffer ID.
+     * @param p_page_index Virtual page index.
+     * @param p_allow_dirty When false, refuses to evict pages marked dirty.
+     * @return true if the page was evicted, false if not resident, pinned, or dirty without override.
+     */
+    bool evict_page(uint32_t p_id, uint32_t p_page_index, bool p_allow_dirty = false);
+
+    /**
+     * @brief Increments the pin reference count on a resident page so it cannot be evicted.
+     */
+    bool pin_page(uint32_t p_id, uint32_t p_page_index);
+
+    /**
+     * @brief Decrements the pin reference count on a page.
+     */
+    bool unpin_page(uint32_t p_id, uint32_t p_page_index);
+
+    /**
+     * @brief Marks or clears the dirty flag for a virtual page.
+     */
+    void mark_page_dirty(uint32_t p_id, uint32_t p_page_index, bool p_dirty = true);
+
+    /**
+     * @brief Returns true if the virtual page is marked dirty.
+     */
+    [[nodiscard]] bool is_page_dirty(uint32_t p_id, uint32_t p_page_index) const;
+
+    /**
+     * @brief Returns true if the virtual page currently has a committed physical frame.
+     */
+    [[nodiscard]] bool is_page_resident(uint32_t p_id, uint32_t p_page_index) const;
+
+    /**
+     * @brief Returns the host pointer to a resident virtual page, or nullptr if uncommitted.
+     */
+    [[nodiscard]] uint8_t* get_page_ptr(uint32_t p_id, uint32_t p_page_index) const;
+
+    /**
+     * @brief Returns the number of currently resident physical pages in a PAGED buffer.
+     */
+    [[nodiscard]] uint32_t get_paged_resident_page_count(uint32_t p_id) const;
+
+    /**
+     * @brief Collects indices of all currently dirty virtual pages in a PAGED buffer.
+     */
+    void get_paged_dirty_pages(uint32_t p_id, std::vector<uint32_t>& r_out_pages) const;
+
+    /**
+     * @brief Returns a residency, pin, dirty, and pool telemetry snapshot for a PAGED buffer.
+     */
+    [[nodiscard]] PagedBufferStats get_paged_stats(uint32_t p_id) const;
 
     // --- Incremental Compaction & Adaptive Memory-Budget Scaling ---
     /**
@@ -295,6 +401,7 @@ public:
     
     [[nodiscard]] const uint64_t* get_global_version_ptr() const { return &global_version; }
     [[nodiscard]] MemoryBufferPOD* get_buffer(uint32_t p_id);
+    [[nodiscard]] const MemoryBufferPOD* get_buffer(uint32_t p_id) const;
     [[nodiscard]] godot::RenderingDevice* get_rendering_device() const { return rd; }
 
     // --- Diagnostics ---

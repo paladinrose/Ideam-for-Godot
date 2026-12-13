@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologySeedProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Deterministic SplitMix64 seed and ecophysiological configuration [Resource] for [EcologyBiosphereResource].
+	</brief_description>
+	<description>
+		[EcologySeedProfileResource] wraps the cache-aligned [code]EcologySeedProfilePOD[/code] parameter block used by [EcologyBiosphereResource] and [DataOrientedEcology]. It configures simulation grid dimensions, ambient CO₂ fertilization, Beer-Lambert canopy light extinction, Q10 decomposition, nitrogen fixation, Rothermel wildfire wind spread, Lotka-Volterra herbivory/predation rates, and alchemical resonance while deriving deterministic 64-bit sub-seeds via [code]SeedStreamPOD[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_rothermel_wildfire_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed governing Rothermel wildfire ignition and spread sampling.
+			</description>
+		</method>
+		<method name="get_succession_dispersal_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed driving soil moisture and succession dispersal synthesis.
+			</description>
+		</method>
+		<method name="get_trophic_lotka_volterra_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed associated with trophic Lotka-Volterra sampling.
+			</description>
+		</method>
+		<method name="get_whittaker_niche_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed used for Whittaker temperature gradients and alchemical leyline synthesis.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_guild_count" type="int" setter="set_active_guild_count" getter="get_active_guild_count" default="8">
+			Number of active flora/mycorrhizal guilds evaluated per cell ([code]1..16[/code]).
+		</member>
+		<member name="alchemical_leyline_resonance" type="float" setter="set_alchemical_leyline_resonance" getter="get_alchemical_leyline_resonance" default="1.0">
+			Multiplier scaling leyline contribution to [code]alchemical_phytochemical_grade[/code] ([code]0.0..5.0[/code]).
+		</member>
+		<member name="ambient_co2_ppm" type="float" setter="set_ambient_co2_ppm" getter="get_ambient_co2_ppm" default="410.0">
+			Atmospheric carbon dioxide concentration in ppm scaling net primary productivity ([code]180.0..1200.0[/code]).
+		</member>
+		<member name="base_npp_efficiency" type="float" setter="set_base_npp_efficiency" getter="get_base_npp_efficiency" default="1.0">
+			Baseline Net Primary Productivity multiplier applied to dominant guild growth ([code]0.1..5.0[/code]).
+		</member>
+		<member name="beer_lambert_extinction_k" type="float" setter="set_beer_lambert_extinction_k" getter="get_beer_lambert_extinction_k" default="0.52">
+			Beer-Lambert canopy light attenuation coefficient [i]k[/i] ([code]0.1..1.5[/code]).
+		</member>
+		<member name="cell_size_meters" type="float" setter="set_cell_size_meters" getter="get_cell_size_meters" default="50.0">
+			Horizontal spacing between adjacent biosphere quadrat cells in meters ([code]1.0..1000.0[/code]).
+		</member>
+		<member name="grid_height" type="int" setter="set_grid_height" getter="get_grid_height" default="64">
+			Number of biosphere grid rows ([code]8..512[/code]).
+		</member>
+		<member name="grid_width" type="int" setter="set_grid_width" getter="get_grid_width" default="64">
+			Number of biosphere grid columns ([code]8..512[/code]).
+		</member>
+		<member name="herbivore_grazing_rate" type="float" setter="set_herbivore_grazing_rate" getter="get_herbivore_grazing_rate" default="0.14">
+			Holling Type-II grazing and browsing intake coefficient ([code]0.01..1.0[/code]).
+		</member>
+		<member name="master_seed" type="int" setter="set_master_seed" getter="get_master_seed" default="5279420809956639567">
+			Master 64-bit integer seed from which all ecology sub-seeds are deterministically derived.
+		</member>
+		<member name="nitrogen_fixation_scale" type="float" setter="set_nitrogen_fixation_scale" getter="get_nitrogen_fixation_scale" default="1.0">
+			Global multiplier scaling symbiotic biological nitrogen fixation ([code]0.0..5.0[/code]).
+		</member>
+		<member name="predator_attack_rate" type="float" setter="set_predator_attack_rate" getter="get_predator_attack_rate" default="0.22">
+			Lotka-Volterra apex predator predation rate coefficient ([code]0.01..1.0[/code]).
+		</member>
+		<member name="predator_conversion_eff" type="float" setter="set_predator_conversion_eff" getter="get_predator_conversion_eff" default="0.28">
+			Biomass conversion efficiency from consumed herbivores to apex predator growth ([code]0.05..0.9[/code]).
+		</member>
+		<member name="q10_decomposition_factor" type="float" setter="set_q10_decomposition_factor" getter="get_q10_decomposition_factor" default="2.1">
+			Temperature sensitivity coefficient (Q10) governing microbial litter decomposition ([code]1.1..4.0[/code]).
+		</member>
+		<member name="rothermel_wind_spread_scale" type="float" setter="set_rothermel_wind_spread_scale" getter="get_rothermel_wind_spread_scale" default="1.0">
+			Wind-slope multiplier scaling Rothermel wildfire reaction intensity ([code]0.0..5.0[/code]).
+		</member>
+	</members>
+</class>

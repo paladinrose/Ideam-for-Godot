@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MusicZoneGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment [IdeamGizmo] visualizing [MusicZoneNode3D] harmonic acoustic rings and zone priority.
+	</brief_description>
+	<description>
+		[MusicZoneGizmo] renders concentric golden-ratio acoustic rings and a 3D priority annotation label for [MusicZoneNode3D] instances in both editor viewports and runtime debug overlays.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

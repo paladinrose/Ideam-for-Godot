@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterModeler" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dual-mode studio [ToolWorkspace] integrating [BodyPlanAuthoringControl], [CharacterGeneratorControl], live 3D gizmos, and [CharacterWorkflowOrchestrator].
+	</brief_description>
+	<description>
+		[CharacterModeler] builds a lazy-[code]_ready()[/code] workspace functioning identically in the Godot editor and runtime games. It organizes [BodyPlanResource], [LoomisCharacter3DResource], [CharacterGalleryBankResource], and [CharacterApparelResource] assets beside an embedded [IdeamViewport3DHost] rendering [LoomisCharacterNode3D] with [CharacterScaffoldGizmo], [CharacterTopologyGizmo], and [CharacterFeatureGizmo], a 4-tool [IdeamSpatialToolbar] ribbon, and a 1-click [CharacterWorkflowOrchestrator] pipeline trigger ([code]Scaffolds -&gt; Topologies -&gt; Features[/code]).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_gallery_bank" qualifiers="const">
+			<return type="CharacterGalleryBankResource" />
+			<description>
+				Returns the [CharacterGalleryBankResource] shared across authoring and generator panels.
+			</description>
+		</method>
+		<method name="get_modeler_mode" qualifiers="const">
+			<return type="int" enum="CharacterModeler.ModelerMode" />
+			<description>
+				Returns the active studio editing mode ([code]MODE_PLAN_AUTHORING[/code] or [code]MODE_CHARACTER_GENERATOR[/code]).
+			</description>
+		</method>
+		<method name="get_preview_node" qualifiers="const">
+			<return type="LoomisCharacterNode3D" />
+			<description>
+				Returns the live [LoomisCharacterNode3D] preview mounted inside the embedded 3D studio viewport.
+			</description>
+		</method>
+		<method name="get_viewport_3d_host" qualifiers="const">
+			<return type="IdeamViewport3DHost" />
+			<description>
+				Returns the embedded [IdeamViewport3DHost] hosting the 3D character preview and viewport gizmos.
+			</description>
+		</method>
+		<method name="get_workflow_orchestrator" qualifiers="const">
+			<return type="CharacterWorkflowOrchestrator" />
+			<description>
+				Returns the bound [CharacterWorkflowOrchestrator] driving the 3-stage pipeline.
+			</description>
+		</method>
+		<method name="open_character_resource" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens or focuses the shared [CharacterModeler] workspace (embedded under [param owner] when supplied, or in a shared window) and loads [param resource].
+			</description>
+		</method>
+		<method name="run_character_workflow">
+			<return type="BridgeHandoffReceipt" />
+			<description>
+				Binds the active workspace body plan, character instance, apparel, and gallery bank onto [CharacterWorkflowOrchestrator], executes the [code]Scaffolds -&gt; Topologies -&gt; Features[/code] pipeline, updates the 3D preview and status ribbon, and emits [signal workflow_executed].
+			</description>
+		</method>
+		<method name="set_active_gallery_bank">
+			<return type="void" />
+			<param index="0" name="bank" type="CharacterGalleryBankResource" />
+			<description>
+				Assigns [param bank] and rebuilds the active workspace view.
+			</description>
+		</method>
+		<method name="set_modeler_mode">
+			<return type="void" />
+			<param index="0" name="mode" type="int" enum="CharacterModeler.ModelerMode" />
+			<description>
+				Switches between [constant MODE_PLAN_AUTHORING] and [constant MODE_CHARACTER_GENERATOR] and rebuilds the active center panel.
+			</description>
+		</method>
+		<method name="set_workflow_orchestrator">
+			<return type="void" />
+			<param index="0" name="orchestrator" type="CharacterWorkflowOrchestrator" />
+			<description>
+				Assigns an external or plugin-shared [CharacterWorkflowOrchestrator] to drive [method run_character_workflow].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="workflow_executed">
+			<param index="0" name="receipt" type="BridgeHandoffReceipt" />
+			<description>
+				Emitted after [method run_character_workflow] completes the [code]TaskGraphDOD[/code] character pipeline.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="MODE_PLAN_AUTHORING" value="0" enum="ModelerMode">
+			Focuses the center panel on [BodyPlanAuthoringControl] schema and gallery bank editing.
+		</constant>
+		<constant name="MODE_CHARACTER_GENERATOR" value="1" enum="ModelerMode">
+			Focuses the center panel on [CharacterGeneratorControl] bounded sliders, details, and metamorphic mutations.
+		</constant>
+	</constants>
+</class>

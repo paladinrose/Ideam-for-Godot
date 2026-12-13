@@ -105,11 +105,14 @@ struct PagedView {
         if constexpr (sizeof...(Coords) == 1) {
             // FIX: Use a comma fold expression to extract the single pack argument safely
             size_t p_selection_index = static_cast<size_t>((p_coords, ...));
+            const size_t bound_limit = (selection.mode == SelectionMode::DENSE)
+                ? static_cast<size_t>(selection.capacity)
+                : static_cast<size_t>(selection.element_count);
             
             #ifdef NDEBUG
-                [[assume(p_selection_index < static_cast<size_t>(selection.element_count))]];
+                [[assume(p_selection_index < bound_limit)]];
             #else
-                assert(p_selection_index < static_cast<size_t>(selection.element_count) && "PagedView out of bounds!");
+                assert(p_selection_index < bound_limit && "PagedView out of bounds!");
             #endif
 
             switch (selection.mode) {
@@ -154,7 +157,41 @@ struct PagedView {
         const size_t page_idx = byte_offset >> page_shift;
         const size_t local_offset = byte_offset & page_mask;
 
+        #ifndef NDEBUG
+            assert(page_table != nullptr && page_table[page_idx] != nullptr && "PagedView accessed uncommitted virtual page!");
+        #endif
+
         return *reinterpret_cast<T*>(page_table[page_idx] + local_offset);
+    }
+
+    /**
+     * @brief Returns the number of virtual pages in the bound PAGED buffer.
+     */
+    [[nodiscard]] inline size_t page_count() const noexcept {
+        if (!grant || grant_part_index >= grant->part_count) return 0;
+        return grant->parts[grant_part_index].capacity_bytes / sizeof(uint8_t*);
+    }
+
+    /**
+     * @brief Returns true if virtual page `p_page_index` is currently resident in physical RAM.
+     */
+    [[nodiscard]] inline bool is_page_resident(size_t p_page_index) const noexcept {
+        return page_table != nullptr && p_page_index < page_count() && page_table[p_page_index] != nullptr;
+    }
+
+    /**
+     * @brief Null-safe lookup for a flat element index, returning nullptr if its virtual page is uncommitted.
+     */
+    [[nodiscard]] inline T* try_get(size_t p_flat_index) const noexcept {
+        if (!grant || grant_part_index >= grant->part_count || !page_table) return nullptr;
+        const auto& part = grant->parts[grant_part_index];
+        const size_t stride = (part.element_stride > 0) ? part.element_stride : sizeof(T);
+        const size_t byte_offset = p_flat_index * stride;
+        const size_t page_idx = byte_offset >> page_shift;
+        const size_t total_pages = part.capacity_bytes / sizeof(uint8_t*);
+        if (page_idx >= total_pages || page_table[page_idx] == nullptr) return nullptr;
+        const size_t local_offset = byte_offset & page_mask;
+        return reinterpret_cast<T*>(page_table[page_idx] + local_offset);
     }
 
     /**

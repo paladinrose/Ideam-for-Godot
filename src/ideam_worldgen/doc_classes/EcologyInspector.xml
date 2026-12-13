@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologyInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin adding a [PlanetarySystemsModeler] launcher for [EcologyBiosphereResource] and [EcologyBiosphereNode3D].
+	</brief_description>
+	<description>
+		[EcologyInspector] injects an [b]Open in PlanetarySystemsModeler[/b] action bar at the top of the Inspector when editing an [EcologyBiosphereResource] or [EcologyBiosphereNode3D], routing biome map previews, quadrat inspection, and simulation steps into [PlanetarySystemsModeler].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

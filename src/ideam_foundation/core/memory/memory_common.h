@@ -77,6 +77,21 @@ struct MemoryBudgetStats {
     float headroom_ratio = 0.20f;
 };
 
+/**
+ * @brief Telemetry snapshot for a virtual PAGED buffer's residency, pinning, dirtiness, and page pool.
+ */
+struct PagedBufferStats {
+    uint32_t total_virtual_pages = 0;
+    uint32_t resident_pages      = 0;
+    uint32_t pinned_pages        = 0;
+    uint32_t dirty_pages         = 0;
+    uint32_t pooled_free_pages   = 0;
+    uint32_t page_size_bytes     = 0;
+    uint32_t max_resident_pages  = 0;
+    uint64_t commit_count        = 0;
+    uint64_t evict_count         = 0;
+};
+
 
 enum class DataType : uint64_t {
     NONE       = 0,

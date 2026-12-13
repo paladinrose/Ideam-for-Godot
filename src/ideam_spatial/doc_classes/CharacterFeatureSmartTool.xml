@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterFeatureSmartTool" inherits="SmartToolBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2/3 SmartTool executing Stage 3 ([code]Features[/code]) of the character modeling pipeline for details, apparel refitting, and rig export.
+	</brief_description>
+	<description>
+		[CharacterFeatureSmartTool] extends [SmartToolBase] to apply feature and Layer 4 detail presets onto a [LoomisCharacter3DResource], drive [code]CHR3[/code] surface garment refitting on [CharacterApparelResource] and [DataOrientedCharacters], and inspect skeleton and ragdoll collider readiness via [code]SplineColliderBuilder[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_default_profile" qualifiers="static">
+			<return type="SmartToolProfile" />
+			<description>
+				Creates and returns the default [SmartToolProfile] for [CharacterFeatureSmartTool].
+			</description>
+		</method>
+		<method name="execute_stage" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="character" type="LoomisCharacter3DResource" />
+			<param index="1" name="apparel" type="CharacterApparelResource" default="null" />
+			<param index="2" name="dod" type="DataOrientedCharacters" default="null" />
+			<param index="3" name="gallery_bank" type="CharacterGalleryBankResource" default="null" />
+			<param index="4" name="context" type="ToolContext" default="null" />
+			<description>
+				Runs Stage 3 ([code]Features[/code]) against [param character] and optional [param apparel], [param dod], and [param gallery_bank], returning a telemetry dictionary.
+			</description>
+		</method>
+	</methods>
+</class>

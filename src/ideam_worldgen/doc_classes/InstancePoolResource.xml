@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="InstancePoolResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Configures LOD meshes, an HLOD proxy mesh, material override, culling margins, and capacity for a streamed MultiMesh pool.
+	</brief_description>
+	<description>
+		[InstancePoolResource] describes up to 4 LOD [Mesh] tiers and an optional coarse HLOD proxy mesh consumed by [code]InstancingChannelHandler[/code] on [WorldStreamingNode]. Runtime rendering uploads compacted 12-float transforms directly to [RenderingServer] MultiMesh RIDs, while editor mirror mode reflects edits back into DOD buffers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="capacity" type="int" setter="set_capacity" getter="get_capacity" default="1024">
+			Maximum number of visible instances allocated per MultiMesh LOD buffer for this pool.
+		</member>
+		<member name="cast_shadows" type="int" setter="set_cast_shadows" getter="get_cast_shadows" default="1">
+			Shadow casting mode passed to [RenderingServer] MultiMesh instances ([code]0[/code] Off, [code]1[/code] On, [code]2[/code] DoubleSided, [code]3[/code] ShadowsOnly).
+		</member>
+		<member name="cull_margin" type="float" setter="set_cull_margin" getter="get_cull_margin" default="0.0">
+			Extra bounding-sphere margin in meters added during WS6 frustum culling.
+		</member>
+		<member name="hlod_proxy_mesh" type="Mesh" setter="set_hlod_proxy_mesh" getter="get_hlod_proxy_mesh">
+			Optional coarse proxy [Mesh] drawn when parent HLOD clusters are in [code]WS_HLOD_STATE_ACTIVE_PROXY[/code].
+		</member>
+		<member name="lod_meshes" type="Mesh[]" setter="set_lod_meshes" getter="get_lod_meshes" default="[]">
+			Up to 4 detail-tier [Mesh] resources indexed by active cell tier ([code]0..3[/code]).
+		</member>
+		<member name="material_override" type="Material" setter="set_material_override" getter="get_material_override">
+			Optional shared [Material] override applied to all LOD and HLOD MultiMesh instances in this pool.
+		</member>
+		<member name="pool_name" type="String" setter="set_pool_name" getter="get_pool_name" default="&quot;DefaultInstancePool&quot;">
+			Human-readable identifier for editor diagnostics and mirror node naming.
+		</member>
+		<member name="visibility_range_end" type="float" setter="set_visibility_range_end" getter="get_visibility_range_end" default="0.0">
+			Maximum camera distance in meters before instances in this pool are culled ([code]0.0[/code] disables distance cutoff).
+		</member>
+	</members>
+</class>

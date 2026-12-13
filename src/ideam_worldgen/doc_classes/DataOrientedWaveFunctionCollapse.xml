@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedWaveFunctionCollapse" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented [Resource] bridge staging WFC rule tensors and running the 3-wave DOD collapse pipeline.
+	</brief_description>
+	<description>
+		[DataOrientedWaveFunctionCollapse] allocates and populates contiguous DOD environment, rule-tensor, and contradiction-report buffers on [member memory_manager_resource], executing [code]WFC1[/code] (entropy partition), [code]WFC2[/code] (forward collapse and multi-axis AC-3 propagation), and [code]WFC3[/code] (contradiction audit).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="execute_pipeline_direct">
+			<return type="bool" />
+			<param index="0" name="stage_mask" type="int" default="7" />
+			<description>
+				Executes the selected WFC stage bitmask ([code]WFC1..WFC3[/code]) against staged DOD buffers and synchronizes slots back to the environment.
+			</description>
+		</method>
+		<method name="initialize_dod_buffers">
+			<return type="bool" />
+			<description>
+				Allocates all 10 WFC DOD buffers inside [member memory_manager_resource].
+			</description>
+		</method>
+		<method name="pin_slot_token">
+			<return type="void" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="token_name" type="String" />
+			<description>
+				Pins [param slot_id] to [param token_name] as a [code]PinnedOverride[/code] pointer state.
+			</description>
+		</method>
+		<method name="read_contradiction_reports_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads non-empty [code]WFCContradictionReportPOD[/code] records from DOD memory as dictionaries.
+			</description>
+		</method>
+		<method name="read_environment_slots_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads staged/collapsed [code]EnvironmentSlotPOD[/code] records from DOD memory as dictionaries.
+			</description>
+		</method>
+		<method name="read_pointer_or_conflict_masks" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Reads per-slot pointer-state and conflict bitmasks from DOD memory.
+			</description>
+		</method>
+		<method name="set_slot_children">
+			<return type="void" />
+			<param index="0" name="parent_slot" type="int" />
+			<param index="1" name="child_slots" type="PackedInt32Array" />
+			<description>
+				Registers direct child slot indices under [param parent_slot] in the WFC environment CSR table.
+			</description>
+		</method>
+		<method name="stage_environment_to_dod">
+			<return type="bool" />
+			<description>
+				Applies [member rule_tensor_resource] or [member active_pattern] and copies all WFC tables into DOD memory.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_pattern" type="ProceduralPattern" setter="set_active_pattern" getter="get_active_pattern">
+			Fallback [ProceduralPattern] compiled when [member rule_tensor_resource] is unset.
+		</member>
+		<member name="horizon_radius" type="int" setter="set_horizon_radius" getter="get_horizon_radius" default="4">
+			Horizon hop radius recorded in contradiction reports for downstream Quantum Darwinism repair ([code]1..16[/code]).
+		</member>
+		<member name="max_collapse_steps" type="int" setter="set_max_collapse_steps" getter="get_max_collapse_steps" default="64">
+			Maximum forward collapse steps executed per [code]WFC2[/code] pass ([code]1..4096[/code]).
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Master DOD arena owner supplying backing buffers for WFC tables.
+		</member>
+		<member name="pointer_redundancy_threshold" type="float" setter="set_pointer_redundancy_threshold" getter="get_pointer_redundancy_threshold" default="0.75">
+			Einselection Redundancy threshold ([code]R_delta[/code]) required to mark a collapsed slot as a pointer state.
+		</member>
+		<member name="rule_tensor_resource" type="WFCRuleTensorResource" setter="set_rule_tensor_resource" getter="get_rule_tensor_resource">
+			Primary [WFCRuleTensorResource] driving WFC rules, weights, and heuristics.
+		</member>
+		<member name="slot_count" type="int" setter="set_slot_count" getter="get_slot_count" default="16">
+			Number of environment slots configured when staging WFC buffers ([code]1..4096[/code]).
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] paired with this WFC domain resource.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologyTerrainGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D gizmo displaying terrain bounds, elevation contour gridlines, and cell-size handle for [GeomorphologyTerrainNode3D].
+	</brief_description>
+	<description>
+		[GeomorphologyTerrainGizmo] renders the domain wireframe footprint, sampled surface elevation contours, and an interactive corner handle that adjusts [member GeomorphologySeedProfileResource.cell_size_meters] with [IdeamUndoRedo] commit support across both editor and runtime gizmo sessions.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedProceduralGeneration" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented [Resource] bridge staging [ProceduralPattern] environments into [MemoryManagerResource] DOD arenas.
+	</brief_description>
+	<description>
+		[DataOrientedProceduralGeneration] allocates and populates contiguous 64-byte cache-aligned environment buffers on [member memory_manager_resource], executing the 4-wave procedural pipeline ([code]PCG1[/code] cascade compile, [code]PCG2[/code] reflection selector match, [code]PCG3[/code] domain initialize, and [code]PCG4[/code] hierarchy/cardinality/sibling propagation).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="execute_pipeline_direct">
+			<return type="bool" />
+			<param index="0" name="stage_mask" type="int" default="15" />
+			<description>
+				Executes the selected pipeline stage bitmask ([code]PCG1..PCG4[/code]) directly against staged DOD buffers and synchronizes slots back to the environment.
+			</description>
+		</method>
+		<method name="initialize_dod_buffers">
+			<return type="bool" />
+			<description>
+				Allocates all 10 procedural generation DOD buffers inside the bound [member memory_manager_resource].
+			</description>
+		</method>
+		<method name="pin_slot_token">
+			<return type="void" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="token_name" type="String" />
+			<description>
+				Pins [param slot_id] to [param token_name] as a [code]PinnedOverride[/code] pointer state prior to staging.
+			</description>
+		</method>
+		<method name="read_environment_slots_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads executed [code]EnvironmentSlotPOD[/code] records from DOD memory into an [Array] of status dictionaries.
+			</description>
+		</method>
+		<method name="read_pointer_or_conflict_masks" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Reads per-slot pointer-state and conflict bitmasks ([code]SLOT_STATUS_*[/code]) from DOD memory.
+			</description>
+		</method>
+		<method name="set_slot_children">
+			<return type="void" />
+			<param index="0" name="parent_slot" type="int" />
+			<param index="1" name="child_slots" type="PackedInt32Array" />
+			<description>
+				Registers direct hierarchy child slot indices under [param parent_slot] inside the environment CSR table.
+			</description>
+		</method>
+		<method name="stage_pattern_to_dod">
+			<return type="bool" />
+			<description>
+				Compiles [member active_pattern] into the procedural environment and copies tokens, slots, rules, and CSR topologies into DOD buffers.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_pattern" type="ProceduralPattern" setter="set_active_pattern" getter="get_active_pattern">
+			Source [ProceduralPattern] compiled and staged into DOD buffers.
+		</member>
+		<member name="max_propagation_sweeps" type="int" setter="set_max_propagation_sweeps" getter="get_max_propagation_sweeps" default="16">
+			Maximum fixed-point constraint propagation sweeps executed per [code]PCG4[/code] pass.
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Master DOD arena owner supplying backing buffers for procedural generation tables.
+		</member>
+		<member name="pointer_redundancy_threshold" type="float" setter="set_pointer_redundancy_threshold" getter="get_pointer_redundancy_threshold" default="0.75">
+			Minimum Einselection Redundancy score ([code]R_delta[/code]) required to mark a collapsed slot as a pointer state.
+		</member>
+		<member name="slot_count" type="int" setter="set_slot_count" getter="get_slot_count" default="16">
+			Number of environment slots configured when staging the pattern.
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] paired with this domain resource.
+		</member>
+	</members>
+</class>

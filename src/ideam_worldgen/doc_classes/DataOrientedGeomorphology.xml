@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedGeomorphology" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented [RefCounted] execution bridge driving [code]GeomorphologyDOD[/code] over a [GeomorphologyTerrainResource].
+	</brief_description>
+	<description>
+		[DataOrientedGeomorphology] binds a [GeomorphologyTerrainResource] and dispatches zero-allocation span-based tectonic uplift, shallow-water pipe hydrology, fluvial/talus erosion, karst/pedogenesis, D8 Strahler drainage, and hazard/vein queries according to [member stage_mask].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_terrain_resource">
+			<return type="void" />
+			<param index="0" name="terrain" type="GeomorphologyTerrainResource" />
+			<description>
+				Binds [param terrain] as the target data container for subsequent pipeline steps.
+			</description>
+		</method>
+		<method name="execute_pipeline_step">
+			<return type="void" />
+			<param index="0" name="dt_geological_myr" type="float" />
+			<param index="1" name="dt_hydrological_sec" type="float" />
+			<param index="2" name="precipitation_rate" type="float" />
+			<description>
+				Lazily initializes the bound terrain if needed and executes all stages enabled in [member stage_mask].
+			</description>
+		</method>
+		<method name="get_bound_terrain_resource" qualifiers="const">
+			<return type="GeomorphologyTerrainResource" />
+			<description>
+				Returns the currently bound [GeomorphologyTerrainResource], or [code]null[/code] if unbound.
+			</description>
+		</method>
+		<method name="get_pipeline_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns [method GeomorphologyTerrainResource.get_domain_telemetry] for the bound terrain, or an empty [Dictionary] if unbound.
+			</description>
+		</method>
+		<method name="initialize_from_seed">
+			<return type="void" />
+			<description>
+				Calls [method GeomorphologyTerrainResource.generate_initial_world] on the bound terrain resource.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="stage_mask" type="int" setter="set_stage_mask" getter="get_stage_mask" default="63">
+			Bitmask of [code]GeomorphologyStageFlags[/code] controlling which simulation stages run during [method execute_pipeline_step].
+		</member>
+	</members>
+</class>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene host executing the [DataOrientedQuantumDarwinism] task pipeline through [TaskGraphHost].
+	</brief_description>
+	<description>
+		Binds a [DataOrientedQuantumDarwinism] resource to the scene tree, optionally initializes and stages arena buffers automatically on [code]_ready()[/code], and dispatches enabled task stages via [method step_quantum_darwinism_pipeline].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="step_quantum_darwinism_pipeline">
+			<return type="bool" />
+			<description>
+				Compiles if needed and dispatches the enabled Quantum Darwinism task stages according to [member active_stage_mask]. Returns [code]true[/code] on successful execution.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="7">
+			Bitmask controlling which Quantum Darwinism stages execute when stepping the pipeline.
+		</member>
+		<member name="auto_stage_on_ready" type="bool" setter="set_auto_stage_on_ready" getter="get_auto_stage_on_ready" default="true">
+			If [code]true[/code], initializes DOD buffers and stages environment state automatically when the node enters the scene tree.
+		</member>
+		<member name="domain_resource" type="DataOrientedQuantumDarwinism" setter="set_domain_resource" getter="get_domain_resource">
+			Backing [DataOrientedQuantumDarwinism] arena and task-graph configuration resource.
+		</member>
+	</members>
+</class>

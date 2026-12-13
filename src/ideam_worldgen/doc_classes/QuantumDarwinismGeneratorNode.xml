@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismGeneratorNode" inherits="ProceduralGenerationHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene host executing outward generative Quantum Darwinism einselection and applying resolved traits.
+	</brief_description>
+	<description>
+		Wraps [QuantumDarwinismSolver] inside a scene node so gameplay or editor pipelines can define slot hierarchies, directed coupling edges, pinned landmark tokens or channel values, and perturbation fields. Once solved via [method run_generative_einselection] or [method step_generative_wave], resolved channel traits can be projected onto a linked [WFCSolverNode] or applied directly to a scene subtree via [method apply_resolved_channels_to_object_tree].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_directed_edge">
+			<return type="void" />
+			<param index="0" name="from_slot" type="int" />
+			<param index="1" name="to_slot" type="int" />
+			<param index="2" name="port_id" type="int" />
+			<param index="3" name="distance_weight" type="float" default="1.0" />
+			<param index="4" name="bidirectional" type="bool" default="false" />
+			<description>
+				Registers a directed (or optionally bidirectional) graph edge between [param from_slot] and [param to_slot] with the given [param port_id] and [param distance_weight].
+			</description>
+		</method>
+		<method name="apply_resolved_channels_to_object_tree" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="root_node" type="Node" />
+			<description>
+				Applies resolved channel values onto [param root_node] and its descendant scene nodes according to slot mapping and channel aspects, returning a summary dictionary of applied properties and counts.
+			</description>
+		</method>
+		<method name="clear_pinned_landmarks">
+			<return type="void" />
+			<description>
+				Clears all pinned slot token landmarks and resets pinned channel overrides before a fresh solve.
+			</description>
+		</method>
+		<method name="configure_environment_shape">
+			<return type="void" />
+			<param index="0" name="slot_count" type="int" />
+			<param index="1" name="slot_hierarchy_dicts" type="Array" />
+			<description>
+				Resizes the environment graph to [param slot_count] slots and populates parent/sibling topology from [param slot_hierarchy_dicts].
+			</description>
+		</method>
+		<method name="export_solved_configuration_summary" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Exports per-slot summary dictionaries containing collapsed state, token name, wave index, and pointer redundancy metrics.
+			</description>
+		</method>
+		<method name="get_collapsed_token_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="slot_id" type="int" />
+			<description>
+				Returns the resolved token name assigned to [param slot_id] from the bound [ProceduralPattern], or an empty string if uncollapsed.
+			</description>
+		</method>
+		<method name="get_current_wave_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the current wavefront expansion step reached by the solver.
+			</description>
+		</method>
+		<method name="get_einselection_status" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the solver's last einselection status code matching [code]QuantumDarwinismStatus[/code].
+			</description>
+		</method>
+		<method name="get_nucleation_events_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns an array of dictionaries describing spontaneous nucleation events recorded during outward wavefront expansion.
+			</description>
+		</method>
+		<method name="get_slot_channel_states_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<param index="0" name="slot_id" type="int" />
+			<description>
+				Returns per-channel resolved state dictionaries (channel name, continuous value, discrete mask, redundancy, and status flags) for [param slot_id].
+			</description>
+		</method>
+		<method name="pin_landmark_by_name">
+			<return type="void" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="token_name" type="String" />
+			<description>
+				Pins [param slot_id] to the discrete state corresponding to [param token_name] in [member procedural_pattern].
+			</description>
+		</method>
+		<method name="pin_landmark_state">
+			<return type="void" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="state_id" type="int" />
+			<description>
+				Pins [param slot_id] to the discrete token index [param state_id] as a wavefront seed landmark.
+			</description>
+		</method>
+		<method name="pin_slot_channel_value">
+			<return type="bool" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="channel_name" type="StringName" />
+			<param index="2" name="value" type="float" />
+			<param index="3" name="state_mask" type="int" default="0" />
+			<description>
+				Pins a specific channel on [param slot_id] to scalar [param value] and optional discrete [param state_mask]. Returns [code]true[/code] if the slot and channel were found.
+			</description>
+		</method>
+		<method name="project_channels_to_tokens">
+			<return type="bool" />
+			<description>
+				Projects solved per-slot trait channels onto discrete tokens in [member procedural_pattern] and pushes results to [member target_wfc_solver_path] if configured.
+			</description>
+		</method>
+		<method name="run_generative_einselection">
+			<return type="int" />
+			<description>
+				Executes the full outward generative einselection pipeline and returns the resulting status code.
+			</description>
+		</method>
+		<method name="set_perturbation_field">
+			<return type="void" />
+			<param index="0" name="field" type="PackedFloat32Array" />
+			<description>
+				Sets per-slot perturbation bias values used to break ties and steer wavefront nucleation.
+			</description>
+		</method>
+		<method name="set_slot_children">
+			<return type="void" />
+			<param index="0" name="parent_slot_id" type="int" />
+			<param index="1" name="child_slot_ids" type="PackedInt32Array" />
+			<description>
+				Defines the ordered child slots descending from [param parent_slot_id] in the environment hierarchy.
+			</description>
+		</method>
+		<method name="step_generative_wave">
+			<return type="bool" />
+			<description>
+				Advances outward wavefront einselection by one wave step. Returns [code]true[/code] while further waves remain or progress was made.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="procedural_pattern" type="ProceduralPattern" setter="set_procedural_pattern" getter="get_procedural_pattern">
+			Token pattern shared with WFC and used when resolving landmark token names and channel-to-token projections.
+		</member>
+		<member name="slot_count" type="int" setter="set_slot_count" getter="get_slot_count" default="16">
+			Number of slots managed in this generator's environment topology.
+		</member>
+		<member name="target_wfc_solver_path" type="NodePath" setter="set_target_wfc_solver_path" getter="get_target_wfc_solver_path" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] to a target [WFCSolverNode] whose solved grid topology can be synchronized with this generator.
+		</member>
+	</members>
+</class>

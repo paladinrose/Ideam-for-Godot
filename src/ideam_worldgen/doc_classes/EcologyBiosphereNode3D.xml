@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologyBiosphereNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [Node3D] binding an [EcologyBiosphereResource] for world-space canopy height and quadrat queries.
+	</brief_description>
+	<description>
+		[EcologyBiosphereNode3D] anchors an [EcologyBiosphereResource] in 3D space, maps world coordinates to biosphere grid cells, and provides spatial lookups for canopy height, soil fertility, wildfire intensity, and trophic densities. Paired automatically with [EcologyBiosphereGizmo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="sample_canopy_height_at_world" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Returns the simulated vegetation canopy height in meters at [param world_pos].
+			</description>
+		</method>
+		<method name="sample_quadrat_at_world" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Returns the full ecological quadrat [Dictionary] at the grid cell nearest to [param world_pos].
+			</description>
+		</method>
+		<method name="world_to_grid" qualifiers="const">
+			<return type="Vector2i" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Transforms a world-space [Vector3] into clamped integer grid coordinates on [member biosphere_resource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_generate_on_ready" type="bool" setter="set_auto_generate_on_ready" getter="get_auto_generate_on_ready" default="true">
+			If [code]true[/code], calls [method EcologyBiosphereResource.generate_initial_biosphere] in [method Node._ready] when biosphere buffers are empty.
+		</member>
+		<member name="biosphere_resource" type="EcologyBiosphereResource" setter="set_biosphere_resource" getter="get_biosphere_resource">
+			Biosphere resource queried for canopy structure and ecological telemetry.
+		</member>
+	</members>
+</class>

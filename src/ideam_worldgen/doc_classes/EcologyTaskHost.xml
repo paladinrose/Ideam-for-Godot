@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologyTaskHost" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [Node] orchestrating [DataOrientedEcology] ticks for a bound [EcologyBiosphereResource].
+	</brief_description>
+	<description>
+		[EcologyTaskHost] lazily manages a [DataOrientedEcology] runner and optionally ticks ecological succession, wildfire, and trophic web stages during [method Node._process] when [member auto_step_in_process] is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_dod_ecology" qualifiers="const">
+			<return type="DataOrientedEcology" />
+			<description>
+				Returns the lazily instantiated [DataOrientedEcology] pipeline runner bound to [member biosphere_resource].
+			</description>
+		</method>
+		<method name="step_once">
+			<return type="void" />
+			<description>
+				Executes a single simulation step using [member dt_years_per_step].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_step_in_process" type="bool" setter="set_auto_step_in_process" getter="get_auto_step_in_process" default="false">
+			If [code]true[/code], invokes [method step_once] automatically on every process frame.
+		</member>
+		<member name="biosphere_resource" type="EcologyBiosphereResource" setter="set_biosphere_resource" getter="get_biosphere_resource">
+			Biosphere resource stepped by this task host.
+		</member>
+		<member name="dt_years_per_step" type="float" setter="set_dt_years_per_step" getter="get_dt_years_per_step" default="0.25">
+			Simulation timestep in years passed per step.
+		</member>
+	</members>
+</class>

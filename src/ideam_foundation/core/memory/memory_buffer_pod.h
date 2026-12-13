@@ -100,6 +100,13 @@ struct MemoryBufferPOD {
             uint32_t page_count;
             uint32_t page_size_bytes;
         } paged;
+
+        // SPARSE_SET: Universe & dense-array byte offsets inside the slice
+        struct {
+            uint32_t sparse_universe_size;
+            uint32_t dense_offset_bytes;
+            uint32_t data_offset_bytes;
+        } sparse_set;
     } extra; // 24 bytes total, aligned to 8-byte boundary
     
     // --- 4-Byte Alignment Block ---
@@ -122,5 +129,7 @@ struct MemoryBufferPOD {
     // --- Arrays (8-byte aligned by offset) ---
     ColumnMetadata columns[MAX_BUFFER_COLUMNS];
 };
+
+static_assert(sizeof(MemoryBufferPOD::ExtraData) == 24, "MemoryBufferPOD::ExtraData ABI size altered!");
 
 } // namespace ideam::core

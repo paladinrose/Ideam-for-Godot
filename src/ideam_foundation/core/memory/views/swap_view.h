@@ -46,10 +46,11 @@ struct SwapView {
     const MemoryGrantPOD* read_grant = nullptr;
     const MemoryGrantPOD* write_grant = nullptr;
 
-    // --- 4-Byte Aligned Block (16 Bytes) ---
+    // --- 4-Byte Aligned Block (20 Bytes) ---
     uint32_t read_part_idx = 0;
     uint32_t write_part_idx = 0;
     uint32_t baked_buffer_version = 0;
+    uint32_t baked_secondary_buffer_version = 0;
     uint32_t baked_manager_version = 0;
 
     // Zero-overhead abstraction. If Strategy is empty, it adds 0 bytes to the struct size.
@@ -59,9 +60,9 @@ struct SwapView {
         [[no_unique_address]] Strategy strategy;
     #endif
 
-    // --- Explicit Alignment Padding (16 Bytes) ---
+    // --- Explicit Alignment Padding (12 Bytes) ---
     // Locks the base members to exactly 64 bytes (1 perfect hardware cache line).
-    uint8_t reserved_padding[16] = {0};
+    uint8_t reserved_padding[12] = {0};
 
     // --- Capability Traits ---
     static constexpr ViewCapability capabilities = 
@@ -92,8 +93,11 @@ struct SwapView {
         const auto& r_part = read_grant->parts[read_part_idx];
         const auto& w_part = write_grant->parts[write_part_idx];
 
-        if (r_part.buffer_version_at_issue != baked_buffer_version || 
-            w_part.buffer_version_at_issue != baked_buffer_version) return false;
+        const uint32_t expected_write_version = (baked_secondary_buffer_version != 0)
+            ? baked_secondary_buffer_version
+            : baked_buffer_version;
+        if (r_part.buffer_version_at_issue != baked_buffer_version ||
+            w_part.buffer_version_at_issue != expected_write_version) return false;
 
         if (read_grant->global_manager_version_ptr && 
             *read_grant->global_manager_version_ptr != baked_manager_version) return false;
@@ -151,11 +155,14 @@ struct SwapView {
         // --- 1D LINEAR ACCESS PATH ---
         if constexpr (sizeof...(Coords) == 1) {
             size_t p_selection_index = static_cast<size_t>((p_coords, ...));
+            const size_t bound_limit = (r_selection.mode == SelectionMode::DENSE)
+                ? static_cast<size_t>(r_selection.capacity)
+                : static_cast<size_t>(r_selection.element_count);
             
             #ifdef NDEBUG
-                [[assume(p_selection_index < static_cast<size_t>(r_selection.element_count))]];
+                [[assume(p_selection_index < bound_limit)]];
             #else
-                assert(p_selection_index < static_cast<size_t>(r_selection.element_count) && "SwapView linear access out of bounds!");
+                assert(p_selection_index < bound_limit && "SwapView linear access out of bounds!");
             #endif
 
             size_t actual_buffer_index = 0;
@@ -224,6 +231,9 @@ struct SwapView {
         std::swap(read_head, write_head);
         std::swap(read_grant, write_grant);
         std::swap(read_part_idx, write_part_idx);
+        if (baked_secondary_buffer_version != 0) {
+            std::swap(baked_buffer_version, baked_secondary_buffer_version);
+        }
     }
 };
 

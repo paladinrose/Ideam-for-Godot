@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamGeomorphologyPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [GeomorphologyInspector], [GeomorphologyTerrainGizmo], [PlanetarySystemsModeler] controls, and [code]IdeamGeomorphology[/code] tasks.
+	</brief_description>
+	<description>
+		[IdeamGeomorphologyPlugin] activates the [code]IdeamGeomorphology[/code] domain inside [IdeamTaskRegistry], publishes the [EditorUndoRedoManager] hook to [ToolRegistry], mounts [GeomorphologyInspector] and [GeomorphologyTerrainGizmo], and registers [GeomorphologyTerrainResource] editing panels in [PlanetarySystemsModeler].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_tasks_handshake_available" qualifiers="static">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if both [GeomorphologyTaskHost] and [DataOrientedGeomorphology] are registered in [ClassDB].
+			</description>
+		</method>
+	</methods>
+</class>

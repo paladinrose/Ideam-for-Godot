@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismCouplingRule" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cross-channel coupling rule modulating target thresholds, permeability, and biases during einselection.
+	</brief_description>
+	<description>
+		Links a source [QuantumDarwinismChannelSpec] to a target channel across a configurable graph [member scope] and hop depth. When the source slot satisfies [member required_source_state_mask] or lies within [[member source_value_min], [member source_value_max]], the solver applies threshold deltas, permeability deltas, scalar biases, and discrete state bias/forbid masks to matching target slots.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_delta_permeability_gamma">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Coupling Delta Gamma&quot;" />
+			<description>
+				Updates [member delta_permeability_gamma] through the attached [IdeamUndoRedo] manager when available, or assigns it directly otherwise.
+			</description>
+		</method>
+		<method name="commit_delta_threshold_tau">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Coupling Delta Tau&quot;" />
+			<description>
+				Updates [member delta_threshold_tau] through the attached [IdeamUndoRedo] manager when available, or assigns it directly otherwise.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="delta_permeability_gamma" type="float" setter="set_delta_permeability_gamma" getter="get_delta_permeability_gamma" default="0.0">
+			Additive offset applied to the target slot's effective membrane permeability when triggered.
+		</member>
+		<member name="delta_threshold_tau" type="float" setter="set_delta_threshold_tau" getter="get_delta_threshold_tau" default="0.0">
+			Additive offset applied to the target slot's pointer redundancy threshold when triggered.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;QuantumDarwinismCouplingRule&quot;">
+			Help topic identifier displayed by editor documentation tooling.
+		</member>
+		<member name="max_coupling_hops" type="int" setter="set_max_coupling_hops" getter="get_max_coupling_hops" default="1">
+			Maximum traversal depth over [member topology_mask] edges when propagating this rule.
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Ordering priority for resolving multiple coupling rules targeting the same channel.
+		</member>
+		<member name="required_source_state_mask" type="int" setter="set_required_source_state_mask" getter="get_required_source_state_mask" default="0">
+			Required bitmask overlap on discrete source channels for this coupling rule to fire ([code]0[/code] matches any state).
+		</member>
+		<member name="scope" type="int" setter="set_scope" getter="get_scope" default="0">
+			Relative topological targets affected by this rule: [code]0[/code] = Self, [code]1[/code] = Children, [code]2[/code] = Descendants, [code]3[/code] = Siblings, [code]4[/code] = All.
+		</member>
+		<member name="source_channel_name" type="StringName" setter="set_source_channel_name" getter="get_source_channel_name" default="&amp;&quot;&quot;">
+			Name of the [QuantumDarwinismChannelSpec] evaluated as the rule condition.
+		</member>
+		<member name="source_value_max" type="float" setter="set_source_value_max" getter="get_source_value_max" default="1e+30">
+			Inclusive upper scalar threshold on the source channel for activating this rule.
+		</member>
+		<member name="source_value_min" type="float" setter="set_source_value_min" getter="get_source_value_min" default="-1e+30">
+			Inclusive lower scalar threshold on the source channel for activating this rule.
+		</member>
+		<member name="target_channel_name" type="StringName" setter="set_target_channel_name" getter="get_target_channel_name" default="&amp;&quot;&quot;">
+			Name of the [QuantumDarwinismChannelSpec] modulated when this rule triggers.
+		</member>
+		<member name="target_forbid_state_mask" type="int" setter="set_target_forbid_state_mask" getter="get_target_forbid_state_mask" default="0">
+			Bitmask of discrete states eliminated from target slots when this rule activates.
+		</member>
+		<member name="target_state_bias_mask" type="int" setter="set_target_state_bias_mask" getter="get_target_state_bias_mask" default="0">
+			Bitmask of discrete states preferred on target slots during pointer-state collapse.
+		</member>
+		<member name="target_value_bias" type="float" setter="set_target_value_bias" getter="get_target_value_bias" default="0.0">
+			Target scalar value blended into matching slots using [member value_bias_weight].
+		</member>
+		<member name="topology_mask" type="int" setter="set_topology_mask" getter="get_topology_mask" default="15">
+			Bitmask of graph edge classes traversed when collecting target slots.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Editor undo/redo wrapper injected by [QuantumDarwinismInspector] for property commit methods.
+		</member>
+		<member name="value_bias_weight" type="float" setter="set_value_bias_weight" getter="get_value_bias_weight" default="0.0">
+			Blend weight controlling how strongly [member target_value_bias] pulls continuous target slots.
+		</member>
+	</members>
+</class>

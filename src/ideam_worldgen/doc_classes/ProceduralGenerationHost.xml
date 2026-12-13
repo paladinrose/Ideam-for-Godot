@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralGenerationHost" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree host [Node] binding a [ProceduralGeneratorResource] and emitting ready-time generation signals.
+	</brief_description>
+	<description>
+		[ProceduralGenerationHost] serves as the SceneTree anchor for procedural generation assets and base class for [WFCSolverNode]. When [member auto_generate_on_ready] is enabled and [member generator_resource] is assigned, [signal generation_ready] is emitted in [method Node._ready].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="auto_generate_on_ready" type="bool" setter="set_auto_generate_on_ready" getter="get_auto_generate_on_ready" default="false">
+			If [code]true[/code] and [member generator_resource] is valid, emits [signal generation_ready] on [method Node._ready].
+		</member>
+		<member name="generator_resource" type="ProceduralGeneratorResource" setter="set_generator_resource" getter="get_generator_resource">
+			Assigned [ProceduralGeneratorResource] (such as a [ProceduralPattern] or [WFCRuleTensorResource]) hosted by this node.
+		</member>
+	</members>
+	<signals>
+		<signal name="generation_ready">
+			<description>
+				Emitted during [method Node._ready] when [member auto_generate_on_ready] is [code]true[/code] and [member generator_resource] is valid.
+			</description>
+		</signal>
+	</signals>
+</class>

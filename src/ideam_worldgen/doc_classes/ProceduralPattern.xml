@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralPattern" inherits="ProceduralGeneratorResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable pattern resource storing discovered archetype tokens and cascading [GenerationRule]s.
+	</brief_description>
+	<description>
+		[ProceduralPattern] is synthesized by [ProceduralPatterner] or authored directly in the inspector. It compiles [member discovered_tokens] and hierarchical [member generation_rules] into contiguous DOD buffers consumed by [DataOrientedProceduralGeneration], [WFCRuleTensorResource], and [WFCSolverNode].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_discovered_token">
+			<return type="void" />
+			<param index="0" name="token" type="String" />
+			<description>
+				Appends a non-empty [param token] name to [member discovered_tokens] if not already present.
+			</description>
+		</method>
+		<method name="add_generation_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GenerationRule" />
+			<description>
+				Appends a valid [GenerationRule] to [member generation_rules] and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="clear_generation_rules">
+			<return type="void" />
+			<description>
+				Clears all entries in [member generation_rules] and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="commit_add_generation_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GenerationRule" />
+			<param index="1" name="action_name" type="String" default="&quot;Add Generation Rule to ProceduralPattern&quot;" />
+			<description>
+				Appends [param rule] as a named undoable snapshot action via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_clear_generation_rules">
+			<return type="void" />
+			<param index="0" name="action_name" type="String" default="&quot;Clear ProceduralPattern Generation Rules&quot;" />
+			<description>
+				Clears [member generation_rules] as a named undoable snapshot action via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="find_token_index" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="token" type="String" />
+			<description>
+				Returns the index of [param token] in [member discovered_tokens], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_generation_rule_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of top-level rules in [member generation_rules].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="discovered_tokens" type="PackedStringArray" setter="set_discovered_tokens" getter="get_discovered_tokens" default="PackedStringArray()">
+			Ordered canonical token archetype names indexed into 256-bit domain masks.
+		</member>
+		<member name="generation_rules" type="GenerationRule[]" setter="set_generation_rules" getter="get_generation_rules" default="[]">
+			Cascading [GenerationRule] entries compiled into the shared procedural environment.
+		</member>
+	</members>
+</class>

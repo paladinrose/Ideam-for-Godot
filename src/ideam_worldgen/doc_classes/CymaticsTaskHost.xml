@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CymaticsTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree [TaskGraphHost] node stepping [DataOrientedCymatics] pipelines.
+	</brief_description>
+	<description>
+		[CymaticsTaskHost] binds a [DataOrientedCymatics] domain resource inside the SceneTree, optionally executing an initial cymatics pipeline step on [method Node._ready] and exposing [method step_cymatics_pipeline] for scripted updates.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="step_cymatics_pipeline">
+			<return type="bool" />
+			<description>
+				Executes [member active_stage_mask] on [member domain_resource] and returns [code]true[/code] on success.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="51">
+			Bitmask of [code]CymaticsStageFlags[/code] enabled during [method step_cymatics_pipeline].
+		</member>
+		<member name="auto_stage_on_ready" type="bool" setter="set_auto_stage_on_ready" getter="get_auto_stage_on_ready" default="true">
+			When [code]true[/code], runs [method step_cymatics_pipeline] automatically during [method Node._ready].
+		</member>
+		<member name="domain_resource" type="DataOrientedCymatics" setter="set_domain_resource" getter="get_domain_resource">
+			[DataOrientedCymatics] resource driven by this host node.
+		</member>
+	</members>
+</class>

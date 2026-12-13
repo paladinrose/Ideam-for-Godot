@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralGenerationTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree [TaskGraphHost] node orchestrating [DataOrientedProceduralGeneration] execution pipelines.
+	</brief_description>
+	<description>
+		[ProceduralGenerationTaskHost] hosts a [DataOrientedProceduralGeneration] resource inside the SceneTree, optionally staging its [ProceduralPattern] during [method Node._ready] and emitting [signal procedural_generation_pipeline_executed] after each [method step_procedural_generation_pipeline] call.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="step_procedural_generation_pipeline">
+			<return type="bool" />
+			<description>
+				Executes [member active_stage_mask] on [member domain_resource] and emits [signal procedural_generation_pipeline_executed] on success.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="15">
+			Bitmask of active pipeline waves ([code]Wave1_CascadeCompile:1[/code], [code]Wave2_ReflectionMatch:2[/code], [code]Wave3_DomainInit:4[/code], [code]Wave4_HierarchyPropagate:8[/code]).
+		</member>
+		<member name="auto_stage_on_ready" type="bool" setter="set_auto_stage_on_ready" getter="get_auto_stage_on_ready" default="true">
+			Automatically calls [method DataOrientedProceduralGeneration.stage_pattern_to_dod] on [method Node._ready].
+		</member>
+		<member name="domain_resource" type="DataOrientedProceduralGeneration" setter="set_domain_resource" getter="get_domain_resource">
+			Assigned [DataOrientedProceduralGeneration] resource driven by this host node.
+		</member>
+	</members>
+	<signals>
+		<signal name="procedural_generation_pipeline_executed">
+			<param index="0" name="slots" type="Array" />
+			<description>
+				Emitted after [method step_procedural_generation_pipeline] succeeds with the updated slot summary dictionaries.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AnalysisStyle" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Ordered stylesheet resource containing cascading [AnalysisRule] entries for [ProceduralPatterner] and [WFCSceneAnalyzer].
+	</brief_description>
+	<description>
+		[AnalysisStyle] aggregates top-level [AnalysisRule] resources and compiles their nested child hierarchies into a flat, cascade-sorted list of POD rules evaluated during scene and object reflection harvesting.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="AnalysisRule" />
+			<description>
+				Appends a valid [AnalysisRule] to [member rules] and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="clear_rules">
+			<return type="void" />
+			<description>
+				Removes all [AnalysisRule] entries from [member rules] and emits [signal Resource.changed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="rules" type="AnalysisRule[]" setter="set_rules" getter="get_rules" default="[]">
+			Top-level cascading [AnalysisRule] definitions evaluated in CSS precedence order.
+		</member>
+	</members>
+</class>

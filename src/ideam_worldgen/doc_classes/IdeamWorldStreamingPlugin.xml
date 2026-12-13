@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamWorldStreamingPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [WorldStreamingInspector], [PlanetarySystemsModeler] residency tools, and the [code]IdeamWorldStreaming[/code] task domain.
+	</brief_description>
+	<description>
+		[IdeamWorldStreamingPlugin] integrates [DataOrientedWorldStreaming], [StreamingResidencyMapCanvas], and [WorldStreamingInspector] into [PlanetarySystemsModeler] and activates the [code]IdeamWorldStreaming[/code] task domain.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_tasks_handshake_available" qualifiers="static">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when both [WorldStreamingNode] and [DataOrientedWorldStreaming] are registered in [ClassDB].
+			</description>
+		</method>
+	</methods>
+</class>

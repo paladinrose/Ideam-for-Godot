@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="StreamingTarget" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Generalized focus target node feeding spatial, graph, scalar, or property-bound coordinates into [WorldStreamingNode].
+	</brief_description>
+	<description>
+		[StreamingTarget] decouples streaming focus from cameras or players. It can track a [Node3D]/[Node2D] transform, sample any Godot property named by [member target_property_path], or supply explicit [member graph_node_id] and [member scalar_value] keys with automatic velocity estimation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="enabled" type="bool" setter="set_enabled" getter="get_enabled" default="true">
+			Enables or disables contribution of this target during kernel evaluation.
+		</member>
+		<member name="graph_node_id" type="int" setter="set_graph_node_id" getter="get_graph_node_id" default="0">
+			Seed cell/node identifier used when the kernel operates in [constant WorldStreamingSettingsResource.KEY_SPACE_GRAPH].
+		</member>
+		<member name="load_radius" type="float" setter="set_load_radius" getter="get_load_radius" default="0.0">
+			Zero-cost core radius subtracted from target distance prior to weighting.
+		</member>
+		<member name="scalar_value" type="float" setter="set_scalar_value" getter="get_scalar_value" default="0.0">
+			Fallback 1D scalar value used when no [member target_property_path] overrides it.
+		</member>
+		<member name="target_node_path" type="NodePath" setter="set_target_node_path" getter="get_target_node_path" default="NodePath(&quot;&quot;)">
+			Optional path to the source node whose transform or property is sampled (defaults to parent node).
+		</member>
+		<member name="target_property_path" type="String" setter="set_target_property_path" getter="get_target_property_path" default="&quot;&quot;">
+			Optional indexed Godot property path read from the target node for non-spatial or custom streaming drivers.
+		</member>
+		<member name="weight" type="float" setter="set_weight" getter="get_weight" default="1.0">
+			Priority divisor scaling relevance distance (larger weights increase reach).
+		</member>
+	</members>
+</class>

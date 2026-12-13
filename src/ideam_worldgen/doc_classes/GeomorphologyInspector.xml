@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologyInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin adding a [PlanetarySystemsModeler] launcher for [GeomorphologyTerrainResource] and [GeomorphologyTerrainNode3D].
+	</brief_description>
+	<description>
+		[GeomorphologyInspector] injects an [b]Open in PlanetarySystemsModeler[/b] action bar at the top of the Inspector when inspecting a [GeomorphologyTerrainResource] or [GeomorphologyTerrainNode3D], routing geological map previews and borehole inspection into [PlanetarySystemsModeler].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologyMapLayerPreviewCanvas" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D heatmap preview and click-to-inspect canvas for [GeomorphologyTerrainResource] layers.
+	</brief_description>
+	<description>
+		[GeomorphologyMapLayerPreviewCanvas] renders any of the 9 [code]GeomorphologyMapLayer[/code] views (shaded relief, tectonic plates, exposed lithology, water depth, stream power, Strahler order, karst cavities, soil humus, mineral veins) and emits [signal cell_selected] when clicked.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_map_layer" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the currently displayed [code]GeomorphologyMapLayer[/code] index ([code]0..8[/code]).
+			</description>
+		</method>
+		<method name="get_selected_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the currently highlighted terrain grid cell coordinates.
+			</description>
+		</method>
+		<method name="get_terrain_resource" qualifiers="const">
+			<return type="GeomorphologyTerrainResource" />
+			<description>
+				Returns the inspected [GeomorphologyTerrainResource].
+			</description>
+		</method>
+		<method name="rebuild_preview_texture">
+			<return type="void" />
+			<description>
+				Re-renders the preview [ImageTexture] from the bound [GeomorphologyTerrainResource] for the active layer and queues a redraw.
+			</description>
+		</method>
+		<method name="set_active_map_layer">
+			<return type="void" />
+			<param index="0" name="layer" type="int" />
+			<description>
+				Switches the displayed layer index (clamped to [code]0..8[/code]) and rebuilds the preview texture.
+			</description>
+		</method>
+		<method name="set_selected_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Updates the highlighted grid cell reticle to [param cell] and queues a redraw.
+			</description>
+		</method>
+		<method name="set_terrain_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="GeomorphologyTerrainResource" />
+			<description>
+				Assigns [param resource] as the preview source and rebuilds the texture.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="cell_selected">
+			<param index="0" name="grid_cell" type="Vector2i" />
+			<description>
+				Emitted when the user left-clicks a grid cell on the preview canvas.
+			</description>
+		</signal>
+	</signals>
+</class>

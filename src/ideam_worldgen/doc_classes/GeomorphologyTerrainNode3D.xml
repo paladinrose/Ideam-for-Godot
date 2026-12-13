@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologyTerrainNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [Node3D] binding a [GeomorphologyTerrainResource] and exposing 3D world-space terrain queries.
+	</brief_description>
+	<description>
+		[GeomorphologyTerrainNode3D] hosts a [GeomorphologyTerrainResource] inside a 3D scene, optionally initializes terrain buffers on [method Node._ready], translates world positions to grid coordinates, and pairs with [GeomorphologyTerrainGizmo] for viewport contour visualization and cell-size editing.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="sample_column_at_world" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Returns the stratigraphic, tectonic, hydrology, and hazard dictionary for the cell beneath [param world_pos].
+			</description>
+		</method>
+		<method name="sample_surface_elevation_at_world" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Samples the total surface elevation in meters at [param world_pos].
+			</description>
+		</method>
+		<method name="world_to_grid" qualifiers="const">
+			<return type="Vector2i" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Converts a 3D world-space position into clamped [Vector2i] grid coordinates using [member GeomorphologySeedProfileResource.cell_size_meters].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_generate_on_ready" type="bool" setter="set_auto_generate_on_ready" getter="get_auto_generate_on_ready" default="true">
+			When [code]true[/code], generates initial terrain buffers during [method Node._ready] if [member terrain_resource] has not yet been initialized.
+		</member>
+		<member name="terrain_resource" type="GeomorphologyTerrainResource" setter="set_terrain_resource" getter="get_terrain_resource">
+			Backing [GeomorphologyTerrainResource] queried and visualized by this node.
+		</member>
+	</members>
+</class>

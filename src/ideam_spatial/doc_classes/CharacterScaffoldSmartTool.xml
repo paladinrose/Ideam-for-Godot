@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterScaffoldSmartTool" inherits="SmartToolBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2/3 SmartTool executing Stage 1 ([code]Scaffolds[/code]) of the character modeling pipeline across design, splines, and characters.
+	</brief_description>
+	<description>
+		[CharacterScaffoldSmartTool] extends [SmartToolBase] with layered [SmartToolProfile] resolution to configure a [BodyPlanResource] schema, apply optional starter gallery presets, synchronize bilateral symmetry pairs and [ProportionRulerGraphResource] units, promote volumes into [SplineCageVolumeResource] cages, and evaluate scaffold balance telemetry.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_default_profile" qualifiers="static">
+			<return type="SmartToolProfile" />
+			<description>
+				Creates and returns the default [SmartToolProfile] for [CharacterScaffoldSmartTool].
+			</description>
+		</method>
+		<method name="execute_stage" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="body_plan" type="BodyPlanResource" />
+			<param index="1" name="gallery_bank" type="CharacterGalleryBankResource" default="null" />
+			<param index="2" name="context" type="ToolContext" default="null" />
+			<description>
+				Runs Stage 1 ([code]Scaffolds[/code]) against [param body_plan] using optional [param gallery_bank] presets and layered profile overrides from [param context], returning a telemetry dictionary.
+			</description>
+		</method>
+	</methods>
+</class>

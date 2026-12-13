@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismGeneratorResource" inherits="ProceduralGeneratorResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Configuration resource for outward generative Quantum Darwinism einselection and trait-channel projection.
+	</brief_description>
+	<description>
+		Stores solver mode selection, wavefront iteration limits, stochastic nucleation parameters, an optional [ProceduralPattern], and ordered lists of [QuantumDarwinismChannelSpec] and [QuantumDarwinismCouplingRule] resources. Consumed by [QuantumDarwinismGeneratorNode] and [DataOrientedQuantumDarwinism] to drive conflict stabilization and outward wavefront einselection.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_channel">
+			<return type="void" />
+			<param index="0" name="channel" type="QuantumDarwinismChannelSpec" />
+			<description>
+				Appends a [QuantumDarwinismChannelSpec] to [member channels] if valid and not already present.
+			</description>
+		</method>
+		<method name="add_coupling_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="QuantumDarwinismCouplingRule" />
+			<description>
+				Appends a [QuantumDarwinismCouplingRule] to [member coupling_rules] if valid and not already present.
+			</description>
+		</method>
+		<method name="commit_add_channel">
+			<return type="void" />
+			<param index="0" name="channel" type="QuantumDarwinismChannelSpec" />
+			<param index="1" name="action" type="String" default="&quot;Add QD Channel&quot;" />
+			<description>
+				Adds a channel to [member channels] as a single undoable operation when an [IdeamUndoRedo] instance is bound.
+			</description>
+		</method>
+		<method name="commit_add_coupling_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="QuantumDarwinismCouplingRule" />
+			<param index="1" name="action" type="String" default="&quot;Add QD Coupling Rule&quot;" />
+			<description>
+				Adds a coupling rule to [member coupling_rules] as a single undoable operation when an [IdeamUndoRedo] instance is bound.
+			</description>
+		</method>
+		<method name="commit_nucleation_temperature">
+			<return type="void" />
+			<param index="0" name="temperature" type="float" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Nucleation Temperature&quot;" />
+			<description>
+				Updates [member nucleation_temperature] through the active [IdeamUndoRedo] wrapper if present.
+			</description>
+		</method>
+		<method name="commit_perturbation_strength">
+			<return type="void" />
+			<param index="0" name="strength" type="float" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Perturbation Strength&quot;" />
+			<description>
+				Updates [member perturbation_strength] through the active [IdeamUndoRedo] wrapper if present.
+			</description>
+		</method>
+		<method name="commit_remove_channel">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="action" type="String" default="&quot;Remove QD Channel&quot;" />
+			<description>
+				Removes the channel at [param index] from [member channels] as an undoable operation when an [IdeamUndoRedo] wrapper is available.
+			</description>
+		</method>
+		<method name="commit_remove_coupling_rule">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="action" type="String" default="&quot;Remove QD Coupling Rule&quot;" />
+			<description>
+				Removes the coupling rule at [param index] from [member coupling_rules] as an undoable operation when an [IdeamUndoRedo] wrapper is available.
+			</description>
+		</method>
+		<method name="commit_solver_mode">
+			<return type="void" />
+			<param index="0" name="new_mode" type="int" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Generator Mode&quot;" />
+			<description>
+				Updates [member solver_mode] through the active [IdeamUndoRedo] wrapper if present.
+			</description>
+		</method>
+		<method name="find_channel_index">
+			<return type="int" />
+			<param index="0" name="channel_name" type="StringName" />
+			<description>
+				Returns the index of the channel matching [param channel_name] in [member channels], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="propagate_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Assigns [param undo_redo] to this resource, its attached semantic tags resource if supported, and all child [QuantumDarwinismChannelSpec] and [QuantumDarwinismCouplingRule] entries.
+			</description>
+		</method>
+		<method name="remove_channel">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the [QuantumDarwinismChannelSpec] at [param index] from [member channels] if in bounds.
+			</description>
+		</method>
+		<method name="remove_coupling_rule">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the [QuantumDarwinismCouplingRule] at [param index] from [member coupling_rules] if in bounds.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_stabilize_after_projection" type="bool" setter="set_auto_stabilize_after_projection" getter="get_auto_stabilize_after_projection" default="true">
+			If [code]true[/code], triggers post-projection conflict stabilization when projecting solved channels to WFC tokens.
+		</member>
+		<member name="channels" type="QuantumDarwinismChannelSpec[]" setter="set_channels" getter="get_channels" default="[]">
+			Ordered trait channels resolved across topology slots during generative einselection.
+		</member>
+		<member name="coupling_rules" type="QuantumDarwinismCouplingRule[]" setter="set_coupling_rules" getter="get_coupling_rules" default="[]">
+			Cross-channel rules modulating thresholds, permeabilities, and biases during propagation.
+		</member>
+		<member name="enable_cross_channel_coupling" type="bool" setter="set_enable_cross_channel_coupling" getter="get_enable_cross_channel_coupling" default="true">
+			Enables evaluation of [member coupling_rules] during relaxation and wavefront propagation.
+		</member>
+		<member name="enable_spontaneous_nucleation" type="bool" setter="set_enable_spontaneous_nucleation" getter="get_enable_spontaneous_nucleation" default="true">
+			Allows wavefronts to spontaneously nucleate pointer states at frontier slots when deterministic redundancy stalls.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;QuantumDarwinismGenerator&quot;">
+			Help topic identifier displayed by editor documentation tooling.
+		</member>
+		<member name="max_wavefront_iterations" type="int" setter="set_max_wavefront_iterations" getter="get_max_wavefront_iterations" default="64">
+			Maximum number of outward wavefront propagation steps executed per solve.
+		</member>
+		<member name="min_frontier_redundancy" type="float" setter="set_min_frontier_redundancy" getter="get_min_frontier_redundancy" default="0.05">
+			Minimum accumulated frontier redundancy below which nucleation may ignite uncollapsed frontier slots.
+		</member>
+		<member name="nucleation_temperature" type="float" setter="set_nucleation_temperature" getter="get_nucleation_temperature" default="0.15">
+			Stochastic selection temperature controlling diversity when spontaneous nucleation picks among candidate states.
+		</member>
+		<member name="pattern" type="ProceduralPattern" setter="set_pattern" getter="get_pattern">
+			Optional [ProceduralPattern] whose tokens and constraints guide discrete channel projection.
+		</member>
+		<member name="perturbation_strength" type="float" setter="set_perturbation_strength" getter="get_perturbation_strength" default="0.12">
+			Scaling applied to per-slot perturbation fields during frontier weighting and nucleation.
+		</member>
+		<member name="pointer_redundancy_threshold" type="float" setter="set_pointer_redundancy_threshold" getter="get_pointer_redundancy_threshold" default="0.75">
+			Global baseline redundancy threshold required for pointer-state stabilization.
+		</member>
+		<member name="solver_mode" type="int" setter="set_solver_mode" getter="get_solver_mode" default="1">
+			Execution mode: [code]0[/code] = ConflictStabilizer, [code]1[/code] = OutwardGenerative, [code]2[/code] = HybridGenerateAndStabilize.
+		</member>
+	</members>
+</class>

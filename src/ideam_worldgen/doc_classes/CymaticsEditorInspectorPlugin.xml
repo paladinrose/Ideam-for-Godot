@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CymaticsEditorInspectorPlugin" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin rendering a live [HeatmapGrid] preview for [CymaticMap] nodes.
+	</brief_description>
+	<description>
+		[CymaticsEditorInspectorPlugin] inspects [CymaticMap] instances in the Godot editor and prepends a [HeatmapGrid] visualization populated from [method CymaticMap.get_cymatic_field_bytes].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

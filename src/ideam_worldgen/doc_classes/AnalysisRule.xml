@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AnalysisRule" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cascading CSS-style reflection selector and directive rule guiding [ProceduralPatterner] scene harvesting.
+	</brief_description>
+	<description>
+		[AnalysisRule] defines class, name prefix/suffix, property, method, and signal requirements used by [ProceduralPatterner] to filter and interpret nodes inside a [PackedScene] or live [Object] hierarchy. Nested [member child_rules] cascade and narrow selector traits from parent rules while computing CSS specificity scores.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compute_specificity" qualifiers="const">
+			<return type="int" />
+			<description>
+				Computes and returns the CSS cascade specificity score for this [AnalysisRule] based on its class, prefix/suffix, trait masks, and [member is_important] flag.
+			</description>
+		</method>
+		<method name="matches_godot_object" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns [code]true[/code] if [param object] satisfies [member target_class], [member name_prefix], [member name_suffix], [member required_methods], and [member required_signals].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cascade_layer" type="int" setter="set_cascade_layer" getter="get_cascade_layer" default="0">
+			Cascade precedence layer index ([code]Domain:0[/code], [code]HierarchyParent:1[/code], [code]SiblingDependency:2[/code], [code]ChildCardinality:3[/code], [code]SpatialSocket:4[/code], [code]VariantDetail:5[/code], [code]PinnedOverride:6[/code]).
+		</member>
+		<member name="child_rules" type="AnalysisRule[]" setter="set_child_rules" getter="get_child_rules" default="[]">
+			Nested child [AnalysisRule] entries that inherit wildcard selector fields and directives from this parent rule.
+		</member>
+		<member name="directives_mask" type="int" setter="set_directives_mask" getter="get_directives_mask" default="31">
+			Bitmask of extraction directives ([code]FollowSceneHierarchy:1[/code], [code]UseNodeNamesAsTokens:2[/code], [code]ExtractParentAcceptance:4[/code], [code]ExtractChildCardinality:8[/code], [code]ExtractSiblingRequirements:16[/code], [code]ExtractSpatialOffsets:32[/code], [code]ExtractPropertyRanges:64[/code], [code]IgnoreNonMatchingNodes:128[/code]).
+		</member>
+		<member name="ignore_non_matching" type="bool" setter="set_ignore_non_matching" getter="get_ignore_non_matching" default="false">
+			If [code]true[/code], nodes failing this selector are excluded from harvested token synthesis.
+		</member>
+		<member name="is_important" type="bool" setter="set_is_important" getter="get_is_important" default="false">
+			Elevates this rule above standard cascade layers during sorting, mirroring CSS [code]!important[/code].
+		</member>
+		<member name="name_prefix" type="String" setter="set_name_prefix" getter="get_name_prefix" default="&quot;&quot;">
+			Optional node name prefix filter (empty acts as a wildcard).
+		</member>
+		<member name="name_suffix" type="String" setter="set_name_suffix" getter="get_name_suffix" default="&quot;&quot;">
+			Optional node name suffix filter (for example [code]&quot;_cell&quot;[/code]; stripped when synthesizing canonical token names).
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Tie-breaker priority within the same [member cascade_layer].
+		</member>
+		<member name="property_range_max" type="float" setter="set_property_range_max" getter="get_property_range_max" default="1.0">
+			Upper bound used when [member directives_mask] enables property range extraction.
+		</member>
+		<member name="property_range_min" type="float" setter="set_property_range_min" getter="get_property_range_min" default="0.0">
+			Lower bound used when [member directives_mask] enables property range extraction.
+		</member>
+		<member name="required_methods" type="StringName[]" setter="set_required_methods" getter="get_required_methods" default="[]">
+			List of method names that candidate objects must implement to match.
+		</member>
+		<member name="required_properties" type="StringName[]" setter="set_required_properties" getter="get_required_properties" default="[]">
+			List of property names contributing to the reflection property trait mask.
+		</member>
+		<member name="required_signals" type="StringName[]" setter="set_required_signals" getter="get_required_signals" default="[]">
+			List of signal names that candidate objects must declare to match.
+		</member>
+		<member name="scope" type="int" setter="set_scope" getter="get_scope" default="4">
+			Target hierarchy scope ([code]Self:0[/code], [code]Children:1[/code], [code]Descendants:2[/code], [code]Siblings:3[/code], [code]All:4[/code]).
+		</member>
+		<member name="target_class" type="StringName" setter="set_target_class" getter="get_target_class" default="&amp;&quot;&quot;">
+			Target Godot class name (empty acts as a wildcard matching any class).
+		</member>
+	</members>
+</class>

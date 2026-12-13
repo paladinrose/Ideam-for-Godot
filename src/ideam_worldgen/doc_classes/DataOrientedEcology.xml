@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedEcology" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		High-throughput DOD pipeline runner bridging [EcologyBiosphereResource] spans into [code]EcologyDOD[/code].
+	</brief_description>
+	<description>
+		[DataOrientedEcology] binds an [EcologyBiosphereResource] and executes selected [code]EcologyStageFlags[/code] directly over its contiguous flora guild, ecological cell, biogeochemical/trophic, and hazard sample spans.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_biosphere_resource">
+			<return type="void" />
+			<param index="0" name="biosphere" type="EcologyBiosphereResource" />
+			<description>
+				Binds the target [EcologyBiosphereResource] whose POD spans are updated during simulation steps.
+			</description>
+		</method>
+		<method name="execute_pipeline_step">
+			<return type="void" />
+			<param index="0" name="dt_years" type="float" />
+			<description>
+				Lazily initializes the bound biosphere if empty and executes enabled ecology pipeline stages with timestep [param dt_years].
+			</description>
+		</method>
+		<method name="get_bound_biosphere_resource" qualifiers="const">
+			<return type="EcologyBiosphereResource" />
+			<description>
+				Returns the currently bound [EcologyBiosphereResource].
+			</description>
+		</method>
+		<method name="get_pipeline_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns summary telemetry for the bound biosphere via [method EcologyBiosphereResource.get_domain_telemetry].
+			</description>
+		</method>
+		<method name="initialize_from_seed">
+			<return type="void" />
+			<description>
+				Reinitializes the bound [EcologyBiosphereResource] from its seed profile and guild catalog.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="stage_mask" type="int" setter="set_stage_mask" getter="get_stage_mask" default="63">
+			Bitmask of active [code]EcologyStageFlags[/code] stages executed by [method execute_pipeline_step].
+		</member>
+	</members>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologyWeatherGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D gizmo displaying atmospheric footprint bounds and 5×5 sampled wind velocity vectors for [ClimatologyWeatherNode3D].
+	</brief_description>
+	<description>
+		[ClimatologyWeatherGizmo] draws the horizontal atmospheric grid bounding box and cone-tipped 3D wind vector arrows sampled across the active [ClimatologyWeatherNode3D] volume in both editor and runtime gizmo sessions.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

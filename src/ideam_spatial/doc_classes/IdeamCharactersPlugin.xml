@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamCharactersPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorPlugin registering [IdeamCharacters] inspectors, spatial gizmos, [CharacterWorkflowOrchestrator] services, and [CharacterModeler].
+	</brief_description>
+	<description>
+		[IdeamCharactersPlugin] activates the [code]IdeamCharacters[/code] domain inside editor builds: publishes the shared [code]ideam.editor_undo_redo[/code] and [code]ideam.characters.workflow[/code] services on [ToolRegistry], installs [CharactersInspector], registers [CharacterScaffoldGizmo], [CharacterTopologyGizmo], and [CharacterFeatureGizmo] alongside the 4-tool [IdeamSpatialToolbar], registers [CharacterModeler] workspace controls and catalog [ToolDescriptor] entries, and adds the [b]Ideam/Character Modeler[/b] menu command.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper wired to the active editor [EditorUndoRedoManager] service hook.
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical plugin domain identifier ([code]&amp;"IdeamCharacters"[/code]).
+			</description>
+		</method>
+		<method name="get_workflow_orchestrator" qualifiers="const">
+			<return type="CharacterWorkflowOrchestrator" />
+			<description>
+				Returns the plugin-hosted [CharacterWorkflowOrchestrator] instance shared with [ToolRegistry] and [CharacterModeler].
+			</description>
+		</method>
+		<method name="is_design_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamDesign[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_games_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGames[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_geometry_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGeometry[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_linguistics_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamLinguistics[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_splines_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamSplines[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_surfaces_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamSurfaces[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="is_tutorials_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTutorials[/code] is active in the plugin ecosystem.
+			</description>
+		</method>
+		<method name="open_character_modeler">
+			<return type="void" />
+			<description>
+				Opens or focuses the shared [CharacterModeler] workspace window bound to the plugin workflow orchestrator.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active editor [EditorUndoRedoManager] pointer resolved via the plugin singleton or [ToolRegistry].
+			</description>
+		</method>
+	</methods>
+</class>

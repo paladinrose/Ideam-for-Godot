@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WorldStreamingInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin adding a [PlanetarySystemsModeler] launcher for world streaming assets and nodes.
+	</brief_description>
+	<description>
+		[WorldStreamingInspector] injects an [b]Open in PlanetarySystemsModeler[/b] action bar when editing [DataOrientedWorldStreaming], [WorldStreamingSettingsResource], [StreamingChannelSchema], or [WorldStreamingNode].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

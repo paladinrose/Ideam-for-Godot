@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismStabilizerNode" inherits="ProceduralGenerationHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene host that stabilizes contradictory [WFCSolverNode] slots via localized Quantum Darwinism horizons.
+	</brief_description>
+	<description>
+		Connects a [QuantumDarwinismStabilizerResource] policy to a target [WFCSolverNode]. When WFC encounters contradictions, this node isolates a bounded conflict horizon, locks high-redundancy pointer states, relaxes fragile layers, and reports surviving pointer states and coherence bridges for visualization or downstream generation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_coherence_bridge_slots_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns an array of dictionaries describing boundary coherence-bridge slots linking stabilized horizons with surrounding pointer states.
+			</description>
+		</method>
+		<method name="get_einselection_status" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the integer status code from the most recent stabilization pass.
+			</description>
+		</method>
+		<method name="get_isolated_horizon_slots" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns slot indices belonging to the isolated conflict horizon from the last stabilization run.
+			</description>
+		</method>
+		<method name="get_pointer_states_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns an array of dictionaries describing locked pointer states, their redundancy scores, and stabilization roles.
+			</description>
+		</method>
+		<method name="stabilize_all_wfc_conflicts">
+			<return type="int" />
+			<description>
+				Inspects the linked [WFCSolverNode] for any conflicting slots, executes horizon stabilization across them, and returns the resulting status code.
+			</description>
+		</method>
+		<method name="stabilize_wfc_slot">
+			<return type="int" />
+			<param index="0" name="conflict_slot_id" type="int" />
+			<description>
+				Runs localized Quantum Darwinism conflict stabilization centered on [param conflict_slot_id] and returns the resulting status code.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="target_wfc_solver_path" type="NodePath" setter="set_target_wfc_solver_path" getter="get_target_wfc_solver_path" default="NodePath(&quot;&quot;)">
+			[NodePath] pointing to the [WFCSolverNode] stabilized by this host.
+		</member>
+	</members>
+</class>

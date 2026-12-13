@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MusicZoneNode3D" inherits="Area3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Spatial [Area3D] trigger pushing and popping local [JukeboxResource] playlists onto a shared global stack.
+	</brief_description>
+	<description>
+		[MusicZoneNode3D] listens for bodies belonging to [member listener_group] entering or exiting its [Area3D] volume, updating the shared playlist stack and emitting [signal playlist_activated]. When an optional [code]IdeamAudio[/code] bridge service is registered in [ToolRegistry], active playlist transitions are forwarded automatically.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_global_playlist_stack" qualifiers="static">
+			<return type="void" />
+			<description>
+				Clears all [JukeboxResource] entries from the global playlist stack.
+			</description>
+		</method>
+		<method name="get_active_global_playlist" qualifiers="static">
+			<return type="JukeboxResource" />
+			<description>
+				Returns the top-most [JukeboxResource] currently active on the global playlist stack, or [code]null[/code] if empty.
+			</description>
+		</method>
+		<method name="pop_zone_playlist">
+			<return type="void" />
+			<description>
+				Removes [member local_playlist] from the global stack, emits [signal playlist_activated] with the remaining top playlist, and notifies the optional [code]IdeamAudio[/code] bridge.
+			</description>
+		</method>
+		<method name="push_zone_playlist">
+			<return type="void" />
+			<description>
+				Pushes [member local_playlist] to the top of the global stack, emits [signal playlist_activated], and notifies the optional [code]IdeamAudio[/code] bridge.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="listener_group" type="StringName" setter="set_listener_group" getter="get_listener_group" default="&amp;&quot;player&quot;">
+			SceneTree group name required for colliding bodies to trigger playlist push/pop (empty matches any body).
+		</member>
+		<member name="local_playlist" type="JukeboxResource" setter="set_local_playlist" getter="get_local_playlist">
+			Local [JukeboxResource] activated while a listener is inside this zone.
+		</member>
+		<member name="zone_priority" type="int" setter="set_zone_priority" getter="get_zone_priority" default="0">
+			Priority metadata value displayed by [MusicZoneGizmo] and forwarded to audio bridge notifications.
+		</member>
+	</members>
+	<signals>
+		<signal name="playlist_activated">
+			<param index="0" name="playlist" type="JukeboxResource" />
+			<description>
+				Emitted whenever this zone pushes or pops its playlist, passing the newly active [JukeboxResource] (or [code]null[/code]).
+			</description>
+		</signal>
+	</signals>
+</class>

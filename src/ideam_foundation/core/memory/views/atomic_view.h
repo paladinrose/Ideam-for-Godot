@@ -106,11 +106,14 @@ struct AtomicView {
         // --- 1D LINEAR ACCESS PATH ---
         if constexpr (sizeof...(Coords) == 1) {
             size_t p_selection_index = static_cast<size_t>((p_coords, ...));
+            const size_t bound_limit = (selection.mode == SelectionMode::DENSE)
+                ? static_cast<size_t>(selection.capacity)
+                : static_cast<size_t>(selection.element_count);
             
             #ifdef NDEBUG
-                [[assume(p_selection_index < static_cast<size_t>(selection.element_count))]];
+                [[assume(p_selection_index < bound_limit)]];
             #else
-                assert(p_selection_index < static_cast<size_t>(selection.element_count) && "AtomicView out of bounds!");
+                assert(p_selection_index < bound_limit && "AtomicView out of bounds!");
             #endif
 
             size_t actual_buffer_index = 0;

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WFCSceneAnalyzer" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Compiles a [WFCRuleTensorResource] by inspecting [PackedScene] states, live [Object] hierarchies, or [ProceduralPattern]s.
+	</brief_description>
+	<description>
+		[WFCSceneAnalyzer] delegates scene and object reflection harvesting to [ProceduralPatterner] (applying an optional [AnalysisStyle]) and compiles the resulting hierarchy, cardinality, and adjacency statistics into a ready-to-solve [WFCRuleTensorResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="extract_rules_from_object_hierarchy" qualifiers="const">
+			<return type="WFCRuleTensorResource" />
+			<param index="0" name="root" type="Object" />
+			<param index="1" name="style" type="AnalysisStyle" default="null" />
+			<description>
+				Inspects a live [Object] or [Node] subtree using optional [param style] and compiles a [WFCRuleTensorResource].
+			</description>
+		</method>
+		<method name="extract_rules_from_packed_scene" qualifiers="const">
+			<return type="WFCRuleTensorResource" />
+			<param index="0" name="scene" type="PackedScene" />
+			<param index="1" name="style" type="AnalysisStyle" default="null" />
+			<description>
+				Inspects [method PackedScene.get_state] without instantiating [param scene] and compiles a [WFCRuleTensorResource].
+			</description>
+		</method>
+		<method name="extract_rules_from_procedural_pattern" qualifiers="const">
+			<return type="WFCRuleTensorResource" />
+			<param index="0" name="pattern" type="ProceduralPattern" />
+			<description>
+				Compiles an existing [ProceduralPattern] directly into a [WFCRuleTensorResource].
+			</description>
+		</method>
+	</methods>
+</class>

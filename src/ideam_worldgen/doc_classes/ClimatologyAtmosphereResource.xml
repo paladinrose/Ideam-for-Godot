@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologyAtmosphereResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoritative meteorological [Resource] holding atmospheric columns, Foehn cloud microphysics, Köppen-Geiger zones, and tornado vortices.
+	</brief_description>
+	<description>
+		[ClimatologyAtmosphereResource] owns contiguous cache-aligned POD buffers for atmospheric columns, Clausius-Clapeyron moisture and cloud states, supercell tornado vortices, and severe-weather hazard samples. It supports deterministic initialization, multi-stage stepping via [ClimatologyDOD], interactive tornado spawning, radiosonde sounding inspection, and 9-layer heatmap [Image] rendering.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="generate_initial_climate">
+			<return type="void" />
+			<description>
+				Deterministically initializes atmospheric columns, moisture fields, tornado vortex slots, and hazard telemetry from [member seed_profile], then emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="get_domain_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns global atmospheric summary metrics including [code]cell_count[/code], [code]simulation_steps[/code], [code]mean_surface_temp_c[/code], [code]max_wind_gust_mps[/code], [code]max_convective_cape_j_kg[/code], and [code]active_tornado_vortices[/code].
+			</description>
+		</method>
+		<method name="get_simulation_step_counter" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the cumulative number of weather simulation steps executed since the last [method generate_initial_climate] call.
+			</description>
+		</method>
+		<method name="inspect_cell_sounding" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<description>
+				Returns a [Dictionary] containing radiosonde vertical lapse temperatures, pressure, winds, LCL, CAPE, SRH, precipitation, tornado gusts, and Köppen classification at clamped cell ([param x], [param y]).
+			</description>
+		</method>
+		<method name="render_map_layer_image" qualifiers="const">
+			<return type="Image" />
+			<param index="0" name="layer" type="int" />
+			<description>
+				Renders an [code]FORMAT_RGBA8[/code] [Image] visualizing one of the 9 [code]ClimatologyMapLayer[/code] views (0: Temperature, 1: Pressure, 2: Wind &amp; Orography, 3: Humidity &amp; Clouds, 4: Precipitation &amp; Snowpack, 5: CAPE &amp; Helicity, 6: Tornado Vorticity, 7: Köppen Zones, 8: Radiative Budget).
+			</description>
+		</method>
+		<method name="set_terrain_elevation_grid">
+			<return type="void" />
+			<param index="0" name="elevations_m" type="PackedFloat32Array" />
+			<description>
+				Injects an external surface elevation grid in meters into the boundary layer and regenerates initial climate state.
+			</description>
+		</method>
+		<method name="spawn_tornado_at_cell">
+			<return type="bool" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<param index="2" name="max_wind_mps" type="float" default="-1.0" />
+			<param index="3" name="core_radius_m" type="float" default="-1.0" />
+			<description>
+				Spawns or activates a supercell tornado vortex at cell ([param x], [param y]), falling back to [member default_tornado_profile] when [param max_wind_mps] or [param core_radius_m] are non-positive. Returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="step_simulation">
+			<return type="void" />
+			<param index="0" name="steps" type="int" default="1" />
+			<param index="1" name="dt_synoptic_sec" type="float" default="-1.0" />
+			<param index="2" name="dt_vortex_sec" type="float" default="-1.0" />
+			<description>
+				Advances selected climatology stages by [param steps] iterations using [param dt_synoptic_sec] and [param dt_vortex_sec] (defaulting to resource settings when negative).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="63">
+			Bitmask of [code]ClimatologyStageFlags[/code] controlling which stages execute during [method step_simulation].
+		</member>
+		<member name="default_synoptic_dt_sec" type="float" setter="set_default_synoptic_dt_sec" getter="get_default_synoptic_dt_sec" default="30.0">
+			Default synoptic radiation, wind, and moisture advection timestep in seconds ([code]1.0..600.0[/code]).
+		</member>
+		<member name="default_tornado_profile" type="TornadoVortexProfileResource" setter="set_default_tornado_profile" getter="get_default_tornado_profile">
+			Archetype providing default radius and tangential wind values for [method spawn_tornado_at_cell].
+		</member>
+		<member name="default_vortex_dt_sec" type="float" setter="set_default_vortex_dt_sec" getter="get_default_vortex_dt_sec" default="10.0">
+			Default mesocyclone and tornado vortex advection timestep in seconds ([code]0.5..120.0[/code]).
+		</member>
+		<member name="seed_profile" type="ClimatologySeedProfileResource" setter="set_seed_profile" getter="get_seed_profile">
+			Seed and planetary constants resource governing climate initialization and stepping.
+		</member>
+	</members>
+</class>

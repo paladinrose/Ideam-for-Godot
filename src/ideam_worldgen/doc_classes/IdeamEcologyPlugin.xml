@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamEcologyPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [EcologyInspector], [EcologyBiosphereGizmo], [PlanetarySystemsModeler] controls, and [code]IdeamEcology[/code] tasks.
+	</brief_description>
+	<description>
+		[IdeamEcologyPlugin] activates the [code]IdeamEcology[/code] domain in [IdeamTaskRegistry], publishes the [EditorUndoRedoManager] service hook to [ToolRegistry], mounts [EcologyInspector] and [EcologyBiosphereGizmo], and registers [EcologyBiosphereResource] preview and simulation controls inside [PlanetarySystemsModeler].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_tasks_handshake_available" qualifiers="static">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when both [EcologyTaskHost] and [DataOrientedEcology] are registered in [ClassDB].
+			</description>
+		</method>
+	</methods>
+</class>

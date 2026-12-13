@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ParticleStreamPoolResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Configures GPU particle draw-pass LOD meshes, emission ratios, prewarm duration, and active emitter budgets for streamed particle channels.
+	</brief_description>
+	<description>
+		[ParticleStreamPoolResource] defines the shared simulation material, up to 4 draw-pass LOD [Mesh] levels, per-tier [code]amount_ratio[/code] curves, distance cutoffs, prewarm duration, and maximum simultaneous emitters managed by WS8 ([code]ParticleLodEvalTransformLogic[/code]) and [code]ParticleChannelHandler[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="lifetime" type="float" setter="set_lifetime" getter="get_lifetime" default="2.0">
+			Particle cycle duration in seconds configured on runtime [RenderingServer] particle RIDs and preview mirrors.
+		</member>
+		<member name="lod_draw_pass_meshes" type="Mesh[]" setter="set_lod_draw_pass_meshes" getter="get_lod_draw_pass_meshes" default="[]">
+			Up to 4 draw-pass [Mesh] resources swapped dynamically as active emitter tier changes.
+		</member>
+		<member name="max_active_emitters" type="int" setter="set_max_active_emitters" getter="get_max_active_emitters" default="64">
+			Maximum number of emitters from this pool allowed to actively emit particles simultaneously.
+		</member>
+		<member name="particle_amount" type="int" setter="set_particle_amount" getter="get_particle_amount" default="128">
+			Base particle count allocated per emitter before tier [member tier_amount_ratios] scaling.
+		</member>
+		<member name="pool_name" type="String" setter="set_pool_name" getter="get_pool_name" default="&quot;DefaultParticlePool&quot;">
+			Human-readable identifier for this particle streaming pool.
+		</member>
+		<member name="prewarm_time" type="float" setter="set_prewarm_time" getter="get_prewarm_time" default="0.0">
+			Pre-process warm-up time in seconds applied once when an emitter transitions from unloaded/culled to active.
+		</member>
+		<member name="process_material" type="Material" setter="set_process_material" getter="get_process_material">
+			GPU particle process material driving particle advection and lifetime shading.
+		</member>
+		<member name="tier_amount_ratios" type="PackedFloat32Array" setter="set_tier_amount_ratios" getter="get_tier_amount_ratios" default="PackedFloat32Array(1, 0.6, 0.3, 0.1)">
+			Emission [code]amount_ratio[/code] multipliers per LOD tier ([code]0..3[/code]).
+		</member>
+		<member name="tier_max_distances" type="PackedFloat32Array" setter="set_tier_max_distances" getter="get_tier_max_distances" default="PackedFloat32Array(48, 96, 160, 256)">
+			Maximum camera distance thresholds in meters per LOD tier ([code]0..3[/code]).
+		</member>
+	</members>
+</class>

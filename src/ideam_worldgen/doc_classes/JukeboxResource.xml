@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="JukeboxResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable audio playlist resource with deterministic track shuffling, looping modes, and crossfade timing.
+	</brief_description>
+	<description>
+		[JukeboxResource] encapsulates a sequence of [AudioStream] tracks paired with [member playlist_id], [member loop_mode], [member randomize_tracks], and [member crossfade_seconds]. Randomized track advancement uses [code]SeedStreamPOD[/code] so playlist ordering remains deterministic when given an explicit seed.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="advance_track">
+			<return type="AudioStream" />
+			<param index="0" name="seed" type="int" default="0" />
+			<description>
+				Advances the playlist cursor according to [member loop_mode] and [member randomize_tracks] (using [param seed] when non-zero) and returns the newly selected [AudioStream].
+			</description>
+		</method>
+		<method name="get_current_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the zero-based index of the currently active track.
+			</description>
+		</method>
+		<method name="get_current_track" qualifiers="const">
+			<return type="AudioStream" />
+			<description>
+				Returns the [AudioStream] at [method get_current_index], or [code]null[/code] if the playlist is empty or out of bounds.
+			</description>
+		</method>
+		<method name="reset_index">
+			<return type="void" />
+			<description>
+				Resets the playlist cursor back to index [code]0[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="crossfade_seconds" type="float" setter="set_crossfade_seconds" getter="get_crossfade_seconds" default="1.25">
+			Desired crossfade duration in seconds when transitioning to or from this playlist.
+		</member>
+		<member name="loop_mode" type="int" setter="set_loop_mode" getter="get_loop_mode" enum="JukeboxResource.JukeboxLoopModeEnum" default="0">
+			Looping rule applied when advancing past the end of [member tracks].
+		</member>
+		<member name="playlist_id" type="StringName" setter="set_playlist_id" getter="get_playlist_id" default="&amp;&quot;&quot;">
+			Logical identifier for this playlist forwarded to listeners and [code]IdeamAudio[/code] bridges.
+		</member>
+		<member name="randomize_tracks" type="bool" setter="set_randomize_tracks" getter="get_randomize_tracks" default="false">
+			When [code]true[/code], [method advance_track] picks a deterministic random next track distinct from the current index.
+		</member>
+		<member name="tracks" type="AudioStream[]" setter="set_tracks" getter="get_tracks" default="[]">
+			Ordered list of [AudioStream] entries managed by this playlist.
+		</member>
+	</members>
+	<constants>
+		<constant name="JUKEBOX_LOOP_ALL" value="0" enum="JukeboxLoopModeEnum">
+			Wrap back to index [code]0[/code] after the final track completes.
+		</constant>
+		<constant name="JUKEBOX_LOOP_SINGLE" value="1" enum="JukeboxLoopModeEnum">
+			Repeat the currently active track indefinitely.
+		</constant>
+		<constant name="JUKEBOX_LOOP_NONE" value="2" enum="JukeboxLoopModeEnum">
+			Stop at the final track and return [code]null[/code] upon advancing past the end.
+		</constant>
+	</constants>
+</class>

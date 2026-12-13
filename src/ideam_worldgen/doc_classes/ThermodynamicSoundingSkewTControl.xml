@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ThermodynamicSoundingSkewTControl" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Diagnostic radiosonde and Skew-T sounding control displaying CAPE, SRH, LCL, and vortex telemetry for a selected cell.
+	</brief_description>
+	<description>
+		[ThermodynamicSoundingSkewTControl] queries [method ClimatologyAtmosphereResource.inspect_cell_sounding] at the inspected grid coordinate and draws surface temperature, pressure, relative humidity, Lifting Condensation Level, convective CAPE/SRH bars, and active EF-scale tornado gust intensity.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_atmosphere_resource" qualifiers="const">
+			<return type="ClimatologyAtmosphereResource" />
+			<description>
+				Returns the [ClimatologyAtmosphereResource] currently sampled by this sounding inspector.
+			</description>
+		</method>
+		<method name="get_inspected_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the grid cell coordinates inspected by this control.
+			</description>
+		</method>
+		<method name="refresh_sounding_view">
+			<return type="void" />
+			<description>
+				Re-fetches sounding telemetry for the inspected cell and queues a redraw.
+			</description>
+		</method>
+		<method name="set_atmosphere_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="ClimatologyAtmosphereResource" />
+			<description>
+				Binds the target [ClimatologyAtmosphereResource] and refreshes the displayed sounding telemetry.
+			</description>
+		</method>
+		<method name="set_inspected_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Sets the grid coordinate to inspect and refreshes the vertical sounding diagram.
+			</description>
+		</method>
+	</methods>
+</class>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologyTerrainResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoritative terrain [Resource] holding multi-stratum stratigraphy, crustal tectonics, shallow-water hydrology, and D8 drainage state.
+	</brief_description>
+	<description>
+		[GeomorphologyTerrainResource] manages contiguous POD arrays for tectonic plates, crustal cells, stratigraphic columns, hydrology states, and geomorphic hazard/ore samples. It supports deterministic seed initialization, multi-stage erosion stepping, borehole column inspection, 9-layer heatmap [Image] rendering, and [IdeamUndoRedo] state snapshots.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores seed parameters, stage mask, and step count from a [Dictionary] previously captured by [method get_snapshot_state] and replays simulation steps.
+			</description>
+		</method>
+		<method name="generate_initial_world">
+			<return type="void" />
+			<description>
+				Deterministically generates tectonic plates, crustal stress, multi-stratum columns, initial D8 drainage, and hazard samples from [member seed_profile], then emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="get_domain_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns global summary metrics including [code]cell_count[/code], [code]simulation_steps[/code], [code]min_elevation_m[/code], [code]max_elevation_m[/code], [code]river_channel_cells[/code], [code]karst_cavity_cells[/code], [code]max_strahler_order[/code], and [code]mean_soil_humus[/code].
+			</description>
+		</method>
+		<method name="get_simulation_step_counter" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the cumulative number of simulation steps executed since the last [method generate_initial_world] call.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures a lightweight seed and step-counter [Dictionary] suitable for [IdeamUndoRedo] snapshots.
+			</description>
+		</method>
+		<method name="inspect_cell_column" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<description>
+				Returns a [Dictionary] summarizing tectonic plate stress, hydrology, Strahler stream order, hazards, mineral grades, and stacked [code]strata[/code] at clamped cell ([param x], [param y]).
+			</description>
+		</method>
+		<method name="render_map_layer_image" qualifiers="const">
+			<return type="Image" />
+			<param index="0" name="layer" type="int" />
+			<description>
+				Renders an [code]FORMAT_RGBA8[/code] [Image] visualizing one of the 9 [code]GeomorphologyMapLayer[/code] views (0: Elevation Relief, 1: Tectonics, 2: Lithology, 3: Water Depth, 4: Stream Power, 5: Strahler Order, 6: Karst Cavities, 7: Soil Humus, 8: Mineral Veins).
+			</description>
+		</method>
+		<method name="reset_default_lithology_catalog">
+			<return type="void" />
+			<description>
+				Rebuilds [member lithology_catalog] with the 8 canonical rock and soil archetypes (Granite through Loam Soil).
+			</description>
+		</method>
+		<method name="step_simulation">
+			<return type="void" />
+			<param index="0" name="steps" type="int" default="1" />
+			<param index="1" name="dt_geological_myr" type="float" default="-1.0" />
+			<param index="2" name="dt_hydrological_sec" type="float" default="-1.0" />
+			<description>
+				Advances the active geomorphology pipeline by [param steps] iterations using [param dt_geological_myr] and [param dt_hydrological_sec] (falling back to resource defaults when negative).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="63">
+			Bitmask selecting which geomorphology simulation stages run during [method step_simulation].
+		</member>
+		<member name="default_geological_dt_myr" type="float" setter="set_default_geological_dt_myr" getter="get_default_geological_dt_myr" default="0.02">
+			Default tectonic uplift timestep in millions of years per step ([code]0.0..1.0[/code]).
+		</member>
+		<member name="default_hydrological_dt_sec" type="float" setter="set_default_hydrological_dt_sec" getter="get_default_hydrological_dt_sec" default="0.25">
+			Default hydrology, erosion, and karst timestep in seconds per step ([code]0.01..5.0[/code]).
+		</member>
+		<member name="lithology_catalog" type="LithologyStratumResource[]" setter="set_lithology_catalog" getter="get_lithology_catalog" default="[]">
+			Array of [LithologyStratumResource] definitions indexed by stratigraphic layers.
+		</member>
+		<member name="seed_profile" type="GeomorphologySeedProfileResource" setter="set_seed_profile" getter="get_seed_profile">
+			Seed and grid configuration driving deterministic world generation and stepping.
+		</member>
+		<member name="uniform_precipitation_rate" type="float" setter="set_uniform_precipitation_rate" getter="get_uniform_precipitation_rate" default="0.018">
+			Uniform rainfall flux in meters per second applied when no spatially varying climate flux buffer is bound ([code]0.0..0.5[/code]).
+		</member>
+	</members>
+</class>

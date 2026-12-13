@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologySynopticMapPreviewCanvas" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D synoptic heatmap canvas displaying [ClimatologyAtmosphereResource] layers and active tornado vortices.
+	</brief_description>
+	<description>
+		[ClimatologySynopticMapPreviewCanvas] renders any of the 9 [code]ClimatologyMapLayer[/code] heatmaps, highlights active supercell tornado vortex positions, emits [signal cell_selected] on mouse click, and spawns a tornado vortex on right-click.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_map_layer" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active [code]ClimatologyMapLayer[/code] index currently rendered by this canvas.
+			</description>
+		</method>
+		<method name="get_atmosphere_resource" qualifiers="const">
+			<return type="ClimatologyAtmosphereResource" />
+			<description>
+				Returns the [ClimatologyAtmosphereResource] currently bound to this canvas.
+			</description>
+		</method>
+		<method name="get_selected_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the currently selected grid coordinates highlighted on the map preview.
+			</description>
+		</method>
+		<method name="rebuild_preview_texture">
+			<return type="void" />
+			<description>
+				Re-renders the preview [ImageTexture] from [ClimatologyAtmosphereResource] and queues a canvas redraw.
+			</description>
+		</method>
+		<method name="set_active_map_layer">
+			<return type="void" />
+			<param index="0" name="layer" type="int" />
+			<description>
+				Selects one of the 9 diagnostic climatology layers and rebuilds the preview texture.
+			</description>
+		</method>
+		<method name="set_atmosphere_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="ClimatologyAtmosphereResource" />
+			<description>
+				Binds a [ClimatologyAtmosphereResource] to visualize and refreshes the heatmap texture.
+			</description>
+		</method>
+		<method name="set_selected_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Updates the highlighted cell crosshair without triggering [signal cell_selected].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="cell_selected">
+			<param index="0" name="grid_cell" type="Vector2i" />
+			<description>
+				Emitted when the user clicks on the canvas, passing the clamped atmospheric grid coordinate.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologyBiosphereResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authoritative biosphere [Resource] holding Holdridge life zones, seral succession, soil NPK cycling, wildfire state, and Lotka-Volterra trophic webs.
+	</brief_description>
+	<description>
+		[EcologyBiosphereResource] manages contiguous cache-aligned POD buffers for flora guild archetypes, vegetation state cells, biogeochemical/trophic cells, and ecological harvest/disturbance query samples. It supports deterministic seed initialization, multi-stage stepping via [EcologyDOD], interactive Rothermel wildfire ignition, quadrat inspection, and 9-layer heatmap [Image] rendering.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="generate_initial_biosphere">
+			<return type="void" />
+			<description>
+				Deterministically initializes biosphere biomass, soil C/N/P pools, Holdridge life zones, and trophic populations from [member seed_profile] and [member guild_catalog], then emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="get_domain_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns global summary metrics including [code]cell_count[/code], [code]simulation_steps[/code], [code]mean_canopy_biomass_kg_m2[/code], [code]mean_soil_carbon_kg_m2[/code], [code]mean_shannon_diversity_h[/code], and [code]active_wildfire_cells[/code].
+			</description>
+		</method>
+		<method name="get_simulation_step_counter" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the cumulative number of simulation steps executed since the last [method generate_initial_biosphere] call.
+			</description>
+		</method>
+		<method name="ignite_wildfire_at_cell">
+			<return type="bool" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<param index="2" name="intensity_kw_m" type="float" default="1600.0" />
+			<description>
+				Ignites a Rothermel wildfire at cell ([param x], [param y]) with line intensity [param intensity_kw_m] (in kW/m) and refreshes hazard telemetry. Returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="inspect_cell_quadrat" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<description>
+				Returns a [Dictionary] summarizing temperature, precipitation, canopy/understory biomass, LAI, Holdridge life zone, seral stage, soil C/N/P, wildfire intensity, herbivore/predator densities, and alchemical phytochemical grade at clamped cell ([param x], [param y]).
+			</description>
+		</method>
+		<method name="render_map_layer_image" qualifiers="const">
+			<return type="Image" />
+			<param index="0" name="layer" type="int" />
+			<description>
+				Renders an [code]FORMAT_RGBA8[/code] [Image] visualizing one of the 9 [code]EcologyMapLayer[/code] views (0: Biomes, 1: Seral Stage, 2: Biomass, 3: Soil C &amp; N, 4: Wildfire Risk/Intensity, 5: Trophic Densities, 6: Evapotranspiration, 7: Shannon Diversity, 8: Alchemical Potency).
+			</description>
+		</method>
+		<method name="reset_default_guild_catalog">
+			<return type="void" />
+			<description>
+				Rebuilds [member guild_catalog] with the 8 canonical flora and mycorrhizal guilds (Boreal Conifer through Karst Mycorrhizal Fungi).
+			</description>
+		</method>
+		<method name="step_simulation">
+			<return type="void" />
+			<param index="0" name="steps" type="int" default="1" />
+			<param index="1" name="dt_years" type="float" default="-1.0" />
+			<description>
+				Advances selected ecology pipeline stages by [param steps] iterations using [param dt_years] (defaulting to [member default_step_dt_years] when negative).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="63">
+			Bitmask of [code]EcologyStageFlags[/code] selecting which pipeline stages run during [method step_simulation].
+		</member>
+		<member name="default_step_dt_years" type="float" setter="set_default_step_dt_years" getter="get_default_step_dt_years" default="0.25">
+			Default ecological timestep in years per step ([code]0.02..5.0[/code]).
+		</member>
+		<member name="guild_catalog" type="FloraGuildArchetypeResource[]" setter="set_guild_catalog" getter="get_guild_catalog" default="[]">
+			Array of [FloraGuildArchetypeResource] entries evaluated for Whittaker niche fitness and succession.
+		</member>
+		<member name="seed_profile" type="EcologySeedProfileResource" setter="set_seed_profile" getter="get_seed_profile">
+			Seed and ecophysiological parameter resource governing biosphere initialization and stepping.
+		</member>
+	</members>
+</class>

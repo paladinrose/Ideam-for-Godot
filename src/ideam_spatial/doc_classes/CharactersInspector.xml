@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharactersInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin surfacing IdeamCharacters Undo/Redo binding, [CharacterModeler] launch buttons, and tutorial help hooks.
+	</brief_description>
+	<description>
+		[CharactersInspector] handles [BodyPlanResource], [LoomisCharacter3DResource], [CharacterGalleryBankResource], [LoomisCharacterNode3D], [CharacterApparelResource], [DataOrientedCharacters], and [CharacterWorkflowOrchestrator] objects in editor builds. It injects shared [IdeamUndoRedo] wrappers resolved through [ToolRegistry] and mounts an inspector header with [b]Open in CharacterModeler[/b] and [b]?[/b] help buttons.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

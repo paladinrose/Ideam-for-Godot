@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WhittakerOrdinationAndTrophicControl" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Diagnostic quadrat inspector displaying Holdridge biome, seral stage, biomass, soil C/N, and trophic web metrics for a selected cell.
+	</brief_description>
+	<description>
+		[WhittakerOrdinationAndTrophicControl] queries [method EcologyBiosphereResource.inspect_cell_quadrat] at the inspected grid coordinate and draws canopy/understory biomass bars, soil organic carbon and mineral nitrogen bars, alchemical botanical grade, and herbivore/apex-predator trophic summaries.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_biosphere_resource" qualifiers="const">
+			<return type="EcologyBiosphereResource" />
+			<description>
+				Returns the [EcologyBiosphereResource] currently sampled by this quadrat inspector.
+			</description>
+		</method>
+		<method name="get_inspected_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the grid cell coordinates inspected by this control.
+			</description>
+		</method>
+		<method name="refresh_quadrat_view">
+			<return type="void" />
+			<description>
+				Re-fetches quadrat telemetry for the inspected cell and queues a redraw.
+			</description>
+		</method>
+		<method name="set_biosphere_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="EcologyBiosphereResource" />
+			<description>
+				Binds the target [EcologyBiosphereResource] and refreshes the displayed quadrat summary.
+			</description>
+		</method>
+		<method name="set_inspected_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Sets the grid coordinate to inspect and refreshes the quadrat summary visualization.
+			</description>
+		</method>
+	</methods>
+</class>

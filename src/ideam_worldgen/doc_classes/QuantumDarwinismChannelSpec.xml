@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismChannelSpec" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Specification of an einselection trait channel for [QuantumDarwinismGeneratorResource].
+	</brief_description>
+	<description>
+		Defines one continuous or discrete trait channel propagated across the topology graph during [IdeamQuantumDarwinism] coherence relaxation and outward wavefront einselection. Each channel specifies an aspect classification, allowed topology propagation edges, redundancy threshold ([member default_threshold_tau]), membrane permeability ([member default_permeability_gamma]), hop attenuation ([member decay_per_hop]), and numeric bounds or discrete state bitmasks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_channel_name">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="action" type="String" default="&quot;Rename QD Channel&quot;" />
+			<description>
+				Updates [member channel_name] through the attached [IdeamUndoRedo] manager when available, or assigns it directly otherwise.
+			</description>
+		</method>
+		<method name="commit_default_permeability_gamma">
+			<return type="void" />
+			<param index="0" name="gamma" type="float" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Channel Permeability&quot;" />
+			<description>
+				Updates [member default_permeability_gamma] through the attached [IdeamUndoRedo] manager when available, or assigns it directly otherwise.
+			</description>
+		</method>
+		<method name="commit_default_threshold_tau">
+			<return type="void" />
+			<param index="0" name="tau" type="float" />
+			<param index="1" name="action" type="String" default="&quot;Set QD Channel Threshold Tau&quot;" />
+			<description>
+				Updates [member default_threshold_tau] through the attached [IdeamUndoRedo] manager when available, or assigns it directly otherwise.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="aspect" type="int" setter="set_aspect" getter="get_aspect" default="0">
+			Semantic trait aspect category: [code]0[/code] = ReflectedProperty, [code]1[/code] = ClassArchetype, [code]2[/code] = GroupOrTag, [code]3[/code] = NuclearSeme, [code]4[/code] = PeripheralSeme, [code]5[/code] = MethodTrait, [code]6[/code] = SignalTrait, [code]7[/code] = CustomTrait.
+		</member>
+		<member name="channel_name" type="StringName" setter="set_channel_name" getter="get_channel_name" default="&amp;&quot;trait_channel&quot;">
+			Unique identifier used to look up this channel in [QuantumDarwinismGeneratorResource] and [QuantumDarwinismCouplingRule].
+		</member>
+		<member name="decay_per_hop" type="float" setter="set_decay_per_hop" getter="get_decay_per_hop" default="0.14">
+			Attenuation factor applied per graph hop as channel information diffuses across neighboring slots.
+		</member>
+		<member name="default_permeability_gamma" type="float" setter="set_default_permeability_gamma" getter="get_default_permeability_gamma" default="0.78">
+			Baseline membrane permeability controlling how readily environmental information crosses slot boundaries.
+		</member>
+		<member name="default_threshold_tau" type="float" setter="set_default_threshold_tau" getter="get_default_threshold_tau" default="0.65">
+			Baseline pointer redundancy threshold required before a slot stabilizes on this channel.
+		</member>
+		<member name="default_value" type="float" setter="set_default_value" getter="get_default_value" default="0.0">
+			Initial scalar value seeded on unpinned slots for continuous channels.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;QuantumDarwinismChannelSpec&quot;">
+			Help topic identifier displayed by editor documentation tooling.
+		</member>
+		<member name="is_discrete_mask" type="bool" setter="set_is_discrete_mask" getter="get_is_discrete_mask" default="false">
+			If [code]true[/code], interprets this channel as a discrete bitmask of up to [member state_count] states instead of a scalar range.
+		</member>
+		<member name="is_nuclear_invariant" type="bool" setter="set_is_nuclear_invariant" getter="get_is_nuclear_invariant" default="false">
+			If [code]true[/code], treats this channel as a structural invariant protected from speculative relaxation overrides.
+		</member>
+		<member name="state_count" type="int" setter="set_state_count" getter="get_state_count" default="4">
+			Number of discrete candidate states when [member is_discrete_mask] is enabled.
+		</member>
+		<member name="topology_mask" type="int" setter="set_topology_mask" getter="get_topology_mask" default="15">
+			Bitmask of edge topologies traversed by this channel (HierarchyDown, HierarchyUp, Siblings, GraphOrSpatial).
+		</member>
+		<member name="trait_bit_mask" type="int" setter="set_trait_bit_mask" getter="get_trait_bit_mask" default="0">
+			Optional domain-specific bit flags associated with this trait channel.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Editor undo/redo wrapper injected by [QuantumDarwinismInspector] for property commit methods.
+		</member>
+		<member name="value_max" type="float" setter="set_value_max" getter="get_value_max" default="1.0">
+			Upper clamp bound for scalar channel values.
+		</member>
+		<member name="value_min" type="float" setter="set_value_min" getter="get_value_min" default="0.0">
+			Lower clamp bound for scalar channel values.
+		</member>
+	</members>
+</class>

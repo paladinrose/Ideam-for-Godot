@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CymaticMap" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D/3D acoustic FDTD wave and Chladni/Bessel modal synthesis node with optional [code]IdeamAudio[/code] FFT synchronization.
+	</brief_description>
+	<description>
+		[CymaticMap] simulates finite-difference time-domain (FDTD) acoustic pressure waves and analytic Chladni/Bessel eigenmode fields over configurable 2D or 3D grids. When [member use_audio_bridge_fft] is enabled and an optional [code]IdeamAudio[/code] bridge service is registered in [ToolRegistry], it pulls live FFT peaks automatically without introducing a hard compile-time link dependency.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compute_shadow_zones">
+			<return type="PackedInt32Array" />
+			<param index="0" name="source_grid_pos" type="Vector2" />
+			<description>
+				Marches DDA rays from [param source_grid_pos] against obstacle reflectivity and classifies each grid cell as direct LOS, diffracted rim, reverberant chamber, or acoustic shadow.
+			</description>
+		</method>
+		<method name="evaluate_modal_field">
+			<return type="void" />
+			<description>
+				Recomputes the Chladni/Bessel modal field from the current parameters and [member fft_peaks], then emits [signal field_updated].
+			</description>
+		</method>
+		<method name="get_cymatic_field_bytes" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Returns the active 2D acoustic pressure or modal field serialized as tightly packed 32-bit floats for [HeatmapGrid] or downstream consumers.
+			</description>
+		</method>
+		<method name="get_field_values" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns a copy of the active 2D acoustic pressure or modal field values.
+			</description>
+		</method>
+		<method name="inject_impulse">
+			<return type="void" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<param index="2" name="amplitude" type="float" />
+			<description>
+				Adds an instantaneous scalar acoustic pressure impulse of [param amplitude] at grid cell [code](x, y)[/code].
+			</description>
+		</method>
+		<method name="reduce_directional_sectors" qualifiers="const">
+			<return type="Array" />
+			<param index="0" name="listener_grid_pos" type="Vector2" />
+			<param index="1" name="reference_yaw_rad" type="float" default="0.0" />
+			<param index="2" name="sector_count" type="int" default="16" />
+			<description>
+				Integrates acoustic wave energy around [param listener_grid_pos] relative to [param reference_yaw_rad] into [param sector_count] polar bin dictionaries ([code]energy[/code], [code]peak_hold[/code], [code]dominant_category[/code], [code]azimuth_rad[/code]).
+			</description>
+		</method>
+		<method name="set_obstacle_reflectivity">
+			<return type="void" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<param index="2" name="reflectivity" type="float" />
+			<description>
+				Sets the obstacle reflectivity factor in [code][0.0, 1.0][/code] at grid cell [code](x, y)[/code].
+			</description>
+		</method>
+		<method name="step_wave">
+			<return type="void" />
+			<param index="0" name="dt" type="float" default="0.016" />
+			<description>
+				Advances the cymatic simulation by [param dt] seconds, optionally pulling FFT peaks from the [ToolRegistry] audio bridge and emitting [signal field_updated].
+			</description>
+		</method>
+		<method name="sync_fft_peaks_from_audio_bridge">
+			<return type="bool" />
+			<param index="0" name="bus_name" type="StringName" default="&amp;&quot;Master&quot;" />
+			<param index="1" name="band_count" type="int" default="4" />
+			<description>
+				Queries [param band_count] live FFT peak gains on [param bus_name] from the optional [code]ideam.audio.cymatics_bridge[/code] service and stores them in [member fft_peaks]. Returns [code]true[/code] if peaks were updated.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="audio_bus_name" type="StringName" setter="set_audio_bus_name" getter="get_audio_bus_name" default="&amp;&quot;Master&quot;">
+			Target audio bus queried when [member use_audio_bridge_fft] is enabled.
+		</member>
+		<member name="auto_step_in_process" type="bool" setter="set_auto_step_in_process" getter="get_auto_step_in_process" default="false">
+			When [code]true[/code], automatically calls [method step_wave] during [method Node._process].
+		</member>
+		<member name="bessel_order" type="float" setter="set_bessel_order" getter="get_bessel_order" default="2.0">
+			Angular order of the circular Bessel eigenmode.
+		</member>
+		<member name="bessel_root" type="float" setter="set_bessel_root" getter="get_bessel_root" default="5.1356">
+			Radial Bessel zero root scaling circular standing-wave nodes.
+		</member>
+		<member name="cell_size" type="float" setter="set_cell_size" getter="get_cell_size" default="1.0">
+			Spatial spacing between adjacent grid cells used for CFL wave speed calculation.
+		</member>
+		<member name="chladni_a" type="float" setter="set_chladni_a" getter="get_chladni_a" default="1.0">
+			Primary Chladni cosine superposition coefficient.
+		</member>
+		<member name="chladni_b" type="float" setter="set_chladni_b" getter="get_chladni_b" default="-1.0">
+			Secondary Chladni cosine superposition coefficient.
+		</member>
+		<member name="chladni_m" type="float" setter="set_chladni_m" getter="get_chladni_m" default="3.0">
+			First Chladni plate mode number.
+		</member>
+		<member name="chladni_n" type="float" setter="set_chladni_n" getter="get_chladni_n" default="5.0">
+			Second Chladni plate mode number.
+		</member>
+		<member name="damping" type="float" setter="set_damping" getter="get_damping" default="0.985">
+			Per-step FDTD wave amplitude attenuation factor ([code]0.5..1.0[/code]).
+		</member>
+		<member name="fft_peaks" type="PackedFloat32Array" setter="set_fft_peaks" getter="get_fft_peaks" default="PackedFloat32Array()">
+			Harmonic amplitude weights driving modal field superposition.
+		</member>
+		<member name="grid_depth" type="int" setter="set_grid_depth" getter="get_grid_depth" default="1">
+			Grid depth in cells ([code]1..64[/code]); values above [code]1[/code] select the 3D FDTD kernel.
+		</member>
+		<member name="grid_height" type="int" setter="set_grid_height" getter="get_grid_height" default="32">
+			Grid height in cells ([code]3..256[/code]).
+		</member>
+		<member name="grid_width" type="int" setter="set_grid_width" getter="get_grid_width" default="32">
+			Grid width in cells ([code]3..256[/code]).
+		</member>
+		<member name="use_audio_bridge_fft" type="bool" setter="set_use_audio_bridge_fft" getter="get_use_audio_bridge_fft" default="false">
+			When [code]true[/code], queries live FFT peaks via [method sync_fft_peaks_from_audio_bridge] each [method step_wave] call.
+		</member>
+		<member name="wave_mode" type="int" setter="set_wave_mode" getter="get_wave_mode" enum="CymaticMap.CymaticWaveModeEnum" default="3">
+			Active field synthesis mode ([constant CYMATIC_MODE_FDTD_WAVE], [constant CYMATIC_MODE_CHLADNI_PLATE], [constant CYMATIC_MODE_BESSEL_CIRCULAR], or [constant CYMATIC_MODE_HYBRID]).
+		</member>
+		<member name="wave_speed" type="float" setter="set_wave_speed" getter="get_wave_speed" default="1.0">
+			Acoustic propagation speed for FDTD time stepping.
+		</member>
+	</members>
+	<signals>
+		<signal name="field_updated">
+			<description>
+				Emitted after [method step_wave] or [method evaluate_modal_field] updates the active cymatic field.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="CYMATIC_MODE_FDTD_WAVE" value="0" enum="CymaticWaveModeEnum">
+			2D/3D finite-difference time-domain acoustic pressure wave propagation.
+		</constant>
+		<constant name="CYMATIC_MODE_CHLADNI_PLATE" value="1" enum="CymaticWaveModeEnum">
+			Analytic rectangular Chladni eigenmode standing-wave field.
+		</constant>
+		<constant name="CYMATIC_MODE_BESSEL_CIRCULAR" value="2" enum="CymaticWaveModeEnum">
+			Circular Bessel drumhead eigenmode standing-wave field.
+		</constant>
+		<constant name="CYMATIC_MODE_HYBRID" value="3" enum="CymaticWaveModeEnum">
+			Equal-weight blend of Chladni plate and circular Bessel eigenmodes.
+		</constant>
+	</constants>
+</class>

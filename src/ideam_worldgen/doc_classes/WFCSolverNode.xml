@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WFCSolverNode" inherits="ProceduralGenerationHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree Wave Function Collapse solver node operating over general hierarchy, cardinality, and spatial slot topologies.
+	</brief_description>
+	<description>
+		[WFCSolverNode] extends [ProceduralGenerationHost] to solve arbitrary Godot environment shapes—scene subtrees, gameplay configuration graphs, and directional spatial port topologies—using fixed-point AC-3 propagation, pinned landmarks, and contradiction auditing.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_directed_edge">
+			<return type="void" />
+			<param index="0" name="from_slot" type="int" />
+			<param index="1" name="to_slot" type="int" />
+			<param index="2" name="port_id" type="int" />
+			<param index="3" name="axis" type="int" default="0" />
+			<param index="4" name="bidirectional" type="bool" default="false" />
+			<description>
+				Adds a directed (or bidirectional) constraint edge between [param from_slot] and [param to_slot] on [param port_id] and constraint [param axis].
+			</description>
+		</method>
+		<method name="clear_pinned_landmarks">
+			<return type="void" />
+			<description>
+				Clears all pinned landmark constraints registered on the solver.
+			</description>
+		</method>
+		<method name="configure_environment_shape">
+			<return type="void" />
+			<param index="0" name="slot_count" type="int" />
+			<param index="1" name="slot_hierarchy_dicts" type="Array" />
+			<description>
+				Configures [member slot_count] slots and applies parent-child links and pinned landmarks from an [Array] of configuration dictionaries.
+			</description>
+		</method>
+		<method name="export_solved_configuration_summary" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Exports the solved environment configuration (slot IDs, parents, children, collapsed token names, entropy buckets, and Einselection scores) as dictionaries.
+			</description>
+		</method>
+		<method name="get_collapsed_token_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="slot_id" type="int" />
+			<description>
+				Returns the resolved token name at [param slot_id], or an empty [String] if uncollapsed or invalid.
+			</description>
+		</method>
+		<method name="get_contradiction_reports_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Returns detailed contradiction diagnostics ([code]slot_id[/code], [code]contradiction_flags[/code], [code]violated_rule_id[/code], [code]recommended_horizon_radius[/code]) as dictionaries.
+			</description>
+		</method>
+		<method name="get_contradiction_slots" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns the list of slot indices reported as contradicted during propagation or auditing.
+			</description>
+		</method>
+		<method name="get_slot_entropy" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="slot_id" type="int" />
+			<description>
+				Returns the current Shannon or MRV entropy of [param slot_id].
+			</description>
+		</method>
+		<method name="get_solver_status" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the current solver status ([code]Unsolved:0[/code], [code]InProgress:1[/code], [code]Solved:2[/code], [code]Contradiction:3[/code]).
+			</description>
+		</method>
+		<method name="pin_landmark_by_name">
+			<return type="void" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="token_name" type="String" />
+			<description>
+				Pins [param slot_id] to the token state named [param token_name] prior to solving.
+			</description>
+		</method>
+		<method name="pin_landmark_state">
+			<return type="void" />
+			<param index="0" name="slot_id" type="int" />
+			<param index="1" name="state_id" type="int" />
+			<description>
+				Pins [param slot_id] to integer token state [param state_id] prior to solving.
+			</description>
+		</method>
+		<method name="run_wfc_collapse">
+			<return type="PackedInt32Array" />
+			<description>
+				Prepares the environment and runs full Wave Function Collapse, returning collapsed token indices per slot.
+			</description>
+		</method>
+		<method name="set_slot_children">
+			<return type="void" />
+			<param index="0" name="parent_slot_id" type="int" />
+			<param index="1" name="child_slot_ids" type="PackedInt32Array" />
+			<description>
+				Assigns direct child slot indices under [param parent_slot_id] inside the solver environment.
+			</description>
+		</method>
+		<method name="step_wfc_collapse">
+			<return type="int" />
+			<description>
+				Executes a single lowest-entropy collapse step followed by arc-consistency propagation and returns the updated solver status.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="procedural_pattern" type="ProceduralPattern" setter="set_procedural_pattern" getter="get_procedural_pattern">
+			Optional [ProceduralPattern] used when [member ProceduralGenerationHost.generator_resource] is not a [WFCRuleTensorResource].
+		</member>
+		<member name="slot_count" type="int" setter="set_slot_count" getter="get_slot_count" default="16">
+			Number of environment slots managed by this solver node ([code]1..4096[/code]).
+		</member>
+	</members>
+</class>

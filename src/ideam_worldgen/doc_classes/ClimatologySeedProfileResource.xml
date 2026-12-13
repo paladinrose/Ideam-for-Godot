@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologySeedProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Deterministic SplitMix64 seed and planetary boundary configuration [Resource] for [ClimatologyAtmosphereResource].
+	</brief_description>
+	<description>
+		[ClimatologySeedProfileResource] wraps the cache-aligned [code]ClimatologySeedProfilePOD[/code] parameter block used by [ClimatologyAtmosphereResource] and [DataOrientedClimatology]. It configures simulation grid dimensions, orbital/diurnal insolation geometry, Coriolis deflection, sea-level reference thermodynamics, prevailing jet winds, orographic lift scaling, and tornado Energy-Helicity Index (EHI) spawn thresholds, deriving deterministic 64-bit sub-seeds via [code]SeedStreamPOD[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_baroclinic_wave_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed driving synoptic baroclinic Rossby wave perturbations.
+			</description>
+		</method>
+		<method name="get_convective_storm_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed used for convective instability sampling.
+			</description>
+		</method>
+		<method name="get_solar_insolation_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed used for solar insolation and synthetic orography initialization.
+			</description>
+		</method>
+		<method name="get_tornado_vortex_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit sub-seed associated with supercell mesocyclone vortex initialization.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cell_size_meters" type="float" setter="set_cell_size_meters" getter="get_cell_size_meters" default="50.0">
+			Horizontal spacing between adjacent atmospheric grid cells in meters ([code]1.0..1000.0[/code]).
+		</member>
+		<member name="coriolis_parameter_f0" type="float" setter="set_coriolis_parameter_f0" getter="get_coriolis_parameter_f0" default="0.00009">
+			Planetary Coriolis parameter [i]f₀[/i] in s⁻¹ controlling mid-latitude geostrophic deflection.
+		</member>
+		<member name="diurnal_hour_0_24" type="float" setter="set_diurnal_hour_0_24" getter="get_diurnal_hour_0_24" default="14.5">
+			Solar local hour on a 24-hour clock ([code]0.0..24.0[/code]) determining solar zenith angle.
+		</member>
+		<member name="grid_height" type="int" setter="set_grid_height" getter="get_grid_height" default="64">
+			Number of atmospheric grid rows along the meridional axis ([code]8..512[/code]).
+		</member>
+		<member name="grid_width" type="int" setter="set_grid_width" getter="get_grid_width" default="64">
+			Number of atmospheric grid columns along the zonal axis ([code]8..512[/code]).
+		</member>
+		<member name="master_seed" type="int" setter="set_master_seed" getter="get_master_seed" default="5279420809956510797">
+			Master 64-bit integer seed from which all climatology sub-seeds are deterministically derived.
+		</member>
+		<member name="max_vortices" type="int" setter="set_max_vortices" getter="get_max_vortices" default="8">
+			Maximum concurrent supercell tornado vortex slots allocated in simulation buffers ([code]1..16[/code]).
+		</member>
+		<member name="orographic_lift_scale" type="float" setter="set_orographic_lift_scale" getter="get_orographic_lift_scale" default="1.0">
+			Multiplier applied to terrain-forced vertical velocity [i]w = V_h · ∇z[/i] ([code]0.0..5.0[/code]).
+		</member>
+		<member name="planet_latitude_deg" type="float" setter="set_planet_latitude_deg" getter="get_planet_latitude_deg" default="38.0">
+			Center latitude in degrees ([code]-90.0..90.0[/code]) governing shortwave insolation and thermal gradients.
+		</member>
+		<member name="prevailing_merid_wind_mps" type="float" setter="set_prevailing_merid_wind_mps" getter="get_prevailing_merid_wind_mps" default="2.0">
+			Background meridional (+Z) wind component in meters per second ([code]-40.0..40.0[/code]).
+		</member>
+		<member name="prevailing_zonal_wind_mps" type="float" setter="set_prevailing_zonal_wind_mps" getter="get_prevailing_zonal_wind_mps" default="9.5">
+			Background zonal (+X) jet stream wind component in meters per second ([code]-40.0..40.0[/code]).
+		</member>
+		<member name="sea_level_pressure_hpa" type="float" setter="set_sea_level_pressure_hpa" getter="get_sea_level_pressure_hpa" default="1013.25">
+			Reference sea-level atmospheric pressure in hPa used by hypsometric pressure reduction ([code]850.0..1080.0[/code]).
+		</member>
+		<member name="sea_level_temp_k" type="float" setter="set_sea_level_temp_k" getter="get_sea_level_temp_k" default="291.15">
+			Reference sea-level air temperature in Kelvin ([code]230.0..330.0[/code]).
+		</member>
+		<member name="seasonal_solar_decl_deg" type="float" setter="set_seasonal_solar_decl_deg" getter="get_seasonal_solar_decl_deg" default="12.5">
+			Solar seasonal declination angle in degrees ([code]-23.5..23.5[/code]).
+		</member>
+		<member name="solar_constant_w_m2" type="float" setter="set_solar_constant_w_m2" getter="get_solar_constant_w_m2" default="1361.0">
+			Top-of-atmosphere solar irradiance in W/m² ([code]100.0..3000.0[/code]).
+		</member>
+		<member name="synoptic_wave_amplitude_hpa" type="float" setter="set_synoptic_wave_amplitude_hpa" getter="get_synoptic_wave_amplitude_hpa" default="14.0">
+			Peak amplitude of baroclinic pressure highs and lows in hPa ([code]0.0..45.0[/code]).
+		</member>
+		<member name="tornado_spawn_ehi_threshold" type="float" setter="set_tornado_spawn_ehi_threshold" getter="get_tornado_spawn_ehi_threshold" default="1.25">
+			Minimum Energy-Helicity Index [code](CAPE × SRH) / 160000[/code] required to spawn a supercell tornado ([code]0.1..10.0[/code]).
+		</member>
+	</members>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WFCRuleTensorInspector" inherits="ProceduralGeneratorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin for [WFCRuleTensorResource] and [WFCSolverNode].
+	</brief_description>
+	<description>
+		[WFCRuleTensorInspector] extends [ProceduralGeneratorInspectorBase] to present [ProceduralComposer] launch controls and shared [IdeamUndoRedo] integration when inspecting [WFCRuleTensorResource] assets or [WFCSolverNode] scene nodes.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

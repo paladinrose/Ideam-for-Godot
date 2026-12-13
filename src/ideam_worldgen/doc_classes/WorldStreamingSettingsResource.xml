@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WorldStreamingSettingsResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable kernel settings, key-space mode, memory capacities, and channel list for [DataOrientedWorldStreaming].
+	</brief_description>
+	<description>
+		[WorldStreamingSettingsResource] configures how the generic world streaming kernel indexes cells ([enum KeySpaceMode]), predicts target motion, enforces global per-tick load/unload budgets, sizes its DOD ring/cell arenas, and instantiates per-channel [StreamingChannelSchema] pipelines.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="cell_size" type="Vector3" setter="set_cell_size" getter="get_cell_size" default="Vector3(64, 64, 64)">
+			World-space dimensions of a single spatial cell.
+		</member>
+		<member name="channels" type="StreamingChannelSchema[]" setter="set_channels" getter="get_channels" default="[]">
+			Ordered list of [StreamingChannelSchema] resources registered on kernel rebuild.
+		</member>
+		<member name="default_unload_hysteresis" type="float" setter="set_default_unload_hysteresis" getter="get_default_unload_hysteresis" default="0.1">
+			Default hysteresis margin shared by channels without custom exit bands.
+		</member>
+		<member name="grid_radius" type="Vector3i" setter="set_grid_radius" getter="get_grid_radius" default="Vector3i(4, 0, 4)">
+			Half-extent cell radius built automatically in spatial key-space modes.
+		</member>
+		<member name="key_space_mode" type="int" setter="set_key_space_mode" getter="get_key_space_mode" enum="WorldStreamingSettingsResource.KeySpaceMode" default="1">
+			Metric space used by WS2 to compute relevance scores from active targets.
+		</member>
+		<member name="max_cells" type="int" setter="set_max_cells" getter="get_max_cells" default="4096">
+			Maximum cell slots allocated in the DOD kernel arena.
+		</member>
+		<member name="max_channels" type="int" setter="set_max_channels" getter="get_max_channels" default="16">
+			Maximum concurrent streaming channels supported by the arena.
+		</member>
+		<member name="max_graph_edges" type="int" setter="set_max_graph_edges" getter="get_max_graph_edges" default="16384">
+			Maximum CSR directed adjacency entries allocated for [constant KEY_SPACE_GRAPH].
+		</member>
+		<member name="max_ring_entries" type="int" setter="set_max_ring_entries" getter="get_max_ring_entries" default="512">
+			Capacity of the [code]REQUEST_RING[/code] and [code]COMPLETION_RING[/code] circular buffers.
+		</member>
+		<member name="max_targets" type="int" setter="set_max_targets" getter="get_max_targets" default="16">
+			Maximum focus targets evaluated simultaneously per tick.
+		</member>
+		<member name="max_total_loads_per_tick" type="int" setter="set_max_total_loads_per_tick" getter="get_max_total_loads_per_tick" default="8">
+			Global cap on load requests pushed per tick across all channels.
+		</member>
+		<member name="max_total_tier_changes_per_tick" type="int" setter="set_max_total_tier_changes_per_tick" getter="get_max_total_tier_changes_per_tick" default="16">
+			Global cap on tier transition requests pushed per tick across all channels.
+		</member>
+		<member name="max_total_unloads_per_tick" type="int" setter="set_max_total_unloads_per_tick" getter="get_max_total_unloads_per_tick" default="8">
+			Global cap on unload requests pushed per tick across all channels.
+		</member>
+		<member name="prefetch_seconds" type="float" setter="set_prefetch_seconds" getter="get_prefetch_seconds" default="0.5">
+			Velocity lookahead horizon in seconds applied to moving targets.
+		</member>
+		<member name="world_origin" type="Vector3" setter="set_world_origin" getter="get_world_origin" default="Vector3(0, 0, 0)">
+			World-space origin offset for spatial cell coordinate bounds.
+		</member>
+	</members>
+	<constants>
+		<constant name="KEY_SPACE_SPATIAL_2D" value="0" enum="KeySpaceMode">
+			Ground-plane XZ Euclidean distance with velocity prefetch.
+		</constant>
+		<constant name="KEY_SPACE_SPATIAL_3D" value="1" enum="KeySpaceMode">
+			Volumetric XYZ Euclidean distance with velocity prefetch.
+		</constant>
+		<constant name="KEY_SPACE_GRAPH" value="2" enum="KeySpaceMode">
+			Multi-source BFS hop distance over cell adjacency edges.
+		</constant>
+		<constant name="KEY_SPACE_SCALAR_1D" value="3" enum="KeySpaceMode">
+			1D scalar timeline or progression distance.
+		</constant>
+		<constant name="KEY_SPACE_CUSTOM" value="4" enum="KeySpaceMode">
+			User-supplied relevance floats staged into [code]CUSTOM_RELEVANCE_FLOATS[/code].
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CharacterWorkflowOrchestrator" inherits="WorkflowOrchestrator" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3/4 [WorkflowOrchestrator] executing [code]Scaffolds -&gt; Topologies -&gt; Features[/code] as a Kahn-wave [code]TaskGraphDOD[/code] pipeline.
+	</brief_description>
+	<description>
+		[CharacterWorkflowOrchestrator] composes [CharacterScaffoldSmartTool], [CharacterTopologySmartTool], and [CharacterFeatureSmartTool] over shared [MemoryManagerResource] and [DataOrientedCharacters] arenas. It schedules the three dependent stages on a [code]TaskGraphDOD[/code] DAG, emits per-stage telemetry and [BridgeHandoffReceipt] handoffs compatible with sibling workspaces, and implements [method evaluate_semantic_coverage] against rubric tags.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_pipeline_task_graph">
+			<return type="bool" />
+			<description>
+				Constructs the 3-node Kahn-wave [code]TaskGraphDOD[/code] pipeline connecting [code]Scaffolds -&gt; Topologies -&gt; Features[/code], returning [code]true[/code] when backed by a valid [MemoryManagerResource].
+			</description>
+		</method>
+		<method name="create_default_workflow_profile" qualifiers="static">
+			<return type="WorkflowProfile" />
+			<description>
+				Builds a [WorkflowProfile] bundling default [SmartToolProfile] entries for all three character stages and stage wiring metadata.
+			</description>
+		</method>
+		<method name="evaluate_semantic_coverage" qualifiers="const">
+			<return type="SemanticCoverageReport" />
+			<param index="0" name="rubric" type="Resource" />
+			<param index="1" name="local_resource_paths" type="PackedStringArray" default="PackedStringArray()" />
+			<description>
+				Scores bound body plan, character instance, and stage SmartTool semantic tags against [param rubric].
+			</description>
+		</method>
+		<method name="execute_character_pipeline">
+			<return type="BridgeHandoffReceipt" />
+			<param index="0" name="context" type="ToolContext" default="null" />
+			<param index="1" name="inputs" type="Dictionary" default="{}" />
+			<description>
+				Pushes active [member workflow_profile] overrides onto [param context], runs the [code]Scaffolds -&gt; Topologies -&gt; Features[/code] [code]TaskGraphDOD[/code] pipeline with optional [param inputs], and returns the emitted [BridgeHandoffReceipt].
+			</description>
+		</method>
+		<method name="get_built_apparel_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the refitted garment [ArrayMesh] produced during the most recent pipeline run.
+			</description>
+		</method>
+		<method name="get_built_body_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<description>
+				Returns the combined character body [ArrayMesh] built during the most recent pipeline run.
+			</description>
+		</method>
+		<method name="get_built_part_meshes" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary mapping separable anatomical part names to [ArrayMesh] surfaces from the latest run.
+			</description>
+		</method>
+		<method name="get_last_pipeline_tick_ms" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns elapsed execution time in milliseconds recorded by the last [code]TaskGraphDOD[/code] pipeline tick.
+			</description>
+		</method>
+		<method name="get_last_pipeline_wave_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of Kahn topological waves executed by the last [code]TaskGraphDOD[/code] pipeline run ([code]3[/code] when all stages execute).
+			</description>
+		</method>
+		<method name="get_last_stage_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns sanitized telemetry dictionaries for [code]Scaffolds[/code], [code]Topologies[/code], and [code]Features[/code] along with wave count and timing.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="apparel_resource" type="CharacterApparelResource" setter="set_apparel_resource" getter="get_apparel_resource">
+			Optional [CharacterApparelResource] refitted in the [code]Features[/code] stage.
+		</member>
+		<member name="body_plan" type="BodyPlanResource" setter="set_body_plan" getter="get_body_plan">
+			Target [BodyPlanResource] authored in the [code]Scaffolds[/code] stage.
+		</member>
+		<member name="character_resource" type="LoomisCharacter3DResource" setter="set_character_resource" getter="get_character_resource">
+			Target [LoomisCharacter3DResource] evaluated in the [code]Topologies[/code] and [code]Features[/code] stages.
+		</member>
+		<member name="data_oriented_characters" type="DataOrientedCharacters" setter="set_data_oriented_characters" getter="get_data_oriented_characters">
+			DOD buffer bridge executing quad-loop LOD, sparse morph evaluation, and garment refit stages.
+		</member>
+		<member name="feature_tool" type="CharacterFeatureSmartTool" setter="set_feature_tool" getter="get_feature_tool">
+			Stage 3 [CharacterFeatureSmartTool] component handling features, details, apparel refit, and rig export.
+		</member>
+		<member name="gallery_bank" type="CharacterGalleryBankResource" setter="set_gallery_bank" getter="get_gallery_bank">
+			Optional [CharacterGalleryBankResource] used when stage profiles specify preset IDs.
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			[MemoryManagerResource] arena backing the pipeline [code]TaskGraphDOD[/code] and [member data_oriented_characters].
+		</member>
+		<member name="scaffold_tool" type="CharacterScaffoldSmartTool" setter="set_scaffold_tool" getter="get_scaffold_tool">
+			Stage 1 [CharacterScaffoldSmartTool] component configuring base scaffolds, rulers, spline cages, and symmetry.
+		</member>
+		<member name="topology_tool" type="CharacterTopologySmartTool" setter="set_topology_tool" getter="get_topology_tool">
+			Stage 2 [CharacterTopologySmartTool] component evaluating landmarks, part seams, bridge regimes, and DOD meshes.
+		</member>
+		<member name="workflow_id" type="StringName" setter="set_workflow_id" getter="get_workflow_id" overrides="WorkflowOrchestrator" default="&amp;&quot;CharacterModelerWorkflow&quot;" />
+	</members>
+	<signals>
+		<signal name="stage_completed">
+			<param index="0" name="stage_name" type="String" />
+			<param index="1" name="telemetry" type="Dictionary" />
+			<description>
+				Emitted for each completed stage ([code]&quot;Scaffolds&quot;[/code], [code]&quot;Topologies&quot;[/code], [code]&quot;Features&quot;[/code]) with its telemetry payload.
+			</description>
+		</signal>
+	</signals>
+</class>

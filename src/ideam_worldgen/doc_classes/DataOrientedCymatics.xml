@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedCymatics" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented [Resource] bridge driving the pure C++26 [code]CymaticsDOD[/code] wave, modal, and acoustic sector pipeline.
+	</brief_description>
+	<description>
+		[DataOrientedCymatics] wraps [code]CymaticsDOD[/code] to configure 2D/3D acoustic wave grids, inject impulses, position listener and source coordinates, execute selected [code]CYM1..CYM6[/code] pipeline stages, and read back modal fields, shadow classifications, and directional energy sectors.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="execute_pipeline_direct">
+			<return type="bool" />
+			<param index="0" name="stage_mask" type="int" default="51" />
+			<param index="1" name="fft_peaks" type="PackedFloat32Array" default="PackedFloat32Array()" />
+			<description>
+				Runs the cymatics pipeline stages enabled by [param stage_mask] using optional [param fft_peaks] harmonic weights.
+			</description>
+		</method>
+		<method name="inject_impulse">
+			<return type="void" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<param index="2" name="amplitude" type="float" />
+			<description>
+				Injects an acoustic pressure impulse of [param amplitude] at grid cell [code](x, y)[/code].
+			</description>
+		</method>
+		<method name="read_modal_field" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Reads the evaluated 2D Chladni/Bessel modal field values from [code]CymaticsDOD[/code].
+			</description>
+		</method>
+		<method name="read_sectors_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads reduced directional sector bins as dictionaries containing [code]energy[/code], [code]peak_hold[/code], [code]dominant_category[/code], and [code]azimuth_rad[/code].
+			</description>
+		</method>
+		<method name="read_shadow_classes" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Reads per-cell acoustic shadow classifications ([code]0..3[/code]) from [code]CymaticsDOD[/code].
+			</description>
+		</method>
+		<method name="set_listener">
+			<return type="void" />
+			<param index="0" name="grid_pos" type="Vector2" />
+			<param index="1" name="yaw_rad" type="float" />
+			<description>
+				Sets the listener grid coordinate and reference yaw angle in radians for directional sector reduction.
+			</description>
+		</method>
+		<method name="set_primary_source">
+			<return type="void" />
+			<param index="0" name="grid_pos" type="Vector2" />
+			<description>
+				Sets the primary acoustic emitter grid coordinate used during shadow-zone classification.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="grid_depth" type="int" setter="set_grid_depth" getter="get_grid_depth" default="1">
+			Acoustic grid depth in cells ([code]1..64[/code]).
+		</member>
+		<member name="grid_height" type="int" setter="set_grid_height" getter="get_grid_height" default="32">
+			Acoustic grid height in cells ([code]3..256[/code]).
+		</member>
+		<member name="grid_width" type="int" setter="set_grid_width" getter="get_grid_width" default="32">
+			Acoustic grid width in cells ([code]3..256[/code]).
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Optional [MemoryManagerResource] paired with this cymatics domain resource.
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] paired with this cymatics domain resource.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedClimatology" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		High-throughput DOD pipeline runner bridging [ClimatologyAtmosphereResource] spans into [code]ClimatologyDOD[/code].
+	</brief_description>
+	<description>
+		[DataOrientedClimatology] binds a [ClimatologyAtmosphereResource] and executes selected [code]ClimatologyStageFlags[/code] directly over its contiguous atmospheric, moisture, vortex, and hazard POD spans.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_atmosphere_resource">
+			<return type="void" />
+			<param index="0" name="atmosphere" type="ClimatologyAtmosphereResource" />
+			<description>
+				Binds the target [ClimatologyAtmosphereResource] whose POD spans are updated during simulation steps.
+			</description>
+		</method>
+		<method name="execute_pipeline_step">
+			<return type="void" />
+			<param index="0" name="dt_synoptic_sec" type="float" />
+			<param index="1" name="dt_vortex_sec" type="float" />
+			<description>
+				Lazily initializes the bound atmosphere if empty and executes enabled climatology pipeline stages with the given timesteps.
+			</description>
+		</method>
+		<method name="get_bound_atmosphere_resource" qualifiers="const">
+			<return type="ClimatologyAtmosphereResource" />
+			<description>
+				Returns the currently bound [ClimatologyAtmosphereResource].
+			</description>
+		</method>
+		<method name="get_pipeline_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns summary telemetry for the bound atmosphere via [method ClimatologyAtmosphereResource.get_domain_telemetry].
+			</description>
+		</method>
+		<method name="initialize_from_seed">
+			<return type="void" />
+			<description>
+				Reinitializes the bound [ClimatologyAtmosphereResource] from its seed profile.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="stage_mask" type="int" setter="set_stage_mask" getter="get_stage_mask" default="63">
+			Bitmask of active [code]ClimatologyStageFlags[/code] stages executed by [method execute_pipeline_step].
+		</member>
+	</members>
+</class>

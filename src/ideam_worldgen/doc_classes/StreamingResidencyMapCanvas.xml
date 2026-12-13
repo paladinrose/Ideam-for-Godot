@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="StreamingResidencyMapCanvas" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Diagnostic [Control] rendering per-channel cell residency, detail tiers, and virtual page-pool telemetry.
+	</brief_description>
+	<description>
+		[StreamingResidencyMapCanvas] visualizes cell coordinates colored by residency state and active tier alongside virtual page-pool counts (resident, total, and dirty pages) for [member inspected_channel_id].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Queues a redraw of the cell residency grid and page-pool summary header.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="inspected_channel_id" type="int" setter="set_inspected_channel_id" getter="get_inspected_channel_id" default="0">
+			Zero-based channel index displayed by the minimap and telemetry header.
+		</member>
+		<member name="streaming_resource" type="DataOrientedWorldStreaming" setter="set_streaming_resource" getter="get_streaming_resource">
+			Source [DataOrientedWorldStreaming] resource whose cells, channel states, and paged stats are visualized.
+		</member>
+	</members>
+</class>

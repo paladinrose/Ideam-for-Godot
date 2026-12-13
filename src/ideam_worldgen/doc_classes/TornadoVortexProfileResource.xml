@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="TornadoVortexProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable archetype configuring Burgers-Rott / Modified Rankine supercell tornado vortex parameters.
+	</brief_description>
+	<description>
+		[TornadoVortexProfileResource] defines default geometric and aerodynamic parameters used when spawning tornado vortices in [ClimatologyAtmosphereResource], including core radius of maximum winds, tangential peak speed, cyclostrophic central pressure deficit, axial suction updraft, radial inflow ratio, corner swirl ratio, and lifetime.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_ef_rating" qualifiers="const">
+			<return type="int" />
+			<description>
+				Classifies [member max_tangential_wind_mps] into the [code]EnhancedFujitaScale[/code] tier enum ([code]0[/code] = None, [code]1..6[/code] = EF0..EF5).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="central_pressure_deficit_hpa" type="float" setter="set_central_pressure_deficit_hpa" getter="get_central_pressure_deficit_hpa" default="48.0">
+			Cyclostrophic core barometric pressure drop at the vortex center in hPa ([code]5.0..150.0[/code]).
+		</member>
+		<member name="core_radius_m" type="float" setter="set_core_radius_m" getter="get_core_radius_m" default="85.0">
+			Radius of maximum tangential winds [i]R_c[/i] in meters ([code]10.0..600.0[/code]).
+		</member>
+		<member name="default_lifetime_sec" type="float" setter="set_default_lifetime_sec" getter="get_default_lifetime_sec" default="240.0">
+			Default tornado track duration in seconds before dissipation ([code]10.0..3600.0[/code]).
+		</member>
+		<member name="max_tangential_wind_mps" type="float" setter="set_max_tangential_wind_mps" getter="get_max_tangential_wind_mps" default="62.0">
+			Peak tangential wind speed [i]V_max[/i] at the core radius in meters per second ([code]25.0..135.0[/code]).
+		</member>
+		<member name="outer_damage_radius_m" type="float" setter="set_outer_damage_radius_m" getter="get_outer_damage_radius_m" default="450.0">
+			Outer influence radius in meters over which cyclonic swirl and inflow decay ([code]50.0..2500.0[/code]).
+		</member>
+		<member name="radial_inflow_ratio" type="float" setter="set_radial_inflow_ratio" getter="get_radial_inflow_ratio" default="0.42">
+			Ratio of inward radial convergence velocity to tangential swirl speed ([code]0.05..1.5[/code]).
+		</member>
+		<member name="swirl_ratio_s" type="float" setter="set_swirl_ratio_s" getter="get_swirl_ratio_s" default="1.15">
+			Dimensionless corner-flow swirl parameter governing vortex structure ([code]0.1..4.0[/code]).
+		</member>
+		<member name="vertical_suction_updraft_mps" type="float" setter="set_vertical_suction_updraft_mps" getter="get_vertical_suction_updraft_mps" default="38.0">
+			Axial vertical suction updraft velocity at the tornado core in meters per second ([code]5.0..95.0[/code]).
+		</member>
+	</members>
+</class>

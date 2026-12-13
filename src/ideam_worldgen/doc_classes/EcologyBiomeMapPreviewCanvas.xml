@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologyBiomeMapPreviewCanvas" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive 2D biome and wildfire heatmap canvas displaying [EcologyBiosphereResource] layers.
+	</brief_description>
+	<description>
+		[EcologyBiomeMapPreviewCanvas] renders any of the 9 [code]EcologyMapLayer[/code] heatmaps, highlights the selected quadrat cell, emits [signal cell_selected] on mouse click, and ignites a wildfire at the clicked cell on right-click.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_map_layer" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active [code]EcologyMapLayer[/code] index currently rendered by this canvas.
+			</description>
+		</method>
+		<method name="get_biosphere_resource" qualifiers="const">
+			<return type="EcologyBiosphereResource" />
+			<description>
+				Returns the [EcologyBiosphereResource] currently bound to this canvas.
+			</description>
+		</method>
+		<method name="get_selected_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the currently selected grid coordinates highlighted on the biome heatmap.
+			</description>
+		</method>
+		<method name="rebuild_preview_texture">
+			<return type="void" />
+			<description>
+				Re-renders the preview [ImageTexture] from [EcologyBiosphereResource] and queues a canvas redraw.
+			</description>
+		</method>
+		<method name="set_active_map_layer">
+			<return type="void" />
+			<param index="0" name="layer" type="int" />
+			<description>
+				Selects one of the 9 diagnostic ecology map layers and rebuilds the preview texture.
+			</description>
+		</method>
+		<method name="set_biosphere_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="EcologyBiosphereResource" />
+			<description>
+				Binds an [EcologyBiosphereResource] to visualize and refreshes the heatmap texture.
+			</description>
+		</method>
+		<method name="set_selected_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Updates the highlighted cell crosshair without emitting [signal cell_selected].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="cell_selected">
+			<param index="0" name="grid_cell" type="Vector2i" />
+			<description>
+				Emitted when the user clicks on the canvas, passing the clamped biosphere grid coordinate.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismStabilizerResource" inherits="ProceduralGeneratorResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Policy resource controlling local conflict-horizon bounding and pointer-state stabilization over WFC grids.
+	</brief_description>
+	<description>
+		Configures how [QuantumDarwinismStabilizerNode] and [DataOrientedQuantumDarwinism] partition conflict horizons around failing constraint slots, classify pointer states versus fragile candidates via redundancy thresholds, and lock structural hierarchy layers or nuclear semes during localized WFC repair.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_set_max_horizon_radius">
+			<return type="void" />
+			<param index="0" name="new_radius" type="int" />
+			<param index="1" name="undo_redo" type="Variant" default="null" />
+			<description>
+				Updates [member max_horizon_radius] through an [IdeamUndoRedo] object if supplied via [param undo_redo], or assigns it directly.
+			</description>
+		</method>
+		<method name="commit_set_pointer_redundancy_threshold">
+			<return type="void" />
+			<param index="0" name="new_threshold" type="float" />
+			<param index="1" name="undo_redo" type="Variant" default="null" />
+			<description>
+				Updates [member pointer_redundancy_threshold] through an [IdeamUndoRedo] object if supplied via [param undo_redo], or assigns it directly.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="allow_sibling_rebalancing" type="bool" setter="set_allow_sibling_rebalancing" getter="get_allow_sibling_rebalancing" default="true">
+			If [code]true[/code], allows non-locked sibling slots inside the conflict horizon to absorb re-solved candidate adjustments.
+		</member>
+		<member name="fragile_redundancy_threshold" type="float" setter="set_fragile_redundancy_threshold" getter="get_fragile_redundancy_threshold" default="0.3">
+			Redundancy floor below which a slot is marked fragile and prioritized for conflict relaxation.
+		</member>
+		<member name="lock_nuclear_semes" type="bool" setter="set_lock_nuclear_semes" getter="get_lock_nuclear_semes" default="true">
+			Preserves nuclear semantic invariants when relaxing contradictory constraints within the horizon.
+		</member>
+		<member name="max_horizon_radius" type="int" setter="set_max_horizon_radius" getter="get_max_horizon_radius" default="4">
+			Maximum graph BFS radius around a conflict slot included in the stabilized repair horizon.
+		</member>
+		<member name="max_horizon_slots" type="int" setter="set_max_horizon_slots" getter="get_max_horizon_slots" default="128">
+			Hard cap on total slots admitted into a single conflict horizon partition.
+		</member>
+		<member name="min_locked_layer" type="int" setter="set_min_locked_layer" getter="get_min_locked_layer" default="1">
+			Minimum semantic hierarchy layer preserved locked during stabilization: [code]0[/code] = Domain, [code]1[/code] = HierarchyParent, [code]2[/code] = SiblingDependency, [code]3[/code] = ChildCardinality, [code]4[/code] = SpatialSocket, [code]5[/code] = VariantDetail, [code]6[/code] = PinnedOverride.
+		</member>
+		<member name="pattern" type="ProceduralPattern" setter="set_pattern" getter="get_pattern">
+			Optional [ProceduralPattern] consulted during horizon pointer-state validation.
+		</member>
+		<member name="pointer_redundancy_threshold" type="float" setter="set_pointer_redundancy_threshold" getter="get_pointer_redundancy_threshold" default="0.75">
+			Redundancy threshold at or above which collapsed slots become einselected pointer-state locks.
+		</member>
+	</members>
+</class>

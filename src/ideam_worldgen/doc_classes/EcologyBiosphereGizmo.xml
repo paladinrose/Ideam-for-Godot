@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="EcologyBiosphereGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D gizmo displaying biosphere footprint bounds and a 6×6 grid of sampled canopy height columns for [EcologyBiosphereNode3D].
+	</brief_description>
+	<description>
+		[EcologyBiosphereGizmo] draws the domain bounding wireframe and vertical canopy height needles across the active [EcologyBiosphereNode3D] footprint in both editor and runtime gizmo sessions.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedWorldStreaming" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot [Resource] bridge orchestrating the DOD streaming kernel, ring queues, and async virtual pager.
+	</brief_description>
+	<description>
+		[DataOrientedWorldStreaming] owns a [code]WorldStreamingDOD[/code] runtime that stages cells, targets, graph adjacency, and [StreamingChannelSchema] definitions into [MemoryManagerResource], executes stages WS1–WS4, dispatches requests over [code]RING[/code] buffers, pumps [code]StreamingAsyncPager[/code], and exposes typed [code]PagedView[/code] page I/O.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_hlod_cluster">
+			<return type="int" />
+			<param index="0" name="pool_id" type="int" />
+			<param index="1" name="coord" type="Vector3i" />
+			<param index="2" name="aabb" type="AABB" />
+			<param index="3" name="activation_dist" type="float" />
+			<param index="4" name="child_begin" type="int" />
+			<param index="5" name="child_count" type="int" />
+			<param index="6" name="level" type="int" default="0" />
+			<description>
+				Registers a coarse HLOD cluster proxy covering child cell range [param child_begin]..([param child_begin] + [param child_count]) and marks render staging dirty.
+			</description>
+		</method>
+		<method name="add_instance">
+			<return type="int" />
+			<param index="0" name="cell_slot" type="int" />
+			<param index="1" name="pool_id" type="int" />
+			<param index="2" name="xform" type="Transform3D" />
+			<param index="3" name="bounding_radius" type="float" default="1.0" />
+			<param index="4" name="lod_mask" type="int" default="15" />
+			<param index="5" name="is_hlod_proxy" type="bool" default="false" />
+			<description>
+				Stages an instanced mesh placement bound to [param cell_slot] and [param pool_id] using single-precision 3x4 MultiMesh transform packing.
+			</description>
+		</method>
+		<method name="add_particle_emitter">
+			<return type="int" />
+			<param index="0" name="cell_slot" type="int" />
+			<param index="1" name="pool_id" type="int" />
+			<param index="2" name="xform" type="Transform3D" />
+			<description>
+				Stages a GPU particle emitter bound to [param cell_slot] and [param pool_id] and marks render staging dirty.
+			</description>
+		</method>
+		<method name="build_scalar_cells">
+			<return type="void" />
+			<param index="0" name="min_val" type="float" />
+			<param index="1" name="max_val" type="float" />
+			<param index="2" name="step" type="float" />
+			<description>
+				Populates a 1D range of scalar cells spanning [param min_val] through [param max_val] with increment [param step] and stages them to DOD memory.
+			</description>
+		</method>
+		<method name="build_spatial_grid">
+			<return type="void" />
+			<param index="0" name="radius" type="Vector3i" />
+			<description>
+				Populates a regular Morton-keyed spatial cell grid with half-extents [param radius] and stages it to DOD memory.
+			</description>
+		</method>
+		<method name="clear_hlod_clusters">
+			<return type="void" />
+			<description>
+				Clears all staged HLOD clusters from CPU staging and DOD render buffers.
+			</description>
+		</method>
+		<method name="clear_instances">
+			<return type="void" />
+			<description>
+				Clears all staged mesh instances from CPU staging and DOD render buffers.
+			</description>
+		</method>
+		<method name="clear_particle_emitters">
+			<return type="void" />
+			<description>
+				Clears all staged particle emitters from CPU staging and DOD render buffers.
+			</description>
+		</method>
+		<method name="execute_pipeline_direct">
+			<return type="bool" />
+			<param index="0" name="stage_mask" type="int" default="15" />
+			<description>
+				Stages updated targets/custom scores and executes the selected WS1–WS4 kernel stages specified by [param stage_mask].
+			</description>
+		</method>
+		<method name="get_channel_paged_stats" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="channel_id" type="int" />
+			<description>
+				Returns virtual paging telemetry ([code]total_virtual_pages[/code], [code]resident_pages[/code], [code]pinned_pages[/code], [code]dirty_pages[/code], [code]commit_count[/code], [code]evict_count[/code]) for [param channel_id].
+			</description>
+		</method>
+		<method name="get_render_stats" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns instancing, HLOD proxy, and particle emission counters ([code]total_instances[/code], [code]visible_instances[/code], [code]active_hlod_proxies[/code], [code]active_particle_emitters[/code]).
+			</description>
+		</method>
+		<method name="initialize_streaming">
+			<return type="bool" />
+			<description>
+				Allocates the 12 core kernel DOD buffers (including [code]REQUEST_RING[/code] and [code]COMPLETION_RING[/code]) inside [member memory_manager_resource].
+			</description>
+		</method>
+		<method name="pop_streaming_requests">
+			<return type="Array" />
+			<description>
+				Pops all pending requests from [code]REQUEST_RING[/code] and returns them as an array of dictionaries.
+			</description>
+		</method>
+		<method name="pump_async_pager">
+			<return type="void" />
+			<description>
+				Dispatches queued requests to attached handlers or [code]StreamingAsyncPager[/code] and reconciles completed page/handler receipts from [code]COMPLETION_RING[/code].
+			</description>
+		</method>
+		<method name="push_streaming_completion">
+			<return type="bool" />
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="cell_slot" type="int" />
+			<param index="2" name="cell_id" type="int" />
+			<param index="3" name="op_kind" type="int" />
+			<param index="4" name="achieved_tier" type="int" />
+			<param index="5" name="status_code" type="int" />
+			<description>
+				Pushes a manual completion receipt onto [code]COMPLETION_RING[/code] for script-handled channels.
+			</description>
+		</method>
+		<method name="read_cells_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads active [code]StreamingCellRecordPOD[/code] entries back as an array of diagnostic dictionaries.
+			</description>
+		</method>
+		<method name="read_channel_page_bytes">
+			<return type="PackedByteArray" />
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="page_index" type="int" />
+			<description>
+				Reads raw bytes from a resident virtual page in a [code]PAGED[/code] channel using a validated [code]PagedView[/code] grant.
+			</description>
+		</method>
+		<method name="read_channel_states_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<param index="0" name="channel_id" type="int" />
+			<description>
+				Reads per-cell residency and tier states for [param channel_id] back as an array of dictionaries.
+			</description>
+		</method>
+		<method name="rebuild_from_settings">
+			<return type="bool" />
+			<description>
+				Reconfigures kernel settings, registers all [StreamingChannelSchema] channels and pager backends, allocates channel buffers, and stages initial cells.
+			</description>
+		</method>
+		<method name="register_cell">
+			<return type="int" />
+			<param index="0" name="cell_id" type="int" />
+			<param index="1" name="coord" type="Vector3i" />
+			<param index="2" name="scalar_coord" type="float" default="0.0" />
+			<description>
+				Registers a single cell slot with explicit key coordinates and returns its allocated slot index.
+			</description>
+		</method>
+		<method name="set_camera_frustum">
+			<return type="void" />
+			<param index="0" name="planes" type="Plane[]" />
+			<param index="1" name="camera_pos" type="Vector3" />
+			<description>
+				Stages six outward camera frustum planes and world camera position into [code]FRUSTUM_POD[/code] for WS6 and WS8 culling.
+			</description>
+		</method>
+		<method name="set_custom_relevance">
+			<return type="void" />
+			<param index="0" name="cell_slot" type="int" />
+			<param index="1" name="score" type="float" />
+			<description>
+				Assigns an external relevance score to [param cell_slot] for [constant WorldStreamingSettingsResource.KEY_SPACE_CUSTOM].
+			</description>
+		</method>
+		<method name="set_graph_edges">
+			<return type="void" />
+			<param index="0" name="from_slots" type="PackedInt32Array" />
+			<param index="1" name="to_slots" type="PackedInt32Array" />
+			<description>
+				Rebuilds undirected CSR cell adjacency edges for [constant WorldStreamingSettingsResource.KEY_SPACE_GRAPH].
+			</description>
+		</method>
+		<method name="set_target_graph_node">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="node_id" type="int" />
+			<param index="2" name="weight" type="float" />
+			<description>
+				Updates target slot [param index] to seed graph BFS traversal from [param node_id].
+			</description>
+		</method>
+		<method name="set_target_scalar">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<param index="2" name="rate" type="float" />
+			<param index="3" name="radius" type="float" />
+			<param index="4" name="weight" type="float" />
+			<description>
+				Updates target slot [param index] with a 1D scalar value, rate of change, core radius, and weight.
+			</description>
+		</method>
+		<method name="set_target_spatial">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="pos" type="Vector3" />
+			<param index="2" name="vel" type="Vector3" />
+			<param index="3" name="radius" type="float" />
+			<param index="4" name="weight" type="float" />
+			<description>
+				Updates target slot [param index] with world-space position, velocity, core radius, and weight.
+			</description>
+		</method>
+		<method name="write_channel_page_bytes">
+			<return type="bool" />
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="page_index" type="int" />
+			<param index="2" name="data" type="PackedByteArray" />
+			<param index="3" name="mark_dirty" type="bool" default="true" />
+			<description>
+				Commits [param page_index] if needed, writes [param data] through a validated [code]PagedView[/code] grant, and optionally marks the page dirty for persistent write-back.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Shared DOD memory arena owning all kernel and channel buffers.
+		</member>
+		<member name="settings" type="WorldStreamingSettingsResource" setter="set_settings" getter="get_settings">
+			Kernel configuration, capacities, and channel schema list.
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional compiled [TaskGraphResource] bound to the execution context.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralGeneratorInspectorBase" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared editor inspector plugin adding CSS cascade diagnostics and [ProceduralComposer] launch controls.
+	</brief_description>
+	<description>
+		[ProceduralGeneratorInspectorBase] inspects [ProceduralGeneratorResource], [ProceduralPattern], [AnalysisRule], [AnalysisStyle], and [GenerationRule] objects in the Godot editor, displaying cascade specificity, cardinality bounds, and an [b]Open in ProceduralComposer[/b] action button.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

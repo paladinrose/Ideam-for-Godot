@@ -41,6 +41,7 @@ struct BridgeView {
     uint32_t parent_part_idx = 0;
     uint32_t child_part_idx = 0;
     uint32_t baked_buffer_version = 0;
+    uint32_t baked_secondary_buffer_version = 0;
     uint32_t baked_manager_version = 0;
 
     // Zero-overhead abstraction. If Strategy is empty, it adds 0 bytes to the struct size.
@@ -75,8 +76,11 @@ struct BridgeView {
         const auto& p_part = parent_grant->parts[parent_part_idx];
         const auto& c_part = child_grant->parts[child_part_idx];
 
-        if (p_part.buffer_version_at_issue != baked_buffer_version || 
-            c_part.buffer_version_at_issue != baked_buffer_version) return false;
+        const uint32_t expected_child_version = (baked_secondary_buffer_version != 0)
+            ? baked_secondary_buffer_version
+            : baked_buffer_version;
+        if (p_part.buffer_version_at_issue != baked_buffer_version ||
+            c_part.buffer_version_at_issue != expected_child_version) return false;
 
         if (parent_grant->global_manager_version_ptr && 
             *parent_grant->global_manager_version_ptr != baked_manager_version) return false;
@@ -132,10 +136,13 @@ struct BridgeView {
         const auto& c_selection = c_part.selection;
 
         // --- Tier 1: Parent Bounds Guarantee ---
+        const size_t parent_bound_limit = (p_selection.mode == SelectionMode::DENSE)
+            ? static_cast<size_t>(p_selection.capacity)
+            : static_cast<size_t>(p_selection.element_count);
         #ifdef NDEBUG
-            [[assume(p_parent_selection_idx < static_cast<size_t>(p_selection.element_count))]];
+            [[assume(p_parent_selection_idx < parent_bound_limit)]];
         #else
-            assert(p_parent_selection_idx < static_cast<size_t>(p_selection.element_count) && "BridgeView parent index out of bounds!");
+            assert(p_parent_selection_idx < parent_bound_limit && "BridgeView parent index out of bounds!");
         #endif
 
         size_t actual_parent_idx = 0;

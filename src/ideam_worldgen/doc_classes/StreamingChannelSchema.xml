@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="StreamingChannelSchema" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Designer-configurable schema declaring a world streaming channel's buffer layout, hysteresis tiers, budgets, and virtual pager backend.
+	</brief_description>
+	<description>
+		[StreamingChannelSchema] describes a single payload stream managed by [DataOrientedWorldStreaming] and [WorldStreamingNode]. Channels track per-(cell, channel) residency independently so instancing, particles, gameplay agents, and custom simulation data can share a single kernel while using [code]TILED_SOA[/code], [code]PAGED[/code] virtual memory, [code]SOA[/code], [code]AOS[/code], or [code]FLAT[/code] buffers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="allow_proxy" type="bool" setter="set_allow_proxy" getter="get_allow_proxy" default="false">
+			Enables proxy/HLOD state transitions when cells exceed detail tiers.
+		</member>
+		<member name="buffer_layout" type="int" setter="set_buffer_layout" getter="get_buffer_layout" default="16">
+			Target DOD [code]BufferLayoutType[/code] bitmask ([code]1[/code]=FLAT, [code]2[/code]=AOS, [code]4[/code]=SOA, [code]16[/code]=TILED_SOA, [code]64[/code]=PAGED).
+		</member>
+		<member name="channel_name" type="String" setter="set_channel_name" getter="get_channel_name" default="&quot;default&quot;">
+			Human-readable name identifying this channel in tools and telemetry.
+		</member>
+		<member name="channel_type" type="int" setter="set_channel_type" getter="get_channel_type" enum="StreamingChannelSchema.ChannelType" default="3">
+			Built-in channel category used to match [code]IStreamingChannelHandler[/code] services in [ToolRegistry].
+		</member>
+		<member name="critical_no_evict" type="bool" setter="set_critical_no_evict" getter="get_critical_no_evict" default="false">
+			When [code]true[/code], resident cells in this channel are never automatically queued for unload.
+		</member>
+		<member name="custom_type_name" type="String" setter="set_custom_type_name" getter="get_custom_type_name" default="&quot;custom&quot;">
+			Type identifier hashed via FNV-1a when [member channel_type] is [constant CHANNEL_CUSTOM].
+		</member>
+		<member name="disk_cache_path" type="String" setter="set_disk_cache_path" getter="get_disk_cache_path" default="&quot;&quot;">
+			File path used when [member pager_backend_mode] is [constant PAGER_DISK].
+		</member>
+		<member name="editor_mirror" type="bool" setter="set_editor_mirror" getter="get_editor_mirror" default="true">
+			Allows editor/preview mirroring handlers to mirror DOD channel data into scene nodes.
+		</member>
+		<member name="element_stride" type="int" setter="set_element_stride" getter="get_element_stride" default="64">
+			Byte size per element stored in this channel's DOD buffer.
+		</member>
+		<member name="elements_per_cell" type="int" setter="set_elements_per_cell" getter="get_elements_per_cell" default="64">
+			Maximum element capacity per cell tile for [code]TILED_SOA[/code] and non-paged layouts.
+		</member>
+		<member name="max_cells_resident" type="int" setter="set_max_cells_resident" getter="get_max_cells_resident" default="256">
+			Maximum simultaneously resident cells (and physical page-pool cap for [code]PAGED[/code] buffers).
+		</member>
+		<member name="max_loads_per_tick" type="int" setter="set_max_loads_per_tick" getter="get_max_loads_per_tick" default="4">
+			Maximum cell load requests emitted for this channel per tick.
+		</member>
+		<member name="max_tier_changes_per_tick" type="int" setter="set_max_tier_changes_per_tick" getter="get_max_tier_changes_per_tick" default="8">
+			Maximum detail tier transitions emitted for this channel per tick.
+		</member>
+		<member name="max_unloads_per_tick" type="int" setter="set_max_unloads_per_tick" getter="get_max_unloads_per_tick" default="4">
+			Maximum cell unload requests emitted for this channel per tick.
+		</member>
+		<member name="page_size_bytes" type="int" setter="set_page_size_bytes" getter="get_page_size_bytes" default="65536">
+			Power-of-two virtual page size in bytes when [member buffer_layout] is [code]PAGED[/code].
+		</member>
+		<member name="pager_backend_mode" type="int" setter="set_pager_backend_mode" getter="get_pager_backend_mode" enum="StreamingChannelSchema.PagerBackendMode" default="0">
+			Backing store attached to [code]StreamingAsyncPager[/code] for asynchronous virtual page I/O.
+		</member>
+		<member name="persistent_dirty" type="bool" setter="set_persistent_dirty" getter="get_persistent_dirty" default="false">
+			When [code]true[/code], dirty [code]PAGED[/code] pages are written back to the pager backend before eviction.
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="100">
+			Channel scheduling priority (lower values execute earlier).
+		</member>
+		<member name="procedural_seed" type="int" setter="set_procedural_seed" getter="get_procedural_seed" default="1337">
+			Deterministic seed used when [member pager_backend_mode] is [constant PAGER_PROCEDURAL].
+		</member>
+		<member name="tier_enter_scores" type="PackedFloat32Array" setter="set_tier_enter_scores" getter="get_tier_enter_scores" default="PackedFloat32Array(128, 256, 512)">
+			Maximum relevance score thresholds required to enter each detail tier (smaller score means closer/higher relevance).
+		</member>
+		<member name="tier_exit_scores" type="PackedFloat32Array" setter="set_tier_exit_scores" getter="get_tier_exit_scores" default="PackedFloat32Array(144, 288, 560)">
+			Hysteresis exit thresholds before demoting out of each active tier.
+		</member>
+		<member name="unload_hysteresis" type="float" setter="set_unload_hysteresis" getter="get_unload_hysteresis" default="0.1">
+			Fallback hysteresis margin applied when [member tier_exit_scores] has fewer entries than [member tier_enter_scores].
+		</member>
+	</members>
+	<constants>
+		<constant name="CHANNEL_INSTANCING" value="0" enum="ChannelType">
+			Instanced geometry channel type ([code]"instancing"[/code]).
+		</constant>
+		<constant name="CHANNEL_PARTICLES" value="1" enum="ChannelType">
+			Particle system channel type ([code]"particles"[/code]).
+		</constant>
+		<constant name="CHANNEL_AGENTS" value="2" enum="ChannelType">
+			Gameplay agent representation-tier channel type ([code]"agents"[/code]).
+		</constant>
+		<constant name="CHANNEL_CUSTOM" value="3" enum="ChannelType">
+			User-defined channel type hashed from [member custom_type_name].
+		</constant>
+		<constant name="PAGER_NONE" value="0" enum="PagerBackendMode">
+			No async pager backend attached; channel requests route to handlers or signals.
+		</constant>
+		<constant name="PAGER_DISK" value="1" enum="PagerBackendMode">
+			Persistent binary page archive at [member disk_cache_path].
+		</constant>
+		<constant name="PAGER_PROCEDURAL" value="2" enum="PagerBackendMode">
+			Deterministic [code]SeedStreamPOD[/code] procedural page generator.
+		</constant>
+		<constant name="PAGER_MEMORY_CACHE" value="3" enum="PagerBackendMode">
+			In-RAM LRU warm page cache with dirty-page retention.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamProceduralGenerationPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [ProceduralComposer], [ProceduralGeneratorInspectorBase], and [code]IdeamProceduralGeneration[/code] tasks.
+	</brief_description>
+	<description>
+		[IdeamProceduralGenerationPlugin] activates the [code]IdeamProceduralGeneration[/code] domain inside [IdeamTaskRegistry], publishes the shared [EditorUndoRedoManager] service hook to [ToolRegistry], mounts [ProceduralGeneratorInspectorBase], and registers [ProceduralComposer] launchers and [b]Generators[/b] controls.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper wired to the active editor undo/redo manager when available.
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns [code]&amp;&quot;IdeamProceduralGeneration&quot;[/code].
+			</description>
+		</method>
+		<method name="is_design_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamDesign[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_geometry_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamGeometry[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_quantum_darwinism_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamQuantumDarwinism[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_splines_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamSplines[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamTasks[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_tiles_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamTiles[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="is_wfc_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamWaveFunctionCollapse[/code] is marked active in the ecosystem registry.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active [EditorUndoRedoManager] from the plugin singleton or [ToolRegistry].
+			</description>
+		</method>
+	</methods>
+</class>

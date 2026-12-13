@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="FloraGuildArchetypeResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable archetype configuring Whittaker niche tolerances, growth kinetics, and disturbance traits for an ecological guild.
+	</brief_description>
+	<description>
+		[FloraGuildArchetypeResource] wraps [code]FloraGuildArchetypePOD[/code] parameters indexed by [EcologyBiosphereResource]. Each entry defines thermal and precipitation Gaussian niches, wilting point, shade and bark fire resistance, serotinous post-burn reseeding, logistic carrying capacity, nitrogen fixation, litter recalcitrance, specific leaf area, and alchemical phytochemical affinity.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="alchemical_reagent_affinity" type="float" setter="set_alchemical_reagent_affinity" getter="get_alchemical_reagent_affinity" default="0.62">
+			Affinity scalar contributing to [code]alchemical_phytochemical_grade[/code] synthesis in diverse ecotones.
+		</member>
+		<member name="drought_wilting_point_01" type="float" setter="set_drought_wilting_point_01" getter="get_drought_wilting_point_01" default="0.22">
+			Normalized volumetric soil moisture threshold ([code]0..1[/code]) below which water stress suppresses growth.
+		</member>
+		<member name="fire_resistance_bark_01" type="float" setter="set_fire_resistance_bark_01" getter="get_fire_resistance_bark_01" default="0.45">
+			Normalized bark insulation factor ([code]0..1[/code]) reducing canopy mortality during crown wildfires.
+		</member>
+		<member name="guild_id" type="int" setter="set_guild_id" getter="get_guild_id" default="0">
+			Unique numeric identifier for this flora or decomposer guild within [member EcologyBiosphereResource.guild_catalog].
+		</member>
+		<member name="guild_name" type="String" setter="set_guild_name" getter="get_guild_name" default="&quot;Temperate Broadleaf Canopy&quot;">
+			Human-readable display name identifying this ecological guild.
+		</member>
+		<member name="intrinsic_growth_rate_r" type="float" setter="set_intrinsic_growth_rate_r" getter="get_intrinsic_growth_rate_r" default="0.3">
+			Logistic intrinsic canopy biomass growth rate in yr⁻¹.
+		</member>
+		<member name="litter_lignin_recalcitrance" type="float" setter="set_litter_lignin_recalcitrance" getter="get_litter_lignin_recalcitrance" default="0.34">
+			Lignin recalcitrance fraction ([code]0..1[/code]) slowing microbial Q10 litter decomposition.
+		</member>
+		<member name="max_carrying_biomass_kg_m2" type="float" setter="set_max_carrying_biomass_kg_m2" getter="get_max_carrying_biomass_kg_m2" default="36.0">
+			Maximum potential canopy standing biomass at peak niche suitability in kg/m².
+		</member>
+		<member name="nitrogen_fixation_g_m2_yr" type="float" setter="set_nitrogen_fixation_g_m2_yr" getter="get_nitrogen_fixation_g_m2_yr" default="0.8">
+			Symbiotic atmospheric nitrogen fixation rate added to mineral soil nitrogen in g/m²/yr.
+		</member>
+		<member name="optimal_precip_mm" type="float" setter="set_optimal_precip_mm" getter="get_optimal_precip_mm" default="1150.0">
+			Preferred annual precipitation center in millimeters per year.
+		</member>
+		<member name="optimal_temp_c" type="float" setter="set_optimal_temp_c" getter="get_optimal_temp_c" default="14.5">
+			Preferred mean annual biotemperature center in degrees Celsius.
+		</member>
+		<member name="precip_tolerance_sigma_mm" type="float" setter="set_precip_tolerance_sigma_mm" getter="get_precip_tolerance_sigma_mm" default="550.0">
+			Gaussian precipitation niche standard deviation in millimeters per year.
+		</member>
+		<member name="preferred_seral_stage" type="int" setter="set_preferred_seral_stage" getter="get_preferred_seral_stage" default="5">
+			Target [code]SuccessionSeralStage[/code] index ([code]0..6[/code]) at which this guild peaks in dominance.
+		</member>
+		<member name="serotinous_reseed_boost_01" type="float" setter="set_serotinous_reseed_boost_01" getter="get_serotinous_reseed_boost_01" default="0.25">
+			Normalized post-wildfire understory germination pulse triggered after crown fires.
+		</member>
+		<member name="shade_tolerance_01" type="float" setter="set_shade_tolerance_01" getter="get_shade_tolerance_01" default="0.72">
+			Normalized tolerance to low light transmittance beneath closed canopies ([code]0..1[/code]).
+		</member>
+		<member name="specific_leaf_area_m2_kg" type="float" setter="set_specific_leaf_area_m2_kg" getter="get_specific_leaf_area_m2_kg" default="0.26">
+			Specific leaf area in m²/kg converting canopy biomass into Leaf Area Index (LAI).
+		</member>
+		<member name="temp_tolerance_sigma_c" type="float" setter="set_temp_tolerance_sigma_c" getter="get_temp_tolerance_sigma_c" default="8.0">
+			Gaussian thermal niche standard deviation in degrees Celsius.
+		</member>
+		<member name="trophic_role" type="int" setter="set_trophic_role" getter="get_trophic_role" default="0">
+			Functional role enum ([code]TrophicGuildRole[/code]: [code]0[/code] PrimaryProducerCanopy .. [code]7[/code] ApexPredatorCarnivore).
+		</member>
+	</members>
+</class>

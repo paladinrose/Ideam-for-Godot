@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologyWeatherNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [Node3D] binding a [ClimatologyAtmosphereResource] for world-space wind and sounding queries.
+	</brief_description>
+	<description>
+		[ClimatologyWeatherNode3D] anchors a [ClimatologyAtmosphereResource] in 3D world space, converts world positions into climate grid coordinates, and exposes live wind velocity and atmospheric sounding lookups. Paired automatically with [ClimatologyWeatherGizmo] for viewport visualization.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="sample_sounding_at_world" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Returns the full atmospheric sounding [Dictionary] at the grid cell nearest to [param world_pos].
+			</description>
+		</method>
+		<method name="sample_wind_velocity_at_world" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Samples the 3D wind vector [code](u, vertical_updraft_w, v)[/code] in meters per second at [param world_pos].
+			</description>
+		</method>
+		<method name="world_to_grid" qualifiers="const">
+			<return type="Vector2i" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Transforms a world-space [Vector3] into clamped integer grid coordinates on [member atmosphere_resource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="atmosphere_resource" type="ClimatologyAtmosphereResource" setter="set_atmosphere_resource" getter="get_atmosphere_resource">
+			Atmospheric resource queried for wind vectors and radiosonde telemetry.
+		</member>
+		<member name="auto_generate_on_ready" type="bool" setter="set_auto_generate_on_ready" getter="get_auto_generate_on_ready" default="true">
+			If [code]true[/code], calls [method ClimatologyAtmosphereResource.generate_initial_climate] in [method Node._ready] when atmospheric buffers are empty.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamQuantumDarwinismPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin integrating Quantum Darwinism stabilizers, generative wavefront solvers, and horizon visualizers into Godot.
+	</brief_description>
+	<description>
+		Registers [QuantumDarwinismInspector], publishes editor undo/redo helpers for Quantum Darwinism resources, installs [PointerStateHorizonVisualizer] and domain descriptors in [ProceduralComposer], activates the [code]IdeamQuantumDarwinism[/code] task domain, and exposes cross-domain handshake availability checks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates and returns a configured [IdeamUndoRedo] wrapper bound to the active editor [EditorUndoRedoManager].
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamQuantumDarwinism"[/code].
+			</description>
+		</method>
+		<method name="is_games_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamGames[/code] domain is registered in the active workspace.
+			</description>
+		</method>
+		<method name="is_linguistics_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamLinguistics[/code] domain is registered in the active workspace.
+			</description>
+		</method>
+		<method name="is_minds_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamMinds[/code] domain is registered in the active workspace.
+			</description>
+		</method>
+		<method name="is_narratives_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamNarratives[/code] domain is registered in the active workspace.
+			</description>
+		</method>
+		<method name="is_procedural_generation_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamProceduralGeneration[/code] domain is available.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [IdeamTaskRegistry] is initialized and available.
+			</description>
+		</method>
+		<method name="is_tiles_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamTiles[/code] domain is registered in the active workspace.
+			</description>
+		</method>
+		<method name="is_wfc_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the [code]IdeamWaveFunctionCollapse[/code] domain is available.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the shared [EditorUndoRedoManager] registered by the active plugin instance, or [code]null[/code] outside an active editor session.
+			</description>
+		</method>
+	</methods>
+</class>

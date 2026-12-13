@@ -1,9 +1,13 @@
 #pragma once
 
 #include "memory_buffer_selection_pod.h"
+#include <algorithm>
+#include <array>
+#include <bit>
 #include <cstdint>
 #include <cstring>
-#include <bit>
+#include <span>
+#include <vector>
 
 #if defined(_MSC_VER)
 #include <intrin.h>
@@ -14,7 +18,7 @@ namespace ideam::core {
 /**
  * SelectionUtils
  * Low-level, stateless bit manipulation and synchronization for MemoryBufferSelectionPOD.
- * Strictly operates in-place to prevent heap allocations during the hot path.
+ * Operates via caller-provided or stack scratch to avoid aliasing corruption when converting in-place.
  */
 struct SelectionUtils {
 
@@ -23,69 +27,110 @@ struct SelectionUtils {
      * Returns the number of active bits in a dense bitset array.
      */
     [[nodiscard]] static inline int64_t get_popcount(const uint64_t* p_bitset, int64_t p_capacity) noexcept {
+        if (!p_bitset || p_capacity <= 0) return 0;
         int64_t count = 0;
-        const int64_t words = (p_capacity + 63) >> 6;
-        for (int64_t i = 0; i < words; ++i) {
+        const int64_t full_words = p_capacity >> 6;
+        for (int64_t i = 0; i < full_words; ++i) {
             count += std::popcount(p_bitset[i]);
+        }
+        const int64_t rem = p_capacity & 63;
+        if (rem > 0) {
+            count += std::popcount(p_bitset[full_words] & ((1ULL << rem) - 1ULL));
         }
         return count;
     }
 
     /**
      * convert_to_dense
-     * Transitions a selection from Sparse to Dense mode IN-PLACE.
-     * WARNING: This overwrites the sparse indices memory with the bitset!
+     * Transitions a selection from Sparse to Dense mode IN-PLACE without aliasing corruption.
+     * @param r_selection Selection POD to convert.
+     * @param p_scratch Optional caller-provided scratch words (>= (capacity + 63) / 64) to avoid heap fallback.
      */
-    static void convert_to_dense(MemoryBufferSelectionPOD& r_selection) {
+    static void convert_to_dense(MemoryBufferSelectionPOD& r_selection, std::span<uint64_t> p_scratch = {}) {
         if (r_selection.mode == SelectionMode::DENSE) return;
+        if (!r_selection.data.indices || r_selection.capacity <= 0) return;
 
-        // 1. Cache the sparse indices we need to read from
-        int64_t* indices = r_selection.data.indices;
-        const int64_t count = r_selection.element_count;
+        const size_t words = static_cast<size_t>((r_selection.capacity + 63) >> 6);
+        std::array<uint64_t, 1024> stack_scratch{};
+        std::vector<uint64_t> heap_scratch;
+        uint64_t* scratch_bits = nullptr;
 
-        // 2. We can safely overwrite the indices pointer with the bitset pointer 
-        // because they point to the exact same raw memory union.
-        // A bitset (N bits) is always smaller than an index array (N * 64 bits), 
-        // so we will never overwrite data we haven't read yet if we iterate forward.
-        uint64_t* bitset = reinterpret_cast<uint64_t*>(r_selection.data.indices);
-        
-        // Clear the memory block to 0 before setting bits
-        const int64_t words = (r_selection.capacity + 63) >> 6;
-        std::memset(bitset, 0, words * sizeof(uint64_t));
-
-        // 3. Populate the bitset from the cached sparse indices
-        for (int64_t i = 0; i < count; ++i) {
-            const int64_t idx = indices[i];
-            bitset[idx >> 6] |= (1ULL << (idx & 63));
+        if (p_scratch.size() >= words) {
+            scratch_bits = p_scratch.data();
+        } else if (words <= stack_scratch.size()) {
+            scratch_bits = stack_scratch.data();
+        } else {
+            heap_scratch.resize(words, 0ULL);
+            scratch_bits = heap_scratch.data();
         }
 
-        // 4. Update the POD state
-        r_selection.data.bitset = bitset;
+        std::memset(scratch_bits, 0, words * sizeof(uint64_t));
+
+        const int64_t* indices = r_selection.data.indices;
+        const int64_t count = std::max<int64_t>(0, r_selection.element_count);
+        for (int64_t i = 0; i < count; ++i) {
+            const int64_t idx = indices[i];
+            if (idx >= 0 && idx < r_selection.capacity) {
+                scratch_bits[static_cast<size_t>(idx) >> 6u] |= (1ULL << (idx & 63));
+            }
+        }
+
+        uint64_t* dst_bitset = reinterpret_cast<uint64_t*>(r_selection.data.indices);
+        std::memcpy(dst_bitset, scratch_bits, words * sizeof(uint64_t));
+
+        r_selection.data.bitset = dst_bitset;
+        r_selection.element_count = get_popcount(dst_bitset, r_selection.capacity);
         r_selection.mode = SelectionMode::DENSE;
-        
-        // Note: The parallel metadata arrays (group_masks, partition_ids, etc.) 
-        // do not need to move. They are already sized to max_capacity and 
-        // map 1:1 with the EntityID / Dense Index!
     }
 
     /**
      * convert_to_sparse
-     * Transitions a selection from Dense to Sparse mode IN-PLACE.
-     * Rebuilds the packed index array from the active bits.
+     * Transitions a selection from Dense to Sparse mode IN-PLACE without aliasing corruption.
+     * @param r_selection Selection POD to convert.
+     * @param p_scratch Optional caller-provided scratch words (>= (capacity + 63) / 64) to avoid heap fallback.
      */
-    static void convert_to_sparse(MemoryBufferSelectionPOD& r_selection) {
+    static void convert_to_sparse(MemoryBufferSelectionPOD& r_selection, std::span<uint64_t> p_scratch = {}) {
         if (r_selection.mode == SelectionMode::SPARSE) return;
+        if (!r_selection.data.bitset || r_selection.capacity <= 0) return;
 
-        uint64_t* bitset = r_selection.data.bitset;
+        const size_t words = static_cast<size_t>((r_selection.capacity + 63) >> 6);
+        std::array<uint64_t, 1024> stack_scratch{};
+        std::vector<uint64_t> heap_scratch;
+        uint64_t* scratch_bits = nullptr;
+
+        if (p_scratch.size() >= words) {
+            scratch_bits = p_scratch.data();
+        } else if (words <= stack_scratch.size()) {
+            scratch_bits = stack_scratch.data();
+        } else {
+            heap_scratch.resize(words, 0ULL);
+            scratch_bits = heap_scratch.data();
+        }
+
+        std::memcpy(scratch_bits, r_selection.data.bitset, words * sizeof(uint64_t));
+
         int64_t* indices = reinterpret_cast<int64_t*>(r_selection.data.bitset);
-        
         int64_t write_ptr = 0;
-        const int64_t capacity = r_selection.capacity;
 
-        // Iterate through the bitset and pack the active indices.
-        for (int64_t i = 0; i < capacity; ++i) {
-            if (bitset[i >> 6] & (1ULL << (i & 63))) {
-                indices[write_ptr++] = i;
+        const size_t full_words = static_cast<size_t>(r_selection.capacity >> 6);
+        for (size_t w = 0; w < full_words; ++w) {
+            uint64_t word = scratch_bits[w];
+            const int64_t base = static_cast<int64_t>(w << 6u);
+            while (word != 0ULL) {
+                const uint32_t bit = static_cast<uint32_t>(std::countr_zero(word));
+                indices[write_ptr++] = base + static_cast<int64_t>(bit);
+                word &= (word - 1ULL);
+            }
+        }
+
+        const int64_t rem = r_selection.capacity & 63;
+        if (rem > 0) {
+            const int64_t base = static_cast<int64_t>(full_words << 6u);
+            uint64_t word = scratch_bits[full_words] & ((1ULL << rem) - 1ULL);
+            while (word != 0ULL) {
+                const uint32_t bit = static_cast<uint32_t>(std::countr_zero(word));
+                indices[write_ptr++] = base + static_cast<int64_t>(bit);
+                word &= (word - 1ULL);
             }
         }
 

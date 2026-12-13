@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WorldStreamingNode" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree driver node coordinating streaming targets, [DataOrientedWorldStreaming] kernel ticks, [ToolRegistry] handlers, and async paging.
+	</brief_description>
+	<description>
+		[WorldStreamingNode] publishes the active streaming kernel under [code]"ideam.streaming.kernel"[/code] in [ToolRegistry], automatically attaches registered [code]IStreamingChannelHandler[/code] hooks, samples [StreamingTarget] nodes (falling back to the active [Camera3D] in spatial mode), and emits signals for script-handled channels and completed page I/O.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="rebuild_render_handlers">
+			<return type="void" />
+			<description>
+				Detaches and rebuilds built-in instancing and particle channel handlers along with their [RenderingServer] RIDs or editor mirror nodes.
+			</description>
+		</method>
+		<method name="step_streaming">
+			<return type="void" />
+			<param index="0" name="dt" type="float" default="0.016" />
+			<description>
+				Samples active targets and camera frustum, runs the WS1–WS4 kernel pipeline, dispatches requests, pumps async pager completions, and synchronizes attached handlers (including WS5–WS8 render channels).
+			</description>
+		</method>
+		<method name="sync_editor_mirrors_to_dod">
+			<return type="int" />
+			<description>
+				Copies transforms modified on editor/preview [MultiMeshInstance3D] and [GPUParticles3D] mirror nodes back into DOD buffers and marks backed [code]PAGED[/code] pages dirty. Returns the number of updated items.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_attach_builtin_handlers" type="bool" setter="set_auto_attach_builtin_handlers" getter="get_auto_attach_builtin_handlers" default="true">
+			Automatically attaches built-in instancing and particle channel handlers to drive [member instance_pools] and [member particle_pools].
+		</member>
+		<member name="auto_initialize_on_ready" type="bool" setter="set_auto_initialize_on_ready" getter="get_auto_initialize_on_ready" default="true">
+			Automatically calls [method DataOrientedWorldStreaming.rebuild_from_settings] when entering the ready state.
+		</member>
+		<member name="auto_tick_in_process" type="bool" setter="set_auto_tick_in_process" getter="get_auto_tick_in_process" default="true">
+			Automatically calls [method step_streaming] during [method Node._process].
+		</member>
+		<member name="dod_streaming" type="DataOrientedWorldStreaming" setter="set_dod_streaming" getter="get_dod_streaming">
+			Managed [DataOrientedWorldStreaming] bridge resource driven by this node.
+		</member>
+		<member name="editor_mirror_enabled" type="bool" setter="set_editor_mirror_enabled" getter="get_editor_mirror_enabled" default="false">
+			When [code]true[/code], spawns [MultiMeshInstance3D] and [GPUParticles3D] preview mirrors instead of directly rendering raw [RenderingServer] RIDs, enabling inspection and DOD write-back.
+		</member>
+		<member name="instance_pools" type="InstancePoolResource[]" setter="set_instance_pools" getter="get_instance_pools" default="[]">
+			MultiMesh + HLOD pool definitions driven by the built-in instancing channel handler.
+		</member>
+		<member name="particle_pools" type="ParticleStreamPoolResource[]" setter="set_particle_pools" getter="get_particle_pools" default="[]">
+			GPU particle LOD pool definitions driven by the built-in particle channel handler.
+		</member>
+		<member name="target_paths" type="Node[]" setter="set_target_paths" getter="get_target_paths" default="[]">
+			Optional list of explicit [StreamingTarget] or [Node3D] node paths tracked in addition to child [StreamingTarget] nodes.
+		</member>
+		<member name="update_interval" type="float" setter="set_update_interval" getter="get_update_interval" default="0.0">
+			Minimum interval in seconds between automatic streaming ticks ([code]0.0[/code] ticks every frame).
+		</member>
+	</members>
+	<signals>
+		<signal name="cell_load_requested">
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="cell_id" type="int" />
+			<param index="2" name="tier" type="int" />
+			<description>
+				Emitted when a script-handled channel requests loading [param cell_id] at detail [param tier].
+			</description>
+		</signal>
+		<signal name="cell_tier_changed">
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="cell_id" type="int" />
+			<param index="2" name="from_tier" type="int" />
+			<param index="3" name="to_tier" type="int" />
+			<description>
+				Emitted when a script-handled channel requests transitioning [param cell_id] from [param from_tier] to [param to_tier].
+			</description>
+		</signal>
+		<signal name="cell_unload_requested">
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="cell_id" type="int" />
+			<description>
+				Emitted when a script-handled channel requests unloading [param cell_id].
+			</description>
+		</signal>
+		<signal name="page_io_completed">
+			<param index="0" name="channel_id" type="int" />
+			<param index="1" name="cell_id" type="int" />
+			<param index="2" name="op_kind" type="int" />
+			<param index="3" name="status_code" type="int" />
+			<description>
+				Emitted after a completion receipt is reconciled from [code]COMPLETION_RING[/code].
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="StratigraphicColumnInspectorControl" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Vertical borehole cross-section widget visualizing rock strata, regolith, karst voids, and water depth at a terrain cell.
+	</brief_description>
+	<description>
+		[StratigraphicColumnInspectorControl] queries [method GeomorphologyTerrainResource.inspect_cell_column] at [method get_inspected_cell] and draws color-coded bedrock strata, surface regolith/soil, surface water depth, Strahler order, and karst cavity voids.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_inspected_cell" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+				Returns the grid coordinates currently displayed in the borehole view.
+			</description>
+		</method>
+		<method name="get_terrain_resource" qualifiers="const">
+			<return type="GeomorphologyTerrainResource" />
+			<description>
+				Returns the inspected [GeomorphologyTerrainResource].
+			</description>
+		</method>
+		<method name="refresh_column_view">
+			<return type="void" />
+			<description>
+				Re-queries column data from the bound terrain resource and schedules a control redraw.
+			</description>
+		</method>
+		<method name="set_inspected_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector2i" />
+			<description>
+				Sets the inspected grid cell to [param cell] and refreshes the borehole diagram.
+			</description>
+		</method>
+		<method name="set_terrain_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="GeomorphologyTerrainResource" />
+			<description>
+				Assigns [param resource] and immediately refreshes the borehole diagram.
+			</description>
+		</method>
+	</methods>
+</class>

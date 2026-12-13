@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WFCRuleTensorResource" inherits="ProceduralGeneratorResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Wave Function Collapse rule tensor and environment-shape resource extending [ProceduralGeneratorResource].
+	</brief_description>
+	<description>
+		[WFCRuleTensorResource] stores token names, prior sampling weights, entropy heuristics, directional port co-occurrence rules, and hierarchy/cardinality constraints compiled from a [ProceduralPattern] or authored via scripts for [WFCSolverNode] and [DataOrientedWaveFunctionCollapse].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_observed_co_occurrence">
+			<return type="void" />
+			<param index="0" name="anchor_state" type="int" />
+			<param index="1" name="neighbor_state" type="int" />
+			<param index="2" name="port_tag" type="int" />
+			<description>
+				Appends a directional spatial/port co-occurrence rule allowing [param neighbor_state] adjacent to [param anchor_state] on [param port_tag].
+			</description>
+		</method>
+		<method name="add_observed_hierarchy_rule">
+			<return type="void" />
+			<param index="0" name="parent_state" type="int" />
+			<param index="1" name="child_state" type="int" />
+			<param index="2" name="min_occurrences" type="int" />
+			<param index="3" name="max_occurrences" type="int" />
+			<param index="4" name="required_sibling_state" type="int" default="-1" />
+			<param index="5" name="forbidden_sibling_state" type="int" default="-1" />
+			<description>
+				Appends a parent-child hierarchy, cardinality budget ([param min_occurrences]..[param max_occurrences]), and optional sibling dependency rule.
+			</description>
+		</method>
+		<method name="clear_observed_rules">
+			<return type="void" />
+			<description>
+				Clears all observed co-occurrence and explicit rule entries and emits [signal Resource.changed].
+			</description>
+		</method>
+		<method name="commit_add_observed_co_occurrence">
+			<return type="void" />
+			<param index="0" name="anchor_state" type="int" />
+			<param index="1" name="neighbor_state" type="int" />
+			<param index="2" name="port_tag" type="int" />
+			<param index="3" name="undo_redo" type="Variant" default="null" />
+			<description>
+				Commits [method add_observed_co_occurrence] through [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_clear_observed_rules">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="Variant" default="null" />
+			<description>
+				Commits [method clear_observed_rules] through [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="commit_set_state_count">
+			<return type="void" />
+			<param index="0" name="new_count" type="int" />
+			<param index="1" name="undo_redo" type="Variant" default="null" />
+			<description>
+				Updates [member state_count] to [param new_count] as a named undoable action via [IdeamUndoRedo].
+			</description>
+		</method>
+		<method name="compile_from_procedural_pattern">
+			<return type="void" />
+			<param index="0" name="pattern" type="ProceduralPattern" />
+			<description>
+				Compiles [member token_names], [member token_weights], [member state_count], and explicit WFC rule entries from [param pattern].
+			</description>
+		</method>
+		<method name="get_observed_rule_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of authored observed co-occurrence and hierarchy rules.
+			</description>
+		</method>
+		<method name="get_observed_rules_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Exports all observed co-occurrence and hierarchy rules as an [Array] of dictionaries.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="contradiction_horizon_radius" type="int" setter="set_contradiction_horizon_radius" getter="get_contradiction_horizon_radius" default="4">
+			Recommended graph hop radius for downstream Quantum Darwinism horizon-box conflict repair.
+		</member>
+		<member name="enable_hierarchy_and_cardinality_rules" type="bool" setter="set_enable_hierarchy_and_cardinality_rules" getter="get_enable_hierarchy_and_cardinality_rules" default="true">
+			Enables cascading parent acceptance, child cardinality budgets, and sibling dependency propagation.
+		</member>
+		<member name="entropy_heuristic" type="int" setter="set_entropy_heuristic" getter="get_entropy_heuristic" default="0">
+			Slot selection heuristic ([code]ShannonWeighted:0[/code], [code]PopcountMRV:1[/code], [code]HierarchyTopDownShannon:2[/code], [code]CascadeLayerPriority:3[/code]).
+		</member>
+		<member name="source_pattern" type="ProceduralPattern" setter="set_source_pattern" getter="get_source_pattern">
+			Optional [ProceduralPattern] automatically compiled into this rule tensor when assigned.
+		</member>
+		<member name="state_count" type="int" setter="set_state_count" getter="get_state_count" default="4">
+			Number of active token states in the 256-bit WFC domain mask ([code]1..256[/code]).
+		</member>
+		<member name="token_names" type="PackedStringArray" setter="set_token_names" getter="get_token_names" default="PackedStringArray()">
+			Ordered token state labels corresponding to domain bit indices.
+		</member>
+		<member name="token_weights" type="PackedFloat32Array" setter="set_token_weights" getter="get_token_weights" default="PackedFloat32Array()">
+			Prior frequency weights used during weighted Shannon entropy and collapse sampling.
+		</member>
+	</members>
+</class>

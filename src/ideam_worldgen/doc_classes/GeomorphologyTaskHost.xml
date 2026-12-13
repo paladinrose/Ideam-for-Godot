@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologyTaskHost" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [Node] host orchestrating [DataOrientedGeomorphology] simulation ticks.
+	</brief_description>
+	<description>
+		[GeomorphologyTaskHost] binds a [GeomorphologyTerrainResource] to an internal [DataOrientedGeomorphology] runner and provides manual stepping via [method step_once] or continuous per-frame execution when [member auto_step_in_process] is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_dod_geomorphology" qualifiers="const">
+			<return type="DataOrientedGeomorphology" />
+			<description>
+				Returns the lazily instantiated [DataOrientedGeomorphology] instance bound to [member terrain_resource].
+			</description>
+		</method>
+		<method name="step_once">
+			<return type="void" />
+			<description>
+				Executes a single geomorphology pipeline step using [member geological_dt_per_step_myr], [member hydrological_dt_per_step_sec], and [member precipitation_rate].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_step_in_process" type="bool" setter="set_auto_step_in_process" getter="get_auto_step_in_process" default="false">
+			When [code]true[/code], invokes [method step_once] automatically during [method Node._process].
+		</member>
+		<member name="geological_dt_per_step_myr" type="float" setter="set_geological_dt_per_step_myr" getter="get_geological_dt_per_step_myr" default="0.01">
+			Geological timestep in millions of years passed to each pipeline step.
+		</member>
+		<member name="hydrological_dt_per_step_sec" type="float" setter="set_hydrological_dt_per_step_sec" getter="get_hydrological_dt_per_step_sec" default="0.2">
+			Hydrological, erosion, and karst timestep in seconds passed to each pipeline step.
+		</member>
+		<member name="precipitation_rate" type="float" setter="set_precipitation_rate" getter="get_precipitation_rate" default="0.015">
+			Uniform rainfall rate in meters per second supplied to the shallow-water hydrology stage.
+		</member>
+		<member name="terrain_resource" type="GeomorphologyTerrainResource" setter="set_terrain_resource" getter="get_terrain_resource">
+			Target [GeomorphologyTerrainResource] stepped by this host node.
+		</member>
+	</members>
+</class>

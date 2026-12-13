@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ProceduralComposer" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 2 [ToolWorkspace] unifying Procedural Generation, Wave Function Collapse, and Quantum Darwinism authoring.
+	</brief_description>
+	<description>
+		[ProceduralComposer] organizes generator, pattern, and rule resources under [b]Generators[/b], [WFCRuleTensorResource] assets under [b]WFC[/b], and Quantum Darwinism stabilizers under [b]Quantum Darwinism[/b]. It defaults to [constant ToolContext.UPDATE_EXPLICIT_TRIGGER] and provides a command-bar execution button for heavy solver runs.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="open_procedural_resource" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="owner" type="Control" default="null" />
+			<description>
+				Opens or focuses the shared [ProceduralComposer] window (or embeds into [param owner]) and loads [param resource].
+			</description>
+		</method>
+	</methods>
+</class>

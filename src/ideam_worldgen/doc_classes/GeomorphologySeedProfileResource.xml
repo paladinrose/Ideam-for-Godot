@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GeomorphologySeedProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Deterministic SplitMix64 seed hierarchy and planetary terrain grid configuration [Resource].
+	</brief_description>
+	<description>
+		[GeomorphologySeedProfileResource] wraps [code]core::GeomorphologySeedProfilePOD[/code] and derives independent tectonic, stratigraphic, hydrological, karst, and mineral-vein sub-seeds from [member master_seed], along with grid dimensions, plate count, crust thickness, and erosion rate multipliers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_hydrology_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic hydrology sub-seed derived from [member master_seed].
+			</description>
+		</method>
+		<method name="get_karst_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic carbonate karst dissolution sub-seed derived from [member master_seed].
+			</description>
+		</method>
+		<method name="get_resource_vein_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic hydrothermal and placer mineral-vein sub-seed derived from [member master_seed].
+			</description>
+		</method>
+		<method name="get_stratigraphy_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic stratigraphic column sub-seed derived from [member master_seed].
+			</description>
+		</method>
+		<method name="get_tectonic_seed" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic tectonic plate and boundary-stress sub-seed derived from [member master_seed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_strata_per_column" type="int" setter="set_active_strata_per_column" getter="get_active_strata_per_column" default="4">
+			Number of active bedrock strata layers generated per column ([code]1..6[/code]).
+		</member>
+		<member name="base_crust_thickness_m" type="float" setter="set_base_crust_thickness_m" getter="get_base_crust_thickness_m" default="1200.0">
+			Baseline continental crust thickness in meters ([code]100.0..10000.0[/code]).
+		</member>
+		<member name="cell_size_meters" type="float" setter="set_cell_size_meters" getter="get_cell_size_meters" default="50.0">
+			Horizontal world-space spacing per grid cell in meters ([code]1.0..1000.0[/code]).
+		</member>
+		<member name="grid_height" type="int" setter="set_grid_height" getter="get_grid_height" default="64">
+			Number of terrain grid rows along the Z axis ([code]8..512[/code]).
+		</member>
+		<member name="grid_width" type="int" setter="set_grid_width" getter="get_grid_width" default="64">
+			Number of terrain grid columns along the X axis ([code]8..512[/code]).
+		</member>
+		<member name="hydro_gravity_mps2" type="float" setter="set_hydro_gravity_mps2" getter="get_hydro_gravity_mps2" default="9.81">
+			Gravitational acceleration constant in meters per second squared used by hydrology solvers.
+		</member>
+		<member name="karst_dissolution_scale" type="float" setter="set_karst_dissolution_scale" getter="get_karst_dissolution_scale" default="1.0">
+			Global multiplier applied to carbonate karst cavity dissolution rates.
+		</member>
+		<member name="master_seed" type="int" setter="set_master_seed" getter="get_master_seed" default="5279424667093943631">
+			Root 64-bit SplitMix64 seed driving all deterministic geomorphology sub-seeds.
+		</member>
+		<member name="max_orogenic_uplift_m" type="float" setter="set_max_orogenic_uplift_m" getter="get_max_orogenic_uplift_m" default="950.0">
+			Maximum initial orogenic uplift relief along convergent tectonic plate boundaries in meters.
+		</member>
+		<member name="pedogenesis_rate_scale" type="float" setter="set_pedogenesis_rate_scale" getter="get_pedogenesis_rate_scale" default="1.0">
+			Global multiplier applied to slope-modulated soil organic humus formation.
+		</member>
+		<member name="plate_count" type="int" setter="set_plate_count" getter="get_plate_count" default="8">
+			Number of Voronoi/warped tectonic plates seeded across the domain ([code]2..32[/code]).
+		</member>
+		<member name="sea_level_elevation_m" type="float" setter="set_sea_level_elevation_m" getter="get_sea_level_elevation_m" default="1150.0">
+			Global sea-level elevation threshold in meters separating subaerial land from oceanic basins.
+		</member>
+		<member name="tectonic_noise_frequency" type="float" setter="set_tectonic_noise_frequency" getter="get_tectonic_noise_frequency" default="0.035">
+			Spatial frequency controlling domain warping of tectonic plate boundaries.
+		</member>
+	</members>
+</class>

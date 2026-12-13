@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologyInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin adding a [PlanetarySystemsModeler] launcher for [ClimatologyAtmosphereResource] and [ClimatologyWeatherNode3D].
+	</brief_description>
+	<description>
+		[ClimatologyInspector] injects an [b]Open in PlanetarySystemsModeler[/b] action bar at the top of the Inspector when editing a [ClimatologyAtmosphereResource] or [ClimatologyWeatherNode3D], routing synoptic map inspection, Skew-T soundings, and simulation steps into [PlanetarySystemsModeler].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

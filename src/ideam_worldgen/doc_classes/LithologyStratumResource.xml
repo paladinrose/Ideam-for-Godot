@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LithologyStratumResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable [Resource] defining physical properties of a rock or soil lithology archetype.
+	</brief_description>
+	<description>
+		[LithologyStratumResource] wraps [code]core::LithologyArchetypePOD[/code] to configure density, Mohs hardness, fluvial erodibility, talus angle of repose, porosity, hydraulic conductivity, carbonate solubility, and humus retention for stratigraphic layers inside [GeomorphologyTerrainResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="archetype_name" type="String" setter="set_archetype_name" getter="get_archetype_name" default="&quot;Granite&quot;">
+			Human-readable lithology label displayed in borehole inspectors and catalogs.
+		</member>
+		<member name="carbonate_solubility" type="float" setter="set_carbonate_solubility" getter="get_carbonate_solubility" default="0.0001">
+			Dissolution susceptibility controlling underground karst cavity expansion in limestone and marble strata.
+		</member>
+		<member name="compressive_strength_mpa" type="float" setter="set_compressive_strength_mpa" getter="get_compressive_strength_mpa" default="200.0">
+			Uniaxial compressive strength of the rock mass in megapascals.
+		</member>
+		<member name="density_kg_m3" type="float" setter="set_density_kg_m3" getter="get_density_kg_m3" default="2700.0">
+			Bulk rock or soil density in kilograms per cubic meter.
+		</member>
+		<member name="fluvial_erodibility_k" type="float" setter="set_fluvial_erodibility_k" getter="get_fluvial_erodibility_k" default="0.0008">
+			Stream-power bedrock incision coefficient ([code]K[/code]) governing fluvial erosion rate.
+		</member>
+		<member name="genesis_class" type="int" setter="set_genesis_class" getter="get_genesis_class" default="0">
+			Geological genesis class ([code]IgneousPlutonic[/code], [code]IgneousVolcanic[/code], [code]SedimentaryClastic[/code], [code]SedimentaryCarbonate[/code], [code]MetamorphicFoliated[/code], [code]MetamorphicNonFoliated[/code], [code]UnconsolidatedRegolith[/code], or [code]PedogenicSoil[/code]).
+		</member>
+		<member name="hardness_mohs" type="float" setter="set_hardness_mohs" getter="get_hardness_mohs" default="6.5">
+			Mineralogical hardness on the Mohs scale.
+		</member>
+		<member name="hydraulic_conductivity" type="float" setter="set_hydraulic_conductivity" getter="get_hydraulic_conductivity" default="0.0005">
+			Darcy hydraulic conductivity controlling groundwater percolation speed.
+		</member>
+		<member name="lithology_id" type="int" setter="set_lithology_id" getter="get_lithology_id" default="0">
+			Numeric identifier indexing this archetype inside [member GeomorphologyTerrainResource.lithology_catalog].
+		</member>
+		<member name="pedogenesis_humus_retention" type="float" setter="set_pedogenesis_humus_retention" getter="get_pedogenesis_humus_retention" default="0.15">
+			Organic humus retention factor during pedogenic soil maturation.
+		</member>
+		<member name="porosity" type="float" setter="set_porosity" getter="get_porosity" default="0.015">
+			Void fraction ([code]0.0..1.0[/code]) available for groundwater storage.
+		</member>
+		<member name="sediment_grain_diameter_mm" type="float" setter="set_sediment_grain_diameter_mm" getter="get_sediment_grain_diameter_mm" default="2.5">
+			Characteristic grain diameter in millimeters when weathered into regolith.
+		</member>
+		<member name="talus_angle_of_repose_rad" type="float" setter="set_talus_angle_of_repose_rad" getter="get_talus_angle_of_repose_rad" default="0.78">
+			Maximum stable slope angle in radians before talus slumping occurs.
+		</member>
+		<member name="thermal_weathering_rate" type="float" setter="set_thermal_weathering_rate" getter="get_thermal_weathering_rate" default="0.0012">
+			Rate of mechanical breakdown into unconsolidated regolith.
+		</member>
+	</members>
+</class>

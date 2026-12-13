@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WorldStreamingGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment 3D viewport gizmo visualizing streaming cell residency, HLOD proxy clusters, and target prefetch trajectories on [WorldStreamingNode].
+	</brief_description>
+	<description>
+		[WorldStreamingGizmo] renders color-coded cell bounding boxes reflecting current residency states and detail tiers for [member inspected_channel_id], highlights active coarse HLOD clusters, and draws velocity prefetch segments for active targets.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="inspected_channel_id" type="int" setter="set_inspected_channel_id" getter="get_inspected_channel_id" default="0">
+			Zero-based channel index whose cell residency state and detail tier control box coloring.
+		</member>
+	</members>
+</class>

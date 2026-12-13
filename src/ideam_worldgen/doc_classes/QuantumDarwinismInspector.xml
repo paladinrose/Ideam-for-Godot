@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="QuantumDarwinismInspector" inherits="ProceduralGeneratorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin attaching undo/redo wrappers and live controls to Quantum Darwinism assets and nodes.
+	</brief_description>
+	<description>
+		Editor-only [EditorInspectorPlugin] subclass supporting [QuantumDarwinismStabilizerResource], [QuantumDarwinismStabilizerNode], [QuantumDarwinismGeneratorResource], [QuantumDarwinismGeneratorNode], [QuantumDarwinismChannelSpec], and [QuantumDarwinismCouplingRule]. Injects [IdeamUndoRedo] wrappers resolved from the plugin service registry and adds editor action helpers in the inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

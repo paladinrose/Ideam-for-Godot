@@ -26,7 +26,9 @@ MemoryManagerDOD::MemoryManagerDOD(size_t p_initial_capacity, size_t p_initial_t
     master_block_ptr = static_cast<uint8_t*>(std::aligned_alloc(CACHE_LINE_SIZE, master_capacity));
 #endif
 
-    std::memset(master_block_ptr, 0, master_capacity);
+    if (master_capacity > 0 && master_block_ptr) {
+        std::memset(master_block_ptr, 0, master_capacity);
+    }
 
     if (transient_capacity > 0) {
 #if defined(_MSC_VER)
@@ -34,13 +36,16 @@ MemoryManagerDOD::MemoryManagerDOD(size_t p_initial_capacity, size_t p_initial_t
 #else
         transient_block_ptr = static_cast<uint8_t*>(std::aligned_alloc(CACHE_LINE_SIZE, transient_capacity));
 #endif
-        std::memset(transient_block_ptr, 0, transient_capacity);
+        if (transient_block_ptr) {
+            std::memset(transient_block_ptr, 0, transient_capacity);
+        }
     }
 
     buffers.reserve(1024);
     buffer_gpu_rids.reserve(1024);
     buffer_dirty_flags.reserve(1024);
     buffer_scaling_policies.reserve(1024);
+    paged_states.reserve(1024);
     free_blocks.reserve(256);
     id_to_index.reserve(1024);
     data_to_shadow_map.reserve(1024);
@@ -50,13 +55,16 @@ MemoryManagerDOD::MemoryManagerDOD(size_t p_initial_capacity, size_t p_initial_t
     _initialize_system_buffers();
 }
 
+MemoryManagerDOD::MemoryManagerDOD(const HardwareMemoryProfilePOD& p_profile, godot::RenderingDevice* p_rd)
+    : MemoryManagerDOD(
+            static_cast<size_t>(p_profile.recommended_master_bytes),
+            static_cast<size_t>(p_profile.recommended_transient_bytes)) {
+    hardware_profile_ = p_profile;
+    rd                = p_rd;
+}
 
 MemoryManagerDOD::MemoryManagerDOD(const HardwareArenaOverrides &p_overrides, godot::RenderingDevice *p_rd)
-    : MemoryManagerDOD(
-            static_cast<size_t>(query_host_hardware_profile(p_overrides, p_rd).recommended_master_bytes),
-            static_cast<size_t>(query_host_hardware_profile(p_overrides, p_rd).recommended_transient_bytes)) {
-    hardware_profile_ = query_host_hardware_profile(p_overrides, p_rd);
-    rd                = p_rd;
+    : MemoryManagerDOD(query_host_hardware_profile(p_overrides, p_rd), p_rd) {
 }
 
 MemoryManagerDOD::~MemoryManagerDOD() {
@@ -296,6 +304,7 @@ uint32_t MemoryManagerDOD::create_buffer(BufferLayoutType p_layout, size_t p_siz
         p_size_bytes,
         0
     });
+    paged_states.emplace_back();
     
     if (id >= id_to_index.size()) id_to_index.resize(id + 1, 0xFFFFFFFF);
     id_to_index[id] = internal_idx;
@@ -320,23 +329,49 @@ bool MemoryManagerDOD::_free_buffer_unlocked(uint32_t p_id) {
         buffer_gpu_rids[idx] = godot::RID();
     }
 
-    if (buf.layout_type == BufferLayoutType::PAGED && buf.extra.paged.table_ptr) {
-        std::free(buf.extra.paged.table_ptr);
-        buf.extra.paged.table_ptr = nullptr;
-        buf.extra.paged.page_count = 0;
+    if (buf.layout_type == BufferLayoutType::PAGED) {
+        PagedBufferState& ps = paged_states[idx];
+        const size_t page_size = buf.extra.paged.page_size_bytes;
+        if (ps.configured && page_size > 0) {
+            for (size_t off : ps.page_offsets) {
+                if (off != INVALID_PAGE_OFFSET) {
+                    _insert_free_block_unlocked(off, page_size);
+                }
+            }
+            for (size_t off : ps.free_page_offsets) {
+                if (off != INVALID_PAGE_OFFSET) {
+                    _insert_free_block_unlocked(off, page_size);
+                }
+            }
+        } else if (buf.capacity_bytes > 0) {
+            _insert_free_block_unlocked(buf.memory_offset, buf.capacity_bytes);
+        }
+        if (buf.extra.paged.table_ptr) {
+            std::free(buf.extra.paged.table_ptr);
+            buf.extra.paged.table_ptr = nullptr;
+            buf.extra.paged.page_count = 0;
+        }
+        ps = PagedBufferState{};
+
+        id_to_index[p_id] = INVALID_ID;
+        buf.capacity_bytes = 0;
+        buf.used_bytes = 0;
+        buf.lifecycle = BufferLifecycleState::IDLE;
+        buf.version++;
+        buffer_dirty_flags[idx] = 0;
+    } else {
+        const size_t freed_offset = buf.memory_offset;
+        const size_t freed_size = buf.capacity_bytes;
+
+        id_to_index[p_id] = INVALID_ID;
+        buf.capacity_bytes = 0;
+        buf.used_bytes = 0;
+        buf.lifecycle = BufferLifecycleState::IDLE;
+        buf.version++;
+        buffer_dirty_flags[idx] = 0;
+
+        _insert_free_block_unlocked(freed_offset, freed_size);
     }
-
-    const size_t freed_offset = buf.memory_offset;
-    const size_t freed_size = buf.capacity_bytes;
-
-    id_to_index[p_id] = INVALID_ID;
-    buf.capacity_bytes = 0;
-    buf.used_bytes = 0;
-    buf.lifecycle = BufferLifecycleState::IDLE;
-    buf.version++;
-    buffer_dirty_flags[idx] = 0;
-
-    _insert_free_block_unlocked(freed_offset, freed_size);
 
     if (p_id < data_to_shadow_map.size() && data_to_shadow_map[p_id] != INVALID_ID) {
         const uint32_t shadow_id = data_to_shadow_map[p_id];
@@ -359,6 +394,7 @@ bool MemoryManagerDOD::_resize_buffer_unlocked(uint32_t p_id, size_t p_new_size_
     const uint32_t idx = id_to_index[p_id];
     MemoryBufferPOD& buf = buffers[idx];
     if (buf.lifecycle == BufferLifecycleState::LOCKED) return false;
+    if (buf.layout_type == BufferLayoutType::PAGED) return false;
     if (p_new_size_bytes == buf.capacity_bytes) return true;
     if (p_new_size_bytes == 0) return _free_buffer_unlocked(p_id);
 
@@ -584,9 +620,17 @@ void MemoryManagerDOD::_reallocate_master_block_exact_unlocked(size_t p_new_capa
         buf.version++;
 
         if (buf.layout_type == BufferLayoutType::PAGED && buf.extra.paged.table_ptr) {
-            uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
-            for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
-                buf.extra.paged.table_ptr[p] = buffer_start + (p * buf.extra.paged.page_size_bytes);
+            const PagedBufferState& ps = paged_states[i];
+            if (ps.configured && ps.page_offsets.size() == buf.extra.paged.page_count) {
+                for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+                    const size_t off = ps.page_offsets[p];
+                    buf.extra.paged.table_ptr[p] = (off != INVALID_PAGE_OFFSET) ? (master_block_ptr + off) : nullptr;
+                }
+            } else {
+                uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
+                for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+                    buf.extra.paged.table_ptr[p] = buffer_start + (static_cast<size_t>(p) * buf.extra.paged.page_size_bytes);
+                }
             }
         }
 
@@ -790,21 +834,22 @@ void MemoryManagerDOD::_resolve_selection_pointers(uint32_t p_data_buffer_id, Me
     }
     r_selection.manager_version = global_version;
 
-    if (p_data_buffer_id >= data_to_shadow_map.size() || data_to_shadow_map[p_data_buffer_id] == 0xFFFFFFFF) return;
-
     MemoryBufferPOD& s_buf = buffers[id_to_index[data_to_shadow_map[p_data_buffer_id]]];
     uint8_t* base = s_buf.master_block_ptr + s_buf.memory_offset;
     int64_t count = s_buf.max_elements;
 
-    size_t selection_size = count * sizeof(int64_t);
+    const size_t selection_size = (r_selection.mode == SelectionMode::DENSE)
+        ? MemoryUtilities::align_to(((static_cast<size_t>(count) + 63u) / 64u) * sizeof(uint64_t), 8u)
+        : static_cast<size_t>(count) * sizeof(int64_t);
 
     if (r_selection.mode == SelectionMode::DENSE) r_selection.data.bitset = reinterpret_cast<uint64_t*>(base);
     else r_selection.data.indices = reinterpret_cast<int64_t*>(base);
 
-    // SoA offsets compacted: lod_levels shifts down to close the gap left by version_tags
+    // SoA offsets compacted with 8-byte alignment before int64_t partition_ids
     r_selection.group_masks   = reinterpret_cast<uint32_t*>(base + selection_size);
-    r_selection.partition_ids = reinterpret_cast<int64_t*>(base + selection_size + (count * 4));
-    r_selection.lod_levels    = reinterpret_cast<uint8_t*>(base + selection_size + (count * 12)); 
+    const size_t group_end    = MemoryUtilities::align_to(selection_size + (static_cast<size_t>(count) * sizeof(uint32_t)), 8u);
+    r_selection.partition_ids = reinterpret_cast<int64_t*>(base + group_end);
+    r_selection.lod_levels    = reinterpret_cast<uint8_t*>(base + group_end + (static_cast<size_t>(count) * sizeof(int64_t)));
     
     // Bind the unified anti-grant mask directly for O(1) query acceleration
     if (p_data_buffer_id < global_unclaimed_masks.size()) {
@@ -817,12 +862,17 @@ void MemoryManagerDOD::_resolve_selection_pointers(uint32_t p_data_buffer_id, Me
 }
 
 bool MemoryManagerDOD::_check_and_apply_selection_to_mask(uint32_t p_buffer_id, const MemoryBufferSelectionPOD& p_selection, bool p_add) {
-    bool conflict = false;
+    if (p_buffer_id >= active_write_masks.size() || active_write_masks[p_buffer_id].empty() ||
+        p_buffer_id >= global_unclaimed_masks.size() || global_unclaimed_masks[p_buffer_id].empty()) {
+        return false; // Non-shadowed buffer: no per-element write mask tracking
+    }
+
     uint64_t* write_mask = active_write_masks[p_buffer_id].data();
     uint64_t* unclaimed_mask = global_unclaimed_masks[p_buffer_id].data();
+    const size_t mask_words = active_write_masks[p_buffer_id].size();
 
     if (p_selection.mode == SelectionMode::DENSE && p_selection.data.bitset) {
-        size_t words = (p_selection.capacity + 63) / 64;
+        const size_t words = std::min<size_t>((static_cast<size_t>(p_selection.capacity) + 63u) / 64u, mask_words);
         for (size_t i = 0; i < words; ++i) {
             uint64_t target_bits = p_selection.data.bitset[i];
             if (target_bits == 0) continue;
@@ -832,10 +882,25 @@ bool MemoryManagerDOD::_check_and_apply_selection_to_mask(uint32_t p_buffer_id, 
 
             if (p_add) {
                 uint64_t expected = atomic_write.load(std::memory_order_relaxed);
+                bool collided = false;
                 do {
-                    if (expected & target_bits) return true; // Collision
+                    if (expected & target_bits) {
+                        collided = true;
+                        break;
+                    }
                 } while (!atomic_write.compare_exchange_weak(expected, expected | target_bits, std::memory_order_acquire, std::memory_order_relaxed));
-                
+
+                if (collided) {
+                    // Roll back words 0..i-1 so partial mutations never leak
+                    for (size_t r = 0; r < i; ++r) {
+                        uint64_t rollback_bits = p_selection.data.bitset[r];
+                        if (rollback_bits == 0) continue;
+                        std::atomic_ref<uint64_t>(write_mask[r]).fetch_and(~rollback_bits, std::memory_order_release);
+                        std::atomic_ref<uint64_t>(unclaimed_mask[r]).fetch_or(rollback_bits, std::memory_order_release);
+                    }
+                    return true;
+                }
+
                 // Cede availability atomicity
                 atomic_unclaimed.fetch_and(~target_bits, std::memory_order_release);
             } else {
@@ -848,15 +913,21 @@ bool MemoryManagerDOD::_check_and_apply_selection_to_mask(uint32_t p_buffer_id, 
         if (p_add) {
             for (int64_t i = 0; i < p_selection.element_count; ++i) {
                 int64_t idx = p_selection.data.indices[i];
-                std::atomic_ref<uint64_t> atomic_write(write_mask[idx >> 6]);
-                if (atomic_write.load(std::memory_order_relaxed) & (1ULL << (idx & 63))) return true; 
+                if (idx < 0) continue;
+                const size_t word_idx = static_cast<size_t>(idx) >> 6u;
+                if (word_idx >= mask_words) continue;
+                std::atomic_ref<uint64_t> atomic_write(write_mask[word_idx]);
+                if (atomic_write.load(std::memory_order_relaxed) & (1ULL << (idx & 63))) return true;
             }
         }
         for (int64_t i = 0; i < p_selection.element_count; ++i) {
             int64_t idx = p_selection.data.indices[i];
-            std::atomic_ref<uint64_t> atomic_write(write_mask[idx >> 6]);
-            std::atomic_ref<uint64_t> atomic_unclaimed(unclaimed_mask[idx >> 6]);
-            
+            if (idx < 0) continue;
+            const size_t word_idx = static_cast<size_t>(idx) >> 6u;
+            if (word_idx >= mask_words) continue;
+            std::atomic_ref<uint64_t> atomic_write(write_mask[word_idx]);
+            std::atomic_ref<uint64_t> atomic_unclaimed(unclaimed_mask[word_idx]);
+
             if (p_add) {
                 atomic_write.fetch_or(1ULL << (idx & 63), std::memory_order_release);
                 atomic_unclaimed.fetch_and(~(1ULL << (idx & 63)), std::memory_order_release);
@@ -866,7 +937,7 @@ bool MemoryManagerDOD::_check_and_apply_selection_to_mask(uint32_t p_buffer_id, 
             }
         }
     }
-    return conflict;
+    return false;
 }
 
 void MemoryManagerDOD::configure_tiled_soa(uint32_t p_id, uint32_t p_elements_per_tile) {
@@ -879,64 +950,458 @@ void MemoryManagerDOD::configure_tiled_soa(uint32_t p_id, uint32_t p_elements_pe
     buf.version++;
 }
 
-void MemoryManagerDOD::configure_paged(uint32_t p_id, uint32_t p_page_size_bytes) {
+void MemoryManagerDOD::configure_sparse_set(uint32_t p_id, uint32_t p_sparse_universe_size) {
     std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
-    if (p_id >= id_to_index.size() || id_to_index[p_id] == 0xFFFFFFFF) return;
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return;
 
     MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
-    buf.layout_type = BufferLayoutType::PAGED;
-    buf.extra.paged.page_size_bytes = p_page_size_bytes;
-    buf.extra.paged.page_count = static_cast<uint32_t>(buf.capacity_bytes / p_page_size_bytes);
-    
-    size_t table_size = buf.extra.paged.page_count * sizeof(uint8_t*);
-    buf.extra.paged.table_ptr = static_cast<uint8_t**>(std::malloc(table_size));
-    
-    uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
-    for (uint32_t i = 0; i < buf.extra.paged.page_count; ++i) {
-        buf.extra.paged.table_ptr[i] = buffer_start + (i * p_page_size_bytes);
+    const uint32_t universe = (p_sparse_universe_size > 0)
+        ? p_sparse_universe_size
+        : static_cast<uint32_t>(std::max<int64_t>(0, buf.max_elements));
+    const uint32_t dense_off = static_cast<uint32_t>(MemoryUtilities::align_to(static_cast<size_t>(universe) * sizeof(uint32_t), 64));
+    const size_t max_elems = static_cast<size_t>(std::max<int64_t>(0, buf.max_elements));
+    const uint32_t data_off = static_cast<uint32_t>(MemoryUtilities::align_to(static_cast<size_t>(dense_off) + (max_elems * sizeof(uint32_t)), 64));
+
+    buf.layout_type = BufferLayoutType::SPARSE_SET;
+    buf.extra.sparse_set.sparse_universe_size = universe;
+    buf.extra.sparse_set.dense_offset_bytes = dense_off;
+    buf.extra.sparse_set.data_offset_bytes = data_off;
+
+    if (buf.master_block_ptr && buf.capacity_bytes >= sizeof(uint32_t)) {
+        const size_t max_entries = std::min<size_t>(universe, buf.capacity_bytes / sizeof(uint32_t));
+        uint32_t* sparse_arr = reinterpret_cast<uint32_t*>(buf.master_block_ptr + buf.memory_offset);
+        std::fill_n(sparse_arr, max_entries, INVALID_ID);
     }
+
     buf.version++;
+}
+
+bool MemoryManagerDOD::_allocate_paged_frame_unlocked(uint32_t p_buf_idx, uint32_t p_page_size, uint32_t p_alignment, size_t& r_out_offset) {
+    PagedBufferState& ps = paged_states[p_buf_idx];
+    if (!ps.free_page_offsets.empty()) {
+        r_out_offset = ps.free_page_offsets.back();
+        ps.free_page_offsets.pop_back();
+        return true;
+    }
+
+    const uint32_t align = (p_alignment > 0) ? p_alignment : 64u;
+    if (_try_allocate_slice_no_rebase_unlocked(p_page_size, align, r_out_offset)) {
+        return true;
+    }
+
+    const size_t aligned_tail = MemoryUtilities::align_to(master_used, align);
+    const size_t needed = aligned_tail + p_page_size;
+    const size_t with_headroom = needed + static_cast<size_t>(static_cast<double>(needed) * headroom_ratio);
+    const size_t new_cap = std::max(master_capacity * 2, MemoryUtilities::align_to(with_headroom, 4096));
+    _rebase_master_block_unlocked(new_cap);
+
+    return _try_allocate_slice_no_rebase_unlocked(p_page_size, align, r_out_offset);
+}
+
+void MemoryManagerDOD::configure_paged(uint32_t p_id, uint32_t p_page_size_bytes, uint32_t p_virtual_page_count, bool p_commit_all) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return;
+    if (p_page_size_bytes == 0) return;
+
+    const uint32_t idx = id_to_index[p_id];
+
+    // Clean up prior PAGED configuration if re-configuring an existing paged buffer
+    if (buffers[idx].layout_type == BufferLayoutType::PAGED) {
+        PagedBufferState& old_ps = paged_states[idx];
+        const size_t old_psize = buffers[idx].extra.paged.page_size_bytes;
+        if (old_ps.configured && old_psize > 0) {
+            for (size_t off : old_ps.page_offsets) {
+                if (off != INVALID_PAGE_OFFSET) {
+                    _insert_free_block_unlocked(off, old_psize);
+                }
+            }
+            for (size_t off : old_ps.free_page_offsets) {
+                if (off != INVALID_PAGE_OFFSET) {
+                    _insert_free_block_unlocked(off, old_psize);
+                }
+            }
+        }
+        if (buffers[idx].extra.paged.table_ptr) {
+            std::free(buffers[idx].extra.paged.table_ptr);
+            buffers[idx].extra.paged.table_ptr = nullptr;
+        }
+        old_ps = PagedBufferState{};
+        buffers[idx].memory_offset = 0;
+        buffers[idx].capacity_bytes = 0;
+    }
+
+    const uint32_t initial_pages = static_cast<uint32_t>(buffers[idx].capacity_bytes / p_page_size_bytes);
+    const uint32_t total_pages = (p_virtual_page_count > 0) ? p_virtual_page_count : initial_pages;
+    const size_t initial_used_bytes = static_cast<size_t>(initial_pages) * p_page_size_bytes;
+
+    if (buffers[idx].capacity_bytes > initial_used_bytes) {
+        _insert_free_block_unlocked(buffers[idx].memory_offset + initial_used_bytes, buffers[idx].capacity_bytes - initial_used_bytes);
+    }
+
+    uint8_t** table = static_cast<uint8_t**>(std::calloc(std::max<uint32_t>(1u, total_pages), sizeof(uint8_t*)));
+    if (!table) return;
+
+    PagedBufferState& ps = paged_states[idx];
+    ps.page_offsets.assign(total_pages, INVALID_PAGE_OFFSET);
+    ps.pin_counts.assign(total_pages, 0);
+    ps.dirty_flags.assign(total_pages, 0);
+    ps.free_page_offsets.clear();
+    ps.resident_count = 0;
+    ps.commit_count = 0;
+    ps.evict_count = 0;
+    ps.configured = true;
+
+    const size_t base_offset = buffers[idx].memory_offset;
+    const uint32_t align = (buffers[idx].alignment_requirement > 0)
+        ? static_cast<uint32_t>(buffers[idx].alignment_requirement)
+        : 64u;
+
+    buffers[idx].layout_type = BufferLayoutType::PAGED;
+    buffers[idx].extra.paged.table_ptr = table;
+    buffers[idx].extra.paged.page_size_bytes = p_page_size_bytes;
+    buffers[idx].extra.paged.page_count = total_pages;
+
+    if (p_commit_all) {
+        const uint32_t pre_commit = std::min(initial_pages, total_pages);
+        for (uint32_t i = 0; i < pre_commit; ++i) {
+            const size_t off = base_offset + (static_cast<size_t>(i) * p_page_size_bytes);
+            ps.page_offsets[i] = off;
+            table[i] = master_block_ptr + off;
+            ps.resident_count++;
+            ps.commit_count++;
+        }
+        for (uint32_t i = pre_commit; i < initial_pages; ++i) {
+            ps.free_page_offsets.push_back(base_offset + (static_cast<size_t>(i) * p_page_size_bytes));
+        }
+        for (uint32_t i = pre_commit; i < total_pages; ++i) {
+            size_t off = 0;
+            if (!_allocate_paged_frame_unlocked(idx, p_page_size_bytes, align, off)) {
+                break;
+            }
+            ps.page_offsets[i] = off;
+            buffers[idx].extra.paged.table_ptr[i] = master_block_ptr + off;
+            ps.resident_count++;
+            ps.commit_count++;
+        }
+    } else {
+        ps.free_page_offsets.reserve(initial_pages);
+        for (uint32_t i = initial_pages; i > 0; --i) {
+            ps.free_page_offsets.push_back(base_offset + (static_cast<size_t>(i - 1u) * p_page_size_bytes));
+        }
+    }
+
+    buffers[idx].capacity_bytes = static_cast<size_t>(total_pages) * p_page_size_bytes;
+    buffers[idx].version++;
 }
 
 bool MemoryManagerDOD::expand_paged_buffer(uint32_t p_id, size_t p_new_size_bytes) {
     std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
-    if (p_id >= id_to_index.size() || id_to_index[p_id] == 0xFFFFFFFF) return false;
-    
-    MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    const uint32_t idx = id_to_index[p_id];
+    MemoryBufferPOD& buf = buffers[idx];
     if (buf.layout_type != BufferLayoutType::PAGED) return false;
+
+    const uint32_t page_size = buf.extra.paged.page_size_bytes;
+    if (page_size == 0) return false;
     if (p_new_size_bytes <= buf.capacity_bytes) return true;
 
-    uint32_t page_size = buf.extra.paged.page_size_bytes;
-    uint32_t new_page_count = static_cast<uint32_t>((p_new_size_bytes + page_size - 1) / page_size);
-    uint32_t pages_to_add = new_page_count - buf.extra.paged.page_count;
+    const uint32_t old_page_count = buf.extra.paged.page_count;
+    const uint32_t new_page_count = static_cast<uint32_t>((p_new_size_bytes + page_size - 1) / page_size);
+    if (new_page_count <= old_page_count) return true;
 
-    size_t allocation_size = pages_to_add * page_size;
-
-    size_t padding = MemoryUtilities::align_to(master_used, buf.alignment_requirement) - master_used;
-    if (master_used + padding + allocation_size > master_capacity) {
-        size_t needed = master_used + padding + allocation_size;
-        size_t new_cap = std::max(master_capacity * 2, MemoryUtilities::align_to(needed, 4096));
-        _rebase_master_block_unlocked(new_cap);
-    }
-
-    master_used += padding;
-    uint8_t* new_memory_start = master_block_ptr + master_used;
-    master_used += allocation_size;
-
-    uint8_t** new_table = static_cast<uint8_t**>(std::realloc(buf.extra.paged.table_ptr, new_page_count * sizeof(uint8_t*)));
+    // Reallocate the page table FIRST so OOM cannot leak physical frames
+    uint8_t** new_table = static_cast<uint8_t**>(std::realloc(buf.extra.paged.table_ptr, static_cast<size_t>(new_page_count) * sizeof(uint8_t*)));
     if (!new_table) return false;
-    
-    buf.extra.paged.table_ptr = new_table;
 
-    for (uint32_t i = 0; i < pages_to_add; ++i) {
-        buf.extra.paged.table_ptr[buf.extra.paged.page_count + i] = new_memory_start + (i * page_size);
+    buf.extra.paged.table_ptr = new_table;
+    std::fill(new_table + old_page_count, new_table + new_page_count, nullptr);
+
+    PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured) {
+        ps.page_offsets.assign(old_page_count, INVALID_PAGE_OFFSET);
+        for (uint32_t i = 0; i < old_page_count; ++i) {
+            if (new_table[i] != nullptr && new_table[i] >= master_block_ptr) {
+                ps.page_offsets[i] = static_cast<size_t>(new_table[i] - master_block_ptr);
+                ps.resident_count++;
+            }
+        }
+        ps.pin_counts.assign(old_page_count, 0);
+        ps.dirty_flags.assign(old_page_count, 0);
+        ps.configured = true;
     }
 
-    buf.capacity_bytes = new_page_count * page_size;
-    buf.extra.paged.page_count = new_page_count;
-    buf.version++; 
-    
+    ps.page_offsets.resize(new_page_count, INVALID_PAGE_OFFSET);
+    ps.pin_counts.resize(new_page_count, 0);
+    ps.dirty_flags.resize(new_page_count, 0);
+
+    const uint32_t align = (buf.alignment_requirement > 0)
+        ? static_cast<uint32_t>(buf.alignment_requirement)
+        : 64u;
+
+    for (uint32_t p = old_page_count; p < new_page_count; ++p) {
+        size_t off = 0;
+        if (!_allocate_paged_frame_unlocked(idx, page_size, align, off)) {
+            return false;
+        }
+        ps.page_offsets[p] = off;
+        buffers[idx].extra.paged.table_ptr[p] = master_block_ptr + off;
+        ps.resident_count++;
+        ps.commit_count++;
+    }
+
+    buffers[idx].capacity_bytes = static_cast<size_t>(new_page_count) * page_size;
+    buffers[idx].extra.paged.page_count = new_page_count;
+    buffers[idx].version++;
+    buffer_dirty_flags[idx] |= 0x1;
+
     return true;
+}
+
+void MemoryManagerDOD::configure_paged_pool(uint32_t p_id, uint32_t p_max_resident_pages) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return;
+    const uint32_t idx = id_to_index[p_id];
+    if (buffers[idx].layout_type != BufferLayoutType::PAGED) return;
+    paged_states[idx].max_resident_pages = p_max_resident_pages;
+}
+
+uint8_t* MemoryManagerDOD::commit_page(uint32_t p_id, uint32_t p_page_index, bool p_zero_init) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return nullptr;
+
+    const uint32_t idx = id_to_index[p_id];
+    MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || !buf.extra.paged.table_ptr) return nullptr;
+    if (p_page_index >= buf.extra.paged.page_count) return nullptr;
+
+    PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured || ps.page_offsets.size() != buf.extra.paged.page_count) return nullptr;
+
+    if (ps.page_offsets[p_page_index] != INVALID_PAGE_OFFSET) {
+        return buf.extra.paged.table_ptr[p_page_index];
+    }
+
+    if (ps.max_resident_pages > 0 && ps.resident_count >= ps.max_resident_pages) {
+        return nullptr;
+    }
+
+    const uint32_t page_size = buf.extra.paged.page_size_bytes;
+    if (page_size == 0) return nullptr;
+
+    const uint32_t align = (buf.alignment_requirement > 0)
+        ? static_cast<uint32_t>(buf.alignment_requirement)
+        : 64u;
+
+    size_t off = 0;
+    if (!_allocate_paged_frame_unlocked(idx, page_size, align, off)) {
+        return nullptr;
+    }
+
+    uint8_t* ptr = master_block_ptr + off;
+    if (p_zero_init) {
+        std::memset(ptr, 0, page_size);
+    }
+
+    ps.page_offsets[p_page_index] = off;
+    ps.dirty_flags[p_page_index] = 0;
+    buffers[idx].extra.paged.table_ptr[p_page_index] = ptr;
+    ps.resident_count++;
+    ps.commit_count++;
+    buffers[idx].version++;
+    buffer_dirty_flags[idx] |= 0x1;
+
+    return ptr;
+}
+
+bool MemoryManagerDOD::evict_page(uint32_t p_id, uint32_t p_page_index, bool p_allow_dirty) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    const uint32_t idx = id_to_index[p_id];
+    MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || !buf.extra.paged.table_ptr) return false;
+    if (p_page_index >= buf.extra.paged.page_count) return false;
+
+    PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured || ps.page_offsets.size() != buf.extra.paged.page_count) return false;
+
+    const size_t off = ps.page_offsets[p_page_index];
+    if (off == INVALID_PAGE_OFFSET) return false;
+    if (ps.pin_counts[p_page_index] > 0) return false;
+    if (!p_allow_dirty && ps.dirty_flags[p_page_index] != 0) return false;
+
+    const uint32_t page_size = buf.extra.paged.page_size_bytes;
+    if (ps.max_resident_pages > 0 && ps.free_page_offsets.size() < ps.max_resident_pages) {
+        ps.free_page_offsets.push_back(off);
+    } else if (page_size > 0) {
+        _insert_free_block_unlocked(off, page_size);
+    }
+
+    ps.page_offsets[p_page_index] = INVALID_PAGE_OFFSET;
+    ps.dirty_flags[p_page_index] = 0;
+    buf.extra.paged.table_ptr[p_page_index] = nullptr;
+    if (ps.resident_count > 0) {
+        ps.resident_count--;
+    }
+    ps.evict_count++;
+    buf.version++;
+    buffer_dirty_flags[idx] |= 0x1;
+
+    return true;
+}
+
+bool MemoryManagerDOD::pin_page(uint32_t p_id, uint32_t p_page_index) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || p_page_index >= buf.extra.paged.page_count) return false;
+
+    PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured || ps.page_offsets[p_page_index] == INVALID_PAGE_OFFSET) return false;
+    if (ps.pin_counts[p_page_index] == std::numeric_limits<uint16_t>::max()) return false;
+
+    ps.pin_counts[p_page_index]++;
+    return true;
+}
+
+bool MemoryManagerDOD::unpin_page(uint32_t p_id, uint32_t p_page_index) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || p_page_index >= buf.extra.paged.page_count) return false;
+
+    PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured || ps.pin_counts[p_page_index] == 0) return false;
+
+    ps.pin_counts[p_page_index]--;
+    return true;
+}
+
+void MemoryManagerDOD::mark_page_dirty(uint32_t p_id, uint32_t p_page_index, bool p_dirty) {
+    std::unique_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || p_page_index >= buf.extra.paged.page_count) return;
+
+    PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured || ps.page_offsets[p_page_index] == INVALID_PAGE_OFFSET) return;
+
+    ps.dirty_flags[p_page_index] = p_dirty ? 1 : 0;
+}
+
+bool MemoryManagerDOD::is_page_dirty(uint32_t p_id, uint32_t p_page_index) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || p_page_index >= buf.extra.paged.page_count) return false;
+
+    const PagedBufferState& ps = paged_states[idx];
+    return ps.configured && p_page_index < ps.dirty_flags.size() && ps.dirty_flags[p_page_index] != 0;
+}
+
+bool MemoryManagerDOD::is_page_resident(uint32_t p_id, uint32_t p_page_index) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || !buf.extra.paged.table_ptr) return false;
+    if (p_page_index >= buf.extra.paged.page_count) return false;
+
+    return buf.extra.paged.table_ptr[p_page_index] != nullptr;
+}
+
+uint8_t* MemoryManagerDOD::get_page_ptr(uint32_t p_id, uint32_t p_page_index) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return nullptr;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED || !buf.extra.paged.table_ptr) return nullptr;
+    if (p_page_index >= buf.extra.paged.page_count) return nullptr;
+
+    return buf.extra.paged.table_ptr[p_page_index];
+}
+
+uint32_t MemoryManagerDOD::get_paged_resident_page_count(uint32_t p_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return 0;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED) return 0;
+
+    const PagedBufferState& ps = paged_states[idx];
+    if (ps.configured) return ps.resident_count;
+
+    uint32_t count = 0;
+    if (buf.extra.paged.table_ptr) {
+        for (uint32_t i = 0; i < buf.extra.paged.page_count; ++i) {
+            if (buf.extra.paged.table_ptr[i] != nullptr) count++;
+        }
+    }
+    return count;
+}
+
+void MemoryManagerDOD::get_paged_dirty_pages(uint32_t p_id, std::vector<uint32_t>& r_out_pages) const {
+    r_out_pages.clear();
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED) return;
+
+    const PagedBufferState& ps = paged_states[idx];
+    if (!ps.configured) return;
+
+    for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+        if (ps.page_offsets[p] != INVALID_PAGE_OFFSET && ps.dirty_flags[p] != 0) {
+            r_out_pages.push_back(p);
+        }
+    }
+}
+
+PagedBufferStats MemoryManagerDOD::get_paged_stats(uint32_t p_id) const {
+    PagedBufferStats stats{};
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return stats;
+
+    const uint32_t idx = id_to_index[p_id];
+    const MemoryBufferPOD& buf = buffers[idx];
+    if (buf.layout_type != BufferLayoutType::PAGED) return stats;
+
+    const PagedBufferState& ps = paged_states[idx];
+    stats.total_virtual_pages = buf.extra.paged.page_count;
+    stats.page_size_bytes = buf.extra.paged.page_size_bytes;
+    stats.max_resident_pages = ps.max_resident_pages;
+    stats.pooled_free_pages = static_cast<uint32_t>(ps.free_page_offsets.size());
+    stats.commit_count = ps.commit_count;
+    stats.evict_count = ps.evict_count;
+
+    if (ps.configured) {
+        stats.resident_pages = ps.resident_count;
+        for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+            if (ps.page_offsets[p] != INVALID_PAGE_OFFSET) {
+                if (ps.pin_counts[p] > 0) stats.pinned_pages++;
+                if (ps.dirty_flags[p] != 0) stats.dirty_pages++;
+            }
+        }
+    } else if (buf.extra.paged.table_ptr) {
+        for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+            if (buf.extra.paged.table_ptr[p] != nullptr) stats.resident_pages++;
+        }
+    }
+    return stats;
 }
 
 void MemoryManagerDOD::configure_buffer_columns(uint32_t p_id, const std::vector<ColumnMetadata>& p_columns) {
@@ -946,119 +1411,190 @@ void MemoryManagerDOD::configure_buffer_columns(uint32_t p_id, const std::vector
     if (p_id >= id_to_index.size() || id_to_index[p_id] == 0xFFFFFFFF) return;
 
     MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
-    buf.column_count = std::min(static_cast<uint32_t>(p_columns.size()), static_cast<uint32_t>(MAX_BUFFER_COLUMNS));
-    
+    const uint32_t col_count = std::min(static_cast<uint32_t>(p_columns.size()), static_cast<uint32_t>(MAX_BUFFER_COLUMNS));
+    if (buf.layout_type == BufferLayoutType::TILED_SOA && buf.extra.tiled.elements_per_tile == 0) {
+        return;
+    }
+
+    ColumnMetadata staged[MAX_BUFFER_COLUMNS]{};
     size_t current_offset = 0;
     uint32_t max_alignment = 1;
     uint32_t total_element_size = 0;
+    uint32_t resolved_element_stride = buf.element_stride;
+    uint32_t resolved_tile_stride = buf.extra.tiled.tile_stride_bytes;
+    uint32_t sparse_universe = buf.extra.sparse_set.sparse_universe_size;
+    uint32_t sparse_dense_off = buf.extra.sparse_set.dense_offset_bytes;
+    uint32_t sparse_data_off = buf.extra.sparse_set.data_offset_bytes;
 
-    // 2. Structural Layout Calculation
-    for (uint32_t i = 0; i < buf.column_count; ++i) {
-        buf.columns[i] = p_columns[i];
+    if (buf.layout_type == BufferLayoutType::SPARSE_SET) {
+        if (sparse_universe == 0) {
+            sparse_universe = static_cast<uint32_t>(std::max<int64_t>(0, buf.max_elements));
+        }
+        if (sparse_dense_off == 0) {
+            sparse_dense_off = static_cast<uint32_t>(MemoryUtilities::align_to(static_cast<size_t>(sparse_universe) * sizeof(uint32_t), 64));
+        }
+        if (sparse_data_off == 0) {
+            const size_t max_elems = static_cast<size_t>(std::max<int64_t>(0, buf.max_elements));
+            sparse_data_off = static_cast<uint32_t>(MemoryUtilities::align_to(static_cast<size_t>(sparse_dense_off) + (max_elems * sizeof(uint32_t)), 64));
+        }
+        current_offset = sparse_data_off;
+    }
+
+    // 2. Structural Layout Calculation (staged cleanly before mutating buf)
+    for (uint32_t i = 0; i < col_count; ++i) {
+        staged[i] = p_columns[i];
         
         // Ensures the column is exactly one DataType, not a mask combination.
-        auto dt_val = static_cast<uint64_t>(buf.columns[i].data_type);
+        auto dt_val = static_cast<uint64_t>(staged[i].data_type);
         assert(dt_val != 0 && (dt_val & (dt_val - 1)) == 0 && "Column must be a single leaf DataType!");
 
         // Track max alignment for AoS padding requirements
-        if (buf.columns[i].alignment > max_alignment) {
-            max_alignment = buf.columns[i].alignment;
+        if (staged[i].alignment > max_alignment) {
+            max_alignment = staged[i].alignment;
         }
 
         if (buf.layout_type == BufferLayoutType::SOA) {
             // --- SOA SIMD ALIGNMENT (64-byte / Cache-Line) ---
-            // Every attribute array starts on a 64-byte boundary to ensure
-            // AVX-512 and Cache-Line aligned streaming.
-            buf.columns[i].offset = MemoryUtilities::align_to(current_offset, 64);
-            current_offset = buf.columns[i].offset + (buf.max_elements * buf.columns[i].type_size);
+            staged[i].offset = MemoryUtilities::align_to(current_offset, 64);
+            current_offset = staged[i].offset + (static_cast<size_t>(std::max<int64_t>(0, buf.max_elements)) * staged[i].type_size);
         } 
         else if (buf.layout_type == BufferLayoutType::AOS) {
             // --- AOS INTERNAL STRUCT ALIGNMENT ---
-            // Ensures members are placed according to their specific alignment needs (e.g., STD140/430).
-            buf.columns[i].offset = MemoryUtilities::align_to(current_offset, buf.columns[i].alignment);
-            current_offset = buf.columns[i].offset + buf.columns[i].type_size;
+            staged[i].offset = MemoryUtilities::align_to(current_offset, staged[i].alignment);
+            current_offset = staged[i].offset + staged[i].type_size;
             total_element_size = static_cast<uint32_t>(current_offset);
         }
         else if (buf.layout_type == BufferLayoutType::FLAT || buf.layout_type == BufferLayoutType::PAGED) {
-            buf.columns[i].offset = current_offset;
-            current_offset += buf.columns[i].type_size;
+            staged[i].offset = current_offset;
+            current_offset += staged[i].type_size;
             total_element_size = static_cast<uint32_t>(current_offset);
+        }
+        else if (buf.layout_type == BufferLayoutType::SPARSE_SET) {
+            staged[i].offset = MemoryUtilities::align_to(current_offset, 64);
+            staged[i].secondary_offset = 0; // Sparse ID -> Dense Index table at slice offset 0
+            staged[i].tertiary_offset = sparse_dense_off; // Dense Index -> Entity ID table
+            current_offset = staged[i].offset + (static_cast<size_t>(std::max<int64_t>(0, buf.max_elements)) * staged[i].type_size);
         }
     }
 
     // 3. Post-Loop Finalization and Capacity Checks
     if (buf.layout_type == BufferLayoutType::FLAT || buf.layout_type == BufferLayoutType::PAGED) {
         if (total_element_size > 0) {
-            buf.element_stride = total_element_size;
+            resolved_element_stride = total_element_size;
         }
     } 
     else if (buf.layout_type == BufferLayoutType::SOA) {
         if (current_offset > buf.capacity_bytes) return;
     } 
     else if (buf.layout_type == BufferLayoutType::AOS) {
-        // --- AOS STRIDE PADDING ---
-        // The total element stride must be a multiple of the largest alignment 
-        // in the struct to ensure the *next* row starts correctly aligned.
-        buf.element_stride = (uint32_t)MemoryUtilities::align_to(total_element_size, max_alignment);
-        
-        if ((size_t)buf.element_stride * buf.max_elements > buf.capacity_bytes) return;
+        resolved_element_stride = static_cast<uint32_t>(MemoryUtilities::align_to(total_element_size, max_alignment));
+        if (static_cast<size_t>(resolved_element_stride) * static_cast<size_t>(std::max<int64_t>(0, buf.max_elements)) > buf.capacity_bytes) return;
     } 
     else if (buf.layout_type == BufferLayoutType::TILED_SOA) {
         uint32_t tile_size_bytes = 0;
-        for (uint32_t i = 0; i < buf.column_count; ++i) {
-            // Align each attribute within the tile block for SIMD
-            buf.columns[i].offset = MemoryUtilities::align_to(tile_size_bytes, buf.columns[i].alignment);
-            tile_size_bytes = static_cast<uint32_t>(buf.columns[i].offset + (buf.extra.tiled.elements_per_tile * buf.columns[i].type_size));
+        for (uint32_t i = 0; i < col_count; ++i) {
+            const size_t col_align = (staged[i].alignment > 0) ? staged[i].alignment : 1u;
+            staged[i].offset = MemoryUtilities::align_to(tile_size_bytes, col_align);
+            tile_size_bytes = static_cast<uint32_t>(staged[i].offset + (static_cast<size_t>(buf.extra.tiled.elements_per_tile) * staged[i].type_size));
         }
-        
-        // Align the entire tile stride to cache line boundaries
-        buf.extra.tiled.tile_stride_bytes = (uint32_t)MemoryUtilities::align_to(tile_size_bytes, 64);
-        
-        size_t total_tiles = (buf.max_elements + buf.extra.tiled.elements_per_tile - 1) / buf.extra.tiled.elements_per_tile;
-        if (total_tiles * buf.extra.tiled.tile_stride_bytes > buf.capacity_bytes) return;
+        resolved_tile_stride = static_cast<uint32_t>(MemoryUtilities::align_to(tile_size_bytes, 64));
+        const size_t ept = buf.extra.tiled.elements_per_tile;
+        const size_t max_elems = static_cast<size_t>(std::max<int64_t>(0, buf.max_elements));
+        const size_t total_tiles = (max_elems + ept - 1) / ept;
+        if (total_tiles * resolved_tile_stride > buf.capacity_bytes) return;
+    }
+    else if (buf.layout_type == BufferLayoutType::SPARSE_SET) {
+        if (current_offset > buf.capacity_bytes) return;
+        buf.extra.sparse_set.sparse_universe_size = sparse_universe;
+        buf.extra.sparse_set.dense_offset_bytes = sparse_dense_off;
+        buf.extra.sparse_set.data_offset_bytes = sparse_data_off;
+    }
+
+    // 4. Commit staged layout atomically
+    buf.column_count = col_count;
+    for (uint32_t i = 0; i < col_count; ++i) {
+        buf.columns[i] = staged[i];
+    }
+    buf.element_stride = resolved_element_stride;
+    if (buf.layout_type == BufferLayoutType::TILED_SOA) {
+        buf.extra.tiled.tile_stride_bytes = resolved_tile_stride;
     }
 
     buf.version++; // Notify tasks that memory layout has stabilized
 }
 
-bool MemoryManagerDOD::ring_push(uint32_t p_id, const void* p_data, size_t p_size) {
-    std::lock_guard<std::mutex> lock(command_ring_mutex); 
-    if (p_id >= id_to_index.size() || id_to_index[p_id] == 0xFFFFFFFF) return false;
-    
-    MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
-    if (buf.layout_type != BufferLayoutType::RING) return false;
+size_t MemoryManagerDOD::_get_ring_available_read_bytes_unlocked(const MemoryBufferPOD& p_buf) const noexcept {
+    if (p_buf.layout_type != BufferLayoutType::RING || p_buf.capacity_bytes == 0) return 0;
+    if (p_buf.extra.ring.is_full) return p_buf.capacity_bytes;
+    if (p_buf.extra.ring.head_offset >= p_buf.extra.ring.tail_offset) {
+        return p_buf.extra.ring.head_offset - p_buf.extra.ring.tail_offset;
+    }
+    return p_buf.capacity_bytes - p_buf.extra.ring.tail_offset + p_buf.extra.ring.head_offset;
+}
 
-    size_t next_head = (buf.extra.ring.head_offset + p_size) % buf.capacity_bytes;
-    if (next_head == buf.extra.ring.tail_offset) {
-        buf.extra.ring.is_full = true;
+bool MemoryManagerDOD::_ring_push_unlocked_rw(uint32_t p_id, const void* p_data, size_t p_size) {
+    std::lock_guard<std::mutex> lock(command_ring_mutex);
+    if (!p_data || p_size == 0) return false;
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
+    if (buf.layout_type != BufferLayoutType::RING || buf.capacity_bytes == 0 || !buf.master_block_ptr) return false;
+
+    const size_t avail_read = _get_ring_available_read_bytes_unlocked(buf);
+    const size_t avail_write = buf.capacity_bytes - avail_read;
+    if (p_size > avail_write) {
         return false;
     }
 
     uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
-    std::memcpy(buffer_start + buf.extra.ring.head_offset, p_data, p_size);
-    
-    buf.extra.ring.head_offset = next_head;
+    const size_t head = buf.extra.ring.head_offset;
+    const size_t first = std::min(p_size, buf.capacity_bytes - head);
+    std::memcpy(buffer_start + head, p_data, first);
+    const size_t second = p_size - first;
+    if (second > 0) {
+        std::memcpy(buffer_start, static_cast<const uint8_t*>(p_data) + first, second);
+    }
+
+    buf.extra.ring.head_offset = (head + p_size) % buf.capacity_bytes;
+    buf.extra.ring.is_full = (buf.extra.ring.head_offset == buf.extra.ring.tail_offset);
+    return true;
+}
+
+bool MemoryManagerDOD::_ring_pop_unlocked_rw(uint32_t p_id, void* r_dest, size_t p_size) {
+    std::lock_guard<std::mutex> lock(command_ring_mutex);
+    if (!r_dest || p_size == 0) return false;
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == INVALID_ID) return false;
+
+    MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
+    if (buf.layout_type != BufferLayoutType::RING || buf.capacity_bytes == 0 || !buf.master_block_ptr) return false;
+
+    const size_t avail_read = _get_ring_available_read_bytes_unlocked(buf);
+    if (p_size > avail_read) {
+        return false;
+    }
+
+    const uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
+    const size_t tail = buf.extra.ring.tail_offset;
+    const size_t first = std::min(p_size, buf.capacity_bytes - tail);
+    std::memcpy(r_dest, buffer_start + tail, first);
+    const size_t second = p_size - first;
+    if (second > 0) {
+        std::memcpy(static_cast<uint8_t*>(r_dest) + first, buffer_start, second);
+    }
+
+    buf.extra.ring.tail_offset = (tail + p_size) % buf.capacity_bytes;
     buf.extra.ring.is_full = false;
     return true;
 }
 
+bool MemoryManagerDOD::ring_push(uint32_t p_id, const void* p_data, size_t p_size) {
+    std::shared_lock<std::shared_mutex> rw_lock(manager_rw_lock);
+    return _ring_push_unlocked_rw(p_id, p_data, p_size);
+}
+
 bool MemoryManagerDOD::ring_pop(uint32_t p_id, void* r_dest, size_t p_size) {
-    std::lock_guard<std::mutex> lock(command_ring_mutex);
-    if (p_id >= id_to_index.size() || id_to_index[p_id] == 0xFFFFFFFF) return false;
-    
-    MemoryBufferPOD& buf = buffers[id_to_index[p_id]];
-    if (buf.layout_type != BufferLayoutType::RING) return false;
-
-    if (buf.extra.ring.tail_offset == buf.extra.ring.head_offset && !buf.extra.ring.is_full) {
-        return false; 
-    }
-
-    uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
-    std::memcpy(r_dest, buffer_start + buf.extra.ring.tail_offset, p_size);
-    
-    buf.extra.ring.tail_offset = (buf.extra.ring.tail_offset + p_size) % buf.capacity_bytes;
-    buf.extra.ring.is_full = false;
-    return true;
+    std::shared_lock<std::shared_mutex> rw_lock(manager_rw_lock);
+    return _ring_pop_unlocked_rw(p_id, r_dest, p_size);
 }
 
 // =================================================================================
@@ -1066,28 +1602,37 @@ bool MemoryManagerDOD::ring_pop(uint32_t p_id, void* r_dest, size_t p_size) {
 // =================================================================================
 
 bool MemoryManagerDOD::buffer_contains_id(uint32_t p_buffer_id, uint32_t p_entity_id) const {
-    if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return false;
-    const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
-    
-    if (buf.layout_type != BufferLayoutType::SPARSE_SET || p_entity_id >= static_cast<uint32_t>(buf.max_elements)) return false;
-
-    const uint32_t* sparse_array = reinterpret_cast<const uint32_t*>(buf.master_block_ptr + buf.memory_offset);
-    return sparse_array[p_entity_id] < static_cast<uint32_t>(buf.current_count);
+    return get_dense_index(p_buffer_id, p_entity_id) >= 0;
 }
 
 int32_t MemoryManagerDOD::get_dense_index(uint32_t p_buffer_id, uint32_t p_entity_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return -1;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
-    
-    if (buf.layout_type != BufferLayoutType::SPARSE_SET || p_entity_id >= static_cast<uint32_t>(buf.max_elements)) return -1;
+    if (buf.layout_type != BufferLayoutType::SPARSE_SET || !buf.master_block_ptr) return -1;
 
-    const uint32_t* sparse_array = reinterpret_cast<const uint32_t*>(buf.master_block_ptr + buf.memory_offset);
-    uint32_t dense_idx = sparse_array[p_entity_id];
-    
-    return (dense_idx < static_cast<uint32_t>(buf.current_count)) ? static_cast<int32_t>(dense_idx) : -1;
+    const uint32_t universe = (buf.extra.sparse_set.sparse_universe_size > 0)
+        ? buf.extra.sparse_set.sparse_universe_size
+        : static_cast<uint32_t>(std::max<int64_t>(0, buf.max_elements));
+    if (p_entity_id >= universe) return -1;
+    if ((static_cast<size_t>(p_entity_id) + 1u) * sizeof(uint32_t) > buf.capacity_bytes) return -1;
+
+    const uint8_t* slice_base = buf.master_block_ptr + buf.memory_offset;
+    const uint32_t* sparse_array = reinterpret_cast<const uint32_t*>(slice_base);
+    const uint32_t dense_idx = sparse_array[p_entity_id];
+    if (dense_idx >= static_cast<uint32_t>(std::max<int64_t>(0, buf.current_count))) return -1;
+
+    const uint32_t dense_off = buf.extra.sparse_set.dense_offset_bytes;
+    if (dense_off > 0 && static_cast<size_t>(dense_off) + ((static_cast<size_t>(dense_idx) + 1u) * sizeof(uint32_t)) <= buf.capacity_bytes) {
+        const uint32_t* dense_array = reinterpret_cast<const uint32_t*>(slice_base + dense_off);
+        if (dense_array[dense_idx] != p_entity_id) return -1;
+    }
+
+    return static_cast<int32_t>(dense_idx);
 }
 
 bool MemoryManagerDOD::buffer_has_column(uint32_t p_buffer_id, uint32_t p_column_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return false;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
@@ -1098,6 +1643,7 @@ bool MemoryManagerDOD::buffer_has_column(uint32_t p_buffer_id, uint32_t p_column
 }
 
 bool MemoryManagerDOD::buffer_has_data_type(uint32_t p_buffer_id, DataType p_type) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return false;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
@@ -1108,6 +1654,7 @@ bool MemoryManagerDOD::buffer_has_data_type(uint32_t p_buffer_id, DataType p_typ
 }
 
 int32_t MemoryManagerDOD::get_column_offset(uint32_t p_buffer_id, uint32_t p_column_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return -1;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
@@ -1118,32 +1665,29 @@ int32_t MemoryManagerDOD::get_column_offset(uint32_t p_buffer_id, uint32_t p_col
 }
 
 size_t MemoryManagerDOD::get_ring_available_read_bytes(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return 0;
-    const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
-    if (buf.layout_type != BufferLayoutType::RING) return 0;
-    
-    if (buf.extra.ring.is_full) return buf.capacity_bytes;
-    if (buf.extra.ring.head_offset >= buf.extra.ring.tail_offset) {
-        return buf.extra.ring.head_offset - buf.extra.ring.tail_offset;
-    }
-    return buf.capacity_bytes - buf.extra.ring.tail_offset + buf.extra.ring.head_offset;
+    return _get_ring_available_read_bytes_unlocked(buffers[id_to_index[p_buffer_id]]);
 }
 
 size_t MemoryManagerDOD::get_ring_available_write_bytes(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return 0;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     if (buf.layout_type != BufferLayoutType::RING) return 0;
     
-    return buf.capacity_bytes - get_ring_available_read_bytes(p_buffer_id);
+    return buf.capacity_bytes - _get_ring_available_read_bytes_unlocked(buf);
 }
 
 bool MemoryManagerDOD::is_ring_full(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return false;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     return (buf.layout_type == BufferLayoutType::RING) && buf.extra.ring.is_full;
 }
 
 bool MemoryManagerDOD::is_ring_empty(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return true;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     if (buf.layout_type != BufferLayoutType::RING) return true;
@@ -1152,6 +1696,7 @@ bool MemoryManagerDOD::is_ring_empty(uint32_t p_buffer_id) const {
 }
 
 uint32_t MemoryManagerDOD::get_paged_allocated_page_count(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return 0;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
@@ -1160,18 +1705,22 @@ uint32_t MemoryManagerDOD::get_paged_allocated_page_count(uint32_t p_buffer_id) 
 }
 
 bool MemoryManagerDOD::is_page_allocated_for_index(uint32_t p_buffer_id, size_t p_flat_index) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return false;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
     if (buf.layout_type != BufferLayoutType::PAGED) return false;
-    
-    size_t byte_offset = p_flat_index * buf.element_stride;
-    uint32_t target_page = static_cast<uint32_t>(byte_offset / buf.extra.paged.page_size_bytes);
+    if (buf.extra.paged.page_size_bytes == 0 || !buf.extra.paged.table_ptr) return false;
+
+    const size_t stride = (buf.element_stride > 0) ? buf.element_stride : 1u;
+    const size_t byte_offset = p_flat_index * stride;
+    const uint32_t target_page = static_cast<uint32_t>(byte_offset / buf.extra.paged.page_size_bytes);
     
     return target_page < buf.extra.paged.page_count && buf.extra.paged.table_ptr[target_page] != nullptr;
 }
 
 uint32_t MemoryManagerDOD::get_tile_count(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return 0;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
@@ -1180,6 +1729,7 @@ uint32_t MemoryManagerDOD::get_tile_count(uint32_t p_buffer_id) const {
 }
 
 uint32_t MemoryManagerDOD::get_elements_per_tile(uint32_t p_buffer_id) const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     if (p_buffer_id >= id_to_index.size() || id_to_index[p_buffer_id] == 0xFFFFFFFF) return 0;
     const MemoryBufferPOD& buf = buffers[id_to_index[p_buffer_id]];
     
@@ -1194,9 +1744,21 @@ bool MemoryManagerDOD::_bake_grant_core(GrantPartPOD* r_parts, uint32_t max_part
 
     godot::Array uniforms;
 
+    auto rollback_write_masks = [&](size_t p_count) {
+        for (size_t k = 0; k < p_count; ++k) {
+            if (r_parts[k].access_mode != BufferAccessMode::READ) {
+                _check_and_apply_selection_to_mask(r_parts[k].buffer_id, r_parts[k].selection, false);
+            }
+        }
+        r_part_count = 0;
+    };
+
     for (size_t i = 0; i < p_requirements.size(); ++i) {
         const GrantPartPOD& req = p_requirements[i];
-        if (req.buffer_id >= id_to_index.size() || id_to_index[req.buffer_id] == 0xFFFFFFFF) return false;
+        if (req.buffer_id >= id_to_index.size() || id_to_index[req.buffer_id] == 0xFFFFFFFF) {
+            rollback_write_masks(i);
+            return false;
+        }
         
         uint32_t idx = id_to_index[req.buffer_id];
         MemoryBufferPOD& buf = buffers[idx];
@@ -1206,7 +1768,10 @@ bool MemoryManagerDOD::_bake_grant_core(GrantPartPOD* r_parts, uint32_t max_part
         _resolve_selection_pointers(req.buffer_id, selection);
 
         if (req.access_mode != BufferAccessMode::READ) {
-            if (_check_and_apply_selection_to_mask(req.buffer_id, selection, true)) return false; 
+            if (_check_and_apply_selection_to_mask(req.buffer_id, selection, true)) {
+                rollback_write_masks(i);
+                return false;
+            }
         }
 
         if (p_needs_gpu && rd) {
@@ -1233,29 +1798,47 @@ bool MemoryManagerDOD::_bake_grant_core(GrantPartPOD* r_parts, uint32_t max_part
         
         switch (buf.layout_type) {
             case BufferLayoutType::AOS:
-            case BufferLayoutType::TILED_SOA:
                 r_parts[i].raw_base_ptr = buffer_start;
                 r_parts[i].element_stride = buf.element_stride;
-                r_parts[i].capacity_bytes = buf.capacity_bytes; 
+                r_parts[i].capacity_bytes = static_cast<uint32_t>(buf.capacity_bytes);
                 break;
+            case BufferLayoutType::TILED_SOA: {
+                r_parts[i].raw_base_ptr = buffer_start;
+                uint32_t resolved_stride = buf.element_stride;
+                for (uint32_t c = 0; c < buf.column_count; ++c) {
+                    if (buf.columns[c].id == req.column_id) {
+                        resolved_stride = static_cast<uint32_t>(buf.columns[c].offset);
+                        break;
+                    }
+                }
+                r_parts[i].element_stride = resolved_stride;
+                r_parts[i].capacity_bytes = static_cast<uint32_t>(buf.capacity_bytes);
+                break;
+            }
             case BufferLayoutType::SOA:
             case BufferLayoutType::SPARSE_SET:
                 for (uint32_t c = 0; c < buf.column_count; ++c) {
                     if (buf.columns[c].id == req.column_id) {
                         r_parts[i].raw_base_ptr = buffer_start + buf.columns[c].offset;
                         r_parts[i].element_stride = buf.columns[c].type_size;
-                        r_parts[i].capacity_bytes = buf.max_elements * buf.columns[c].type_size;
+                        r_parts[i].capacity_bytes = static_cast<uint32_t>(buf.max_elements * buf.columns[c].type_size);
                         break;
                     }
                 }
                 break;
             case BufferLayoutType::PAGED:
                 r_parts[i].raw_base_ptr = reinterpret_cast<uint8_t*>(buf.extra.paged.table_ptr);
-                r_parts[i].capacity_bytes = buf.extra.paged.page_count * sizeof(uint8_t*);
+                r_parts[i].element_stride = (buf.element_stride > 0)
+                    ? buf.element_stride
+                    : (r_parts[i].element_stride > 0 ? r_parts[i].element_stride : 1u);
+                r_parts[i].capacity_bytes = static_cast<uint32_t>(buf.extra.paged.page_count * sizeof(uint8_t*));
                 break;
             case BufferLayoutType::RING:
-                r_parts[i].raw_base_ptr = buffer_start + buf.extra.ring.tail_offset;
-                r_parts[i].capacity_bytes = buf.capacity_bytes;
+                r_parts[i].raw_base_ptr = buffer_start;
+                r_parts[i].element_stride = (buf.element_stride > 0)
+                    ? buf.element_stride
+                    : (r_parts[i].element_stride > 0 ? r_parts[i].element_stride : 1u);
+                r_parts[i].capacity_bytes = static_cast<uint32_t>(buf.capacity_bytes);
                 break;
             case BufferLayoutType::FLAT:
                 r_parts[i].raw_base_ptr = buffer_start;
@@ -1264,7 +1847,7 @@ bool MemoryManagerDOD::_bake_grant_core(GrantPartPOD* r_parts, uint32_t max_part
                 } else if (r_parts[i].element_stride == 0) {
                     r_parts[i].element_stride = 1;
                 }
-                r_parts[i].capacity_bytes = buf.capacity_bytes;
+                r_parts[i].capacity_bytes = static_cast<uint32_t>(buf.capacity_bytes);
                 break;
             case BufferLayoutType::NONE:
                 break;
@@ -1293,13 +1876,18 @@ void MemoryManagerDOD::_release_grant_core(GrantPartPOD* p_parts, uint32_t p_par
     for (uint32_t i = 0; i < p_part_count; ++i) {
         GrantPartPOD& part = p_parts[i];
         if (part.access_mode != BufferAccessMode::READ) {
+            if (part.buffer_id >= id_to_index.size() || id_to_index[part.buffer_id] == INVALID_ID) continue;
             uint32_t idx = id_to_index[part.buffer_id];
             
             GpuSyncCommand cmd { part.buffer_id, 0, buffers[idx].capacity_bytes };
             
-            if (!ring_push(system_command_ring_id, &cmd, sizeof(GpuSyncCommand))) {
+            if (!_ring_push_unlocked_rw(system_command_ring_id, &cmd, sizeof(GpuSyncCommand))) {
+                lock.unlock();
                 flush_gpu_updates();
-                ring_push(system_command_ring_id, &cmd, sizeof(GpuSyncCommand)); 
+                lock.lock();
+                if (part.buffer_id >= id_to_index.size() || id_to_index[part.buffer_id] == INVALID_ID) continue;
+                idx = id_to_index[part.buffer_id];
+                _ring_push_unlocked_rw(system_command_ring_id, &cmd, sizeof(GpuSyncCommand));
             }
             
             buffer_dirty_flags[idx] |= 0x1;
@@ -1313,10 +1901,25 @@ void MemoryManagerDOD::_sync_buffer_to_vram(uint32_t p_index) {
     if (!rd) return;
     MemoryBufferPOD& buf = buffers[p_index];
     godot::RID rid = buffer_gpu_rids[p_index];
+    if (!rid.is_valid() || buf.capacity_bytes == 0) return;
 
     godot::PackedByteArray data;
-    data.resize(buf.capacity_bytes);
-    std::memcpy(data.ptrw(), buf.master_block_ptr + buf.memory_offset, buf.capacity_bytes);
+    data.resize(static_cast<int64_t>(buf.capacity_bytes));
+    if (buf.layout_type == BufferLayoutType::PAGED && buf.extra.paged.table_ptr && buf.extra.paged.page_size_bytes > 0) {
+        std::memset(data.ptrw(), 0, buf.capacity_bytes);
+        const size_t page_size = buf.extra.paged.page_size_bytes;
+        for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+            const uint8_t* page_ptr = buf.extra.paged.table_ptr[p];
+            if (page_ptr) {
+                const size_t dst_off = static_cast<size_t>(p) * page_size;
+                if (dst_off + page_size <= buf.capacity_bytes) {
+                    std::memcpy(data.ptrw() + dst_off, page_ptr, page_size);
+                }
+            }
+        }
+    } else if (buf.master_block_ptr) {
+        std::memcpy(data.ptrw(), buf.master_block_ptr + buf.memory_offset, buf.capacity_bytes);
+    }
     
     rd->buffer_update(rid, 0, buf.capacity_bytes, data);
     buffer_dirty_flags[p_index] &= ~0x1; 
@@ -1362,7 +1965,7 @@ void MemoryManagerDOD::flush_gpu_updates() {
     if (!rd) return;
 
     GpuSyncCommand cmd;
-    while (ring_pop(system_command_ring_id, &cmd, sizeof(GpuSyncCommand))) {
+    while (_ring_pop_unlocked_rw(system_command_ring_id, &cmd, sizeof(GpuSyncCommand))) {
         if (cmd.buffer_id >= id_to_index.size() || id_to_index[cmd.buffer_id] == 0xFFFFFFFF) continue;
         uint32_t idx = id_to_index[cmd.buffer_id];
         if (buffer_dirty_flags[idx] & 0x1) {
@@ -1407,9 +2010,17 @@ void MemoryManagerDOD::_rebase_master_block_unlocked(size_t p_new_capacity) {
         buf.version++; 
         
         if (buf.layout_type == BufferLayoutType::PAGED && buf.extra.paged.table_ptr) {
-            uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
-            for (uint32_t i = 0; i < buf.extra.paged.page_count; ++i) {
-                buf.extra.paged.table_ptr[i] = buffer_start + (i * buf.extra.paged.page_size_bytes);
+            const PagedBufferState& ps = paged_states[b_idx];
+            if (ps.configured && ps.page_offsets.size() == buf.extra.paged.page_count) {
+                for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+                    const size_t off = ps.page_offsets[p];
+                    buf.extra.paged.table_ptr[p] = (off != INVALID_PAGE_OFFSET) ? (master_block_ptr + off) : nullptr;
+                }
+            } else {
+                uint8_t* buffer_start = buf.master_block_ptr + buf.memory_offset;
+                for (uint32_t p = 0; p < buf.extra.paged.page_count; ++p) {
+                    buf.extra.paged.table_ptr[p] = buffer_start + (static_cast<size_t>(p) * buf.extra.paged.page_size_bytes);
+                }
             }
         }
         
@@ -1427,25 +2038,45 @@ MemoryBufferPOD* MemoryManagerDOD::get_buffer(uint32_t p_id) {
     return &buffers[id_to_index[p_id]];
 }
 
+const MemoryBufferPOD* MemoryManagerDOD::get_buffer(uint32_t p_id) const {
+    if (p_id >= id_to_index.size() || id_to_index[p_id] == 0xFFFFFFFF) return nullptr;
+    return &buffers[id_to_index[p_id]];
+}
+
 godot::String MemoryManagerDOD::get_allocation_report() const {
+    std::shared_lock<std::shared_mutex> lock(manager_rw_lock);
     godot::String report = "\n=== DOD Memory Manager Physical Allocation Report ===\n";
     
     float master_mb = master_capacity / (1024.0f * 1024.0f);
     float master_used_mb = master_used / (1024.0f * 1024.0f);
     float transient_mb = transient_capacity / (1024.0f * 1024.0f);
 
+    size_t total_free_bytes = 0;
+    for (const auto& fb : free_blocks) {
+        total_free_bytes += fb.size;
+    }
+    uint32_t active_buffer_count = 0;
+    for (uint32_t i = 0; i < buffers.size(); ++i) {
+        if (buffers[i].buffer_id < id_to_index.size() && id_to_index[buffers[i].buffer_id] == i) {
+            active_buffer_count++;
+        }
+    }
+    const float frag_ratio = (master_capacity > 0)
+        ? static_cast<float>(static_cast<double>(total_free_bytes) / static_cast<double>(master_capacity))
+        : 0.0f;
+
     report += "Master Block Capacity: " + godot::String::num(master_mb, 2) + " MB\n";
     report += "Master Block Used:     " + godot::String::num(master_used_mb, 2) + " MB\n";
     report += "Transient Capacity:    " + godot::String::num(transient_mb, 2) + " MB\n";
-    const MemoryBudgetStats stats = get_budget_stats();
-    report += "Active Buffers:        " + godot::String::num_int64(stats.active_buffer_count) + "\n";
-    report += "Free Blocks:           " + godot::String::num_int64(stats.free_block_count) + " (" + godot::String::num(stats.fragmentation_ratio * 100.0f, 1) + "% frag)\n";
-    report += "Rebase Count:          " + godot::String::num_int64(stats.rebase_count) + "\n";
-    report += "Active Scale Factor:   " + godot::String::num(stats.active_scale_factor, 2) + "x\n";
+    report += "Active Buffers:        " + godot::String::num_int64(active_buffer_count) + "\n";
+    report += "Free Blocks:           " + godot::String::num_int64(free_blocks.size()) + " (" + godot::String::num(frag_ratio * 100.0f, 1) + "% frag)\n";
+    report += "Rebase Count:          " + godot::String::num_int64(rebase_count) + "\n";
+    report += "Active Scale Factor:   " + godot::String::num(active_scale_factor, 2) + "x\n";
     report += "------------------------------------------------------\n";
 
     for (size_t i = 0; i < buffers.size(); ++i) {
         const MemoryBufferPOD& buf = buffers[i];
+        if (buf.buffer_id >= id_to_index.size() || id_to_index[buf.buffer_id] != i) continue;
         
         godot::String layout_str = "UNKNOWN";
         switch(buf.layout_type) {

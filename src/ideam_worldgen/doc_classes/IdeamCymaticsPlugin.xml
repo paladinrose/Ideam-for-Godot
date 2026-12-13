@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamCymaticsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin mounting [CymaticsEditorInspectorPlugin], [MusicZoneGizmo], and [code]IdeamCymatics[/code] task-domain controls.
+	</brief_description>
+	<description>
+		[IdeamCymaticsPlugin] activates the [code]IdeamCymatics[/code] task domain inside [IdeamTaskRegistry], publishes the [EditorUndoRedoManager] hook to [ToolRegistry], mounts [CymaticsEditorInspectorPlugin] and [MusicZoneGizmo], and reports optional [code]IdeamAudio[/code] bridge availability via [method is_audio_handshake_available].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns [code]&amp;&quot;IdeamCymatics&quot;[/code].
+			</description>
+		</method>
+		<method name="is_audio_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [code]IdeamAudio[/code] is active or an [code]ideam.audio.cymatics_bridge[/code] service is registered in [ToolRegistry].
+			</description>
+		</method>
+	</methods>
+</class>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ClimatologyTaskHost" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree [Node] orchestrating [DataOrientedClimatology] ticks for a bound [ClimatologyAtmosphereResource].
+	</brief_description>
+	<description>
+		[ClimatologyTaskHost] lazily manages a [DataOrientedClimatology] runner and optionally ticks synoptic and tornado vortex simulation stages every frame during [method Node._process] when [member auto_step_in_process] is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_dod_climatology" qualifiers="const">
+			<return type="DataOrientedClimatology" />
+			<description>
+				Returns the lazily instantiated [DataOrientedClimatology] pipeline runner bound to [member atmosphere_resource].
+			</description>
+		</method>
+		<method name="step_once">
+			<return type="void" />
+			<description>
+				Executes a single simulation step using [member synoptic_dt_per_step_sec] and [member vortex_dt_per_step_sec].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="atmosphere_resource" type="ClimatologyAtmosphereResource" setter="set_atmosphere_resource" getter="get_atmosphere_resource">
+			Atmospheric resource stepped by this task host.
+		</member>
+		<member name="auto_step_in_process" type="bool" setter="set_auto_step_in_process" getter="get_auto_step_in_process" default="false">
+			If [code]true[/code], invokes [method step_once] automatically on every process frame.
+		</member>
+		<member name="synoptic_dt_per_step_sec" type="float" setter="set_synoptic_dt_per_step_sec" getter="get_synoptic_dt_per_step_sec" default="30.0">
+			Synoptic radiation, wind, and moisture timestep in seconds passed per step.
+		</member>
+		<member name="vortex_dt_per_step_sec" type="float" setter="set_vortex_dt_per_step_sec" getter="get_vortex_dt_per_step_sec" default="10.0">
+			Convective storm and tornado vortex timestep in seconds passed per step.
+		</member>
+	</members>
+</class>
