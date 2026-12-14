@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AudioInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin surfacing DOD audio pooling, spatial attenuation, occlusion, and spectrum controls for [code]IdeamAudio[/code].
+	</brief_description>
+	<description>
+		[AudioInspector] handles [AudioStreamManager], [SpatialAudioEmitter3D], [AudioOccluderMesh3D], [DataOrientedAudio], [AudioStreamPlayer], [AudioStreamPlayer2D], and [AudioStreamPlayer3D], providing live telemetry summaries and one-click preview, occluder rebuild, spectrum capture, and batch step actions.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

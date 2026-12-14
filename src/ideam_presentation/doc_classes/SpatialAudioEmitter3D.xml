@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialAudioEmitter3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D spatial audio emitter coordinated in contiguous batches by [DataOrientedAudio].
+	</brief_description>
+	<description>
+		[SpatialAudioEmitter3D] wraps or targets an [AudioStreamPlayer3D] and participates in [DataOrientedAudio] batch evaluation for inverse-distance attenuation, Doppler pitch shift, air-absorption low-pass filtering, and acoustic mesh occlusion.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_last_eval" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns the most recent batch evaluation dictionary containing [code]gain_linear[/code], [code]gain_db[/code], [code]pitch_scale[/code], [code]pan[/code], [code]lpf_hz[/code], [code]distance[/code], [code]occlusion_transmission[/code], and [code]occluded_hits[/code].
+			</description>
+		</method>
+		<method name="is_playing" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when the target [AudioStreamPlayer3D] is currently playing.
+			</description>
+		</method>
+		<method name="play">
+			<return type="void" />
+			<param index="0" name="from_position" type="float" default="0.0" />
+			<description>
+				Synchronizes [member stream] and [member bus] onto the target [AudioStreamPlayer3D] and begins playback at [param from_position] seconds.
+			</description>
+		</method>
+		<method name="stop">
+			<return type="void" />
+			<description>
+				Stops playback on the target [AudioStreamPlayer3D].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="air_absorption_enabled" type="bool" setter="set_air_absorption_enabled" getter="is_air_absorption_enabled" default="true">
+			Attenuates high frequencies with distance using air-absorption low-pass filtering.
+		</member>
+		<member name="autoplay" type="bool" setter="set_autoplay" getter="get_autoplay" default="false">
+			Automatically starts [member stream] when entering the runtime scene tree.
+		</member>
+		<member name="base_pitch_scale" type="float" setter="set_base_pitch_scale" getter="get_base_pitch_scale" default="1.0">
+			Baseline pitch multiplier combined with batch Doppler evaluation.
+		</member>
+		<member name="base_volume_db" type="float" setter="set_base_volume_db" getter="get_base_volume_db" default="0.0">
+			Baseline decibel gain before distance and occlusion attenuation.
+		</member>
+		<member name="bus" type="StringName" setter="set_bus" getter="get_bus" default="&amp;&quot;Master&quot;">
+			Target [AudioServer] bus name used by the underlying [AudioStreamPlayer3D].
+		</member>
+		<member name="doppler_enabled" type="bool" setter="set_doppler_enabled" getter="is_doppler_enabled" default="true">
+			Enables finite-difference world-velocity Doppler pitch shift computation.
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Enables or mutes this emitter during [DataOrientedAudio] batch steps.
+		</member>
+		<member name="max_distance" type="float" setter="set_max_distance" getter="get_max_distance" default="100.0">
+			Maximum audible distance beyond which gain drops to silence.
+		</member>
+		<member name="occlusion_enabled" type="bool" setter="set_occlusion_enabled" getter="is_occlusion_enabled" default="true">
+			Includes this emitter in [AudioOccluderMesh3D] / [code]ideam.audio.mesh_occlusion[/code] acoustic occlusion tests.
+		</member>
+		<member name="player_3d_path" type="NodePath" setter="set_player_3d_path" getter="get_player_3d_path" default="NodePath(&quot;&quot;)">
+			Optional external [AudioStreamPlayer3D] driven by this emitter. When empty, an internal child player is created automatically.
+		</member>
+		<member name="stream" type="AudioStream" setter="set_stream" getter="get_stream">
+			[AudioStream] assigned to the target [AudioStreamPlayer3D].
+		</member>
+		<member name="unit_distance" type="float" setter="set_unit_distance" getter="get_unit_distance" default="2.0">
+			Reference distance at which inverse-distance attenuation equals baseline gain.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedAudio" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree DOD audio coordinator driving pooled fades, spatial emitters, acoustic occlusion, FFT spectrum/onset capture, and [code]IdeamCymatics[/code] hooks.
+	</brief_description>
+	<description>
+		[DataOrientedAudio] centralizes batch audio evaluation across registered [AudioStreamManager], [SpatialAudioEmitter3D], and [AudioOccluderMesh3D] nodes. It resolves listener poses via [member listener_node_path] or [code]ideam.cinematography.query[/code] and serves [code]ideam.audio.cymatics_bridge[/code], [code]ideam.audio.mesh_occlusion[/code], and [code]ideam.audio.query[/code] via [ToolRegistry].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="capture_spectrum_bands">
+			<return type="PackedFloat32Array" />
+			<description>
+				Samples [AudioServer] spectrum bands on [member spectrum_bus], applies DOD attack/release smoothing, updates onset envelopes, emits [signal onset_transient_detected] for triggered bands, and returns the smoothed band magnitudes.
+			</description>
+		</method>
+		<method name="evaluate_mesh_occlusion_batch" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<param index="0" name="listener" type="Vector3" />
+			<param index="1" name="emitters" type="PackedVector3Array" />
+			<description>
+				Evaluates acoustic transmission factors across all registered [AudioOccluderMesh3D] meshes from [param listener] to every position in [param emitters].
+			</description>
+		</method>
+		<method name="evaluate_mesh_occlusion_segment" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="listener" type="Vector3" />
+			<param index="1" name="emitter" type="Vector3" />
+			<param index="2" name="transmission_per_hit" type="float" default="-1.0" />
+			<param index="3" name="max_hits" type="int" default="-1" />
+			<description>
+				Evaluates acoustic occlusion along the segment from [param listener] to [param emitter], returning [code]hit_count[/code], [code]transmission[/code], and [code]lpf_hz[/code].
+			</description>
+		</method>
+		<method name="get_onset_flags" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Returns the per-band binary onset flags computed during the most recent spectrum capture.
+			</description>
+		</method>
+		<method name="get_spectrum_bands" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns the smoothed per-band spectrum magnitudes captured on [member spectrum_bus].
+			</description>
+		</method>
+		<method name="get_telemetry">
+			<return type="Dictionary" />
+			<description>
+				Returns aggregated DOD audio counters including registered managers, emitters, occluders, active 1D/2D/3D voices, fades, complex playbacks, spectrum bands, onset transients, and cymatics bridge events.
+			</description>
+		</method>
+		<method name="handle_cymatics_playlist_activated">
+			<return type="bool" />
+			<param index="0" name="playlist_id" type="StringName" />
+			<param index="1" name="track" type="AudioStream" />
+			<param index="2" name="crossfade_sec" type="float" default="1.5" />
+			<param index="3" name="zone_priority" type="int" default="0" />
+			<description>
+				Dispatches an incoming [code]IdeamCymatics[/code] playlist transition to registered [AudioStreamManager] instances and emits [signal cymatics_playlist_received].
+			</description>
+		</method>
+		<method name="query_fft_peaks">
+			<return type="PackedFloat32Array" />
+			<param index="0" name="bus_name" type="StringName" default="&amp;&quot;Master&quot;" />
+			<param index="1" name="band_count" type="int" default="4" />
+			<description>
+				Samples [param band_count] log-spaced FFT peak magnitudes from [param bus_name] for [code]IdeamCymatics[/code] and reactive presentation hooks.
+			</description>
+		</method>
+		<method name="register_occluder_mesh">
+			<return type="bool" />
+			<param index="0" name="occluder" type="AudioOccluderMesh3D" />
+			<description>
+				Registers [param occluder] with the coordinator's acoustic occlusion registry.
+			</description>
+		</method>
+		<method name="register_spatial_emitter">
+			<return type="bool" />
+			<param index="0" name="emitter" type="SpatialAudioEmitter3D" />
+			<description>
+				Registers [param emitter] for coordinated batch attenuation, Doppler, and occlusion evaluation.
+			</description>
+		</method>
+		<method name="register_stream_manager">
+			<return type="bool" />
+			<param index="0" name="manager" type="AudioStreamManager" />
+			<description>
+				Registers [param manager] for coordinated fade stepping and music crossfade dispatch, disabling its standalone [code]_process[/code] fades.
+			</description>
+		</method>
+		<method name="step_batch">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Runs one full DOD batch step over registered managers, spatial emitters, occluders, and spectrum capture over [param delta] seconds.
+			</description>
+		</method>
+		<method name="unregister_occluder_mesh">
+			<return type="void" />
+			<param index="0" name="occluder" type="AudioOccluderMesh3D" />
+			<description>
+				Removes [param occluder] and its cached triangles from the coordinator.
+			</description>
+		</method>
+		<method name="unregister_spatial_emitter">
+			<return type="void" />
+			<param index="0" name="emitter" type="SpatialAudioEmitter3D" />
+			<description>
+				Removes [param emitter] from coordinated spatial batch evaluation.
+			</description>
+		</method>
+		<method name="unregister_stream_manager">
+			<return type="void" />
+			<param index="0" name="manager" type="AudioStreamManager" />
+			<description>
+				Removes [param manager] from coordinated fade stepping.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			Automatically calls [method step_batch] every [code]_process[/code] frame at runtime.
+		</member>
+		<member name="doppler_scale" type="float" setter="set_doppler_scale" getter="get_doppler_scale" default="1.0">
+			Global multiplier applied to listener and emitter radial velocities in Doppler pitch calculations.
+		</member>
+		<member name="enable_spectrum_capture" type="bool" setter="set_enable_spectrum_capture" getter="get_enable_spectrum_capture" default="true">
+			Enables automatic FFT spectrum capture and onset detection inside [method step_batch].
+		</member>
+		<member name="listener_node_path" type="NodePath" setter="set_listener_node_path" getter="get_listener_node_path" default="NodePath(&quot;&quot;)">
+			Optional [Node3D] listener source. When unset, falls back to [code]ideam.cinematography.query[/code] or the active [Camera3D].
+		</member>
+		<member name="max_occlusion_hits" type="int" setter="set_max_occlusion_hits" getter="get_max_occlusion_hits" default="4">
+			Maximum triangle intersections accumulated per acoustic occlusion ray segment.
+		</member>
+		<member name="occlusion_mode" type="int" setter="set_occlusion_mode" getter="get_occlusion_mode" enum="DataOrientedAudio.OcclusionMode" default="1">
+			Selects whether acoustic occlusion uses built-in [AudioOccluderMesh3D] raycasts, the [code]ideam.audio.mesh_occlusion[/code] registry hook, or is disabled.
+		</member>
+		<member name="occlusion_transmission" type="float" setter="set_occlusion_transmission" getter="get_occlusion_transmission" default="0.45">
+			Default per-hit transmission multiplier applied during acoustic occlusion evaluation.
+		</member>
+		<member name="onset_flux_threshold" type="float" setter="set_onset_flux_threshold" getter="get_onset_flux_threshold" default="0.12">
+			Minimum positive spectral flux required above the decaying envelope to trigger an onset transient.
+		</member>
+		<member name="onset_peak_threshold" type="float" setter="set_onset_peak_threshold" getter="get_onset_peak_threshold" default="0.35">
+			Minimum smoothed band magnitude required for onset transient detection.
+		</member>
+		<member name="spectrum_band_count" type="int" setter="set_spectrum_band_count" getter="get_spectrum_band_count" default="32">
+			Number of frequency bands captured from [member spectrum_bus] during [method capture_spectrum_bands].
+		</member>
+		<member name="spectrum_bus" type="StringName" setter="set_spectrum_bus" getter="get_spectrum_bus" default="&amp;&quot;Master&quot;">
+			Target [AudioServer] bus queried during spectrum capture.
+		</member>
+		<member name="spectrum_effect_index" type="int" setter="set_spectrum_effect_index" getter="get_spectrum_effect_index" default="-1">
+			Optional [AudioServer] bus effect slot index. When negative, the first [AudioEffectSpectrumAnalyzerInstance] on [member spectrum_bus] is used.
+		</member>
+		<member name="spectrum_max_hz" type="float" setter="set_spectrum_max_hz" getter="get_spectrum_max_hz" default="16000.0">
+			Upper frequency bound in Hz for logarithmic spectrum band sampling.
+		</member>
+		<member name="spectrum_min_hz" type="float" setter="set_spectrum_min_hz" getter="get_spectrum_min_hz" default="20.0">
+			Lower frequency bound in Hz for logarithmic spectrum band sampling.
+		</member>
+		<member name="speed_of_sound" type="float" setter="set_speed_of_sound" getter="get_speed_of_sound" default="343.0">
+			Speed of sound in meters per second used for Doppler pitch calculations.
+		</member>
+	</members>
+	<signals>
+		<signal name="cymatics_playlist_received">
+			<param index="0" name="playlist_id" type="StringName" />
+			<param index="1" name="track" type="AudioStream" />
+			<param index="2" name="crossfade_seconds" type="float" />
+			<param index="3" name="zone_priority" type="int" />
+			<description>
+				Emitted when an incoming [code]IdeamCymatics[/code] playlist transition is received via [method handle_cymatics_playlist_activated].
+			</description>
+		</signal>
+		<signal name="onset_transient_detected">
+			<param index="0" name="band_index" type="int" />
+			<param index="1" name="magnitude" type="float" />
+			<param index="2" name="flux" type="float" />
+			<description>
+				Emitted for each spectrum band that triggers peak and spectral-flux onset criteria during [method capture_spectrum_bands].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="OCCLUSION_DISABLED" value="0" enum="OcclusionMode">
+			Disables acoustic occlusion evaluation.
+		</constant>
+		<constant name="OCCLUSION_MESH_RAYCAST" value="1" enum="OcclusionMode">
+			Evaluates acoustic occlusion against registered [AudioOccluderMesh3D] triangle geometry.
+		</constant>
+		<constant name="OCCLUSION_REGISTRY_HOOK" value="2" enum="OcclusionMode">
+			Evaluates acoustic occlusion via the [code]ideam.audio.mesh_occlusion[/code] [ToolRegistry] service hook.
+		</constant>
+	</constants>
+</class>

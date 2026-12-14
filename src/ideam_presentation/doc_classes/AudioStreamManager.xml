@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AudioStreamManager" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		DOD pooled [AudioStreamPlayer], [AudioStreamPlayer2D], and [AudioStreamPlayer3D] manager with playlists, layered playback, and decibel fades.
+	</brief_description>
+	<description>
+		[AudioStreamManager] pools [AudioStreamPlayer], [AudioStreamPlayer2D], and [AudioStreamPlayer3D] instances up to [member max_players_per_type], dispatches [AudioStreamPlaylist] entries and multi-layer [member complex_playback] dictionaries, steps contiguous DOD volume fades, and handles priority-aware music crossfades from [DataOrientedAudio] and [code]IdeamCymatics[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="crossfade_music_track">
+			<return type="int" />
+			<param index="0" name="playlist_id" type="StringName" />
+			<param index="1" name="track" type="AudioStream" />
+			<param index="2" name="crossfade_sec" type="float" default="1.5" />
+			<param index="3" name="zone_priority" type="int" default="0" />
+			<description>
+				Crossfades into [param track] on [member default_music_bus] when [param zone_priority] meets or exceeds the active music zone priority, returning the allocated player index or [code]-1[/code].
+			</description>
+		</method>
+		<method name="fade_player">
+			<return type="void" />
+			<param index="0" name="player_type" type="int" />
+			<param index="1" name="player_id" type="int" />
+			<param index="2" name="fade_to_db" type="float" />
+			<param index="3" name="duration" type="float" />
+			<param index="4" name="stop_on_complete" type="bool" default="false" />
+			<param index="5" name="curve" type="int" default="1" />
+			<description>
+				Enqueues a DOD-stepped decibel fade on pooled player [param player_id] of [param player_type] over [param duration] seconds.
+			</description>
+		</method>
+		<method name="get_active_player_counts" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns pooled and actively playing player counts alongside active fade and complex playback counts.
+			</description>
+		</method>
+		<method name="get_available_stream_player">
+			<return type="int" />
+			<description>
+				Returns an idle [AudioStreamPlayer] pool index, allocating a new child player when permitted by [member max_players_per_type].
+			</description>
+		</method>
+		<method name="get_available_stream_player_2d">
+			<return type="int" />
+			<description>
+				Returns an idle [AudioStreamPlayer2D] pool index, allocating a new child player when permitted by [member max_players_per_type].
+			</description>
+		</method>
+		<method name="get_available_stream_player_3d">
+			<return type="int" />
+			<description>
+				Returns an idle [AudioStreamPlayer3D] pool index, allocating a new child player when permitted by [member max_players_per_type].
+			</description>
+		</method>
+		<method name="get_player">
+			<return type="Node" />
+			<param index="0" name="player_type" type="int" />
+			<param index="1" name="player_id" type="int" />
+			<description>
+				Returns the pooled player [Node] for [param player_type] and [param player_id], or allocates an idle player when [param player_id] is negative.
+			</description>
+		</method>
+		<method name="is_complex_playback_active" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="playback_key" type="String" />
+			<description>
+				Returns [code]true[/code] if any pooled voice started under [param playback_key] is currently playing.
+			</description>
+		</method>
+		<method name="play_playlist">
+			<return type="int" />
+			<param index="0" name="playlist_id" type="int" />
+			<param index="1" name="stream_id" type="int" default="-1" />
+			<param index="2" name="from_playback_position" type="float" default="0.0" />
+			<description>
+				Plays playlist [param playlist_id] (or sub-stream [param stream_id] when non-negative) using the configured playback type and bus, returning the allocated player index or [code]-1[/code].
+			</description>
+		</method>
+		<method name="play_stream">
+			<return type="int" />
+			<param index="0" name="stream" type="AudioStream" />
+			<param index="1" name="bus" type="StringName" default="&amp;&quot;Master&quot;" />
+			<param index="2" name="volume_db" type="float" default="0.0" />
+			<param index="3" name="pitch_scale" type="float" default="1.0" />
+			<param index="4" name="from_position" type="float" default="0.0" />
+			<description>
+				Plays [param stream] on a pooled [AudioStreamPlayer] and returns its pool index.
+			</description>
+		</method>
+		<method name="play_stream_at_2d">
+			<return type="int" />
+			<param index="0" name="stream" type="AudioStream" />
+			<param index="1" name="position" type="Vector2" />
+			<param index="2" name="bus" type="StringName" default="&amp;&quot;Master&quot;" />
+			<param index="3" name="volume_db" type="float" default="0.0" />
+			<param index="4" name="pitch_scale" type="float" default="1.0" />
+			<param index="5" name="from_position" type="float" default="0.0" />
+			<description>
+				Plays [param stream] at world-space [param position] on a pooled [AudioStreamPlayer2D] and returns its pool index.
+			</description>
+		</method>
+		<method name="play_stream_at_3d">
+			<return type="int" />
+			<param index="0" name="stream" type="AudioStream" />
+			<param index="1" name="position" type="Vector3" />
+			<param index="2" name="bus" type="StringName" default="&amp;&quot;Master&quot;" />
+			<param index="3" name="volume_db" type="float" default="0.0" />
+			<param index="4" name="pitch_scale" type="float" default="1.0" />
+			<param index="5" name="from_position" type="float" default="0.0" />
+			<description>
+				Plays [param stream] at world-space [param position] on a pooled [AudioStreamPlayer3D] and returns its pool index.
+			</description>
+		</method>
+		<method name="start_complex_playback">
+			<return type="int" />
+			<param index="0" name="playback_key" type="String" />
+			<description>
+				Starts all layered voices configured under [param playback_key] in [member complex_playback], returning the number of started voices.
+			</description>
+		</method>
+		<method name="step_fades">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances all active DOD fade tracks over [param delta] seconds and returns the number of remaining active fades.
+			</description>
+		</method>
+		<method name="stop_all_players">
+			<return type="void" />
+			<description>
+				Stops all pooled 1D/2D/3D players and clears all active fades and complex playback records.
+			</description>
+		</method>
+		<method name="stop_complex_playback">
+			<return type="void" />
+			<param index="0" name="playback_key" type="String" />
+			<param index="1" name="fade_out_sec" type="float" default="0.0" />
+			<description>
+				Stops or fades out all pooled voices associated with [param playback_key].
+			</description>
+		</method>
+		<method name="stop_player">
+			<return type="void" />
+			<param index="0" name="player_type" type="int" />
+			<param index="1" name="player_id" type="int" />
+			<description>
+				Stops pooled player [param player_id] of [param player_type] and cancels any active fade targeting it.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="audio_playlists" type="AudioStreamPlaylist[]" setter="set_audio_playlists" getter="get_audio_playlists" default="[]">
+			Indexed list of [AudioStreamPlaylist] resources dispatched by [method play_playlist].
+		</member>
+		<member name="audio_stream_player_2d_target" type="NodePath" setter="set_audio_stream_player_2d_target" getter="get_audio_stream_player_2d_target" default="NodePath(&quot;&quot;)">
+			Optional [Node2D] parent under which pooled [AudioStreamPlayer2D] nodes are spawned.
+		</member>
+		<member name="audio_stream_player_3d_target" type="NodePath" setter="set_audio_stream_player_3d_target" getter="get_audio_stream_player_3d_target" default="NodePath(&quot;&quot;)">
+			Optional [Node3D] parent under which pooled [AudioStreamPlayer3D] nodes are spawned.
+		</member>
+		<member name="audio_stream_player_target" type="NodePath" setter="set_audio_stream_player_target" getter="get_audio_stream_player_target" default="NodePath(&quot;&quot;)">
+			Optional [Node] parent under which pooled [AudioStreamPlayer] nodes are spawned.
+		</member>
+		<member name="auto_process_fades" type="bool" setter="set_auto_process_fades" getter="get_auto_process_fades" default="true">
+			Automatically advances local DOD fades during [code]_process[/code] when not driven by [DataOrientedAudio].
+		</member>
+		<member name="complex_playback" type="Dictionary" setter="set_complex_playback" getter="get_complex_playback" default="{}">
+			Keyed dictionary of single-layer [Dictionary] or multi-layer [Array] playback definitions started by [method start_complex_playback].
+		</member>
+		<member name="default_music_bus" type="StringName" setter="set_default_music_bus" getter="get_default_music_bus" default="&amp;&quot;Master&quot;">
+			Default audio bus assigned to streams triggered via [method crossfade_music_track].
+		</member>
+		<member name="max_players_per_type" type="int" setter="set_max_players_per_type" getter="get_max_players_per_type" default="0">
+			Maximum pooled players allowed per playback type. Zero imposes no cap.
+		</member>
+		<member name="playback_types" type="PackedInt32Array" setter="set_playback_types" getter="get_playback_types" default="PackedInt32Array()">
+			Per-playlist [enum PlaybackType] mapping aligned with [member audio_playlists].
+		</member>
+		<member name="stream_busses" type="PackedStringArray" setter="set_stream_busses" getter="get_stream_busses" default="PackedStringArray()">
+			Per-playlist target bus names aligned with [member audio_playlists].
+		</member>
+	</members>
+	<signals>
+		<signal name="complex_playback_started">
+			<param index="0" name="playback_key" type="String" />
+			<param index="1" name="voice_count" type="int" />
+			<description>
+				Emitted when [method start_complex_playback] launches one or more voices for [param playback_key].
+			</description>
+		</signal>
+		<signal name="complex_playback_stopped">
+			<param index="0" name="playback_key" type="String" />
+			<description>
+				Emitted when [method stop_complex_playback] stops or begins fading out [param playback_key].
+			</description>
+		</signal>
+		<signal name="fade_completed">
+			<param index="0" name="player_type" type="int" />
+			<param index="1" name="player_id" type="int" />
+			<param index="2" name="final_db" type="float" />
+			<description>
+				Emitted when a DOD fade track finishes and reaches [param final_db].
+			</description>
+		</signal>
+		<signal name="music_track_crossfaded">
+			<param index="0" name="playlist_id" type="StringName" />
+			<param index="1" name="player_id" type="int" />
+			<param index="2" name="zone_priority" type="int" />
+			<description>
+				Emitted after [method crossfade_music_track] activates a new music stream.
+			</description>
+		</signal>
+		<signal name="player_started">
+			<param index="0" name="player_type" type="int" />
+			<param index="1" name="player_id" type="int" />
+			<description>
+				Emitted whenever a pooled player begins playing a stream.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="PLAYBACK_STREAM" value="0" enum="PlaybackType">
+			Non-positional [AudioStreamPlayer] pool.
+		</constant>
+		<constant name="PLAYBACK_STREAM_2D" value="1" enum="PlaybackType">
+			2D positional [AudioStreamPlayer2D] pool.
+		</constant>
+		<constant name="PLAYBACK_STREAM_3D" value="2" enum="PlaybackType">
+			3D spatial [AudioStreamPlayer3D] pool.
+		</constant>
+	</constants>
+</class>
