@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VfxParticleProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reusable particle emission, physics dynamics, and lifetime curve profile for [VfxParticleEmitter3D].
+	</brief_description>
+	<description>
+		[VfxParticleProfileResource] stores volumetric emission shape, initial velocity and spread, gravity and drag, spawn rate/burst counts, and birth-to-death scale and color ramps consumed by [VfxParticleEmitter3D] and [code]VfxDOD[/code] particle pools.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_fire_sparks_preset" qualifiers="static">
+			<return type="VfxParticleProfileResource" />
+			<description>
+				Creates a preset profile tuned for glowing upward-bursting fire sparks.
+			</description>
+		</method>
+		<method name="create_magic_vortex_preset" qualifiers="static">
+			<return type="VfxParticleProfileResource" />
+			<description>
+				Creates an RK4-integrated preset profile tuned for swirling arcane/magic vortex particles.
+			</description>
+		</method>
+		<method name="create_smoke_plume_preset" qualifiers="static">
+			<return type="VfxParticleProfileResource" />
+			<description>
+				Creates a buoyant expanding smoke-plume preset profile.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_lifetime" type="float" setter="set_base_lifetime" getter="get_base_lifetime" default="2.0">
+			Base particle lifetime in seconds before [member lifetime_randomness] modulation.
+		</member>
+		<member name="burst_count" type="int" setter="set_burst_count" getter="get_burst_count" default="16">
+			Default particle count spawned by [method VfxParticleEmitter3D.trigger_burst].
+		</member>
+		<member name="color_birth" type="Color" setter="set_color_birth" getter="get_color_birth" default="Color(1, 0.9, 0.5, 1)">
+			Particle [Color] at normalized age [code]0.0[/code].
+		</member>
+		<member name="color_death" type="Color" setter="set_color_death" getter="get_color_death" default="Color(0.8, 0.2, 0.05, 0)">
+			Particle [Color] at normalized age [code]1.0[/code].
+		</member>
+		<member name="drag" type="float" setter="set_drag" getter="get_drag" default="0.05">
+			Linear aerodynamic velocity damping coefficient.
+		</member>
+		<member name="emitter_extents" type="Vector3" setter="set_emitter_extents" getter="get_emitter_extents" default="Vector3(0.5, 0.5, 0.5)">
+			Half-extents or ellipsoid radii in meters used when spawning particles.
+		</member>
+		<member name="emitter_shape" type="int" setter="set_emitter_shape" getter="get_emitter_shape" enum="VfxParticleProfileResource.EmitterShape" default="0">
+			Volumetric spawn distribution shape.
+		</member>
+		<member name="gravity" type="Vector3" setter="set_gravity" getter="get_gravity" default="Vector3(0, -9.8, 0)">
+			Constant acceleration vector in meters/second squared applied each step.
+		</member>
+		<member name="initial_velocity" type="Vector3" setter="set_initial_velocity" getter="get_initial_velocity" default="Vector3(0, 4, 0)">
+			Base launch velocity vector in meters/second.
+		</member>
+		<member name="integrator_order" type="int" setter="set_integrator_order" getter="get_integrator_order" enum="VfxParticleProfileResource.IntegratorOrder" default="1">
+			Integration order used when sampling a linked [VfxFieldVolume3D] velocity field.
+		</member>
+		<member name="lifetime_randomness" type="float" setter="set_lifetime_randomness" getter="get_lifetime_randomness" default="0.25">
+			Fractional random variation applied around [member base_lifetime].
+		</member>
+		<member name="peak_normalized_time" type="float" setter="set_peak_normalized_time" getter="get_peak_normalized_time" default="0.25">
+			Normalized lifetime in [code][0.01, 0.99][/code] at which particle scale reaches [member scale_peak].
+		</member>
+		<member name="scale_birth" type="float" setter="set_scale_birth" getter="get_scale_birth" default="0.25">
+			Particle uniform scale at birth.
+		</member>
+		<member name="scale_death" type="float" setter="set_scale_death" getter="get_scale_death" default="0.0">
+			Particle uniform scale at expiration.
+		</member>
+		<member name="scale_peak" type="float" setter="set_scale_peak" getter="get_scale_peak" default="1.0">
+			Particle uniform scale at [member peak_normalized_time].
+		</member>
+		<member name="seed_offset" type="int" setter="set_seed_offset" getter="get_seed_offset" default="1337">
+			Deterministic [code]SeedStreamPOD[/code] seed offset for reproducible bursts and spawning.
+		</member>
+		<member name="spawn_rate" type="float" setter="set_spawn_rate" getter="get_spawn_rate" default="32.0">
+			Continuous emission rate in particles/second.
+		</member>
+		<member name="velocity_spread" type="float" setter="set_velocity_spread" getter="get_velocity_spread" default="1.0">
+			Per-axis random velocity jitter amplitude in meters/second.
+		</member>
+	</members>
+	<constants>
+		<constant name="SHAPE_SPHERE_VOLUME" value="0" enum="EmitterShape">
+			Distribute particles uniformly inside an ellipsoid bounded by [member emitter_extents].
+		</constant>
+		<constant name="SHAPE_BOX_EXTENTS" value="1" enum="EmitterShape">
+			Distribute particles uniformly inside an axis-aligned box of [member emitter_extents].
+		</constant>
+		<constant name="SHAPE_DIRECTIONAL_CONE" value="2" enum="EmitterShape">
+			Bias vertical velocity spread upward along a directional emission cone.
+		</constant>
+		<constant name="INTEGRATOR_EULER" value="0" enum="IntegratorOrder">
+			First-order explicit Euler field advection.
+		</constant>
+		<constant name="INTEGRATOR_RK2" value="1" enum="IntegratorOrder">
+			Second-order midpoint Runge-Kutta field advection.
+		</constant>
+		<constant name="INTEGRATOR_RK4" value="2" enum="IntegratorOrder">
+			Fourth-order classical Runge-Kutta field advection.
+		</constant>
+	</constants>
+</class>

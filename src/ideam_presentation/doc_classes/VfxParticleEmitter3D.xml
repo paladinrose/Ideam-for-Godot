@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VfxParticleEmitter3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented particle emitter backed by contiguous SoA pools, [MultiMeshInstance3D], [VfxFieldVolume3D] advection, and optional [GPUParticles3D] sub-emission.
+	</brief_description>
+	<description>
+		[VfxParticleEmitter3D] simulates particle lifecycles, scale/color curves, and optional 3D curl/vortex field advection inside contiguous [code]VfxParticlePoolDOD[/code] arrays, uploading active instances into a lazily managed [MultiMeshInstance3D]. It can also trigger [method RenderingServer.particles_emit] sub-emissions onto a linked [GPUParticles3D] and participate in batched [DataOrientedVFX] stepping.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_particles">
+			<return type="void" />
+			<description>
+				Marks all pooled particles inactive and hides all [MultiMesh] instances.
+			</description>
+		</method>
+		<method name="get_active_particle_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of currently alive particles in the emitter pool.
+			</description>
+		</method>
+		<method name="get_particle_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Returns the positions of all currently active particles.
+			</description>
+		</method>
+		<method name="step_simulation">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances spawning, dynamics, optional [VfxFieldVolume3D] advection, lifetime curves, and [MultiMesh] uploads over [param delta] seconds, returning the active particle count.
+			</description>
+		</method>
+		<method name="trigger_burst">
+			<return type="int" />
+			<param index="0" name="count" type="int" default="-1" />
+			<description>
+				Immediately spawns up to [param count] particles (or [member VfxParticleProfileResource.burst_count] when negative) and emits [signal burst_triggered].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="amount_ratio" type="float" setter="set_amount_ratio" getter="get_amount_ratio" default="1.0">
+			Normalized emission multiplier in [code][0, 1][/code] useful for LOD and streaming tiers.
+		</member>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			Automatically steps the emitter in [code]_process[/code] when not managed by [DataOrientedVFX].
+		</member>
+		<member name="emitting" type="bool" setter="set_emitting" getter="is_emitting" default="true">
+			Enables continuous emission at the profile's [member VfxParticleProfileResource.spawn_rate].
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Enables or pauses emitter simulation.
+		</member>
+		<member name="field_volume_path" type="NodePath" setter="set_field_volume_path" getter="get_field_volume_path" default="NodePath(&quot;&quot;)">
+			Optional [VfxFieldVolume3D] supplying 3D curl/vortex velocity advection.
+		</member>
+		<member name="gpu_sub_emitter_path" type="NodePath" setter="set_gpu_sub_emitter_path" getter="get_gpu_sub_emitter_path" default="NodePath(&quot;&quot;)">
+			Optional [GPUParticles3D] receiving [method RenderingServer.particles_emit] calls for newly spawned particles.
+		</member>
+		<member name="max_particles" type="int" setter="set_max_particles" getter="get_max_particles" default="512">
+			Maximum pooled particle capacity allocated for this emitter.
+		</member>
+		<member name="particle_material" type="Material" setter="set_particle_material" getter="get_particle_material">
+			Optional [Material] override applied to the managed [MultiMeshInstance3D].
+		</member>
+		<member name="particle_mesh" type="Mesh" setter="set_particle_mesh" getter="get_particle_mesh">
+			[Mesh] rendered per active particle instance (falls back to a compact [BoxMesh] if unassigned).
+		</member>
+		<member name="prewarm_seconds" type="float" setter="set_prewarm_seconds" getter="get_prewarm_seconds" default="0.0">
+			Duration in seconds to pre-step the emitter once on [code]_ready[/code] when [member emitting] is active.
+		</member>
+		<member name="profile" type="VfxParticleProfileResource" setter="set_profile" getter="get_profile">
+			Optional [VfxParticleProfileResource] defining shape, dynamics, and color/scale curves.
+		</member>
+		<member name="world_space" type="bool" setter="set_world_space" getter="get_world_space" default="true">
+			Simulates particles in world coordinates rather than emitter-local space.
+		</member>
+	</members>
+	<signals>
+		<signal name="burst_triggered">
+			<param index="0" name="spawned_count" type="int" />
+			<description>
+				Emitted after [method trigger_burst] spawns [param spawned_count] particles.
+			</description>
+		</signal>
+	</signals>
+</class>

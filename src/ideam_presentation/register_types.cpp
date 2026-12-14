@@ -3,6 +3,7 @@
 #include "godot/cinematography/cinematography_registration.h"
 #include "godot/lighting/lighting_registration.h"
 #include "godot/materials/materials_registration.h"
+#include "godot/vfx/vfx_registration.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -13,6 +14,7 @@ void initialize_ideam_presentation_module(godot::ModuleInitializationLevel p_lev
         ideam::godot_ext::register_materials_types(p_level);
         ideam::godot_ext::register_lighting_types(p_level);
         ideam::godot_ext::register_cinematography_types(p_level);
+        ideam::godot_ext::register_vfx_types(p_level);
     }
 
 #ifdef TOOLS_ENABLED
@@ -20,12 +22,14 @@ void initialize_ideam_presentation_module(godot::ModuleInitializationLevel p_lev
         ideam::godot_ext::register_materials_types(p_level);
         ideam::godot_ext::register_lighting_types(p_level);
         ideam::godot_ext::register_cinematography_types(p_level);
+        ideam::godot_ext::register_vfx_types(p_level);
     }
 #endif
 }
 
 void uninitialize_ideam_presentation_module(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
+        ideam::godot_ext::unregister_vfx_types(p_level);
         ideam::godot_ext::unregister_cinematography_types(p_level);
         ideam::godot_ext::unregister_lighting_types(p_level);
         ideam::godot_ext::unregister_materials_types(p_level);
@@ -33,6 +37,7 @@ void uninitialize_ideam_presentation_module(godot::ModuleInitializationLevel p_l
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
+        ideam::godot_ext::unregister_vfx_types(p_level);
         ideam::godot_ext::unregister_cinematography_types(p_level);
         ideam::godot_ext::unregister_lighting_types(p_level);
         ideam::godot_ext::unregister_materials_types(p_level);

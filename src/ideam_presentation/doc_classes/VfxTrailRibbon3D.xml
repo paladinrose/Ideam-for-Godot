@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VfxTrailRibbon3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented ring-history trail ribbon renderer producing tapered billboard or velocity-aligned [ArrayMesh] geometry.
+	</brief_description>
+	<description>
+		[VfxTrailRibbon3D] records a bounded position history from itself or [member follow_target_path] and builds tapered triangle-list ribbon geometry via [code]generate_trail_ribbons_batch[/code]. When coordinated by [DataOrientedVFX], camera-billboarded ribbons automatically face the active [IdeamCinematography] or viewport camera.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_trail">
+			<return type="void" />
+			<description>
+				Clears all recorded history points and empties the generated [ArrayMesh] surface.
+			</description>
+		</method>
+		<method name="get_emitted_vertex_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of vertices emitted during the most recent [method rebuild_mesh] call.
+			</description>
+		</method>
+		<method name="rebuild_mesh">
+			<return type="int" />
+			<param index="0" name="camera_origin" type="Vector3" />
+			<description>
+				Builds triangle-list vertices and UVs facing [param camera_origin] and uploads them into the managed [ArrayMesh], returning the emitted vertex count.
+			</description>
+		</method>
+		<method name="sample_point">
+			<return type="void" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Prepends [param world_pos] to the trail history when separated from the previous head point by at least [member min_segment_length].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="alignment_mode" type="int" setter="set_alignment_mode" getter="get_alignment_mode" enum="VfxTrailRibbon3D.AlignmentMode" default="0">
+			Cross-section orientation strategy for extruded ribbon quads.
+		</member>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			Automatically samples points and rebuilds the mesh in [code]_process[/code] when not coordinator-managed.
+		</member>
+		<member name="emitting" type="bool" setter="set_emitting" getter="is_emitting" default="true">
+			Enables automatic head-point sampling along the tracked target path.
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Enables or pauses trail sampling and mesh generation.
+		</member>
+		<member name="follow_target_path" type="NodePath" setter="set_follow_target_path" getter="get_follow_target_path" default="NodePath(&quot;&quot;)">
+			Optional [Node3D] whose global position is sampled; defaults to [code]self[/code] when empty.
+		</member>
+		<member name="head_half_width" type="float" setter="set_head_half_width" getter="get_head_half_width" default="0.15">
+			Ribbon half-width in meters at the newest trail head vertex.
+		</member>
+		<member name="history_steps" type="int" setter="set_history_steps" getter="get_history_steps" default="24">
+			Maximum number of history sample points retained in the trail buffer.
+		</member>
+		<member name="min_segment_length" type="float" setter="set_min_segment_length" getter="get_min_segment_length" default="0.02">
+			Minimum Euclidean distance in meters required before recording a new sample point.
+		</member>
+		<member name="ribbon_material" type="Material" setter="set_ribbon_material" getter="get_ribbon_material">
+			Optional [Material] override applied to the managed [MeshInstance3D].
+		</member>
+		<member name="tail_half_width" type="float" setter="set_tail_half_width" getter="get_tail_half_width" default="0.01">
+			Ribbon half-width in meters at the oldest trail tail vertex.
+		</member>
+		<member name="uv_tile_v" type="float" setter="set_uv_tile_v" getter="get_uv_tile_v" default="1.0">
+			V-axis UV coordinate scale along the trail length.
+		</member>
+	</members>
+	<constants>
+		<constant name="ALIGN_CAMERA_BILLBOARD" value="0" enum="AlignmentMode">
+			Orient ribbon cross-sections to face the active camera origin.
+		</constant>
+		<constant name="ALIGN_VELOCITY_UP" value="1" enum="AlignmentMode">
+			Orient ribbon cross-sections relative to the tangent and world up vector.
+		</constant>
+		<constant name="ALIGN_WORLD_UP" value="2" enum="AlignmentMode">
+			Align ribbon cross-sections flat against the world up vector.
+		</constant>
+	</constants>
+</class>

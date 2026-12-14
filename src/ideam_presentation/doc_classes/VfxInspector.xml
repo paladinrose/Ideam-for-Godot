@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VfxInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin surfacing DOD particle/field/trail telemetry and preset actions for [IdeamVFX].
+	</brief_description>
+	<description>
+		[VfxInspector] handles [VfxParticleEmitter3D], [VfxParticleProfileResource], [VfxFieldVolume3D], [VfxTrailRibbon3D], [DataOrientedVFX], [GPUParticles3D], and [CPUParticles3D], providing one-click burst triggers, presets, field rebuilds, trail clearing, and batch stepping.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

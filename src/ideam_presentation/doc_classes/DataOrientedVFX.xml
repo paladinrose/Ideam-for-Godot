@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedVFX" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree DOD coordinator batch-stepping [VfxFieldVolume3D], [VfxParticleEmitter3D], [VfxTrailRibbon3D], and D1.5a2 particle streaming telemetry.
+	</brief_description>
+	<description>
+		[DataOrientedVFX] centralizes data-oriented simulation across all registered [VfxFieldVolume3D] volumes, [VfxParticleEmitter3D] emitters, and [VfxTrailRibbon3D] ribbons. It resolves the active viewer pose via [member viewer_camera_path] or the [code]ideam.cinematography.query[/code] service and exposes [code]ideam.vfx.query[/code] and D1.5a2 [code]ideam.streaming.handler.vfx_particles[/code] streaming telemetry via [ToolRegistry].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_streaming_stats" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns residency and channel statistics from [code]VfxParticleStreamingHandler[/code].
+			</description>
+		</method>
+		<method name="get_telemetry">
+			<return type="Dictionary" />
+			<description>
+				Returns aggregated DOD VFX telemetry counters including [code]registered_emitters[/code], [code]active_particles[/code], [code]spawned_this_frame[/code], [code]expired_this_frame[/code], [code]registered_fields[/code], [code]active_field_voxels[/code], [code]registered_ribbons[/code], [code]emitted_ribbon_vertices[/code], [code]streamed_vfx_cells[/code], [code]gpu_sub_emissions[/code], and [code]frame_counter[/code].
+			</description>
+		</method>
+		<method name="register_emitter">
+			<return type="bool" />
+			<param index="0" name="emitter" type="VfxParticleEmitter3D" />
+			<description>
+				Registers [param emitter] for coordinated stepping and disables its independent processing.
+			</description>
+		</method>
+		<method name="register_field_volume">
+			<return type="bool" />
+			<param index="0" name="field" type="VfxFieldVolume3D" />
+			<description>
+				Registers [param field] for coordinated updates and disables its independent processing.
+			</description>
+		</method>
+		<method name="register_trail_ribbon">
+			<return type="bool" />
+			<param index="0" name="ribbon" type="VfxTrailRibbon3D" />
+			<description>
+				Registers [param ribbon] for coordinated camera-facing ribbon builds and disables its independent processing.
+			</description>
+		</method>
+		<method name="sample_combined_field_velocity">
+			<return type="Vector3" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Sums trilinearly sampled velocities across all enabled [VfxFieldVolume3D] volumes at [param world_pos].
+			</description>
+		</method>
+		<method name="step_batch">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Steps all registered fields, particle emitters, and trail ribbons over [param delta] scaled by [member global_time_scale], returning the combined active particles and ribbon vertices.
+			</description>
+		</method>
+		<method name="unregister_emitter">
+			<return type="void" />
+			<param index="0" name="emitter" type="VfxParticleEmitter3D" />
+			<description>
+				Removes [param emitter] from coordinated stepping and restores standalone processing.
+			</description>
+		</method>
+		<method name="unregister_field_volume">
+			<return type="void" />
+			<param index="0" name="field" type="VfxFieldVolume3D" />
+			<description>
+				Removes [param field] from coordinated stepping and restores standalone processing.
+			</description>
+		</method>
+		<method name="unregister_trail_ribbon">
+			<return type="void" />
+			<param index="0" name="ribbon" type="VfxTrailRibbon3D" />
+			<description>
+				Removes [param ribbon] from coordinated stepping and restores standalone processing.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			Automatically calls [method step_batch] every [code]_process[/code] frame.
+		</member>
+		<member name="enable_streaming_sync" type="bool" setter="set_enable_streaming_sync" getter="get_enable_streaming_sync" default="true">
+			Includes [code]VfxParticleStreamingHandler[/code] resident cell counts in [method get_telemetry].
+		</member>
+		<member name="global_time_scale" type="float" setter="set_global_time_scale" getter="get_global_time_scale" default="1.0">
+			Global simulation time multiplier applied to [method step_batch].
+		</member>
+		<member name="viewer_camera_path" type="NodePath" setter="set_viewer_camera_path" getter="get_viewer_camera_path" default="NodePath(&quot;&quot;)">
+			Optional [Camera3D] used as the camera origin for [VfxTrailRibbon3D] billboarding.
+		</member>
+	</members>
+</class>

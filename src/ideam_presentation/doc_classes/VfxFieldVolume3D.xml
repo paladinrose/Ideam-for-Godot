@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VfxFieldVolume3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D volumetric velocity and P2G density field supporting curl noise, vortex swirls, attractors, and wind.
+	</brief_description>
+	<description>
+		[VfxFieldVolume3D] synthesizes a contiguous 3D voxel velocity grid centered on the node's global position using [code]generate_curl_noise_field_batch[/code] and provides trilinear lookups via [method sample_velocity] as well as P2G particle-to-grid scalar density splatting via [method splat_positions].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_density">
+			<return type="void" />
+			<description>
+				Zeroes all voxels in the scalar P2G density grid.
+			</description>
+		</method>
+		<method name="get_voxel_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of voxels in the 3D grid ([code]x * y * z[/code]).
+			</description>
+		</method>
+		<method name="rebuild_field">
+			<return type="void" />
+			<param index="0" name="delta" type="float" default="0.0" />
+			<description>
+				Advances animated field phase by [param delta] seconds (when [member auto_animate] is enabled) and recomputes the 3D velocity grid.
+			</description>
+		</method>
+		<method name="sample_velocity" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Trilinearly samples the synthesized 3D velocity field at [param world_pos].
+			</description>
+		</method>
+		<method name="splat_positions">
+			<return type="void" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="weight" type="float" default="1.0" />
+			<description>
+				Decays existing voxel densities by [member density_decay] and scatters [param positions] into the 3D scalar density grid using 8-corner trilinear P2G weights.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="advection_strength" type="float" setter="set_advection_strength" getter="get_advection_strength" default="1.0">
+			Multiplier applied when particles sample this field for advection.
+		</member>
+		<member name="auto_animate" type="bool" setter="set_auto_animate" getter="get_auto_animate" default="true">
+			Continuously evolves temporal phase in [method rebuild_field] at [member time_scale].
+		</member>
+		<member name="curl_amplitude" type="float" setter="set_curl_amplitude" getter="get_curl_amplitude" default="4.0">
+			Velocity magnitude scale in meters/second for generated field vectors.
+		</member>
+		<member name="density_decay" type="float" setter="set_density_decay" getter="get_density_decay" default="0.9">
+			Persistence decay factor in [code][0, 1][/code] applied to existing density voxels prior to each [method splat_positions] call.
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Enables or disables field evaluation and sampling.
+		</member>
+		<member name="field_kind" type="int" setter="set_field_kind" getter="get_field_kind" enum="VfxFieldVolume3D.FieldKind" default="0">
+			Vector field synthesis model.
+		</member>
+		<member name="grid_dimensions" type="Vector3i" setter="set_grid_dimensions" getter="get_grid_dimensions" default="Vector3i(16, 16, 16)">
+			Voxel grid dimensions clamped to [code][2, 64][/code] per axis.
+		</member>
+		<member name="noise_frequency" type="float" setter="set_noise_frequency" getter="get_noise_frequency" default="0.15">
+			Spatial frequency for procedural curl potential evaluation.
+		</member>
+		<member name="time_scale" type="float" setter="set_time_scale" getter="get_time_scale" default="0.5">
+			Temporal phase speed multiplier.
+		</member>
+		<member name="voxel_size" type="Vector3" setter="set_voxel_size" getter="get_voxel_size" default="Vector3(1, 1, 1)">
+			World-space size of each voxel cell in meters.
+		</member>
+	</members>
+	<constants>
+		<constant name="FIELD_CURL_NOISE" value="0" enum="FieldKind">
+			Divergence-free 3D curl of a trigonometric vector potential.
+		</constant>
+		<constant name="FIELD_VORTEX_SWIRL" value="1" enum="FieldKind">
+			Cylindrical swirling vortex around the volume's vertical axis.
+		</constant>
+		<constant name="FIELD_RADIAL_ATTRACTOR" value="2" enum="FieldKind">
+			Radial inward/outward force directed toward the volume center.
+		</constant>
+		<constant name="FIELD_DIRECTIONAL_WIND" value="3" enum="FieldKind">
+			Uniform directional wind vector along [code]+X[/code] scaled by [member curl_amplitude].
+		</constant>
+	</constants>
+</class>
