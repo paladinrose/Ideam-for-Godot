@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LightmapSwapper" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-state [LightmapGI], [Environment], and linked-light switcher with eased transitions and [RenderingDevice] compute blending.
+	</brief_description>
+	<description>
+		[LightmapSwapper] switches scenes cleanly between baked lighting setups (such as day/night or powered/emergency states) by updating a target [LightmapGI]'s [LightmapGIData], optional [WorldEnvironment] [Environment] presets, and bitmask-gated [Light3D] or [LightSource3D] nodes. Smooth transitions support parametric easing, transient energy dipping, and direct [RenderingDevice] storage texture blending via [code]lightmap_blend.glsl[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="blend_lightmap_textures_rd">
+			<return type="bool" />
+			<param index="0" name="tex_a" type="RID" />
+			<param index="1" name="tex_b" type="RID" />
+			<param index="2" name="tex_out" type="RID" />
+			<param index="3" name="weight" type="float" />
+			<param index="4" name="texture_size" type="Vector2i" />
+			<description>
+				Dispatches the [code]lightmap_blend.glsl[/code] compute shader on [RenderingDevice] to interpolate two [code]rgba16f[/code] storage textures into [param tex_out]. Returns [code]false[/code] on headless/Compatibility backends or invalid RIDs.
+			</description>
+		</method>
+		<method name="cancel_transition">
+			<return type="void" />
+			<description>
+				Cancels any active state transition and restores full lightmap energy.
+			</description>
+		</method>
+		<method name="get_state_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of configured lightmap states.
+			</description>
+		</method>
+		<method name="get_state_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the label for state [param index], falling back to [code]"State &lt;index&gt;"[/code].
+			</description>
+		</method>
+		<method name="get_transition_progress" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns normalized transition progress in [code][0.0, 1.0][/code], or [code]0.0[/code] when idle.
+			</description>
+		</method>
+		<method name="is_transitioning" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while a timed transition is active.
+			</description>
+		</method>
+		<method name="set_active_state">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Immediately switches to state [param index], updating the target [LightmapGI], [WorldEnvironment], and linked lights.
+			</description>
+		</method>
+		<method name="set_active_state_by_name">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Finds [param name] in [member state_names] and switches immediately via [method set_active_state].
+			</description>
+		</method>
+		<method name="step_transition">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances any active transition by [param delta] seconds.
+			</description>
+		</method>
+		<method name="transition_to_state">
+			<return type="bool" />
+			<param index="0" name="target_index" type="int" />
+			<param index="1" name="duration" type="float" default="1.0" />
+			<param index="2" name="ease_mode" type="int" default="1" />
+			<description>
+				Starts a timed transition from the current state to [param target_index] over [param duration] seconds using [param ease_mode].
+			</description>
+		</method>
+		<method name="transition_to_state_by_name">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="duration" type="float" default="1.0" />
+			<param index="2" name="ease_mode" type="int" default="1" />
+			<description>
+				Starts a timed transition to the state named [param name].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_state_index" type="int" setter="set_active_state_index" getter="get_active_state_index" default="0">
+			Currently active lighting state index.
+		</member>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			When [code]true[/code], advances active transitions in [code]_process[/code] unless driven by [DataOrientedLighting].
+		</member>
+		<member name="lightmap_gi_path" type="NodePath" setter="set_lightmap_gi_path" getter="get_lightmap_gi_path" default="NodePath(&quot;&quot;)">
+			Node path to the target [LightmapGI] node.
+		</member>
+		<member name="lightmap_states" type="LightmapGIData[]" setter="set_lightmap_states" getter="get_lightmap_states" default="[]">
+			Array of [LightmapGIData] resources corresponding to each lighting state.
+		</member>
+		<member name="linked_light_paths" type="NodePath[]" setter="set_linked_light_paths" getter="get_linked_light_paths" default="[]">
+			Direct [Light3D] nodes toggled by per-state bitmasks in [member state_light_masks].
+		</member>
+		<member name="linked_light_source_paths" type="NodePath[]" setter="set_linked_light_source_paths" getter="get_linked_light_source_paths" default="[]">
+			[LightSource3D] nodes toggled by per-state bitmasks in [member state_light_masks].
+		</member>
+		<member name="state_environments" type="Environment[]" setter="set_state_environments" getter="get_state_environments" default="[]">
+			Optional [Environment] resources applied to [member world_environment_path] for each state.
+		</member>
+		<member name="state_light_masks" type="PackedInt64Array" setter="set_state_light_masks" getter="get_state_light_masks" default="PackedInt64Array()">
+			64-bit visibility bitmasks per state ([code]0[/code] enables all linked lights).
+		</member>
+		<member name="state_names" type="PackedStringArray" setter="set_state_names" getter="get_state_names" default="PackedStringArray()">
+			Optional human-readable names for lookup via [method set_active_state_by_name] and [method transition_to_state_by_name].
+		</member>
+		<member name="swap_threshold" type="float" setter="set_swap_threshold" getter="get_swap_threshold" default="0.5">
+			Normalized eased transition weight at which the target [LightmapGIData] is swapped onto [LightmapGI].
+		</member>
+		<member name="transition_energy_dip" type="float" setter="set_transition_energy_dip" getter="get_transition_energy_dip" default="0.15">
+			Fractional energy attenuation applied to linked [LightSource3D] nodes at the midpoint of a transition to soften hard lightmap swaps.
+		</member>
+		<member name="world_environment_path" type="NodePath" setter="set_world_environment_path" getter="get_world_environment_path" default="NodePath(&quot;&quot;)">
+			Optional node path to a [WorldEnvironment] updated alongside lightmap swaps.
+		</member>
+	</members>
+	<signals>
+		<signal name="state_changed">
+			<param index="0" name="previous_index" type="int" />
+			<param index="1" name="new_index" type="int" />
+			<description>
+				Emitted whenever the active lighting state switches from [param previous_index] to [param new_index].
+			</description>
+		</signal>
+		<signal name="transition_completed">
+			<param index="0" name="state_index" type="int" />
+			<description>
+				Emitted when a timed transition finishes on [param state_index].
+			</description>
+		</signal>
+		<signal name="transition_progress">
+			<param index="0" name="from_index" type="int" />
+			<param index="1" name="to_index" type="int" />
+			<param index="2" name="weight" type="float" />
+			<description>
+				Emitted each frame during a timed transition with eased [param weight] in [code][0.0, 1.0][/code].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="EASE_LINEAR" value="0" enum="EaseMode">
+			Linear transition interpolation.
+		</constant>
+		<constant name="EASE_SMOOTHSTEP" value="1" enum="EaseMode">
+			Hermite smoothstep interpolation.
+		</constant>
+		<constant name="EASE_IN" value="2" enum="EaseMode">
+			Quadratic ease-in interpolation.
+		</constant>
+		<constant name="EASE_OUT" value="3" enum="EaseMode">
+			Quadratic ease-out interpolation.
+		</constant>
+		<constant name="EASE_IN_OUT" value="4" enum="EaseMode">
+			Quadratic ease-in-out interpolation.
+		</constant>
+	</constants>
+</class>

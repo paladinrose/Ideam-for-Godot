@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LightProbeGrid3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Contiguous DOD L2 Spherical Harmonics irradiance probe volume supporting dynamic light projection and batch GI queries.
+	</brief_description>
+	<description>
+		[LightProbeGrid3D] maintains a 3D lattice of 128-byte [code]LightProbeSHPOD[/code] entries storing 9 RGB Spherical Harmonics coefficients per probe. Active emitters managed by [DataOrientedLighting] can be projected onto the grid in a single DOD pass and queried via [method sample_irradiance], [method sample_irradiance_batch], or packed into a flat [PackedFloat32Array] via [method pack_sh_buffer] for custom shaders.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_ambient_only">
+			<return type="void" />
+			<description>
+				Resets all probes in the grid to [member ambient_color] scaled by [member ambient_energy].
+			</description>
+		</method>
+		<method name="bake_from_lighting_coordinator">
+			<return type="bool" />
+			<param index="0" name="coordinator" type="Node" />
+			<description>
+				Projects active dynamic lights from a [DataOrientedLighting] [param coordinator] into this probe grid.
+			</description>
+		</method>
+		<method name="get_probe_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of SH probes in the lattice.
+			</description>
+		</method>
+		<method name="get_probe_world_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the world-space position of probe [param index].
+			</description>
+		</method>
+		<method name="pack_sh_buffer" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Packs all probe coefficients into a flat array of [code]27[/code] floats per probe ([code]sh_r[9], sh_g[9], sh_b[9][/code]) for GPU upload.
+			</description>
+		</method>
+		<method name="rebuild_grid">
+			<return type="void" />
+			<description>
+				Recomputes probe lattice positions from [member grid_extents] and [member grid_resolution], then initializes ambient irradiance.
+			</description>
+		</method>
+		<method name="sample_irradiance" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<param index="1" name="normal" type="Vector3" />
+			<description>
+				Samples radius-weighted L2 SH diffuse irradiance at [param world_pos] along [param normal].
+			</description>
+		</method>
+		<method name="sample_irradiance_batch" qualifiers="const">
+			<return type="PackedColorArray" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="normals" type="PackedVector3Array" />
+			<description>
+				Batch-evaluates L2 SH irradiance for paired [param positions] and [param normals] arrays.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="ambient_color" type="Color" setter="set_ambient_color" getter="get_ambient_color" default="Color(0.06, 0.06, 0.08, 1)">
+			Baseline isotropic sky/ambient irradiance applied to L0 probe coefficients.
+		</member>
+		<member name="ambient_energy" type="float" setter="set_ambient_energy" getter="get_ambient_energy" default="1.0">
+			Scalar multiplier applied to [member ambient_color] during probe baking.
+		</member>
+		<member name="auto_rebuild_on_ready" type="bool" setter="set_auto_rebuild_on_ready" getter="get_auto_rebuild_on_ready" default="true">
+			When [code]true[/code], rebuilds the probe lattice automatically in [code]_ready[/code].
+		</member>
+		<member name="grid_extents" type="Vector3" setter="set_grid_extents" getter="get_grid_extents" default="Vector3(16, 8, 16)">
+			Local bounding volume dimensions covered by the probe lattice in meters.
+		</member>
+		<member name="grid_resolution" type="Vector3i" setter="set_grid_resolution" getter="get_grid_resolution" default="Vector3i(4, 2, 4)">
+			Number of probes along X, Y, and Z axes (clamped to [code]1..32[/code] per axis).
+		</member>
+		<member name="probe_radius" type="float" setter="set_probe_radius" getter="get_probe_radius" default="8.0">
+			Influence radius in meters used when blending nearby probes during irradiance sampling.
+		</member>
+	</members>
+	<signals>
+		<signal name="probes_baked">
+			<param index="0" name="probe_count" type="int" />
+			<description>
+				Emitted after probe SH coefficients are updated.
+			</description>
+		</signal>
+	</signals>
+</class>

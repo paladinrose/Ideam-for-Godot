@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedLighting" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree coordinator enforcing perceptual light importance budgets, shadow hysteresis, SH probe updates, and [RenderingDevice] SSBO sync.
+	</brief_description>
+	<description>
+		[DataOrientedLighting] centralizes DOD updates for registered [LightSource3D] fixtures, standalone [Light3D] nodes, [LightmapSwapper] instances, and [LightProbeGrid3D] volumes. Each frame (or via [method step_batch]), it evaluates distance attenuation, camera cone weighting, and shadow-caster hysteresis to cap active lights and shadows cleanly, optionally packing visible emitters into a 64-byte [code]std430[/code] [RenderingDevice] storage buffer.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_gpu_light_ssbo_rid" qualifiers="const">
+			<return type="RID" />
+			<description>
+				Returns the [RenderingDevice] storage buffer [RID] containing packed [code]LightGpuStd430POD[/code] records, or an invalid [RID] if unsynced or running headless.
+			</description>
+		</method>
+		<method name="get_packed_gpu_light_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of visible lights packed into the most recent GPU SSBO update.
+			</description>
+		</method>
+		<method name="get_registered_light_count">
+			<return type="int" />
+			<description>
+				Prunes freed instances and returns the combined count of registered [LightSource3D] and [Light3D] emitters.
+			</description>
+		</method>
+		<method name="get_telemetry">
+			<return type="Dictionary" />
+			<description>
+				Returns aggregated DOD telemetry counters including [code]active_light_count[/code], [code]visible_light_count[/code], [code]shadow_caster_count[/code], [code]culled_light_count[/code], [code]dirty_rid_writes[/code], [code]gpu_packed_light_count[/code], and [code]avg_importance_score[/code].
+			</description>
+		</method>
+		<method name="register_light">
+			<return type="bool" />
+			<param index="0" name="light" type="Light3D" />
+			<param index="1" name="priority" type="float" default="1.0" />
+			<param index="2" name="shadow_policy" type="int" default="0" />
+			<description>
+				Registers a standalone [Light3D] emitter for DOD visibility, energy fade, and shadow-caster budgeting.
+			</description>
+		</method>
+		<method name="register_light_source">
+			<return type="bool" />
+			<param index="0" name="source" type="LightSource3D" />
+			<description>
+				Registers a [LightSource3D] fixture for batched stepping and disables its independent [member LightSource3D.auto_process].
+			</description>
+		</method>
+		<method name="register_lightmap_swapper">
+			<return type="bool" />
+			<param index="0" name="swapper" type="LightmapSwapper" />
+			<description>
+				Registers a [LightmapSwapper] for centralized transition stepping and disables its independent [member LightmapSwapper.auto_process].
+			</description>
+		</method>
+		<method name="register_probe_grid">
+			<return type="bool" />
+			<param index="0" name="grid" type="LightProbeGrid3D" />
+			<description>
+				Registers a [LightProbeGrid3D] volume for coordinated SH baking and irradiance queries.
+			</description>
+		</method>
+		<method name="sample_sh_irradiance">
+			<return type="Color" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<param index="1" name="normal" type="Vector3" />
+			<description>
+				Queries the nearest registered [LightProbeGrid3D] for L2 SH irradiance at [param world_pos] along [param normal].
+			</description>
+		</method>
+		<method name="step_batch">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Steps registered swappers, modulators, perceptual budgets, optional GPU SSBO sync, and optional probe grid rebaking, returning the dirty write count.
+			</description>
+		</method>
+		<method name="sync_gpu_ssbo">
+			<return type="bool" />
+			<description>
+				Compacts visible lights into 64-byte [code]std430[/code] records and uploads them to the owned [RenderingDevice] storage buffer.
+			</description>
+		</method>
+		<method name="unregister_light">
+			<return type="void" />
+			<param index="0" name="light" type="Light3D" />
+			<description>
+				Removes a standalone [Light3D] from coordinator budgeting.
+			</description>
+		</method>
+		<method name="unregister_light_source">
+			<return type="void" />
+			<param index="0" name="source" type="LightSource3D" />
+			<description>
+				Removes [param source] from batched stepping and clears its budget override.
+			</description>
+		</method>
+		<method name="unregister_lightmap_swapper">
+			<return type="void" />
+			<param index="0" name="swapper" type="LightmapSwapper" />
+			<description>
+				Removes [param swapper] from centralized transition stepping.
+			</description>
+		</method>
+		<method name="unregister_probe_grid">
+			<return type="void" />
+			<param index="0" name="grid" type="LightProbeGrid3D" />
+			<description>
+				Removes [param grid] from coordinated SH updates.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			When [code]true[/code], executes [method step_batch] automatically every frame in [code]_process[/code].
+		</member>
+		<member name="auto_rebake_probe_grids" type="bool" setter="set_auto_rebake_probe_grids" getter="get_auto_rebake_probe_grids" default="false">
+			When [code]true[/code], re-projects active lights onto registered [LightProbeGrid3D] volumes every [method step_batch].
+		</member>
+		<member name="cluster_cell_size" type="float" setter="set_cluster_cell_size" getter="get_cluster_cell_size" default="8.0">
+			Spatial hash cell size in meters used for deterministic light cluster bucketing.
+		</member>
+		<member name="enable_gpu_ssbo_sync" type="bool" setter="set_enable_gpu_ssbo_sync" getter="get_enable_gpu_ssbo_sync" default="false">
+			When [code]true[/code], calls [method sync_gpu_ssbo] automatically after each [method step_batch].
+		</member>
+		<member name="fade_begin_distance" type="float" setter="set_fade_begin_distance" getter="get_fade_begin_distance" default="40.0">
+			Distance in meters from the active viewer camera where smooth light attenuation begins.
+		</member>
+		<member name="fade_end_distance" type="float" setter="set_fade_end_distance" getter="get_fade_end_distance" default="100.0">
+			Distance in meters beyond which non-directional lights fade to zero and are culled.
+		</member>
+		<member name="max_active_lights" type="int" setter="set_max_active_lights" getter="get_max_active_lights" default="64">
+			Maximum number of simultaneously visible lights permitted by the coordinator ([code]0[/code] = unlimited).
+		</member>
+		<member name="max_shadow_casters" type="int" setter="set_max_shadow_casters" getter="get_max_shadow_casters" default="8">
+			Maximum number of automatic shadow-casting lights allowed per frame.
+		</member>
+		<member name="min_importance_threshold" type="float" setter="set_min_importance_threshold" getter="get_min_importance_threshold" default="0.005">
+			Minimum perceptual importance score required for non-directional lights to remain visible.
+		</member>
+		<member name="shadow_hysteresis_margin" type="float" setter="set_shadow_hysteresis_margin" getter="get_shadow_hysteresis_margin" default="0.15">
+			Multiplicative score bonus given to existing shadow casters to prevent frame-to-frame shadow popping.
+		</member>
+		<member name="view_cone_weight" type="float" setter="set_view_cone_weight" getter="get_view_cone_weight" default="0.35">
+			Blend weight favoring lights inside the viewer camera's forward cone over off-axis lights.
+		</member>
+		<member name="viewer_camera_path" type="NodePath" setter="set_viewer_camera_path" getter="get_viewer_camera_path" default="NodePath(&quot;&quot;)">
+			Optional [Camera3D] node path for importance ranking; falls back to the active viewport camera.
+		</member>
+	</members>
+	<signals>
+		<signal name="batch_stepped">
+			<param index="0" name="visible_lights" type="int" />
+			<param index="1" name="shadow_casters" type="int" />
+			<param index="2" name="dirty_writes" type="int" />
+			<description>
+				Emitted after [method step_batch] completes budgeting and synchronization.
+			</description>
+		</signal>
+	</signals>
+</class>

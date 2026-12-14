@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LightSource3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Synchronized 3D light and emissive mesh fixture controller with Kelvin temperature, DOD flicker modulation, and coordinator budgeting.
+	</brief_description>
+	<description>
+		[LightSource3D] manages one or more [Light3D] emitters alongside emissive [MeshInstance3D] fixture surfaces. When toggled via [member is_lit], it synchronizes light visibility, energy, color (optionally derived from [member color_temperature_kelvin]), [BaseMaterial3D] or [ShaderMaterial] emission parameters, and fixture shadow casting. Register instances with [DataOrientedLighting] to participate in centralized batched modulation and shadow-caster budgeting.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_light_node">
+			<return type="void" />
+			<param index="0" name="light" type="Light3D" />
+			<description>
+				Binds [param light] to this fixture and records its baseline local position and shadow flag.
+			</description>
+		</method>
+		<method name="add_source_mesh_node">
+			<return type="void" />
+			<param index="0" name="mesh" type="MeshInstance3D" />
+			<param index="1" name="surface_index" type="int" default="0" />
+			<param index="2" name="toggle_shadow" type="bool" default="true" />
+			<param index="3" name="unique_material" type="bool" default="true" />
+			<description>
+				Binds [param mesh] surface [param surface_index] as a synchronized emissive fixture, optionally duplicating shared materials for local scene safety.
+			</description>
+		</method>
+		<method name="apply_budget_override">
+			<return type="void" />
+			<param index="0" name="energy_mult" type="float" />
+			<param index="1" name="shadow_allowed" type="bool" />
+			<param index="2" name="visible_allowed" type="bool" />
+			<description>
+				Applies transient coordinator budget constraints without overwriting authored [member energy] or [member is_lit] values.
+			</description>
+		</method>
+		<method name="apply_state">
+			<return type="void" />
+			<description>
+				Immediately flushes current lit state, color, energy, modulation, and shadow settings to all bound lights and materials.
+			</description>
+		</method>
+		<method name="collect_child_lights">
+			<return type="void" />
+			<description>
+				Discovers direct child [Light3D] nodes and binds them via [method add_light_node].
+			</description>
+		</method>
+		<method name="gather_source_materials">
+			<return type="void" />
+			<description>
+				Resolves [member source_mesh_paths] and deduplicates unique surface override materials according to [member make_material_unique].
+			</description>
+		</method>
+		<method name="get_bound_light_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of [Light3D] emitters managed by this fixture.
+			</description>
+		</method>
+		<method name="get_bound_material_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of emissive fixture surfaces bound to this controller.
+			</description>
+		</method>
+		<method name="get_effective_color" qualifiers="const">
+			<return type="Color" />
+			<description>
+				Returns the final resolved linear color after optional Kelvin conversion and flicker color jitter.
+			</description>
+		</method>
+		<method name="get_effective_energy" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the final resolved light energy after modulation and coordinator budget fading.
+			</description>
+		</method>
+		<method name="reset_budget_override">
+			<return type="void" />
+			<description>
+				Clears any active coordinator budget override and restores authored energy and shadow state.
+			</description>
+		</method>
+		<method name="step_modulation">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances the attached [member flicker_profile] modulator by [param delta] seconds and applies updated outputs.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_collect_child_lights" type="bool" setter="set_auto_collect_child_lights" getter="get_auto_collect_child_lights" default="true">
+			When [code]true[/code], automatically binds direct child [Light3D] nodes in [code]_ready[/code].
+		</member>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			When [code]true[/code], steps active flicker modulation in [code]_process[/code] unless managed by [DataOrientedLighting].
+		</member>
+		<member name="color" type="Color" setter="set_color" getter="get_color" default="Color(1, 1, 1, 1)">
+			Base light and emission tint color.
+		</member>
+		<member name="color_temperature_kelvin" type="float" setter="set_color_temperature_kelvin" getter="get_color_temperature_kelvin" default="6500.0">
+			Planckian correlated color temperature in Kelvin ([code]1000[/code] to [code]40000[/code]) multiplied onto [member color] when [member use_color_temperature] is enabled.
+		</member>
+		<member name="emission_energy_shader_param" type="StringName" setter="set_emission_energy_shader_param" getter="get_emission_energy_shader_param" default="&amp;&quot;emission_energy&quot;">
+			Uniform name updated on [ShaderMaterial] fixture surfaces for emission energy.
+		</member>
+		<member name="emission_shader_param" type="StringName" setter="set_emission_shader_param" getter="get_emission_shader_param" default="&amp;&quot;emission_color&quot;">
+			Uniform name updated on [ShaderMaterial] fixture surfaces for emission color.
+		</member>
+		<member name="energy" type="float" setter="set_energy" getter="get_energy" default="1.0">
+			Base energy multiplier applied to bound [Light3D] nodes.
+		</member>
+		<member name="energy_to_emission" type="float" setter="set_energy_to_emission" getter="get_energy_to_emission" default="1.0">
+			Multiplier converting [member energy] into material [code]emission_energy_multiplier[/code].
+		</member>
+		<member name="flicker_enabled" type="bool" setter="set_flicker_enabled" getter="get_flicker_enabled" default="false">
+			Enables deterministic modulation driven by [member flicker_profile].
+		</member>
+		<member name="flicker_profile" type="LightFlickerProfileResource" setter="set_flicker_profile" getter="get_flicker_profile">
+			Optional modulation profile describing flicker, candle, pulse, or spark behavior.
+		</member>
+		<member name="importance_priority" type="float" setter="set_importance_priority" getter="get_importance_priority" default="1.0">
+			Perceptual priority weight used by [DataOrientedLighting] when ranking active lights and shadow casters.
+		</member>
+		<member name="is_lit" type="bool" setter="set_is_lit" getter="get_is_lit" default="true">
+			Master lit toggle controlling light visibility, material emission, and fixture shadow casting.
+		</member>
+		<member name="light_paths" type="NodePath[]" setter="set_light_paths" getter="get_light_paths" default="[]">
+			Explicit node paths to [Light3D] emitters controlled by this fixture.
+		</member>
+		<member name="make_material_unique" type="Array" setter="set_make_material_unique" getter="get_make_material_unique" default="[]">
+			Per-mesh boolean flags controlling whether shared fixture materials are duplicated locally before mutation.
+		</member>
+		<member name="shadow_policy" type="int" setter="set_shadow_policy" getter="get_shadow_policy" enum="LightSource3D.ShadowPolicy" default="0">
+			Shadow-caster budgeting policy applied when registered with [DataOrientedLighting].
+		</member>
+		<member name="source_mesh_paths" type="NodePath[]" setter="set_source_mesh_paths" getter="get_source_mesh_paths" default="[]">
+			Node paths to emissive fixture [MeshInstance3D] nodes (e.g. bulb or lantern glass meshes).
+		</member>
+		<member name="source_surface_indices" type="PackedInt32Array" setter="set_source_surface_indices" getter="get_source_surface_indices" default="PackedInt32Array()">
+			Material surface indices paired with [member source_mesh_paths] (defaults to [code]0[/code]).
+		</member>
+		<member name="toggle_mesh_shadows" type="Array" setter="set_toggle_mesh_shadows" getter="get_toggle_mesh_shadows" default="[]">
+			Per-mesh boolean flags disabling shadow casting on the bulb mesh while lit to avoid self-shadowing artifacts.
+		</member>
+		<member name="use_color_temperature" type="bool" setter="set_use_color_temperature" getter="get_use_color_temperature" default="false">
+			When [code]true[/code], converts [member color_temperature_kelvin] to linear RGB and tints [member color].
+		</member>
+	</members>
+	<signals>
+		<signal name="lit_changed">
+			<param index="0" name="is_lit" type="bool" />
+			<description>
+				Emitted when [member is_lit] changes.
+			</description>
+		</signal>
+		<signal name="modulation_applied">
+			<param index="0" name="effective_color" type="Color" />
+			<param index="1" name="effective_energy" type="float" />
+			<param index="2" name="position_offset" type="Vector3" />
+			<description>
+				Emitted after [method step_modulation] updates bound lights and emissive materials.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SHADOW_AUTO_BUDGET" value="0" enum="ShadowPolicy">
+			Competes for limited [member DataOrientedLighting.max_shadow_casters] slots via importance and hysteresis.
+		</constant>
+		<constant name="SHADOW_ALWAYS_ON" value="1" enum="ShadowPolicy">
+			Prioritized to retain shadows whenever the fixture is visible.
+		</constant>
+		<constant name="SHADOW_ALWAYS_OFF" value="2" enum="ShadowPolicy">
+			Disables shadows on bound lights regardless of coordinator budget.
+		</constant>
+	</constants>
+</class>

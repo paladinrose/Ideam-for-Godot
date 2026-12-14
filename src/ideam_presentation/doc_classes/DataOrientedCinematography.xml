@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedCinematography" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree DOD coordinator batch-evaluating [ShadowNode3D], [LayeredCameraRig3D], and [CameraRig3D] rigs with XR comfort and frustum extraction.
+	</brief_description>
+	<description>
+		[DataOrientedCinematography] centralizes data-oriented camera evaluation in a scene. Each frame (or via [method step_batch]), it evaluates active [CameraRig3D] shots and blends them onto [member output_camera_path] or [member output_xr_origin_path] with XR comfort enforcement, batches registered [ShadowNode3D] nodes through [code]CinematographyDOD[/code], synchronizes [LayeredCameraRig3D] mono/stereo rigs, and extracts the active 6-plane camera frustum for downstream DOD queries and [ToolRegistry] consumers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_camera" qualifiers="const">
+			<return type="Camera3D" />
+			<description>
+				Returns the target [Camera3D] resolved from [member output_camera_path], or falls back to the active viewport camera.
+			</description>
+		</method>
+		<method name="get_active_camera_pose" qualifiers="const">
+			<return type="Transform3D" />
+			<description>
+				Returns the most recently blended virtual camera rig world [Transform3D].
+			</description>
+		</method>
+		<method name="get_active_frustum_planes" qualifiers="const">
+			<return type="Plane[]" />
+			<description>
+				Returns the 6 world-space frustum [Plane]s captured from the active camera.
+			</description>
+		</method>
+		<method name="get_telemetry">
+			<return type="Dictionary" />
+			<description>
+				Returns aggregated DOD and XR telemetry counters including [code]registered_shadow_nodes[/code], [code]synced_shadow_nodes[/code], [code]registered_layered_rigs[/code], [code]synced_stereo_eyes[/code], [code]registered_camera_rigs[/code], [code]active_camera_rigs[/code], [code]xr_stereo_active[/code], [code]xr_view_count[/code], [code]active_rig_priority[/code], [code]dominant_fov_deg[/code], and [code]frame_counter[/code].
+			</description>
+		</method>
+		<method name="is_xr_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [member auto_detect_xr] is enabled and [XRServer] reports an initialized primary [XRInterface].
+			</description>
+		</method>
+		<method name="register_camera_rig">
+			<return type="bool" />
+			<param index="0" name="rig" type="CameraRig3D" />
+			<description>
+				Registers a [CameraRig3D] for priority-weighted blending.
+			</description>
+		</method>
+		<method name="register_layered_rig">
+			<return type="bool" />
+			<param index="0" name="rig" type="LayeredCameraRig3D" />
+			<description>
+				Registers a [LayeredCameraRig3D] for coordinated post-shadow camera synchronization.
+			</description>
+		</method>
+		<method name="register_shadow_node">
+			<return type="bool" />
+			<param index="0" name="node" type="ShadowNode3D" />
+			<description>
+				Registers a [ShadowNode3D] for contiguous DOD batch evaluation and disables its independent per-node processing.
+			</description>
+		</method>
+		<method name="step_batch">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes a complete cinematography DOD step (rig blending, shadow batching, layered rig sync, and frustum capture) over [param delta] seconds, returning the write count.
+			</description>
+		</method>
+		<method name="unregister_camera_rig">
+			<return type="void" />
+			<param index="0" name="rig" type="CameraRig3D" />
+			<description>
+				Removes [param rig] from coordinator blending.
+			</description>
+		</method>
+		<method name="unregister_layered_rig">
+			<return type="void" />
+			<param index="0" name="rig" type="LayeredCameraRig3D" />
+			<description>
+				Removes [param rig] from coordinated synchronization and restores standalone processing.
+			</description>
+		</method>
+		<method name="unregister_shadow_node">
+			<return type="void" />
+			<param index="0" name="node" type="ShadowNode3D" />
+			<description>
+				Removes [param node] from DOD batching and restores standalone processing.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_detect_xr" type="bool" setter="set_auto_detect_xr" getter="get_auto_detect_xr" default="true">
+			Automatically detects active OpenXR/XR interfaces via [XRServer].
+		</member>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			Automatically calls [method step_batch] every [code]_process[/code] frame.
+		</member>
+		<member name="blend_ease" type="int" setter="set_blend_ease" getter="get_blend_ease" enum="DataOrientedCinematography.BlendEase" default="1">
+			Easing curve applied when smoothing active camera rig transitions.
+		</member>
+		<member name="blend_speed" type="float" setter="set_blend_speed" getter="get_blend_speed" default="10.0">
+			Transition smoothing speed in [code]1/seconds[/code] ([code]0.0[/code] for instant cuts).
+		</member>
+		<member name="enforce_xr_comfort" type="bool" setter="set_enforce_xr_comfort" getter="get_enforce_xr_comfort" default="true">
+			Applies each [CameraRig3D]'s [member CameraRig3D.xr_comfort_mode] whenever XR is active.
+		</member>
+		<member name="output_camera_path" type="NodePath" setter="set_output_camera_path" getter="get_output_camera_path" default="NodePath(&quot;&quot;)">
+			Optional [Camera3D] driven by blended [CameraRig3D] poses in desktop mode.
+		</member>
+		<member name="output_xr_origin_path" type="NodePath" setter="set_output_xr_origin_path" getter="get_output_xr_origin_path" default="NodePath(&quot;&quot;)">
+			Optional [XROrigin3D] driven by XR-comfort-constrained [CameraRig3D] poses when XR is active.
+		</member>
+	</members>
+	<constants>
+		<constant name="EASE_LINEAR" value="0" enum="BlendEase">
+			Linear interpolation between blended rig states.
+		</constant>
+		<constant name="EASE_SMOOTHSTEP" value="1" enum="BlendEase">
+			Hermite smoothstep easing.
+		</constant>
+		<constant name="EASE_CUBIC_IN_OUT" value="2" enum="BlendEase">
+			Cubic ease-in/ease-out curve.
+		</constant>
+		<constant name="EASE_EXPONENTIAL" value="3" enum="BlendEase">
+			Exponential asymptotic blend curve.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LightFlickerProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shareable deterministic modulation profile driving [LightSource3D] flicker, candle, fluorescent, pulse, strobe, and spark effects.
+	</brief_description>
+	<description>
+		[LightFlickerProfileResource] replaces per-node [code]Tween[/code] flicker scripts with a lightweight reusable [Resource] evaluated by pure C++26 DOD kernels ([code]LightModulatorPOD[/code]). Configure waveform parameters manually or call [method apply_preset] for ready-to-use lighting behaviors.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_preset">
+			<return type="void" />
+			<param index="0" name="preset_id" type="int" />
+			<description>
+				Populates modulation parameters from a curated [enum FlickerPreset] ([constant PRESET_TORCH], [constant PRESET_CANDLE], [constant PRESET_BROKEN_FLUORESCENT], [constant PRESET_EMERGENCY_BEACON], or [constant PRESET_WELDING_ARC]).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="average_interval" type="float" setter="set_average_interval" getter="get_average_interval" default="0.08">
+			Nominal segment duration or oscillation period in seconds.
+		</member>
+		<member name="color_max_offset" type="Color" setter="set_color_max_offset" getter="get_color_max_offset" default="Color(0.08, 0.04, 0.01, 0)">
+			Upper RGB offset applied when [member flicker_color] is enabled.
+		</member>
+		<member name="color_min_offset" type="Color" setter="set_color_min_offset" getter="get_color_min_offset" default="Color(0, 0, 0, 0)">
+			Lower RGB offset applied when [member flicker_color] is enabled.
+		</member>
+		<member name="energy_max" type="float" setter="set_energy_max" getter="get_energy_max" default="1.15">
+			Maximum energy multiplier emitted during modulation.
+		</member>
+		<member name="energy_min" type="float" setter="set_energy_min" getter="get_energy_min" default="0.75">
+			Minimum energy multiplier emitted during modulation.
+		</member>
+		<member name="flicker_color" type="bool" setter="set_flicker_color" getter="get_flicker_color" default="false">
+			When [code]true[/code], adds deterministic chromatic warmth/coolness jitter tied to energy variation.
+		</member>
+		<member name="flicker_position" type="bool" setter="set_flicker_position" getter="get_flicker_position" default="false">
+			When [code]true[/code], applies bounded local position jitter to bound [Light3D] nodes without baseline drift.
+		</member>
+		<member name="max_interval" type="float" setter="set_max_interval" getter="get_max_interval" default="0.25">
+			Upper bound in seconds for randomized flicker segment durations.
+		</member>
+		<member name="min_interval" type="float" setter="set_min_interval" getter="get_min_interval" default="0.02">
+			Lower bound in seconds for randomized flicker segment durations.
+		</member>
+		<member name="pattern" type="int" setter="set_pattern" getter="get_pattern" enum="LightFlickerProfileResource.FlickerPattern" default="1">
+			Waveform pattern evaluated by the DOD modulator kernel.
+		</member>
+		<member name="position_max_offset" type="Vector3" setter="set_position_max_offset" getter="get_position_max_offset" default="Vector3(0.02, 0.02, 0.02)">
+			Upper local position offset bounds in meters when [member flicker_position] is enabled.
+		</member>
+		<member name="position_min_offset" type="Vector3" setter="set_position_min_offset" getter="get_position_min_offset" default="Vector3(-0.02, -0.02, -0.02)">
+			Lower local position offset bounds in meters when [member flicker_position] is enabled.
+		</member>
+		<member name="seed_offset" type="int" setter="set_seed_offset" getter="get_seed_offset" default="0">
+			Per-profile deterministic seed salt XORed with the light index.
+		</member>
+		<member name="smooth_interpolation" type="bool" setter="set_smooth_interpolation" getter="get_smooth_interpolation" default="true">
+			When [code]true[/code], interpolates smoothly between randomized flicker targets instead of stepping abruptly.
+		</member>
+	</members>
+	<constants>
+		<constant name="PATTERN_STEADY" value="0" enum="FlickerPattern">
+			Constant unit energy multiplier ([code]1.0[/code]).
+		</constant>
+		<constant name="PATTERN_FLICKER" value="1" enum="FlickerPattern">
+			Randomized segment targets across [member min_interval] to [member max_interval].
+		</constant>
+		<constant name="PATTERN_CANDLE" value="2" enum="FlickerPattern">
+			Warm dual-frequency organic oscillation with subtle stochastic jitter.
+		</constant>
+		<constant name="PATTERN_FLUORESCENT" value="3" enum="FlickerPattern">
+			High steady output punctuated by brief probabilistic drops.
+		</constant>
+		<constant name="PATTERN_PULSE" value="4" enum="FlickerPattern">
+			Smooth sinusoidal oscillation between [member energy_min] and [member energy_max].
+		</constant>
+		<constant name="PATTERN_STROBE" value="5" enum="FlickerPattern">
+			Sharp square-wave alternation between [member energy_max] and [member energy_min].
+		</constant>
+		<constant name="PATTERN_SPARK" value="6" enum="FlickerPattern">
+			Brief high-intensity arcs decaying exponentially toward [member energy_min].
+		</constant>
+		<constant name="PRESET_TORCH" value="0" enum="FlickerPreset">
+			Warm energetic torch flicker with color and position micro-jitter.
+		</constant>
+		<constant name="PRESET_CANDLE" value="1" enum="FlickerPreset">
+			Gentle organic candle flame oscillation.
+		</constant>
+		<constant name="PRESET_BROKEN_FLUORESCENT" value="2" enum="FlickerPreset">
+			Failing fluorescent tube with intermittent power dips.
+		</constant>
+		<constant name="PRESET_EMERGENCY_BEACON" value="3" enum="FlickerPreset">
+			Slow sinusoidal emergency warning pulse.
+		</constant>
+		<constant name="PRESET_WELDING_ARC" value="4" enum="FlickerPreset">
+			High-contrast blue-white arc bursts with rapid decay.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LayeredCameraRig3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		XR-aware multi-camera layered-rendering rig for portals, 3D skyboxes, viewmodel overlays, and PiP monitors.
+	</brief_description>
+	<description>
+		[LayeredCameraRig3D] pairs [ShadowNode3D]-style transform shadowing (multiplicative scalars, additive offsets, anchor/portal spaces) with optical and render-layer controls ([CameraLensProfileResource]) and automatic mono/XR-stereo [SubViewport] management. When OpenXR stereo is active, it maintains left and right eye cameras, extracts each eye's asymmetric frustum from [XRInterface], scales IPD cleanly for either 1:1 portals or miniature 3D skyboxes, and computes Lengyel oblique near-plane clip matrices and stereo portal shader bindings.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_portal_preset">
+			<return type="void" />
+			<description>
+				Configures the rig for 1:1 portal rendering with 180-degree portal inversion, [constant IPD_UNITY_WORLD_SCALE], oblique portal clipping enabled, and a portal [CameraLensProfileResource].
+			</description>
+		</method>
+		<method name="apply_skybox_3d_preset">
+			<return type="void" />
+			<param index="0" name="skybox_scale" type="float" default="0.0625" />
+			<param index="1" name="skybox_layer_mask" type="int" default="524288" />
+			<description>
+				Configures the rig for miniature Valve-style 3D skybox rendering at [param skybox_scale] isolated to [param skybox_layer_mask].
+			</description>
+		</method>
+		<method name="apply_to_portal_material" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="material" type="ShaderMaterial" />
+			<description>
+				Assigns [code]left_eye_texture[/code], [code]right_eye_texture[/code], [code]use_stereo_views[/code], and [code]portal_clip_plane[/code] shader uniforms onto [param material].
+			</description>
+		</method>
+		<method name="apply_viewmodel_overlay_preset">
+			<return type="void" />
+			<param index="0" name="viewmodel_layer_mask" type="int" default="262144" />
+			<description>
+				Configures the rig for transparent foreground viewmodel overlay rendering isolated to [param viewmodel_layer_mask].
+			</description>
+		</method>
+		<method name="get_active_eye_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns [code]2[/code] when dual-eye XR stereo is active, or [code]1[/code] in monoscopic mode.
+			</description>
+		</method>
+		<method name="get_left_eye_camera" qualifiers="const">
+			<return type="Camera3D" />
+			<description>
+				Returns the left-eye [Camera3D] in stereo mode (or the mono camera fallback).
+			</description>
+		</method>
+		<method name="get_left_eye_texture" qualifiers="const">
+			<return type="ViewportTexture" />
+			<description>
+				Returns the [ViewportTexture] rendered by the left-eye (or mono) [SubViewport].
+			</description>
+		</method>
+		<method name="get_left_eye_viewport" qualifiers="const">
+			<return type="SubViewport" />
+			<description>
+				Returns the left-eye (or mono) [SubViewport] managed by this rig.
+			</description>
+		</method>
+		<method name="get_oblique_projection" qualifiers="const">
+			<return type="Projection" />
+			<param index="0" name="eye_index" type="int" default="0" />
+			<description>
+				Computes Eric Lengyel's oblique near-plane clip [Projection] for [param eye_index] against the exit portal plane when [member enable_portal_clip_plane] is enabled.
+			</description>
+		</method>
+		<method name="get_portal_clip_plane_world" qualifiers="const">
+			<return type="Plane" />
+			<description>
+				Returns the world-space exit portal clip [Plane] derived from [member target_anchor_path] and [member portal_clip_plane_bias].
+			</description>
+		</method>
+		<method name="get_primary_camera" qualifiers="const">
+			<return type="Camera3D" />
+			<description>
+				Returns the primary monoscopic [Camera3D], or the left-eye camera when in XR stereo mode.
+			</description>
+		</method>
+		<method name="get_right_eye_camera" qualifiers="const">
+			<return type="Camera3D" />
+			<description>
+				Returns the right-eye [Camera3D] in stereo mode (or the left-eye fallback).
+			</description>
+		</method>
+		<method name="get_right_eye_texture" qualifiers="const">
+			<return type="ViewportTexture" />
+			<description>
+				Returns the [ViewportTexture] rendered by the right-eye [SubViewport] (or left-eye texture in mono mode).
+			</description>
+		</method>
+		<method name="get_right_eye_viewport" qualifiers="const">
+			<return type="SubViewport" />
+			<description>
+				Returns the right-eye [SubViewport] managed by this rig (or left-eye viewport in mono mode).
+			</description>
+		</method>
+		<method name="is_xr_stereo_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when dual-eye XR stereo rendering is active according to [member xr_stereo_mode] and [XRServer].
+			</description>
+		</method>
+		<method name="sync_now">
+			<return type="void" />
+			<param index="0" name="delta" type="float" default="0.0" />
+			<description>
+				Synchronizes mono or dual-eye XR transforms, optical/cull settings, and asymmetric XR frustums immediately.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="apply_order" type="int" setter="set_apply_order" getter="get_apply_order" enum="LayeredCameraRig3D.ApplyOrder" default="0">
+			Order in which multiplicative scalars and additive offsets are evaluated.
+		</member>
+		<member name="damping_speed" type="float" setter="set_damping_speed" getter="get_damping_speed" default="0.0">
+			Exponential transform damping rate in [code]1/seconds[/code] ([code]0.0[/code] for instant exact tracking).
+		</member>
+		<member name="enable_portal_clip_plane" type="bool" setter="set_enable_portal_clip_plane" getter="get_enable_portal_clip_plane" default="false">
+			Enables oblique near-plane clip matrix calculation against [member target_anchor_path].
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Enables or pauses layered camera synchronization.
+		</member>
+		<member name="far_override" type="float" setter="set_far_override" getter="get_far_override" default="0.0">
+			Explicit far clip override in meters when greater than [code]0.0[/code].
+		</member>
+		<member name="fixed_viewport_size" type="Vector2i" setter="set_fixed_viewport_size" getter="get_fixed_viewport_size" default="Vector2i(0, 0)">
+			Fixed pixel resolution for managed [SubViewport]s; when zero, derives size from the active XR render target or main viewport scaled by [member viewport_size_scale].
+		</member>
+		<member name="fov_override" type="float" setter="set_fov_override" getter="get_fov_override" default="0.0">
+			Explicit FOV override in degrees when greater than [code]0.0[/code].
+		</member>
+		<member name="layer_role" type="int" setter="set_layer_role" getter="get_layer_role" enum="LayeredCameraRig3D.LayerRole" default="0">
+			Logical layered-rendering role for this rig.
+		</member>
+		<member name="left_camera_path" type="NodePath" setter="set_left_camera_path" getter="get_left_camera_path" default="NodePath(&quot;&quot;)">
+			Optional external left-eye [Camera3D] used instead of a managed [SubViewport] camera.
+		</member>
+		<member name="lens_profile" type="CameraLensProfileResource" setter="set_lens_profile" getter="get_lens_profile">
+			Optional [CameraLensProfileResource] defining projection, clip planes, layer masks, and rendering overrides.
+		</member>
+		<member name="manage_subviewports" type="bool" setter="set_manage_subviewports" getter="get_manage_subviewports" default="true">
+			If [code]true[/code], lazily spawns and maintains internal mono or left/right XR [SubViewport] and [Camera3D] nodes.
+		</member>
+		<member name="msaa_3d" type="int" setter="set_msaa_3d" getter="get_msaa_3d" default="0">
+			3D MSAA mode applied to managed [SubViewport]s ([code]0[/code] Disabled, [code]1[/code] 2x, [code]2[/code] 4x, [code]3[/code] 8x).
+		</member>
+		<member name="near_override" type="float" setter="set_near_override" getter="get_near_override" default="0.0">
+			Explicit near clip override in meters when greater than [code]0.0[/code].
+		</member>
+		<member name="own_world_3d" type="bool" setter="set_own_world_3d" getter="get_own_world_3d" default="false">
+			Assigns an isolated [World3D] to managed [SubViewport]s when enabled.
+		</member>
+		<member name="portal_clip_plane_bias" type="float" setter="set_portal_clip_plane_bias" getter="get_portal_clip_plane_bias" default="0.02">
+			Forward offset bias in meters applied to the portal clip plane to prevent Z-fighting at the portal surface.
+		</member>
+		<member name="position_offset" type="Vector3" setter="set_position_offset" getter="get_position_offset" default="Vector3(0, 0, 0)">
+			Per-axis additive position offset in meters.
+		</member>
+		<member name="position_scalar" type="Vector3" setter="set_position_scalar" getter="get_position_scalar" default="Vector3(1, 1, 1)">
+			Per-axis multiplicative position scalar.
+		</member>
+		<member name="process_phase" type="int" setter="set_process_phase" getter="get_process_phase" enum="LayeredCameraRig3D.ProcessPhase" default="0">
+			Callback phase used when running standalone without a [DataOrientedCinematography] coordinator.
+		</member>
+		<member name="render_cull_mask" type="int" setter="set_render_cull_mask" getter="get_render_cull_mask" default="1048575">
+			3D render layer visibility mask applied when [member use_render_cull_mask_override] is [code]true[/code].
+		</member>
+		<member name="right_camera_path" type="NodePath" setter="set_right_camera_path" getter="get_right_camera_path" default="NodePath(&quot;&quot;)">
+			Optional external right-eye [Camera3D] used instead of a managed [SubViewport] camera.
+		</member>
+		<member name="rotation_offset" type="Vector3" setter="set_rotation_offset" getter="get_rotation_offset" default="Vector3(0, 0, 0)">
+			Per-axis additive Euler rotation offset in degrees.
+		</member>
+		<member name="rotation_scalar" type="Vector3" setter="set_rotation_scalar" getter="get_rotation_scalar" default="Vector3(1, 1, 1)">
+			Per-axis multiplicative Euler rotation scalar.
+		</member>
+		<member name="scale_offset" type="Vector3" setter="set_scale_offset" getter="get_scale_offset" default="Vector3(0, 0, 0)">
+			Per-axis additive scale offset.
+		</member>
+		<member name="scale_scalar" type="Vector3" setter="set_scale_scalar" getter="get_scale_scalar" default="Vector3(1, 1, 1)">
+			Per-axis multiplicative scale scalar.
+		</member>
+		<member name="shadow_node_path" type="NodePath" setter="set_shadow_node_path" getter="get_shadow_node_path" default="NodePath(&quot;&quot;)">
+			Optional external [ShadowNode3D] supplying transform-shadowing parameters and anchors.
+		</member>
+		<member name="source_anchor_path" type="NodePath" setter="set_source_anchor_path" getter="get_source_anchor_path" default="NodePath(&quot;&quot;)">
+			Entry anchor [Node3D] for relative or portal camera tracking.
+		</member>
+		<member name="source_camera_path" type="NodePath" setter="set_source_camera_path" getter="get_source_camera_path" default="NodePath(&quot;&quot;)">
+			Primary [Camera3D] (or [XRCamera3D]) to shadow; defaults to the active viewport camera when empty.
+		</member>
+		<member name="space_mode" type="int" setter="set_space_mode" getter="get_space_mode" enum="LayeredCameraRig3D.SpaceMode" default="3">
+			Coordinate evaluation mode for shadowing the source camera.
+		</member>
+		<member name="sync_xr_asymmetric_frustum" type="bool" setter="set_sync_xr_asymmetric_frustum" getter="get_sync_xr_asymmetric_frustum" default="true">
+			When [code]true[/code], extracts each eye's exact asymmetric frustum from [XRInterface] and applies it via [method Camera3D.set_frustum].
+		</member>
+		<member name="target_anchor_path" type="NodePath" setter="set_target_anchor_path" getter="get_target_anchor_path" default="NodePath(&quot;&quot;)">
+			Exit or skybox-origin anchor [Node3D] for relative or portal projection.
+		</member>
+		<member name="target_camera_path" type="NodePath" setter="set_target_camera_path" getter="get_target_camera_path" default="NodePath(&quot;&quot;)">
+			Optional external monoscopic [Camera3D] target when [member manage_subviewports] is disabled.
+		</member>
+		<member name="transparent_bg" type="bool" setter="set_transparent_bg" getter="get_transparent_bg" default="false">
+			Enables transparent background clearing on managed [SubViewport]s (useful for overlays).
+		</member>
+		<member name="use_render_cull_mask_override" type="bool" setter="set_use_render_cull_mask_override" getter="get_use_render_cull_mask_override" default="false">
+			Overrides camera cull mask with [member render_cull_mask] after applying [member lens_profile].
+		</member>
+		<member name="viewport_size_scale" type="float" setter="set_viewport_size_scale" getter="get_viewport_size_scale" default="1.0">
+			Resolution scale multiplier applied to dynamically sized managed [SubViewport]s.
+		</member>
+		<member name="xr_custom_ipd_scale" type="float" setter="set_xr_custom_ipd_scale" getter="get_xr_custom_ipd_scale" default="1.0">
+			Custom eye separation multiplier when [member xr_ipd_scale_mode] is [constant IPD_CUSTOM_SCALE].
+		</member>
+		<member name="xr_ipd_scale_mode" type="int" setter="set_xr_ipd_scale_mode" getter="get_xr_ipd_scale_mode" enum="LayeredCameraRig3D.XRIPDScaleMode" default="1">
+			Controls how eye separation scales in XR stereo mode.
+		</member>
+		<member name="xr_origin_path" type="NodePath" setter="set_xr_origin_path" getter="get_xr_origin_path" default="NodePath(&quot;&quot;)">
+			Optional [XROrigin3D] used as the reference frame when sampling OpenXR per-eye transforms.
+		</member>
+		<member name="xr_stereo_mode" type="int" setter="set_xr_stereo_mode" getter="get_xr_stereo_mode" enum="LayeredCameraRig3D.XRStereoMode" default="0">
+			Selects automatic XR stereo detection, forced mono, or forced dual-eye stereo.
+		</member>
+	</members>
+	<signals>
+		<signal name="layered_cameras_synced">
+			<param index="0" name="xr_stereo_active" type="bool" />
+			<description>
+				Emitted after [method sync_now] finishes updating all active eye cameras.
+			</description>
+		</signal>
+		<signal name="xr_stereo_mode_changed">
+			<param index="0" name="xr_stereo_active" type="bool" />
+			<description>
+				Emitted when the rig transitions between monoscopic and dual-eye XR stereo modes.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="ROLE_PORTAL" value="0" enum="LayerRole">
+			Exit-anchor portal camera setup.
+		</constant>
+		<constant name="ROLE_SKYBOX_3D" value="1" enum="LayerRole">
+			Miniature Valve-style 3D skybox camera setup.
+		</constant>
+		<constant name="ROLE_VIEWMODEL_OVERLAY" value="2" enum="LayerRole">
+			Foreground viewmodel overlay camera setup.
+		</constant>
+		<constant name="ROLE_PIP_MONITOR" value="3" enum="LayerRole">
+			Picture-in-picture security or mirror monitor camera setup.
+		</constant>
+		<constant name="ROLE_CUSTOM" value="4" enum="LayerRole">
+			Custom multi-camera layered configuration.
+		</constant>
+		<constant name="XR_STEREO_AUTO" value="0" enum="XRStereoMode">
+			Automatically enable dual-eye stereo cameras whenever an initialized [XRInterface] reports at least 2 views.
+		</constant>
+		<constant name="XR_STEREO_FORCE_MONO" value="1" enum="XRStereoMode">
+			Force single-camera monoscopic rendering.
+		</constant>
+		<constant name="XR_STEREO_FORCE_DUAL_EYE" value="2" enum="XRStereoMode">
+			Force dual-eye stereo sub-viewports even without an active headset.
+		</constant>
+		<constant name="SPACE_GLOBAL" value="0" enum="SpaceMode">
+			Evaluate in world/global space.
+		</constant>
+		<constant name="SPACE_LOCAL" value="1" enum="SpaceMode">
+			Evaluate in parent-local space.
+		</constant>
+		<constant name="SPACE_ANCHOR_RELATIVE" value="2" enum="SpaceMode">
+			Evaluate relative to [member source_anchor_path] and project into [member target_anchor_path].
+		</constant>
+		<constant name="SPACE_PORTAL_RELATIVE" value="3" enum="SpaceMode">
+			Anchor-relative evaluation with a 180-degree Y portal flip.
+		</constant>
+		<constant name="ORDER_SCALE_THEN_OFFSET" value="0" enum="ApplyOrder">
+			Compute [code]value * scalar + offset[/code].
+		</constant>
+		<constant name="ORDER_OFFSET_THEN_SCALE" value="1" enum="ApplyOrder">
+			Compute [code](value + offset) * scalar[/code].
+		</constant>
+		<constant name="PHASE_IDLE" value="0" enum="ProcessPhase">
+			Sync during [code]_process[/code] when not coordinator-managed.
+		</constant>
+		<constant name="PHASE_PHYSICS" value="1" enum="ProcessPhase">
+			Sync during [code]_physics_process[/code] when not coordinator-managed.
+		</constant>
+		<constant name="PHASE_MANUAL" value="2" enum="ProcessPhase">
+			Sync only when [method sync_now] is invoked explicitly.
+		</constant>
+		<constant name="IPD_MATCH_POSITION_SCALAR" value="0" enum="XRIPDScaleMode">
+			Scale XR eye separation by [member position_scalar].
+		</constant>
+		<constant name="IPD_UNITY_WORLD_SCALE" value="1" enum="XRIPDScaleMode">
+			Preserve physical 1:1 eye separation around the scaled head center.
+		</constant>
+		<constant name="IPD_CUSTOM_SCALE" value="2" enum="XRIPDScaleMode">
+			Scale XR eye separation by [member xr_custom_ipd_scale].
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ShadowNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		General-purpose transform-shadowing node applying multiplicative scalars and additive offsets with anchor, portal, and XR pose support.
+	</brief_description>
+	<description>
+		[ShadowNode3D] samples the position, rotation, and scale of a source [Node3D] (or an active OpenXR head/eye pose) and applies per-axis multiplicative scalars ([member position_scalar], [member rotation_scalar], [member scale_scalar]) and additive offsets ([member position_offset], [member rotation_offset], [member scale_offset]) onto itself or a designated target [Node3D]. It supports gameplay mirroring (such as an enemy shadowing player movements), anchor-relative spaces, 180-degree Y portal inversion, exponential damping, and batched evaluation via [DataOrientedCinematography].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="configure_portal_pair">
+			<return type="void" />
+			<param index="0" name="entry_anchor" type="NodePath" />
+			<param index="1" name="exit_anchor" type="NodePath" />
+			<description>
+				Configures [ShadowNode3D] for 180-degree Y-inverted portal shadowing between [param entry_anchor] and [param exit_anchor] with 1:1 XR IPD scaling.
+			</description>
+		</method>
+		<method name="configure_skybox_3d">
+			<return type="void" />
+			<param index="0" name="scale" type="float" default="0.0625" />
+			<description>
+				Configures [ShadowNode3D] for miniature Valve-style 3D skybox tracking with uniform [param scale] and matched XR IPD scaling.
+			</description>
+		</method>
+		<method name="get_last_synced_transform" qualifiers="const">
+			<return type="Transform3D" />
+			<description>
+				Returns the most recently evaluated target [Transform3D].
+			</description>
+		</method>
+		<method name="reset_damping">
+			<return type="void" />
+			<description>
+				Clears cached damping state so the next evaluation snaps directly to the target transform.
+			</description>
+		</method>
+		<method name="sync_now">
+			<return type="Transform3D" />
+			<param index="0" name="delta" type="float" default="0.0" />
+			<description>
+				Samples the source transform or XR eye pose, evaluates scalars, offsets, anchors, and optional damping over [param delta] seconds, applies the result to the target node, and emits [signal transform_synced].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="apply_order" type="int" setter="set_apply_order" getter="get_apply_order" enum="ShadowNode3D.ApplyOrder" default="0">
+			Order in which multiplicative scalars and additive offsets are evaluated.
+		</member>
+		<member name="damping_speed" type="float" setter="set_damping_speed" getter="get_damping_speed" default="0.0">
+			Exponential smoothing rate in [code]1/seconds[/code]. A value of [code]0.0[/code] applies an exact, instantaneous lock.
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Enables or pauses automatic and coordinator-driven transform shadowing.
+		</member>
+		<member name="position_offset" type="Vector3" setter="set_position_offset" getter="get_position_offset" default="Vector3(0, 0, 0)">
+			Per-axis additive position offset in meters.
+		</member>
+		<member name="position_scalar" type="Vector3" setter="set_position_scalar" getter="get_position_scalar" default="Vector3(1, 1, 1)">
+			Per-axis multiplicative position scalar applied to sampled coordinates.
+		</member>
+		<member name="process_phase" type="int" setter="set_process_phase" getter="get_process_phase" enum="ShadowNode3D.ProcessPhase" default="0">
+			Callback phase used when running standalone without a [DataOrientedCinematography] coordinator.
+		</member>
+		<member name="rotation_offset" type="Vector3" setter="set_rotation_offset" getter="get_rotation_offset" default="Vector3(0, 0, 0)">
+			Per-axis additive Euler rotation offset in degrees (YXZ order).
+		</member>
+		<member name="rotation_scalar" type="Vector3" setter="set_rotation_scalar" getter="get_rotation_scalar" default="Vector3(1, 1, 1)">
+			Per-axis multiplicative Euler rotation scalar (YXZ order).
+		</member>
+		<member name="scale_offset" type="Vector3" setter="set_scale_offset" getter="get_scale_offset" default="Vector3(0, 0, 0)">
+			Per-axis additive scale offset.
+		</member>
+		<member name="scale_scalar" type="Vector3" setter="set_scale_scalar" getter="get_scale_scalar" default="Vector3(1, 1, 1)">
+			Per-axis multiplicative scale scalar.
+		</member>
+		<member name="source_anchor_path" type="NodePath" setter="set_source_anchor_path" getter="get_source_anchor_path" default="NodePath(&quot;&quot;)">
+			Optional reference anchor [Node3D] for [constant SPACE_ANCHOR_RELATIVE] and [constant SPACE_PORTAL_RELATIVE] evaluation.
+		</member>
+		<member name="source_node_path" type="NodePath" setter="set_source_node_path" getter="get_source_node_path" default="NodePath(&quot;&quot;)">
+			Source [Node3D] whose transform is sampled. When empty, defaults to the active viewport [Camera3D].
+		</member>
+		<member name="space_mode" type="int" setter="set_space_mode" getter="get_space_mode" enum="ShadowNode3D.SpaceMode" default="0">
+			Coordinate evaluation space (global, local, anchor-relative, or 180-degree portal-relative).
+		</member>
+		<member name="sync_position" type="bool" setter="set_sync_position" getter="get_sync_position" default="true">
+			When [code]false[/code], leaves position unshadowed.
+		</member>
+		<member name="sync_rotation" type="bool" setter="set_sync_rotation" getter="get_sync_rotation" default="true">
+			When [code]false[/code], leaves rotation unshadowed.
+		</member>
+		<member name="sync_scale" type="bool" setter="set_sync_scale" getter="get_sync_scale" default="true">
+			When [code]false[/code], leaves scale unshadowed.
+		</member>
+		<member name="target_anchor_path" type="NodePath" setter="set_target_anchor_path" getter="get_target_anchor_path" default="NodePath(&quot;&quot;)">
+			Optional destination anchor [Node3D] into which relative transforms are projected.
+		</member>
+		<member name="target_node_path" type="NodePath" setter="set_target_node_path" getter="get_target_node_path" default="NodePath(&quot;&quot;)">
+			Target [Node3D] receiving the evaluated transform. Defaults to [code]self[/code] when empty.
+		</member>
+		<member name="xr_custom_ipd_scale" type="float" setter="set_xr_custom_ipd_scale" getter="get_xr_custom_ipd_scale" default="1.0">
+			Custom eye separation multiplier used when [member xr_ipd_scale_mode] is [constant IPD_CUSTOM_SCALE].
+		</member>
+		<member name="xr_eye_mode" type="int" setter="set_xr_eye_mode" getter="get_xr_eye_mode" enum="ShadowNode3D.XREyeMode" default="0">
+			Selects whether to sample the source node pose directly or query OpenXR head/left-eye/right-eye poses.
+		</member>
+		<member name="xr_ipd_scale_mode" type="int" setter="set_xr_ipd_scale_mode" getter="get_xr_ipd_scale_mode" enum="ShadowNode3D.XRIPDScaleMode" default="0">
+			Controls how XR eye separation scales relative to [member position_scalar].
+		</member>
+		<member name="xr_origin_path" type="NodePath" setter="set_xr_origin_path" getter="get_xr_origin_path" default="NodePath(&quot;&quot;)">
+			Optional [XROrigin3D] used as the reference frame when querying [XRInterface] view transforms.
+		</member>
+	</members>
+	<signals>
+		<signal name="transform_synced">
+			<param index="0" name="transform" type="Transform3D" />
+			<description>
+				Emitted after a transform evaluation writes [param transform] to the target node.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SPACE_GLOBAL" value="0" enum="SpaceMode">
+			Evaluate in world/global space.
+		</constant>
+		<constant name="SPACE_LOCAL" value="1" enum="SpaceMode">
+			Evaluate in parent-local space.
+		</constant>
+		<constant name="SPACE_ANCHOR_RELATIVE" value="2" enum="SpaceMode">
+			Evaluate relative to [member source_anchor_path] and project into [member target_anchor_path].
+		</constant>
+		<constant name="SPACE_PORTAL_RELATIVE" value="3" enum="SpaceMode">
+			Anchor-relative evaluation with a 180-degree Y portal flip between entry and exit anchors.
+		</constant>
+		<constant name="ORDER_SCALE_THEN_OFFSET" value="0" enum="ApplyOrder">
+			Compute [code]value * scalar + offset[/code].
+		</constant>
+		<constant name="ORDER_OFFSET_THEN_SCALE" value="1" enum="ApplyOrder">
+			Compute [code](value + offset) * scalar[/code].
+		</constant>
+		<constant name="PHASE_IDLE" value="0" enum="ProcessPhase">
+			Sync during [code]_process[/code] when not coordinator-managed.
+		</constant>
+		<constant name="PHASE_PHYSICS" value="1" enum="ProcessPhase">
+			Sync during [code]_physics_process[/code] when not coordinator-managed.
+		</constant>
+		<constant name="PHASE_MANUAL" value="2" enum="ProcessPhase">
+			Sync only when [method sync_now] is called explicitly.
+		</constant>
+		<constant name="XR_TRACK_NODE_POSE" value="0" enum="XREyeMode">
+			Read the transform of [member source_node_path] directly.
+		</constant>
+		<constant name="XR_TRACK_CENTER_HEAD" value="1" enum="XREyeMode">
+			Sample the averaged XR head pose from the active [XRInterface].
+		</constant>
+		<constant name="XR_TRACK_LEFT_EYE" value="2" enum="XREyeMode">
+			Sample XR view 0 (left eye) from the active [XRInterface].
+		</constant>
+		<constant name="XR_TRACK_RIGHT_EYE" value="3" enum="XREyeMode">
+			Sample XR view 1 (right eye) from the active [XRInterface].
+		</constant>
+		<constant name="IPD_MATCH_POSITION_SCALAR" value="0" enum="XRIPDScaleMode">
+			Scale XR eye separation identically to [member position_scalar].
+		</constant>
+		<constant name="IPD_UNITY_WORLD_SCALE" value="1" enum="XRIPDScaleMode">
+			Preserve physical 1:1 eye separation around the scaled head center.
+		</constant>
+		<constant name="IPD_CUSTOM_SCALE" value="2" enum="XRIPDScaleMode">
+			Scale XR eye separation around the head center using [member xr_custom_ipd_scale].
+		</constant>
+	</constants>
+</class>

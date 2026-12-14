@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamLightingPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [LightingInspector], [ToolDescriptor] entries, and the [code]ideam.lighting.coordinator[/code] service hook.
+	</brief_description>
+	<description>
+		[IdeamLightingPlugin] activates the [code]IdeamLighting[/code] domain inside the Godot editor, mounts [LightingInspector], registers domain descriptors in [ToolRegistry], and exposes ecosystem settings and task manifest paths for [code]IdeamLighting[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamLighting"[/code].
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+	</methods>
+</class>

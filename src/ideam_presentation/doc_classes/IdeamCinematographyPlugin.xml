@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamCinematographyPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [CinematographyInspector], [ToolDescriptor] entries, and the [code]ideam.cinematography.coordinator[/code] service hook.
+	</brief_description>
+	<description>
+		[IdeamCinematographyPlugin] activates the [code]IdeamCinematography[/code] domain inside the Godot editor, mounts [CinematographyInspector], registers domain descriptors in [ToolRegistry], and publishes ecosystem settings and task manifest paths for [code]IdeamCinematography[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamCinematography"[/code].
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+	</methods>
+</class>

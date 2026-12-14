@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CameraLensProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reusable optical, culling, and post-processing profile for [LayeredCameraRig3D] and [CameraRig3D].
+	</brief_description>
+	<description>
+		[CameraLensProfileResource] encapsulates [Camera3D] projection settings, field of view, frustum offsets, near/far clip planes, render layer [member cull_mask], and optional [Environment], [CameraAttributes], and [Compositor] overrides. When [member inherit_from_source] is enabled, unmasked or default channels are inherited dynamically from a primary source camera (including an [XRCamera3D]), making it ideal for portals, miniature 3D skyboxes, and foreground viewmodel overlays.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_to_camera" qualifiers="const">
+			<return type="void" />
+			<param index="0" name="target" type="Camera3D" />
+			<param index="1" name="source" type="Camera3D" default="null" />
+			<description>
+				Applies the enabled [member sync_mask] optical and rendering channels onto [param target], inheriting unset channels from [param source] when [member inherit_from_source] is [code]true[/code].
+			</description>
+		</method>
+		<method name="create_portal_profile" qualifiers="static">
+			<return type="CameraLensProfileResource" />
+			<description>
+				Creates a preset profile configured for seamless 1:1 portal rendering that inherits projection, FOV, clip planes, environment, and XR stereo settings from the source camera.
+			</description>
+		</method>
+		<method name="create_skybox_3d_profile" qualifiers="static">
+			<return type="CameraLensProfileResource" />
+			<param index="0" name="skybox_layer_mask" type="int" default="524288" />
+			<description>
+				Creates a preset profile configured for Valve-style miniature 3D skybox rendering isolated to [param skybox_layer_mask].
+			</description>
+		</method>
+		<method name="create_viewmodel_overlay_profile" qualifiers="static">
+			<return type="CameraLensProfileResource" />
+			<param index="0" name="viewmodel_layer_mask" type="int" default="262144" />
+			<description>
+				Creates a preset profile configured for close-range foreground viewmodel overlay rendering on [param viewmodel_layer_mask].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="camera_attributes_override" type="CameraAttributes" setter="set_camera_attributes_override" getter="get_camera_attributes_override">
+			Optional [CameraAttributes] resource applied when [constant SYNC_ATTRIBUTES] is enabled in [member sync_mask].
+		</member>
+		<member name="compositor_override" type="Compositor" setter="set_compositor_override" getter="get_compositor_override">
+			Optional [Compositor] resource applied when [constant SYNC_COMPOSITOR] is enabled in [member sync_mask].
+		</member>
+		<member name="cull_mask" type="int" setter="set_cull_mask" getter="get_cull_mask" default="1048575">
+			3D render layer visibility bitmask applied to target cameras when [constant SYNC_CULL_MASK] is enabled.
+		</member>
+		<member name="doppler_tracking" type="int" setter="set_doppler_tracking" getter="get_doppler_tracking" default="0">
+			Doppler tracking mode applied when [constant SYNC_OFFSETS] is enabled ([code]0[/code] Disabled, [code]1[/code] Idle Step, [code]2[/code] Physics Step).
+		</member>
+		<member name="environment_override" type="Environment" setter="set_environment_override" getter="get_environment_override">
+			Optional [Environment] override applied when [constant SYNC_ENVIRONMENT] is enabled in [member sync_mask].
+		</member>
+		<member name="far_plane" type="float" setter="set_far_plane" getter="get_far_plane" default="4000.0">
+			Far clip plane distance in meters applied when [constant SYNC_CLIP_PLANES] is enabled.
+		</member>
+		<member name="fov" type="float" setter="set_fov" getter="get_fov" default="75.0">
+			Vertical field of view in degrees used when [member inherit_from_source] is [code]false[/code] or no source camera is supplied.
+		</member>
+		<member name="frustum_offset" type="Vector2" setter="set_frustum_offset" getter="get_frustum_offset" default="Vector2(0, 0)">
+			Frustum offset applied in frustum projection mode.
+		</member>
+		<member name="h_offset" type="float" setter="set_h_offset" getter="get_h_offset" default="0.0">
+			Horizontal lens shift offset applied when [constant SYNC_OFFSETS] is enabled.
+		</member>
+		<member name="inherit_from_source" type="bool" setter="set_inherit_from_source" getter="get_inherit_from_source" default="true">
+			If [code]true[/code], optical settings are copied from the active source camera whenever available, with explicit overrides taking precedence.
+		</member>
+		<member name="keep_aspect" type="int" setter="set_keep_aspect" getter="get_keep_aspect" default="1">
+			Aspect preservation axis ([code]0[/code] Keep Width, [code]1[/code] Keep Height).
+		</member>
+		<member name="near_plane" type="float" setter="set_near_plane" getter="get_near_plane" default="0.05">
+			Near clip plane distance in meters applied when [constant SYNC_CLIP_PLANES] is enabled.
+		</member>
+		<member name="projection_type" type="int" setter="set_projection_type" getter="get_projection_type" default="0">
+			Projection mode ([code]0[/code] Perspective, [code]1[/code] Orthogonal, [code]2[/code] Frustum).
+		</member>
+		<member name="size" type="float" setter="set_size" getter="get_size" default="1.0">
+			Orthogonal or frustum vertical size in meters.
+		</member>
+		<member name="sync_mask" type="int" setter="set_sync_mask" getter="get_sync_mask" default="287">
+			Bitmask of [enum SyncMaskFlags] channels synchronized by [method apply_to_camera].
+		</member>
+		<member name="v_offset" type="float" setter="set_v_offset" getter="get_v_offset" default="0.0">
+			Vertical lens shift offset applied when [constant SYNC_OFFSETS] is enabled.
+		</member>
+	</members>
+	<constants>
+		<constant name="SYNC_PROJECTION" value="1" enum="SyncMaskFlags">
+			Synchronize projection mode and keep-aspect policy.
+		</constant>
+		<constant name="SYNC_FOV_SIZE" value="2" enum="SyncMaskFlags">
+			Synchronize field of view, orthogonal size, and frustum offset.
+		</constant>
+		<constant name="SYNC_CLIP_PLANES" value="4" enum="SyncMaskFlags">
+			Synchronize near and far clip planes.
+		</constant>
+		<constant name="SYNC_CULL_MASK" value="8" enum="SyncMaskFlags">
+			Synchronize the 3D render visibility layer mask.
+		</constant>
+		<constant name="SYNC_OFFSETS" value="16" enum="SyncMaskFlags">
+			Synchronize horizontal/vertical lens offsets and Doppler tracking.
+		</constant>
+		<constant name="SYNC_ENVIRONMENT" value="32" enum="SyncMaskFlags">
+			Synchronize [Environment] overrides.
+		</constant>
+		<constant name="SYNC_ATTRIBUTES" value="64" enum="SyncMaskFlags">
+			Synchronize [CameraAttributes] overrides.
+		</constant>
+		<constant name="SYNC_COMPOSITOR" value="128" enum="SyncMaskFlags">
+			Synchronize [Compositor] overrides.
+		</constant>
+		<constant name="SYNC_XR_STEREO" value="256" enum="SyncMaskFlags">
+			Permit XR stereo per-eye frustum synchronization.
+		</constant>
+		<constant name="SYNC_ALL" value="511" enum="SyncMaskFlags">
+			Enable synchronization across all optical, culling, rendering, and XR channels.
+		</constant>
+	</constants>
+</class>
