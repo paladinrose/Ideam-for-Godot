@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MaterialFX" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		DOD-backed dynamic property tweening and priority conflict-resolution controller for materials and mesh instances.
+	</brief_description>
+	<description>
+		[MaterialFX] evaluates an array of [MaterialEffectResource] tracks inside contiguous DOD POD buffers and flushes dirty parameter changes to a target [ShaderMaterial], [StandardMaterial3D], [ORMMaterial3D], or per-instance shader parameters on a [MeshInstance3D] ([GeometryInstance3D]). Baseline property values are captured automatically and can be restored via [method restore_base_values].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_effect">
+			<return type="int" />
+			<param index="0" name="effect" type="MaterialEffectResource" />
+			<description>
+				Appends [param effect] if not already attached, rebuilds DOD channel slots, and returns its effect index.
+			</description>
+		</method>
+		<method name="bind_mesh_instance">
+			<return type="void" />
+			<param index="0" name="mesh" type="MeshInstance3D" />
+			<param index="1" name="surface_channel" type="int" default="0" />
+			<description>
+				Binds [param mesh] and resolves its surface material at [param surface_channel] (unless [member use_instance_shader_parameters] is enabled).
+			</description>
+		</method>
+		<method name="evaluate_and_apply">
+			<return type="int" />
+			<description>
+				Samples all active [MaterialEffectResource] tracks, blends channels according to their blend mode, and writes dirty changes exceeding [member epsilon]. Returns the number of properties written.
+			</description>
+		</method>
+		<method name="find_effect_index" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="effect_name" type="StringName" />
+			<description>
+				Returns the index of the first attached [MaterialEffectResource] matching [param effect_name], or [code]-1[/code] if not found.
+			</description>
+		</method>
+		<method name="get_effect_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the current normalized progress ([code]0.0[/code] to [code]1.0[/code]) of the effect at [param index].
+			</description>
+		</method>
+		<method name="get_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary of frame counters and RID sync counts from the underlying DOD state.
+			</description>
+		</method>
+		<method name="remove_effect">
+			<return type="void" />
+			<param index="0" name="effect" type="MaterialEffectResource" />
+			<description>
+				Detaches [param effect] and re-evaluates remaining channels.
+			</description>
+		</method>
+		<method name="remove_effect_at">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Detaches the effect at [param index] and re-evaluates remaining channels.
+			</description>
+		</method>
+		<method name="reset_all_to_default">
+			<return type="void" />
+			<description>
+				Cancels active tweens, resets every attached effect to its [member MaterialEffectResource.default_value], and applies changes.
+			</description>
+		</method>
+		<method name="restore_base_values">
+			<return type="void" />
+			<description>
+				Restores every tracked material property or instance uniform to its baseline value captured prior to effect activation.
+			</description>
+		</method>
+		<method name="set_effect_value">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Immediately sets normalized progress [param value] on effect [param index] and evaluates channels.
+			</description>
+		</method>
+		<method name="step_effects">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances all active DOD tween tracks by [param delta] seconds and flushes dirty channels. Returns the number of properties written.
+			</description>
+		</method>
+		<method name="stop_effect_tween">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Cancels any active tween on effect [param index] and restores its base priority.
+			</description>
+		</method>
+		<method name="tween_effect">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="target_value" type="float" />
+			<param index="2" name="duration" type="float" default="-1.0" />
+			<param index="3" name="override_priority" type="int" default="-1" />
+			<description>
+				Starts a DOD tween on effect [param index] toward [param target_value]. Negative [param duration] uses the resource's [member MaterialEffectResource.default_tween_duration].
+			</description>
+		</method>
+		<method name="tween_effect_by_name">
+			<return type="bool" />
+			<param index="0" name="effect_name" type="StringName" />
+			<param index="1" name="target_value" type="float" />
+			<param index="2" name="duration" type="float" default="-1.0" />
+			<param index="3" name="override_priority" type="int" default="-1" />
+			<description>
+				Finds the effect matching [param effect_name] and starts [method tween_effect]. Returns [code]false[/code] if not found.
+			</description>
+		</method>
+		<method name="tween_effect_to_default">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="duration" type="float" default="-1.0" />
+			<description>
+				Tweens effect [param index] back to its [member MaterialEffectResource.default_value].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			When [code]true[/code], [method step_effects] advances automatically every frame in [code]_process[/code]. Set to [code]false[/code] when driven by [DataOrientedMaterials].
+		</member>
+		<member name="effects" type="MaterialEffectResource[]" setter="set_effects" getter="get_effects" default="[]">
+			Ordered list of [MaterialEffectResource] tracks driven by this controller.
+		</member>
+		<member name="epsilon" type="float" setter="set_epsilon" getter="get_epsilon" default="0.0001">
+			L2 change threshold below which resolved channels are skipped to avoid redundant [RenderingServer] updates.
+		</member>
+		<member name="mesh_source" type="NodePath" setter="set_mesh_source" getter="get_mesh_source" default="NodePath(&quot;&quot;)">
+			Optional [MeshInstance3D] target node used for surface material extraction or per-instance shader parameter updates.
+		</member>
+		<member name="surface_channel" type="int" setter="set_surface_channel" getter="get_surface_channel" default="0">
+			Surface index sampled on [member mesh_source] when [member target_material] is unset.
+		</member>
+		<member name="target_material" type="Material" setter="set_target_material" getter="get_target_material">
+			Explicit [Material] ([ShaderMaterial], [StandardMaterial3D], or [ORMMaterial3D]) driven by this controller.
+		</member>
+		<member name="use_instance_shader_parameters" type="bool" setter="set_use_instance_shader_parameters" getter="get_use_instance_shader_parameters" default="false">
+			When [code]true[/code], writes resolved parameters to [member mesh_source] via [method GeometryInstance3D.set_instance_shader_parameter] instead of mutating a shared material resource.
+		</member>
+	</members>
+	<signals>
+		<signal name="channels_applied">
+			<param index="0" name="dirty_count" type="int" />
+			<description>
+				Emitted whenever one or more dirty channels are written to the target material or instance.
+			</description>
+		</signal>
+		<signal name="effect_added">
+			<param index="0" name="effect" type="MaterialEffectResource" />
+			<description>
+				Emitted after [param effect] is added via [method add_effect].
+			</description>
+		</signal>
+		<signal name="effect_removed">
+			<param index="0" name="effect" type="MaterialEffectResource" />
+			<description>
+				Emitted after [param effect] is removed.
+			</description>
+		</signal>
+		<signal name="effect_tween_finished">
+			<param index="0" name="effect_index" type="int" />
+			<description>
+				Emitted when a non-looping tween completes or is stopped on [param effect_index].
+			</description>
+		</signal>
+		<signal name="effect_tween_started">
+			<param index="0" name="effect_index" type="int" />
+			<description>
+				Emitted when a tween starts on [param effect_index].
+			</description>
+		</signal>
+	</signals>
+</class>

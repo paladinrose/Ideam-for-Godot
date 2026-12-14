@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NetworkTransportBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Universal transport adapter connecting DOD wire packets with Godot's [SceneMultiplayer], [MultiplayerAPI], [PacketPeer], [StreamPeer], and MTU chunking.
+	</brief_description>
+	<description>
+		[NetworkTransportBridge] decouples packet encoding/decoding from any single Godot networking transport. It supports high-level [SceneMultiplayer] raw bytes, generic [MultiplayerPeer] / [PacketPeer] (ENet, WebSocket, WebRTC, UDP, DTLS), length-prefixed [StreamPeer] (TCP/TLS/replays), packet header inspection, CRC-32 validation, and MTU fragmentation/reassembly.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="broadcast_via_multiplayer" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="api" type="MultiplayerAPI" />
+			<param index="1" name="packet" type="PackedByteArray" />
+			<param index="2" name="transfer_mode" type="int" default="1" />
+			<param index="3" name="channel" type="int" default="0" />
+			<description>
+				Broadcasts [param packet] to all connected peers via [param api] on [param channel] using [param transfer_mode]. Returns [code]1[/code] on success.
+			</description>
+		</method>
+		<method name="clear_pending_chunks">
+			<return type="void" />
+			<description>
+				Discards any incomplete incoming MTU chunk assemblies held by this bridge.
+			</description>
+		</method>
+		<method name="feed_mtu_chunk">
+			<return type="PackedByteArray" />
+			<param index="0" name="chunk" type="PackedByteArray" />
+			<description>
+				Feeds a fragment emitted by [method split_into_mtu_chunks]. Returns the reassembled full packet once all fragments arrive, or an empty [PackedByteArray] while incomplete or if [param chunk] is not a chunk fragment.
+			</description>
+		</method>
+		<method name="inspect_packet_header" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="packet" type="PackedByteArray" />
+			<description>
+				Decodes and returns all canonical wire header fields ([code]valid[/code], [code]crc_ok[/code], [code]packet_type[/code], [code]tick[/code], [code]baseline_tick[/code], [code]schema_hash[/code], [code]sender_peer_id[/code], [code]entity_count[/code], [code]payload_bytes[/code], [code]sequence[/code], [code]ack_sequence[/code], [code]crc32[/code]).
+			</description>
+		</method>
+		<method name="poll_framed_stream">
+			<return type="PackedByteArray[]" />
+			<param index="0" name="stream" type="StreamPeer" />
+			<param index="1" name="max_packets" type="int" default="64" />
+			<description>
+				Reads available bytes from [param stream] into an internal accumulation buffer and extracts up to [param max_packets] length-prefixed packets.
+			</description>
+		</method>
+		<method name="poll_packet_peer" qualifiers="const">
+			<return type="PackedByteArray[]" />
+			<param index="0" name="peer" type="PacketPeer" />
+			<param index="1" name="max_packets" type="int" default="64" />
+			<description>
+				Drains up to [param max_packets] queued packets from [param peer].
+			</description>
+		</method>
+		<method name="reset_stream_buffer">
+			<return type="void" />
+			<description>
+				Clears the partial-frame accumulation buffer used by [method poll_framed_stream].
+			</description>
+		</method>
+		<method name="send_framed_stream" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="stream" type="StreamPeer" />
+			<param index="1" name="packet" type="PackedByteArray" />
+			<description>
+				Writes [param packet] prefixed by a 4-byte little-endian length header onto [param stream].
+			</description>
+		</method>
+		<method name="send_via_multiplayer" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="api" type="MultiplayerAPI" />
+			<param index="1" name="peer_id" type="int" />
+			<param index="2" name="packet" type="PackedByteArray" />
+			<param index="3" name="transfer_mode" type="int" default="1" />
+			<param index="4" name="channel" type="int" default="0" />
+			<description>
+				Transmits [param packet] to [param peer_id] through [SceneMultiplayer.send_bytes] or a custom [MultiplayerAPI]'s underlying [MultiplayerPeer].
+			</description>
+		</method>
+		<method name="send_via_packet_peer" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="peer" type="PacketPeer" />
+			<param index="1" name="packet" type="PackedByteArray" />
+			<description>
+				Transmits [param packet] directly via [method PacketPeer.put_packet].
+			</description>
+		</method>
+		<method name="split_into_mtu_chunks">
+			<return type="PackedByteArray[]" />
+			<param index="0" name="packet" type="PackedByteArray" />
+			<param index="1" name="max_mtu_bytes" type="int" default="1200" />
+			<description>
+				Splits [param packet] into MTU-safe chunks (each at most [param max_mtu_bytes] bytes) suitable for [method feed_mtu_chunk] reassembly.
+			</description>
+		</method>
+		<method name="validate_packet_crc" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="packet" type="PackedByteArray" />
+			<description>
+				Verifies the canonical header magic/version and trailing IEEE CRC-32 (when flagged) of [param packet].
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="TRANSFER_UNRELIABLE" value="0">
+			Unreliable datagram delivery ([constant MultiplayerPeer.TRANSFER_MODE_UNRELIABLE]).
+		</constant>
+		<constant name="TRANSFER_UNRELIABLE_ORDERED" value="1">
+			Unreliable sequenced delivery ([constant MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED]).
+		</constant>
+		<constant name="TRANSFER_RELIABLE" value="2">
+			Reliable ordered delivery ([constant MultiplayerPeer.TRANSFER_MODE_RELIABLE]).
+		</constant>
+	</constants>
+</class>

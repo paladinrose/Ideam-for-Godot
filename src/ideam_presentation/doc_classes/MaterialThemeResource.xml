@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MaterialThemeResource" inherits="Theme3DResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cascaded 3D material theme resource unifying keyed color/texture palettes with [Theme3DResource].
+	</brief_description>
+	<description>
+		[MaterialThemeResource] inherits Tier 0 [Theme3DResource] to resolve [MaterialStyle3DResource] rules by semantic role, parent role, and semantic tags, and provides structured [code](type, name, channel)[/code] color and texture palette lookups plus recursive subtree styling via [method apply_theme_to_subtree].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_theme_to_material" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="material" type="Material" />
+			<param index="1" name="candidate_role_id" type="int" />
+			<param index="2" name="parent_role_id" type="int" default="0" />
+			<param index="3" name="candidate_tags" type="Resource" default="null" />
+			<description>
+				Resolves the highest-precedence [MaterialStyle3DResource] matching [param candidate_role_id] and applies it to [param material].
+			</description>
+		</method>
+		<method name="apply_theme_to_subtree" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="root" type="Node" />
+			<param index="1" name="candidate_role_id" type="int" />
+			<param index="2" name="parent_role_id" type="int" default="0" />
+			<param index="3" name="candidate_tags" type="Resource" default="null" />
+			<description>
+				Recursively resolves styling for [param candidate_role_id] and applies it across all [MeshInstance3D] nodes under [param root]. Returns the number of surfaces updated.
+			</description>
+		</method>
+		<method name="get_material_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<param index="3" name="fallback" type="Color" default="Color(1, 0, 1, 1)" />
+			<description>
+				Returns the palette [Color] registered for [param type], [param name], and [param channel], or [param fallback] if absent.
+			</description>
+		</method>
+		<method name="get_material_texture" qualifiers="const">
+			<return type="Texture2D" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<description>
+				Returns the palette [Texture2D] registered for [param type], [param name], and [param channel], or [code]null[/code].
+			</description>
+		</method>
+		<method name="has_material_color" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<description>
+				Returns [code]true[/code] if a palette color exists for [param type], [param name], and [param channel].
+			</description>
+		</method>
+		<method name="has_material_texture" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<description>
+				Returns [code]true[/code] if a valid palette texture exists for [param type], [param name], and [param channel].
+			</description>
+		</method>
+		<method name="remove_material_color">
+			<return type="bool" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<description>
+				Removes a palette color entry if present. Returns [code]true[/code] on removal.
+			</description>
+		</method>
+		<method name="remove_material_texture">
+			<return type="bool" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<description>
+				Removes a palette texture entry if present. Returns [code]true[/code] on removal.
+			</description>
+		</method>
+		<method name="resolve_material_style" qualifiers="const">
+			<return type="MaterialStyle3DResource" />
+			<param index="0" name="candidate_role_id" type="int" />
+			<param index="1" name="parent_role_id" type="int" default="0" />
+			<param index="2" name="candidate_tags" type="Resource" default="null" />
+			<description>
+				Evaluates the CSS-like cascade via [method Theme3DResource.resolve_cascaded_style] and returns the winning [MaterialStyle3DResource] (wrapping base [Style3DResource] material overrides when needed).
+			</description>
+		</method>
+		<method name="set_material_color">
+			<return type="void" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<param index="3" name="color" type="Color" />
+			<description>
+				Stores [param color] in [member palette_colors] keyed by [param type], [param name], and [param channel].
+			</description>
+		</method>
+		<method name="set_material_texture">
+			<return type="void" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="name" type="String" />
+			<param index="2" name="channel" type="String" />
+			<param index="3" name="texture" type="Texture2D" />
+			<description>
+				Stores [param texture] in [member palette_textures] keyed by [param type], [param name], and [param channel].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="palette_colors" type="Dictionary" setter="set_palette_colors" getter="get_palette_colors" default="{}">
+			Composite-keyed palette storing [Color] entries.
+		</member>
+		<member name="palette_textures" type="Dictionary" setter="set_palette_textures" getter="get_palette_textures" default="{}">
+			Composite-keyed palette storing [Texture2D] entries.
+		</member>
+		<member name="theme_name" type="String" setter="set_theme_name" getter="get_theme_name" default="&quot;DefaultMaterialTheme&quot;">
+			Human-readable identifier for this material theme.
+		</member>
+	</members>
+</class>

@@ -1,6 +1,8 @@
 #include "register_types.h"
 
 #include "godot/games/games_registration.h"
+#include "godot/navigation/navigation_registration.h"
+#include "godot/networking/networking_registration.h"
 #include "godot/physics/physics_registration.h"
 
 #include <gdextension_interface.h>
@@ -10,12 +12,16 @@
 void initialize_ideam_runtime_sim_module(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
         ideam::godot_ext::register_physics_types(p_level);
+        ideam::godot_ext::register_navigation_types(p_level);
+        ideam::godot_ext::register_networking_types(p_level);
         ideam::godot_ext::register_games_types(p_level);
     }
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         ideam::godot_ext::register_physics_types(p_level);
+        ideam::godot_ext::register_navigation_types(p_level);
+        ideam::godot_ext::register_networking_types(p_level);
         ideam::godot_ext::register_games_types(p_level);
     }
 #endif
@@ -24,12 +30,16 @@ void initialize_ideam_runtime_sim_module(godot::ModuleInitializationLevel p_leve
 void uninitialize_ideam_runtime_sim_module(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
         ideam::godot_ext::unregister_games_types(p_level);
+        ideam::godot_ext::unregister_networking_types(p_level);
+        ideam::godot_ext::unregister_navigation_types(p_level);
         ideam::godot_ext::unregister_physics_types(p_level);
     }
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         ideam::godot_ext::unregister_games_types(p_level);
+        ideam::godot_ext::unregister_networking_types(p_level);
+        ideam::godot_ext::unregister_navigation_types(p_level);
         ideam::godot_ext::unregister_physics_types(p_level);
     }
 #endif

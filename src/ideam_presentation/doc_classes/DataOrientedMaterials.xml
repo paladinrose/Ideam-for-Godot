@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedMaterials" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Scene-tree coordinator batch-stepping registered [MaterialFX] controllers and aggregating material DOD telemetry.
+	</brief_description>
+	<description>
+		[DataOrientedMaterials] manages a list of [MaterialFX] nodes tracked via safe [code]ObjectID[/code] references, disables per-node [code]_process[/code] overhead on registered instances, and advances them centrally via [method step_batch].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_registered_fx_count">
+			<return type="int" />
+			<description>
+				Prunes freed instances and returns the count of active registered [MaterialFX] controllers.
+			</description>
+		</method>
+		<method name="get_telemetry">
+			<return type="Dictionary" />
+			<description>
+				Returns aggregated DOD counters including [code]registered_fx_count[/code], [code]frame_counter[/code], [code]rid_sync_count[/code], [code]materialized_asset_count[/code], and [code]packed_orm_count[/code].
+			</description>
+		</method>
+		<method name="record_materializer_stats">
+			<return type="void" />
+			<param index="0" name="materialized_count" type="int" />
+			<param index="1" name="packed_orm_count" type="int" />
+			<description>
+				Records batch counts from a [Materializer] run into coordinator telemetry.
+			</description>
+		</method>
+		<method name="register_material_fx">
+			<return type="bool" />
+			<param index="0" name="fx" type="MaterialFX" />
+			<description>
+				Registers [param fx] for batched stepping and disables its independent [member MaterialFX.auto_process].
+			</description>
+		</method>
+		<method name="step_batch">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Steps all registered [MaterialFX] controllers by [param delta] seconds and returns the total number of dirty properties flushed.
+			</description>
+		</method>
+		<method name="unregister_material_fx">
+			<return type="void" />
+			<param index="0" name="fx" type="MaterialFX" />
+			<description>
+				Removes [param fx] from batched stepping.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_process" type="bool" setter="set_auto_process" getter="get_auto_process" default="true">
+			When [code]true[/code], [method step_batch] executes automatically every frame in [code]_process[/code].
+		</member>
+	</members>
+	<signals>
+		<signal name="batch_stepped">
+			<param index="0" name="total_dirty_writes" type="int" />
+			<description>
+				Emitted after [method step_batch] when one or more dirty channel writes occurred.
+			</description>
+		</signal>
+	</signals>
+</class>

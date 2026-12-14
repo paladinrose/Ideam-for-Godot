@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NavigationFlowFieldResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Contiguous 2D Dijkstra/Eikonal flow-field navigation grid resource for large-crowd vector steering.
+	</brief_description>
+	<description>
+		[NavigationFlowFieldResource] stores a flat 8-bit traversal cost grid, floating-point integration field, and unit 2D steering vector grid over a configurable world-space plane ([member space_mode]). Calling [method bake_from_world_goals] or [method bake_from_goal_cells] computes corner-safe 8-neighbor Dijkstra integration distances and unit steering vectors in a single contiguous pass.
+
+		Both [NavigationSimBridge] and [DataOrientedNavigation] consume this resource directly via zero-copy C++ spans, and [TaskGraphHost] graphs can bake or sample contiguous flow-field buffers using [code]FlowFieldSolveTransformLogic[/code] and [code]FlowFieldSampleTransformLogic[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_from_goal_cells">
+			<return type="bool" />
+			<param index="0" name="goal_cell_indices" type="PackedInt32Array" />
+			<description>
+				Bakes the integration field and 2D flow vectors from flat cell indices ([code]y * width + x[/code]). Returns [code]false[/code] if the grid is empty or no goal indices were provided.
+			</description>
+		</method>
+		<method name="bake_from_world_goals">
+			<return type="bool" />
+			<param index="0" name="goals" type="PackedVector3Array" />
+			<description>
+				Projects world-space [param goals] onto the grid plane and bakes the integration field and unit flow vectors toward all in-bounds goal cells. Returns [code]false[/code] if no goal fell inside grid bounds.
+			</description>
+		</method>
+		<method name="clear_costs">
+			<return type="void" />
+			<param index="0" name="default_cost" type="int" default="1" />
+			<description>
+				Fills all cells in the traversal cost grid with [param default_cost] (clamped to [code][1, 255][/code], where [code]255[/code] marks impassable obstacles).
+			</description>
+		</method>
+		<method name="get_cell_cost" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<description>
+				Returns the traversal cost at cell [code](x, y)[/code], or [code]255[/code] when out of bounds.
+			</description>
+		</method>
+		<method name="get_cost_grid" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Returns a copy of the contiguous [code]width * height[/code] 8-bit traversal cost grid.
+			</description>
+		</method>
+		<method name="get_flow_vectors" qualifiers="const">
+			<return type="PackedVector2Array" />
+			<description>
+				Returns a copy of the baked unit 2D flow vectors for each cell.
+			</description>
+		</method>
+		<method name="get_generation" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the monotonic generation counter incremented each time the flow field is baked.
+			</description>
+		</method>
+		<method name="get_integration_field" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns a copy of the contiguous Dijkstra integration distance field.
+			</description>
+		</method>
+		<method name="resize">
+			<return type="void" />
+			<param index="0" name="width" type="int" />
+			<param index="1" name="height" type="int" />
+			<param index="2" name="default_cost" type="int" default="1" />
+			<description>
+				Resizes the grid to [param width] by [param height] cells and fills traversal costs with [param default_cost].
+			</description>
+		</method>
+		<method name="sample_cost" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Returns the baked integration distance at the cell containing [param world_pos], or [code]-1.0[/code] if out of bounds.
+			</description>
+		</method>
+		<method name="sample_direction" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Bilinearly samples the baked flow field at [param world_pos] and returns a normalized 3D steering direction projected according to [member space_mode].
+			</description>
+		</method>
+		<method name="set_cell_cost">
+			<return type="void" />
+			<param index="0" name="x" type="int" />
+			<param index="1" name="y" type="int" />
+			<param index="2" name="cost" type="int" />
+			<description>
+				Sets the traversal cost of cell [code](x, y)[/code] (clamped to [code][1, 255][/code]; use [code]255[/code] for solid obstacles).
+			</description>
+		</method>
+		<method name="set_cost_grid">
+			<return type="void" />
+			<param index="0" name="costs" type="PackedByteArray" />
+			<description>
+				Replaces the traversal cost buffer from [param costs] when its length equals [code]width * height[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cell_size" type="float" setter="set_cell_size" getter="get_cell_size" default="1.0">
+			World-space side length of each square grid cell in meters.
+		</member>
+		<member name="diagonal_cost" type="float" setter="set_diagonal_cost" getter="get_diagonal_cost" default="1.4142135">
+			Step-cost multiplier applied to diagonal neighbor transitions during Dijkstra integration.
+		</member>
+		<member name="height" type="int" setter="set_height" getter="get_height" default="0">
+			Number of grid rows along the secondary navigation axis.
+		</member>
+		<member name="origin" type="Vector3" setter="set_origin" getter="get_origin" default="Vector3(0, 0, 0)">
+			World-space origin corresponding to cell [code](0, 0)[/code].
+		</member>
+		<member name="space_mode" type="int" setter="set_space_mode" getter="get_space_mode" default="0">
+			Plane projection mode ([code]0 = 3D XZ Plane[/code], [code]1 = 2D XY Plane[/code], [code]2 = 3D Full[/code]).
+		</member>
+		<member name="width" type="int" setter="set_width" getter="get_width" default="0">
+			Number of grid columns along the X axis.
+		</member>
+	</members>
+</class>

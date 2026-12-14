@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NetworkRollbackBufferResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Circular POD rollback ring buffer supporting byte snapshots, [MemoryManagerResource] buffer capture/restore, and desync checksum verification.
+	</brief_description>
+	<description>
+		[NetworkRollbackBufferResource] manages a contiguous circular ring of simulation frame snapshots indexed by tick. Each frame optionally stores a 64-bit FNV-1a digest and IEEE CRC-32 checksum for fast desync detection across peers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="capture_dod_buffers">
+			<return type="bool" />
+			<param index="0" name="memory" type="MemoryManagerResource" />
+			<param index="1" name="tick" type="int" />
+			<param index="2" name="buffer_ids" type="PackedInt32Array" />
+			<param index="3" name="input_hash" type="int" default="0" />
+			<description>
+				Snapshots the active bytes of the specified [param buffer_ids] inside [param memory] into the rollback ring for [param tick].
+			</description>
+		</method>
+		<method name="capture_tick_bytes">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="state" type="PackedByteArray" />
+			<param index="2" name="input_hash" type="int" default="0" />
+			<description>
+				Stores an arbitrary [PackedByteArray] state snapshot for [param tick] in the circular ring buffer.
+			</description>
+		</method>
+		<method name="clear">
+			<return type="void" />
+			<description>
+				Resets all stored rollback frame headers without freeing the pre-allocated ring storage.
+			</description>
+		</method>
+		<method name="compare_remote_checksum" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="remote_checksum" type="int" />
+			<description>
+				Compares a remote peer's 64-bit checksum for [param tick] against the local ring entry, returning [code]tick_found[/code], [code]matched[/code], [code]local_checksum[/code], and [code]local_crc32[/code].
+			</description>
+		</method>
+		<method name="get_frame_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of frames currently stored in the rollback ring.
+			</description>
+		</method>
+		<method name="get_latest_tick" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the most recent tick number stored in the ring, or [code]0[/code] if empty.
+			</description>
+		</method>
+		<method name="get_oldest_tick" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the oldest tick number still retained in the ring, or [code]0[/code] if empty.
+			</description>
+		</method>
+		<method name="get_tick_checksum" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Returns the 64-bit FNV-1a state digest for [param tick], or [code]0[/code] if not present.
+			</description>
+		</method>
+		<method name="get_tick_crc32" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Returns the 32-bit IEEE CRC-32 checksum for [param tick], or [code]0[/code] if not present.
+			</description>
+		</method>
+		<method name="has_tick" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Returns [code]true[/code] if a snapshot for [param tick] is currently retained in the ring.
+			</description>
+		</method>
+		<method name="initialize_buffer">
+			<return type="bool" />
+			<description>
+				Allocates or reallocates the circular ring storage using [member max_history_ticks] and [member bytes_per_frame].
+			</description>
+		</method>
+		<method name="restore_dod_buffers" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="memory" type="MemoryManagerResource" />
+			<param index="1" name="tick" type="int" />
+			<param index="2" name="buffer_ids" type="PackedInt32Array" />
+			<description>
+				Restores previously captured DOD buffers for [param tick] back into [param memory]. Passing an empty [param buffer_ids] array restores all buffers recorded in that frame.
+			</description>
+		</method>
+		<method name="restore_tick_bytes" qualifiers="const">
+			<return type="PackedByteArray" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Returns a copy of the state bytes recorded for [param tick], or an empty array if [param tick] is no longer in the ring.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="bytes_per_frame" type="int" setter="set_bytes_per_frame" getter="get_bytes_per_frame" default="16384">
+			Maximum byte payload capacity reserved for each tick slot in the ring buffer.
+		</member>
+		<member name="deterministic_canonicalize" type="bool" setter="set_deterministic_canonicalize" getter="get_deterministic_canonicalize" default="true">
+			Enables canonical floating-point normalization when computing frame checksums.
+		</member>
+		<member name="enable_checksums" type="bool" setter="set_enable_checksums" getter="get_enable_checksums" default="true">
+			When [code]true[/code], computes FNV-1a64 and IEEE CRC-32 digests automatically on every frame capture.
+		</member>
+		<member name="max_history_ticks" type="int" setter="set_max_history_ticks" getter="get_max_history_ticks" default="64">
+			Number of historical ticks retained in the circular ring buffer before oldest frames are overwritten.
+		</member>
+	</members>
+</class>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NetworkWireSchemaResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Declarative, hardware-agnostic wire schema defining packed replication fields, quantization, and presets.
+	</brief_description>
+	<description>
+		[NetworkWireSchemaResource] compiles an ordered list of [NetworkWireFieldResource] definitions into a deterministic 64-bit [method get_schema_hash] and contiguous DOD record layout. It includes one-call presets ([method create_transform_3d_schema], [method create_rigidbody_state_schema], [method create_character_state_schema], [method create_deterministic_input_schema]) and converts Godot's [SceneReplicationConfig] via [method from_scene_replication_config].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_field">
+			<return type="NetworkWireFieldResource" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="field_type" type="int" />
+			<param index="2" name="quantization_mode" type="int" default="2" />
+			<param index="3" name="min_value" type="float" default="-1024.0" />
+			<param index="4" name="max_value" type="float" default="1024.0" />
+			<param index="5" name="epsilon" type="float" default="0.001" />
+			<param index="6" name="node_path" type="NodePath" default="NodePath(&quot;&quot;)" />
+			<description>
+				Appends a new [NetworkWireFieldResource] with the specified packing parameters and returns it for further customization.
+			</description>
+		</method>
+		<method name="clear_fields">
+			<return type="void" />
+			<description>
+				Removes all fields from [member fields] and invalidates the compiled schema cache.
+			</description>
+		</method>
+		<method name="compile" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Compiles [member fields] into a contiguous record layout, computes [method get_schema_hash], and updates bit-budget metrics. Returns [code]true[/code] if valid.
+			</description>
+		</method>
+		<method name="create_character_state_schema" qualifiers="static">
+			<return type="NetworkWireSchemaResource" />
+			<description>
+				Creates a preset schema containing quantized 3D position, half-float velocity, quantized yaw, varint action flags, and quantized health.
+			</description>
+		</method>
+		<method name="create_deterministic_input_schema" qualifiers="static">
+			<return type="NetworkWireSchemaResource" />
+			<description>
+				Creates a deterministic Q16.16 fixed-point input schema for lockstep and rollback netcode.
+			</description>
+		</method>
+		<method name="create_rigidbody_state_schema" qualifiers="static">
+			<return type="NetworkWireSchemaResource" />
+			<description>
+				Creates a preset schema containing quantized position, smallest-three quaternion, and half-float linear/angular velocities.
+			</description>
+		</method>
+		<method name="create_transform_2d_schema" qualifiers="static">
+			<return type="NetworkWireSchemaResource" />
+			<description>
+				Creates a preset schema for quantized 2D position and rotation bound to [code]:position[/code] and [code]:rotation[/code].
+			</description>
+		</method>
+		<method name="create_transform_3d_schema" qualifiers="static">
+			<return type="NetworkWireSchemaResource" />
+			<description>
+				Creates a preset schema for quantized 3D position and smallest-three quaternion bound to [code]:position[/code] and [code]:quaternion[/code].
+			</description>
+		</method>
+		<method name="describe_wire_layout" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns a human-readable breakdown of the schema hash, per-field bit widths, raw bytes, and deterministic safety status.
+			</description>
+		</method>
+		<method name="from_scene_replication_config" qualifiers="static">
+			<return type="NetworkWireSchemaResource" />
+			<param index="0" name="config" type="SceneReplicationConfig" />
+			<param index="1" name="default_quantization" type="int" default="2" />
+			<description>
+				Builds a [NetworkWireSchemaResource] directly from a Godot [SceneReplicationConfig] used by [MultiplayerSynchronizer].
+			</description>
+		</method>
+		<method name="get_field" qualifiers="const">
+			<return type="NetworkWireFieldResource" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the [NetworkWireFieldResource] at [param index], or [code]null[/code] if out of bounds.
+			</description>
+		</method>
+		<method name="get_field_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of fields configured in [member fields].
+			</description>
+		</method>
+		<method name="get_max_wire_bytes_per_entity" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the worst-case wire byte footprint per entity including its 64-bit network ID and dirty field bitmask.
+			</description>
+		</method>
+		<method name="get_raw_entity_bytes" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the aligned in-memory byte stride of one entity record in the DOD state buffers.
+			</description>
+		</method>
+		<method name="get_schema_hash" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the deterministic 64-bit FNV-1a signature embedded in packet headers to reject mismatched schemas.
+			</description>
+		</method>
+		<method name="is_deterministic_safe" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if all fields use deterministic or quantized wire encodings safe for lockstep/rollback verification.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="deterministic_channel" type="bool" setter="set_deterministic_channel" getter="get_deterministic_channel" default="false">
+			When [code]true[/code], newly added fields via [method add_field] default to [member NetworkWireFieldResource.deterministic] enabled.
+		</member>
+		<member name="fields" type="NetworkWireFieldResource[]" setter="set_fields" getter="get_fields" default="[]">
+			Ordered array of [NetworkWireFieldResource] definitions comprising this wire schema.
+		</member>
+		<member name="schema_name" type="String" setter="set_schema_name" getter="get_schema_name" default="&quot;DefaultEntitySchema&quot;">
+			Descriptive schema identifier displayed in editor tools and telemetry logs.
+		</member>
+	</members>
+</class>

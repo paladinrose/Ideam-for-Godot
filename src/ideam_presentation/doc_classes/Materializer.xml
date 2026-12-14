@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Materializer" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Batch PBR texture-set scanner, ORM packer, [code]IdeamImages[/code] manifest ingestor, and material override migrator.
+	</brief_description>
+	<description>
+		[Materializer] scans directories for PBR texture sets (supporting both legacy suffixes and canonical [code]IdeamImages[/code] suffixes), delegates ORM channel packing and specular-to-roughness inversion to Tier 1 [ImageBufferBridge], constructs [ORMMaterial3D], [StandardMaterial3D], or [ShaderMaterial] resources, ingests manifests from [ImageProcessorSmartTool], and migrates [member GeometryInstance3D.material_override] assignments onto [MeshInstance3D] surface slots across scene files.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_material_from_texture_set" qualifiers="const">
+			<return type="Material" />
+			<param index="0" name="texture_set" type="Dictionary" />
+			<param index="1" name="orm_output_dir" type="String" default="&quot;&quot;" />
+			<description>
+				Constructs an [ORMMaterial3D], [StandardMaterial3D], or duplicated [member template_shader_material] from a texture-set dictionary returned by [method build_texture_set].
+			</description>
+		</method>
+		<method name="build_texture_set" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="texture_path" type="String" />
+			<description>
+				Discovers sibling PBR maps (albedo, normal, height, roughness, metallic, ambient occlusion, ORM, specular, emission, refraction, mask) sharing the same base stem as [param texture_path].
+			</description>
+		</method>
+		<method name="ingest_manifest" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="manifest" type="Dictionary" />
+			<description>
+				Consumes an export manifest dictionary emitted by [method ImageProcessingAssetResource.export_for_materializer], builds the material, saves it as a [code].tres[/code] asset, and returns a status dictionary.
+			</description>
+		</method>
+		<method name="invert_specular_to_roughness_image" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="specular" type="Image" />
+			<description>
+				Inverts the RGB channels of [param specular] via [ImageBufferBridge] to produce an [code]FORMAT_RGBA8[/code] roughness map.
+			</description>
+		</method>
+		<method name="materialize_directory" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="source_dir" type="String" />
+			<param index="1" name="destination_dir" type="String" />
+			<param index="2" name="recursive" type="bool" default="true" />
+			<description>
+				Scans [param source_dir] for unique texture sets, generates materials, and saves [code].tres[/code] files into [param destination_dir] preserving relative subfolder structure.
+			</description>
+		</method>
+		<method name="migrate_material_override_to_surface" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="mesh" type="MeshInstance3D" />
+			<param index="1" name="surface_index" type="int" default="0" />
+			<param index="2" name="replace_existing" type="bool" default="false" />
+			<description>
+				Moves [member GeometryInstance3D.material_override] on [param mesh] onto [param surface_index] and clears the override.
+			</description>
+		</method>
+		<method name="migrate_material_overrides_in_folder" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="folder_path" type="String" />
+			<param index="1" name="surface_index" type="int" default="0" />
+			<param index="2" name="recursive" type="bool" default="true" />
+			<param index="3" name="replace_existing" type="bool" default="false" />
+			<description>
+				Iterates all [code].tscn[/code] and [code].scn[/code] scenes inside [param folder_path] and migrates [member GeometryInstance3D.material_override] onto surface [param surface_index] for every [MeshInstance3D].
+			</description>
+		</method>
+		<method name="pack_orm_image" qualifiers="static">
+			<return type="Image" />
+			<param index="0" name="ao" type="Image" />
+			<param index="1" name="roughness" type="Image" />
+			<param index="2" name="metallic" type="Image" />
+			<description>
+				Packs [param ao] (R), [param roughness] (G), and [param metallic] (B) into an [code]FORMAT_RGBA8[/code] ORM texture via [ImageBufferBridge], substituting neutral defaults for omitted maps.
+			</description>
+		</method>
+		<method name="scan_texture_sets" qualifiers="const">
+			<return type="Dictionary[]" />
+			<param index="0" name="source_dir" type="String" />
+			<param index="1" name="recursive" type="bool" default="true" />
+			<description>
+				Scans [param source_dir] and returns an array of deduplicated PBR texture-set dictionaries.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="combine_orm_textures" type="bool" setter="set_combine_orm_textures" getter="get_combine_orm_textures" default="true">
+			When [code]true[/code], packs separate AO, roughness, and metallic maps into a combined [code]_orm.png[/code] texture.
+		</member>
+		<member name="convert_specular_to_roughness" type="bool" setter="set_convert_specular_to_roughness" getter="get_convert_specular_to_roughness" default="true">
+			When [code]true[/code] and no roughness map exists, inverts any discovered specular map into a roughness texture.
+		</member>
+		<member name="overwrite_existing_materials" type="bool" setter="set_overwrite_existing_materials" getter="get_overwrite_existing_materials" default="true">
+			When [code]false[/code], skips saving [code].tres[/code] files that already exist at the target path.
+		</member>
+		<member name="prefer_orm_material" type="bool" setter="set_prefer_orm_material" getter="get_prefer_orm_material" default="true">
+			When [code]true[/code], builds [ORMMaterial3D] whenever an ORM map is present or packed; otherwise builds [StandardMaterial3D].
+		</member>
+		<member name="template_shader_material" type="ShaderMaterial" setter="set_template_shader_material" getter="get_template_shader_material">
+			Optional [ShaderMaterial] template duplicated for each generated material set instead of creating [StandardMaterial3D] or [ORMMaterial3D].
+		</member>
+		<member name="texture_extensions" type="PackedStringArray" setter="set_texture_extensions" getter="get_texture_extensions" default="PackedStringArray(&quot;png&quot;, &quot;jpg&quot;, &quot;jpeg&quot;, &quot;webp&quot;, &quot;tga&quot;, &quot;bmp&quot;, &quot;exr&quot;)">
+			Supported image file extensions recognized during directory scans.
+		</member>
+	</members>
+</class>

@@ -53,6 +53,7 @@ default_simd = "avx2" if is_x86 else "neon"
 simd_mode = ARGUMENTS.get("simd", default_simd).strip().lower()
 vec_report = _arg_bool("vec_report", False)
 strict_ieee = _arg_bool("strict_ieee", False)
+env.Append(CPPDEFINES=[f"IDEAM_STRICT_IEEE={1 if strict_ieee else 0}"])
 
 # ThinLTO / Whole-Program Optimization on release builds
 lto_arg = ARGUMENTS.get("lto", "auto").strip().lower()

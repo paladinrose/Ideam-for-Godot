@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NavigationSimBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Thread-safe Godot NavigationServer DOD bridge with WorkerThreadPool batching for paths, navmesh snapping, and Boids/ORCA crowd steering.
+	</brief_description>
+	<description>
+		[NavigationSimBridge] exposes the pure C++26 DOD crowd steering, spatial hashing, and NavigationServer batching kernels from [code]ideam_runtime_sim/core/navigation/[/code] to GDScript and runtime systems. It distributes 3D/2D [NavigationServer3D] / [NavigationServer2D] path queries, closest-point navmesh snaps, and Boids / 2D ORCA / Hybrid crowd steering steps across [WorkerThreadPool] chunks whenever batch size meets [member parallel_min_batch_size].
+
+		[b]DOD Navigation Task Domain:[/b] Alongside this bridge, [code]ideam_runtime_sim[/code] registers the [code]IdeamNavigation[/code] task domain pack (5 transform tasks, 2 query tasks, and 1 metadata task) into [IdeamTaskRegistry] for [TaskGraphHost] execution, covering NavigationServer batch pathing, flow-field baking/sampling, double-buffered Boids/ORCA crowd steering, influence-map diffusion/decay, arrival queries, influence threshold queries, and spatial cell/layer metadata.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="batch_query_paths_2d">
+			<return type="Dictionary" />
+			<param index="0" name="map_rid" type="RID" />
+			<param index="1" name="starts" type="PackedVector2Array" />
+			<param index="2" name="targets" type="PackedVector2Array" />
+			<param index="3" name="optimize" type="bool" default="true" />
+			<param index="4" name="navigation_layers" type="int" default="1" />
+			<description>
+				Queries batched 2D paths from [NavigationServer2D] between matching [param starts] and [param targets] on [param map_rid] (parallelized via [WorkerThreadPool]). Returns a [Dictionary] containing flattened [code]waypoints[/code] ([PackedVector2Array]), [code]offsets[/code], [code]counts[/code] ([PackedInt32Array]), [code]next_directions[/code] ([PackedVector2Array]), [code]lengths[/code] ([PackedFloat32Array]), and [code]used_worker_pool[/code] ([code]bool[/code]).
+			</description>
+		</method>
+		<method name="batch_query_paths_3d">
+			<return type="Dictionary" />
+			<param index="0" name="map_rid" type="RID" />
+			<param index="1" name="starts" type="PackedVector3Array" />
+			<param index="2" name="targets" type="PackedVector3Array" />
+			<param index="3" name="optimize" type="bool" default="true" />
+			<param index="4" name="navigation_layers" type="int" default="1" />
+			<description>
+				Queries batched 3D paths from [NavigationServer3D] between matching [param starts] and [param targets] on [param map_rid] (parallelized via [WorkerThreadPool]). Returns a [Dictionary] containing flattened [code]waypoints[/code] ([PackedVector3Array]), [code]offsets[/code], [code]counts[/code] ([PackedInt32Array]), [code]next_directions[/code] ([PackedVector3Array]), [code]lengths[/code] ([PackedFloat32Array]), and [code]used_worker_pool[/code] ([code]bool[/code]).
+			</description>
+		</method>
+		<method name="batch_snap_to_navmesh_3d">
+			<return type="PackedVector3Array" />
+			<param index="0" name="map_rid" type="RID" />
+			<param index="1" name="positions" type="PackedVector3Array" />
+			<description>
+				Projects [param positions] onto the closest surface points of [param map_rid] via [NavigationServer3D], batched across [WorkerThreadPool] when enabled.
+			</description>
+		</method>
+		<method name="get_last_batch_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns telemetry from the most recent batch call: [code]duration_ms[/code], [code]element_count[/code], [code]chunk_count[/code], and [code]used_worker_pool[/code].
+			</description>
+		</method>
+		<method name="step_crowd_steering_batch">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="velocities" type="PackedVector3Array" />
+			<param index="2" name="preferred_velocities" type="PackedVector3Array" />
+			<param index="3" name="radii" type="PackedFloat32Array" />
+			<param index="4" name="max_speeds" type="PackedFloat32Array" />
+			<param index="5" name="dt" type="float" />
+			<param index="6" name="steering_mode" type="int" default="2" />
+			<param index="7" name="space_mode" type="int" default="0" />
+			<param index="8" name="neighbor_radius" type="float" default="4.0" />
+			<param index="9" name="separation_radius" type="float" default="1.25" />
+			<param index="10" name="separation_weight" type="float" default="1.5" />
+			<param index="11" name="alignment_weight" type="float" default="0.6" />
+			<param index="12" name="cohesion_weight" type="float" default="0.4" />
+			<param index="13" name="orca_time_horizon" type="float" default="2.0" />
+			<param index="14" name="flow_field" type="NavigationFlowFieldResource" default="null" />
+			<param index="15" name="flow_weight" type="float" default="1.0" />
+			<param index="16" name="influence_map" type="NavigationInfluenceMapResource" default="null" />
+			<param index="17" name="influence_weight" type="float" default="0.0" />
+			<description>
+				Builds an O(N) counting-sort spatial hash over [param positions], evaluates crowd steering ([constant STEERING_BOIDS], [constant STEERING_ORCA], [constant STEERING_HYBRID_BOIDS_ORCA], or [constant STEERING_FLOW_ONLY]) across [WorkerThreadPool] slices with optional [param flow_field] and [param influence_map] guidance, and integrates positions over [param dt]. Returns a [Dictionary] with updated [code]positions[/code], [code]velocities[/code] ([PackedVector3Array]), and [code]used_worker_pool[/code].
+			</description>
+		</method>
+		<method name="sync_agents_with_nav_server_3d">
+			<return type="Dictionary" />
+			<param index="0" name="agent_rids" type="RID[]" />
+			<param index="1" name="positions" type="PackedVector3Array" />
+			<param index="2" name="velocities" type="PackedVector3Array" />
+			<param index="3" name="direction" type="int" default="1" />
+			<param index="4" name="map_rid" type="RID" default="RID()" />
+			<description>
+				Synchronizes DOD agent arrays with [NavigationServer3D]. When [param direction] is [constant NAV_SYNC_PUSH_TO_SERVER], pushes [param positions] and [param velocities] to each valid RID in [param agent_rids]. When [param direction] is [constant NAV_SYNC_PULL_FROM_SERVER] and [param map_rid] is valid, projects [param positions] onto the closest navmesh points.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="parallel_execution" type="bool" setter="set_parallel_execution" getter="get_parallel_execution" default="true">
+			Enables [WorkerThreadPool] fan-out for NavigationServer queries and crowd steering batches.
+		</member>
+		<member name="parallel_min_batch_size" type="int" setter="set_parallel_min_batch_size" getter="get_parallel_min_batch_size" default="64">
+			Minimum element count required before dispatching across [WorkerThreadPool] worker threads.
+		</member>
+	</members>
+	<constants>
+		<constant name="NAV_SPACE_3D_XZ" value="0">
+			Projects 3D coordinates onto the ground [code](X, Z)[/code] plane while preserving elevation.
+		</constant>
+		<constant name="NAV_SPACE_2D_XY" value="1">
+			Projects coordinates onto the 2D [code](X, Y)[/code] plane.
+		</constant>
+		<constant name="NAV_SPACE_3D_FULL" value="2">
+			Uses full 3D Euclidean distances with XZ planar grid indexing.
+		</constant>
+		<constant name="STEERING_BOIDS" value="0">
+			Uses Reynolds separation, alignment, and cohesion combined with preferred/flow seek.
+		</constant>
+		<constant name="STEERING_ORCA" value="1">
+			Uses 2D Optimal Reciprocal Collision Avoidance (linear-program half-planes).
+		</constant>
+		<constant name="STEERING_HYBRID_BOIDS_ORCA" value="2">
+			Computes Boids + flow/influence desired velocities and resolves pairwise avoidance via 2D ORCA.
+		</constant>
+		<constant name="STEERING_FLOW_ONLY" value="3">
+			Follows preferred velocities, flow field, and influence gradient without neighbor avoidance.
+		</constant>
+		<constant name="INFLUENCE_DECAY_EXPONENTIAL" value="0">
+			Applies exponential decay [code]value * exp(-decay_rate * dt)[/code].
+		</constant>
+		<constant name="INFLUENCE_DECAY_LINEAR" value="1">
+			Decays influence values linearly toward zero by [code]decay_rate * dt[/code].
+		</constant>
+		<constant name="NAV_SYNC_PULL_FROM_SERVER" value="0">
+			Projects positions from the NavigationServer map surface into DOD arrays.
+		</constant>
+		<constant name="NAV_SYNC_PUSH_TO_SERVER" value="1">
+			Pushes DOD agent positions and velocities to [NavigationServer3D] agent RIDs.
+		</constant>
+	</constants>
+</class>

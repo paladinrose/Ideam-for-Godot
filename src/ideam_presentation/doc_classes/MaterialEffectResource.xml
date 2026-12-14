@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MaterialEffectResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Serializable multi-channel curve, gradient, and texture mapping asset for [MaterialFX].
+	</brief_description>
+	<description>
+		[MaterialEffectResource] defines a reusable normalized ([code]0.0[/code] to [code]1.0[/code]) effect track mapping progress across float [Curve] channels, color [Gradient] channels, thresholded boolean channels, and override [Texture2D] slots. Multiple [MaterialEffectResource] assets attached to a [MaterialFX] node are evaluated and blended in contiguous DOD arrays according to [member priority], [member float_blend_mode], and [member color_blend_mode].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_bool_channel">
+			<return type="void" />
+			<param index="0" name="target_name" type="String" />
+			<param index="1" name="curve" type="Curve" default="null" />
+			<param index="2" name="cutoff" type="float" default="0.5" />
+			<description>
+				Appends a boolean target channel that evaluates to [code]true[/code] when the sampled [param curve] meets or exceeds [param cutoff].
+			</description>
+		</method>
+		<method name="add_color_channel">
+			<return type="void" />
+			<param index="0" name="target_name" type="String" />
+			<param index="1" name="gradient" type="Gradient" />
+			<description>
+				Appends a [Color] target channel driven by [param gradient].
+			</description>
+		</method>
+		<method name="add_float_channel">
+			<return type="void" />
+			<param index="0" name="target_name" type="String" />
+			<param index="1" name="curve" type="Curve" default="null" />
+			<description>
+				Appends a scalar [float] target channel driven by [param curve] (or a linear ramp if [param curve] is [code]null[/code]).
+			</description>
+		</method>
+		<method name="add_texture_channel">
+			<return type="void" />
+			<param index="0" name="target_name" type="String" />
+			<param index="1" name="texture" type="Texture2D" />
+			<description>
+				Appends a [Texture2D] override channel applied while this effect is active.
+			</description>
+		</method>
+		<method name="clear_channels">
+			<return type="void" />
+			<description>
+				Clears all float, color, bool, and texture channel bindings on this resource.
+			</description>
+		</method>
+		<method name="create_gradient_recolor_effect" qualifiers="static">
+			<return type="MaterialEffectResource" />
+			<param index="0" name="gradient" type="Gradient" />
+			<param index="1" name="target_albedo" type="bool" default="true" />
+			<param index="2" name="target_emission" type="bool" default="false" />
+			<description>
+				Creates a [MaterialEffectResource] that maps [param gradient] onto [code]albedo_color[/code] and/or [code]emission[/code].
+			</description>
+		</method>
+		<method name="sample_bool" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="t" type="float" />
+			<description>
+				Samples boolean channel [param index] at normalized progress [param t].
+			</description>
+		</method>
+		<method name="sample_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="t" type="float" />
+			<description>
+				Samples color channel [param index] at normalized progress [param t].
+			</description>
+		</method>
+		<method name="sample_float" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="t" type="float" />
+			<description>
+				Samples float channel [param index] at normalized progress [param t].
+			</description>
+		</method>
+		<method name="sample_texture" qualifiers="const">
+			<return type="Texture2D" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns the [Texture2D] assigned to texture channel [param index], or [code]null[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="bool_curves" type="Curve[]" setter="set_bool_curves" getter="get_bool_curves" default="[]">
+			Curves sampled before thresholding against [member bool_cutoffs].
+		</member>
+		<member name="bool_cutoffs" type="PackedFloat32Array" setter="set_bool_cutoffs" getter="get_bool_cutoffs" default="PackedFloat32Array()">
+			Threshold cutoffs paired one-to-one with [member bool_targets].
+		</member>
+		<member name="bool_targets" type="PackedStringArray" setter="set_bool_targets" getter="get_bool_targets" default="PackedStringArray()">
+			Material property or shader uniform names for boolean channels.
+		</member>
+		<member name="color_blend_mode" type="int" setter="set_color_blend_mode" getter="get_color_blend_mode" enum="MaterialEffectResource.BlendMode" default="0">
+			Conflict-resolution mode used when multiple effects target the same color channel.
+		</member>
+		<member name="color_gradients" type="Gradient[]" setter="set_color_gradients" getter="get_color_gradients" default="[]">
+			[Gradient] resources sampled for each entry in [member color_targets].
+		</member>
+		<member name="color_targets" type="PackedStringArray" setter="set_color_targets" getter="get_color_targets" default="PackedStringArray()">
+			Material property or shader uniform names for color channels.
+		</member>
+		<member name="default_tween_duration" type="float" setter="set_default_tween_duration" getter="get_default_tween_duration" default="0.1">
+			Default duration in seconds used by [method MaterialFX.tween_effect] when no explicit duration is supplied.
+		</member>
+		<member name="default_value" type="float" setter="set_default_value" getter="get_default_value" default="0.0">
+			Normalized resting progress ([code]0.0[/code] to [code]1.0[/code]) applied on initialization and reset.
+		</member>
+		<member name="ease_mode" type="int" setter="set_ease_mode" getter="get_ease_mode" enum="MaterialEffectResource.EaseMode" default="1">
+			Easing curve applied to normalized tween progress.
+		</member>
+		<member name="effect_name" type="StringName" setter="set_effect_name" getter="get_effect_name" default="&amp;&quot;MaterialEffect&quot;">
+			Identifier used by [method MaterialFX.find_effect_index] and [method MaterialFX.tween_effect_by_name].
+		</member>
+		<member name="float_blend_mode" type="int" setter="set_float_blend_mode" getter="get_float_blend_mode" enum="MaterialEffectResource.BlendMode" default="0">
+			Conflict-resolution mode used when multiple effects target the same float channel.
+		</member>
+		<member name="float_curves" type="Curve[]" setter="set_float_curves" getter="get_float_curves" default="[]">
+			[Curve] resources sampled for each entry in [member float_targets].
+		</member>
+		<member name="float_targets" type="PackedStringArray" setter="set_float_targets" getter="get_float_targets" default="PackedStringArray()">
+			Material property or shader uniform names for float channels.
+		</member>
+		<member name="loop" type="bool" setter="set_loop" getter="get_loop" default="false">
+			When [code]true[/code], active tweens loop continuously until stopped.
+		</member>
+		<member name="ping_pong" type="bool" setter="set_ping_pong" getter="get_ping_pong" default="false">
+			When [code]true[/code] together with [member loop], tweens reverse direction on each cycle.
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Base conflict-resolution priority; higher values win under [constant BLEND_PRIORITY] and carry greater weight under [constant BLEND_PRIORITY_AVERAGE].
+		</member>
+		<member name="texture_sources" type="Texture2D[]" setter="set_texture_sources" getter="get_texture_sources" default="[]">
+			[Texture2D] overrides paired with [member texture_targets].
+		</member>
+		<member name="texture_targets" type="PackedStringArray" setter="set_texture_targets" getter="get_texture_targets" default="PackedStringArray()">
+			Material property or shader uniform names for texture overrides.
+		</member>
+	</members>
+	<constants>
+		<constant name="BLEND_PRIORITY" value="0" enum="BlendMode">
+			Highest-priority active effect determines the resolved channel value.
+		</constant>
+		<constant name="BLEND_ADD" value="1" enum="BlendMode">
+			Sums all active effect contributions onto the channel.
+		</constant>
+		<constant name="BLEND_AVERAGE" value="2" enum="BlendMode">
+			Computes the arithmetic mean of all active contributors.
+		</constant>
+		<constant name="BLEND_PRIORITY_AVERAGE" value="3" enum="BlendMode">
+			Computes the priority-weighted mean of all active contributors.
+		</constant>
+		<constant name="EASE_LINEAR" value="0" enum="EaseMode">
+			Linear tween interpolation.
+		</constant>
+		<constant name="EASE_SMOOTHSTEP" value="1" enum="EaseMode">
+			Hermite smoothstep interpolation.
+		</constant>
+		<constant name="EASE_IN" value="2" enum="EaseMode">
+			Quadratic ease-in interpolation.
+		</constant>
+		<constant name="EASE_OUT" value="3" enum="EaseMode">
+			Quadratic ease-out interpolation.
+		</constant>
+		<constant name="EASE_IN_OUT" value="4" enum="EaseMode">
+			Quadratic ease-in-out interpolation.
+		</constant>
+	</constants>
+</class>

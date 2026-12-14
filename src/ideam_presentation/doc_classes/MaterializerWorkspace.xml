@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MaterializerWorkspace" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor-only [ToolWorkspace] for running [Materializer] directory scans, manifest ingestion, and scene override migrations.
+	</brief_description>
+	<description>
+		[MaterializerWorkspace] provides an editor UI built lazily in [code]_ready[/code] for configuring [Materializer] options, scanning PBR texture directories, migrating [member GeometryInstance3D.material_override] assignments to mesh surface slots, and launching [ImageProcessorWorkspace] via [ToolRegistry].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="ingest_manifest_from_images">
+			<return type="Dictionary" />
+			<param index="0" name="manifest" type="Dictionary" />
+			<description>
+				Forwards an [code]IdeamImages[/code] export manifest dictionary to [member materializer], rescans the editor filesystem, and opens the resulting material asset.
+			</description>
+		</method>
+		<method name="run_materialize">
+			<return type="Dictionary" />
+			<description>
+				Executes [method Materializer.materialize_directory] using the workspace's active paths and checkbox settings, rescans the editor filesystem, and emits [signal materialized_batch].
+			</description>
+		</method>
+		<method name="run_override_migration">
+			<return type="Dictionary" />
+			<description>
+				Executes [method Materializer.migrate_material_overrides_in_folder] across the configured scenes folder, rescans the editor filesystem, and emits [signal override_migration_completed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="destination_directory" type="String" setter="set_destination_directory" getter="get_destination_directory" default="&quot;res://materials&quot;">
+			Destination directory where generated [code].tres[/code] materials are saved.
+		</member>
+		<member name="materializer" type="Materializer" setter="set_materializer" getter="get_materializer">
+			[Materializer] instance configured and inspected inside this workspace.
+		</member>
+		<member name="source_directory" type="String" setter="set_source_directory" getter="get_source_directory" default="&quot;res://textures&quot;">
+			Source texture directory scanned by [method run_materialize].
+		</member>
+	</members>
+	<signals>
+		<signal name="materialized_batch">
+			<param index="0" name="summary" type="Dictionary" />
+			<description>
+				Emitted after [method run_materialize] completes with the batch result summary.
+			</description>
+		</signal>
+		<signal name="override_migration_completed">
+			<param index="0" name="summary" type="Dictionary" />
+			<description>
+				Emitted after [method run_override_migration] completes with the migration summary.
+			</description>
+		</signal>
+	</signals>
+</class>

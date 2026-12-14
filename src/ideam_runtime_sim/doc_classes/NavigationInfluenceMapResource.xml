@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NavigationInfluenceMapResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Double-buffered 2D scalar influence map resource with radial batch stamping, gradient queries, and WorkerThreadPool diffusion/decay.
+	</brief_description>
+	<description>
+		[NavigationInfluenceMapResource] maintains two contiguous ping-pong scalar buffers for tactical heatmaps, threat/scent trails, and AI spatial desirability fields. Supports bounding-box-culled radial falloff stamping ([method stamp_point], [method stamp_batch]), bilinear scalar and central-difference gradient sampling ([method sample_value], [method sample_gradient]), map combination ([method combine_with]), and 5-point Laplacian diffusion with exponential or linear decay ([method step_diffusion_decay]) automatically sliced across [WorkerThreadPool] when [member parallel_execution] is enabled.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear">
+			<return type="void" />
+			<param index="0" name="value" type="float" default="0.0" />
+			<description>
+				Resets all cells in both ping-pong buffers to [param value].
+			</description>
+		</method>
+		<method name="combine_with">
+			<return type="void" />
+			<param index="0" name="other" type="NavigationInfluenceMapResource" />
+			<param index="1" name="self_weight" type="float" default="1.0" />
+			<param index="2" name="other_weight" type="float" default="1.0" />
+			<description>
+				Combines this map with [param other] using [code]clamp(self * self_weight + other * other_weight, min_value, max_value)[/code] when both share identical dimensions.
+			</description>
+		</method>
+		<method name="get_values" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns a copy of the currently active influence scalar grid.
+			</description>
+		</method>
+		<method name="resize">
+			<return type="void" />
+			<param index="0" name="width" type="int" />
+			<param index="1" name="height" type="int" />
+			<param index="2" name="initial_value" type="float" default="0.0" />
+			<description>
+				Resizes both ping-pong buffers to [param width] by [param height] cells initialized to [param initial_value].
+			</description>
+		</method>
+		<method name="sample_gradient" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Evaluates the central-difference spatial gradient at [param world_pos], pointing uphill toward higher influence values.
+			</description>
+		</method>
+		<method name="sample_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<description>
+				Bilinearly samples the scalar influence value at [param world_pos].
+			</description>
+		</method>
+		<method name="set_values">
+			<return type="void" />
+			<param index="0" name="values" type="PackedFloat32Array" />
+			<description>
+				Overwrites the active buffer from [param values] when its length equals [code]width * height[/code].
+			</description>
+		</method>
+		<method name="stamp_batch">
+			<return type="void" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="radii" type="PackedFloat32Array" />
+			<param index="2" name="magnitudes" type="PackedFloat32Array" />
+			<param index="3" name="falloff_power" type="float" default="1.0" />
+			<description>
+				Applies a batch of radial falloff stamps across matching [param positions], [param radii], and [param magnitudes] arrays using [code](1 - dist / radius)^falloff_power[/code].
+			</description>
+		</method>
+		<method name="stamp_point">
+			<return type="void" />
+			<param index="0" name="world_pos" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="magnitude" type="float" />
+			<param index="3" name="falloff_power" type="float" default="1.0" />
+			<description>
+				Stamps a single radial influence impulse centered at [param world_pos] with [param radius], signed [param magnitude], and exponent [param falloff_power].
+			</description>
+		</method>
+		<method name="step_diffusion_decay">
+			<return type="void" />
+			<param index="0" name="dt" type="float" />
+			<description>
+				Advances 5-point Laplacian diffusion and exponential/linear temporal decay over timestep [param dt] and swaps the active buffer. Uses [WorkerThreadPool] row slicing when enabled and [member height] is at least [code]32[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cell_size" type="float" setter="set_cell_size" getter="get_cell_size" default="1.0">
+			World-space side length of each square cell in meters.
+		</member>
+		<member name="decay_mode" type="int" setter="set_decay_mode" getter="get_decay_mode" default="0">
+			Temporal decay model ([code]0 = Exponential[/code], [code]1 = Linear[/code]).
+		</member>
+		<member name="decay_rate" type="float" setter="set_decay_rate" getter="get_decay_rate" default="0.5">
+			Decay rate per second (exponential exponent or linear step).
+		</member>
+		<member name="diffusion_rate" type="float" setter="set_diffusion_rate" getter="get_diffusion_rate" default="0.2">
+			Blend factor in [code][0, 1][/code] toward the 4-neighbor average per step.
+		</member>
+		<member name="height" type="int" setter="set_height" getter="get_height" default="0">
+			Number of grid rows along the secondary navigation axis.
+		</member>
+		<member name="max_value" type="float" setter="set_max_value" getter="get_max_value" default="10.0">
+			Upper clamp limit for cell values.
+		</member>
+		<member name="min_value" type="float" setter="set_min_value" getter="get_min_value" default="-10.0">
+			Lower clamp limit for cell values.
+		</member>
+		<member name="origin" type="Vector3" setter="set_origin" getter="get_origin" default="Vector3(0, 0, 0)">
+			World-space origin corresponding to cell [code](0, 0)[/code].
+		</member>
+		<member name="parallel_execution" type="bool" setter="set_parallel_execution" getter="get_parallel_execution" default="true">
+			Enables [WorkerThreadPool] row-sliced diffusion and decay when grid height is at least [code]32[/code].
+		</member>
+		<member name="space_mode" type="int" setter="set_space_mode" getter="get_space_mode" default="0">
+			Plane projection mode ([code]0 = 3D XZ Plane[/code], [code]1 = 2D XY Plane[/code], [code]2 = 3D Full[/code]).
+		</member>
+		<member name="width" type="int" setter="set_width" getter="get_width" default="0">
+			Number of grid columns along the X axis.
+		</member>
+	</members>
+</class>

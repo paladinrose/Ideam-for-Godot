@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedNetworking" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree DOD networking coordinator unifying packed wire schemas, dirty-bitset delta compression, [code]NetworkEntityID[/code] remapping, rollback buffers, and all Godot networking transports.
+	</brief_description>
+	<description>
+		[DataOrientedNetworking] connects [MemoryManagerResource] DOD arenas to Godot's networking ecosystem without assuming a fixed topology. It supports [SceneMultiplayer], [code]@rpc[/code] byte payloads, [MultiplayerSynchronizer] / [SceneReplicationConfig] schema import, [PacketPeer] / [MultiplayerPeer], [StreamPeer] framing, manual transport mode, O(1) [code]NetworkEntityID &lt;-&gt; LocalDODIndex[/code] remapping, circular POD rollback ring buffers, and [code]strict_ieee=yes[/code] deterministic channels.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="acknowledge_peer_tick">
+			<return type="void" />
+			<param index="0" name="peer_id" type="int" />
+			<param index="1" name="acked_tick" type="int" />
+			<description>
+				Records that remote [param peer_id] has acknowledged receipt of [param acked_tick] for delta baseline tracking.
+			</description>
+		</method>
+		<method name="allocate_network_id">
+			<return type="int" />
+			<param index="0" name="owner_peer_id" type="int" default="0" />
+			<description>
+				Allocates a unique 64-bit [code]NetworkEntityID[/code] embedding [param owner_peer_id] (or the local peer ID when [code]0[/code]) and a monotonic sequence number.
+			</description>
+		</method>
+		<method name="apply_packet">
+			<return type="Dictionary" />
+			<param index="0" name="packet" type="PackedByteArray" />
+			<param index="1" name="sender_peer_id" type="int" default="0" />
+			<description>
+				Validates, reassembles MTU fragments if needed, and applies an incoming snapshot, input-frame, checksum, or ack packet from [param sender_peer_id]. Returns a result [Dictionary].
+			</description>
+		</method>
+		<method name="attach_multiplayer">
+			<return type="bool" />
+			<param index="0" name="api" type="MultiplayerAPI" />
+			<description>
+				Connects [DataOrientedNetworking] to [param api] ([SceneMultiplayer] packet and peer lifecycle signals).
+			</description>
+		</method>
+		<method name="bind_node_entity">
+			<return type="int" />
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="node" type="Node" />
+			<param index="2" name="local_index" type="int" default="-1" />
+			<description>
+				Maps [param network_id] and SceneTree [param node] to a DOD slot (auto-allocating when [param local_index] is [code]-1[/code]) for [method sync_bound_nodes_to_dod] and [method sync_dod_to_bound_nodes].
+			</description>
+		</method>
+		<method name="capture_rollback_tick">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Captures the current DOD entity state arena into the rollback ring buffer and optional [member rollback_buffer] for [param tick].
+			</description>
+		</method>
+		<method name="commit_baseline">
+			<return type="void" />
+			<description>
+				Copies current DOD entity states into the baseline buffer and clears dirty entity/field bitsets.
+			</description>
+		</method>
+		<method name="compute_dirty_from_baseline">
+			<return type="int" />
+			<description>
+				Diffs current DOD entity records against the baseline using per-field epsilon tolerances and updates the dirty bitsets. Returns the number of dirty entities.
+			</description>
+		</method>
+		<method name="compute_state_checksum">
+			<return type="int" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Returns the canonical 64-bit FNV-1a state checksum for [param tick] (from the rollback ring if retained, or computed over current DOD state).
+			</description>
+		</method>
+		<method name="describe_active_configuration" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns a concise human-readable summary of topology mode, [code]strict_ieee[/code] status, entity count, rollback capacity, and schema name.
+			</description>
+		</method>
+		<method name="detach_multiplayer">
+			<return type="void" />
+			<description>
+				Disconnects all signals from the currently attached [MultiplayerAPI].
+			</description>
+		</method>
+		<method name="encode_checksum_packet">
+			<return type="PackedByteArray" />
+			<param index="0" name="tick" type="int" />
+			<description>
+				Encodes a canonical [code]STATE_CHECKSUM[/code] packet containing the local FNV-1a64 and CRC-32 state digests for [param tick].
+			</description>
+		</method>
+		<method name="encode_delta_packet">
+			<return type="PackedByteArray" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="target_peer_id" type="int" default="0" />
+			<param index="2" name="max_bytes" type="int" default="0" />
+			<description>
+				Encodes a quantized dirty-bitset delta snapshot packet for [param tick] tailored to [param target_peer_id]'s interest mask and [param max_bytes] budget.
+			</description>
+		</method>
+		<method name="encode_full_snapshot_packet">
+			<return type="PackedByteArray" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="target_peer_id" type="int" default="0" />
+			<param index="2" name="max_bytes" type="int" default="0" />
+			<description>
+				Encodes a quantized full-baseline snapshot packet including all active entities matching [param target_peer_id]'s interest mask.
+			</description>
+		</method>
+		<method name="encode_input_frame_packet">
+			<return type="PackedByteArray" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="peer_id" type="int" />
+			<description>
+				Encodes a previously submitted deterministic Q16.16 input frame for [param tick] and [param peer_id] into a wire packet.
+			</description>
+		</method>
+		<method name="get_active_entity_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of currently mapped network entities.
+			</description>
+		</method>
+		<method name="get_buffer_manifest" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a [Dictionary] of [code]MemoryManagerDOD[/code] buffer IDs managed by [DataOrientedNetworking].
+			</description>
+		</method>
+		<method name="get_determinism_report" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a diagnostic [Dictionary] reporting [code]strict_ieee_build[/code], IEC-559 compliance, endianness, rounding mode, SIMD target, and schema determinism status.
+			</description>
+		</method>
+		<method name="get_entity_authority" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="network_id" type="int" />
+			<description>
+				Returns the authoritative peer ID assigned to [param network_id], or [code]0[/code] if unmapped.
+			</description>
+		</method>
+		<method name="get_input_frame" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="peer_id" type="int" />
+			<description>
+				Returns the stored deterministic input frame for [param tick] and [param peer_id] ([code]found[/code], [code]input_mask[/code], [code]axis[/code], [code]aim[/code]).
+			</description>
+		</method>
+		<method name="get_local_index" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="network_id" type="int" />
+			<description>
+				Resolves [param network_id] to its local DOD slot index in O(1) time, or [code]-1[/code] if unmapped.
+			</description>
+		</method>
+		<method name="get_network_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="local_index" type="int" />
+			<description>
+				Resolves [param local_index] to its [code]NetworkEntityID[/code], or [code]0[/code] if unmapped.
+			</description>
+		</method>
+		<method name="get_network_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns cumulative packet, compression ratio, dirty entity, rollback depth, and checksum telemetry.
+			</description>
+		</method>
+		<method name="get_transport_bridge">
+			<return type="NetworkTransportBridge" />
+			<description>
+				Returns the internal [NetworkTransportBridge] instance, instantiating it on demand.
+			</description>
+		</method>
+		<method name="import_schema_from_synchronizer">
+			<return type="NetworkWireSchemaResource" />
+			<param index="0" name="synchronizer" type="MultiplayerSynchronizer" />
+			<param index="1" name="default_quantization" type="int" default="2" />
+			<description>
+				Converts [param synchronizer]'s [SceneReplicationConfig] into a [NetworkWireSchemaResource] and assigns it to [member wire_schema].
+			</description>
+		</method>
+		<method name="initialize_networking">
+			<return type="bool" />
+			<description>
+				Allocates DOD replication/rollback buffers and compiles [member wire_schema]. Returns [code]false[/code] if [member require_strict_ieee_build] is set on a non-strict build.
+			</description>
+		</method>
+		<method name="is_strict_ieee_build" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the extension was compiled with [code]strict_ieee=yes[/code].
+			</description>
+		</method>
+		<method name="mark_entity_dirty">
+			<return type="void" />
+			<param index="0" name="local_index" type="int" />
+			<param index="1" name="field_mask" type="int" default="-1" />
+			<description>
+				Explicitly flags [param local_index] and the bits in [param field_mask] dirty for the next delta packet.
+			</description>
+		</method>
+		<method name="poll_incoming">
+			<return type="int" />
+			<param index="0" name="max_packets" type="int" default="64" />
+			<description>
+				Polls configured [member packet_peer] and [member stream_peer] transports up to [param max_packets] and applies each packet. Returns the count of successfully applied packets.
+			</description>
+		</method>
+		<method name="read_entity_field" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="local_index" type="int" />
+			<param index="1" name="field_index" type="int" />
+			<description>
+				Reads field [param field_index] from DOD entity slot [param local_index] as a Godot [Variant].
+			</description>
+		</method>
+		<method name="rebind_local_index">
+			<return type="bool" />
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="new_local_index" type="int" />
+			<description>
+				Updates the local DOD slot index associated with [param network_id] after swap-remove compaction without breaking peer identity.
+			</description>
+		</method>
+		<method name="register_entity">
+			<return type="bool" />
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="local_index" type="int" />
+			<param index="2" name="authority_peer_id" type="int" default="1" />
+			<param index="3" name="interest_mask" type="int" default="-1" />
+			<description>
+				Binds [param network_id] to [param local_index] with [param authority_peer_id] and [param interest_mask], emitting [signal entity_mapped].
+			</description>
+		</method>
+		<method name="rollback_to_tick">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="reason" type="String" default="&quot;&quot;" />
+			<description>
+				Restores the DOD entity state arena from the rollback ring snapshot at [param tick] and emits [signal rollback_triggered].
+			</description>
+		</method>
+		<method name="send_delta_snapshot">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="target_peer_id" type="int" default="0" />
+			<param index="2" name="force_full" type="bool" default="false" />
+			<description>
+				Computes dirty bitsets (unless [param force_full]), encodes a packet, emits [signal packet_ready], transmits via the active [member topology_mode] transport, and commits the baseline.
+			</description>
+		</method>
+		<method name="set_entity_authority">
+			<return type="void" />
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="peer_id" type="int" />
+			<description>
+				Updates the authoritative peer ID for [param network_id].
+			</description>
+		</method>
+		<method name="set_entity_interest_mask">
+			<return type="void" />
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="mask" type="int" />
+			<description>
+				Updates the 64-bit interest group bitmask for [param network_id].
+			</description>
+		</method>
+		<method name="submit_input_frame">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="peer_id" type="int" />
+			<param index="2" name="input_mask" type="int" />
+			<param index="3" name="axis" type="Vector3" />
+			<param index="4" name="aim" type="Vector2" />
+			<param index="5" name="extra" type="PackedByteArray" default="PackedByteArray()" />
+			<description>
+				Quantizes and records a deterministic Q16.16 input frame for [param tick] and [param peer_id] into the input ring buffer.
+			</description>
+		</method>
+		<method name="sync_bound_nodes_to_dod">
+			<return type="int" />
+			<description>
+				Copies properties from all nodes bound via [method bind_node_entity] into the current DOD state arena according to [member wire_schema].
+			</description>
+		</method>
+		<method name="sync_dod_to_bound_nodes">
+			<return type="int" />
+			<param index="0" name="interpolation_alpha" type="float" default="1.0" />
+			<description>
+				Writes DOD entity fields back onto bound SceneTree nodes, interpolating fields flagged with [member NetworkWireFieldResource.interpolate] by [param interpolation_alpha].
+			</description>
+		</method>
+		<method name="unbind_node_entity">
+			<return type="void" />
+			<param index="0" name="network_id" type="int" />
+			<description>
+				Detaches a SceneTree node association without removing the underlying DOD entity mapping.
+			</description>
+		</method>
+		<method name="unregister_entity_by_local_index">
+			<return type="bool" />
+			<param index="0" name="local_index" type="int" />
+			<description>
+				Removes the entity mapping associated with [param local_index] and emits [signal entity_unmapped].
+			</description>
+		</method>
+		<method name="unregister_entity_by_net_id">
+			<return type="bool" />
+			<param index="0" name="network_id" type="int" />
+			<description>
+				Removes the entity mapping associated with [param network_id] and emits [signal entity_unmapped].
+			</description>
+		</method>
+		<method name="verify_remote_checksum">
+			<return type="bool" />
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="remote_checksum" type="int" />
+			<param index="2" name="peer_id" type="int" default="0" />
+			<description>
+				Compares [param remote_checksum] against the local checksum for [param tick], emitting [signal desync_detected] on mismatch.
+			</description>
+		</method>
+		<method name="write_entity_field">
+			<return type="bool" />
+			<param index="0" name="local_index" type="int" />
+			<param index="1" name="field_index" type="int" />
+			<param index="2" name="value" type="Variant" />
+			<description>
+				Writes [param value] into field [param field_index] of DOD entity slot [param local_index].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_attach_scene_multiplayer" type="bool" setter="set_auto_attach_scene_multiplayer" getter="get_auto_attach_scene_multiplayer" default="true">
+			Automatically attaches to [method Node.get_multiplayer] on [method Node._ready] when using [constant MODE_SCENE_MULTIPLAYER] or [constant MODE_DETERMINISTIC_ROLLBACK].
+		</member>
+		<member name="auto_poll_physics" type="bool" setter="set_auto_poll_physics" getter="get_auto_poll_physics" default="false">
+			Automatically calls [method poll_incoming] every [method Node._physics_process].
+		</member>
+		<member name="checksum_interval_ticks" type="int" setter="set_checksum_interval_ticks" getter="get_checksum_interval_ticks" default="15">
+			Tick cadence used by deterministic sessions to exchange state checksum packets.
+		</member>
+		<member name="default_transfer_mode" type="int" setter="set_default_transfer_mode" getter="get_default_transfer_mode" default="1">
+			Default [NetworkTransportBridge] transfer reliability hint used by [method send_delta_snapshot].
+		</member>
+		<member name="deterministic_mode" type="bool" setter="set_deterministic_mode" getter="get_deterministic_mode" default="false">
+			Enables canonical float normalization and deterministic wire/digest behavior.
+		</member>
+		<member name="enable_crc32" type="bool" setter="set_enable_crc32" getter="get_enable_crc32" default="true">
+			Appends and verifies an IEEE 802.3 CRC-32 checksum on every encoded packet.
+		</member>
+		<member name="input_delay_ticks" type="int" setter="set_input_delay_ticks" getter="get_input_delay_ticks" default="2">
+			Configured local input delay ticks for rollback prediction channels.
+		</member>
+		<member name="max_entities" type="int" setter="set_max_entities" getter="get_max_entities" default="4096">
+			Maximum concurrent replicated entities allocated in the DOD arena.
+		</member>
+		<member name="max_packet_bytes" type="int" setter="set_max_packet_bytes" getter="get_max_packet_bytes" default="1200">
+			Per-packet byte budget respected by snapshot encoding.
+		</member>
+		<member name="max_rollback_ticks" type="int" setter="set_max_rollback_ticks" getter="get_max_rollback_ticks" default="64">
+			Number of historical ticks retained in the internal POD rollback ring buffer.
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Shared or owned [MemoryManagerResource] arena backing all networking DOD buffers.
+		</member>
+		<member name="packet_peer" type="PacketPeer" setter="set_packet_peer" getter="get_packet_peer">
+			Optional [PacketPeer] or [MultiplayerPeer] used when [member topology_mode] is [constant MODE_PACKET_PEER].
+		</member>
+		<member name="require_strict_ieee_build" type="bool" setter="set_require_strict_ieee_build" getter="get_require_strict_ieee_build" default="false">
+			If [code]true[/code], [method initialize_networking] fails loudly unless built with [code]strict_ieee=yes[/code].
+		</member>
+		<member name="rollback_buffer" type="NetworkRollbackBufferResource" setter="set_rollback_buffer" getter="get_rollback_buffer">
+			Optional external [NetworkRollbackBufferResource] mirrored on [method capture_rollback_tick].
+		</member>
+		<member name="session_seed" type="int" setter="set_session_seed" getter="get_session_seed" default="5279425812423460180">
+			Deterministic 64-bit session seed shared across peers.
+		</member>
+		<member name="stream_peer" type="StreamPeer" setter="set_stream_peer" getter="get_stream_peer">
+			Optional [StreamPeer] used when [member topology_mode] is [constant MODE_STREAM_PEER].
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] bound to the networking DOD coordinator.
+		</member>
+		<member name="tick_rate_hz" type="int" setter="set_tick_rate_hz" getter="get_tick_rate_hz" default="60">
+			Simulation tick frequency in Hz for deterministic channels.
+		</member>
+		<member name="topology_mode" type="int" setter="set_topology_mode" getter="get_topology_mode" default="1">
+			Active transport/orchestration mode. See [enum TopologyModeConst].
+		</member>
+		<member name="transfer_channel" type="int" setter="set_transfer_channel" getter="get_transfer_channel" default="0">
+			Multiplayer channel index used when transmitting via [SceneMultiplayer].
+		</member>
+		<member name="wire_schema" type="NetworkWireSchemaResource" setter="set_wire_schema" getter="get_wire_schema">
+			Active [NetworkWireSchemaResource] governing wire quantization and DOD record layout.
+		</member>
+	</members>
+	<signals>
+		<signal name="desync_detected">
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="local_checksum" type="int" />
+			<param index="2" name="remote_checksum" type="int" />
+			<param index="3" name="peer_id" type="int" />
+			<description>
+				Emitted when [method verify_remote_checksum] detects a mismatch between local and remote state checksums.
+			</description>
+		</signal>
+		<signal name="entity_mapped">
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="local_index" type="int" />
+			<description>
+				Emitted when a [code]NetworkEntityID[/code] is mapped to a local DOD slot index.
+			</description>
+		</signal>
+		<signal name="entity_unmapped">
+			<param index="0" name="network_id" type="int" />
+			<param index="1" name="local_index" type="int" />
+			<description>
+				Emitted when an entity mapping is removed.
+			</description>
+		</signal>
+		<signal name="packet_ready">
+			<param index="0" name="peer_id" type="int" />
+			<param index="1" name="channel" type="int" />
+			<param index="2" name="transfer_mode" type="int" />
+			<param index="3" name="payload" type="PackedByteArray" />
+			<description>
+				Emitted by [method send_delta_snapshot] whenever a wire packet has been encoded, enabling manual transports and [code]@rpc[/code] forwarding.
+			</description>
+		</signal>
+		<signal name="rollback_triggered">
+			<param index="0" name="from_tick" type="int" />
+			<param index="1" name="to_tick" type="int" />
+			<param index="2" name="reason" type="String" />
+			<description>
+				Emitted when [method rollback_to_tick] rewinds the DOD state arena.
+			</description>
+		</signal>
+		<signal name="schema_mismatch">
+			<param index="0" name="peer_id" type="int" />
+			<param index="1" name="expected_hash" type="int" />
+			<param index="2" name="received_hash" type="int" />
+			<description>
+				Emitted when an incoming packet's embedded 64-bit schema hash differs from [member wire_schema].
+			</description>
+		</signal>
+		<signal name="snapshot_applied">
+			<param index="0" name="tick" type="int" />
+			<param index="1" name="entity_count" type="int" />
+			<param index="2" name="sender_peer_id" type="int" />
+			<description>
+				Emitted after an incoming snapshot packet successfully updates local DOD state slots.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="MODE_MANUAL" value="0">
+			Transport-agnostic mode emitting [signal packet_ready] and accepting raw packets via [method apply_packet].
+		</constant>
+		<constant name="MODE_SCENE_MULTIPLAYER" value="1">
+			Automatic integration with Godot's [SceneMultiplayer] raw bytes API.
+		</constant>
+		<constant name="MODE_PACKET_PEER" value="2">
+			Direct [PacketPeer] / [MultiplayerPeer] datagram transmission and polling.
+		</constant>
+		<constant name="MODE_STREAM_PEER" value="3">
+			Length-prefixed [StreamPeer] TCP/TLS or replay-stream framing.
+		</constant>
+		<constant name="MODE_DETERMINISTIC_ROLLBACK" value="4">
+			Deterministic lockstep/rollback channel combining [SceneMultiplayer] transport with fixed-point inputs and state checksums.
+		</constant>
+	</constants>
+</class>

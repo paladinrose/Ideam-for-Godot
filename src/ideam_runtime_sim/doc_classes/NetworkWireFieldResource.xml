@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NetworkWireFieldResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Inspector-editable descriptor for a single field inside a [NetworkWireSchemaResource].
+	</brief_description>
+	<description>
+		[NetworkWireFieldResource] defines the canonical wire type, quantization strategy, bounds, dirty-comparison epsilon, and optional DOD buffer or SceneTree node property binding for one field in a packed [NetworkWireSchemaResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_raw_byte_size" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the uncompressed in-memory byte size of this field inside a DOD state record.
+			</description>
+		</method>
+		<method name="get_wire_bit_width" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the maximum number of bits this field occupies on the wire under the configured [member quantization_mode].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="always_send" type="bool" setter="set_always_send" getter="get_always_send" default="false">
+			If [code]true[/code], this field is always flagged dirty on every delta snapshot tick regardless of [member change_epsilon].
+		</member>
+		<member name="change_epsilon" type="float" setter="set_change_epsilon" getter="get_change_epsilon" default="0.001">
+			Minimum scalar or component delta required to mark this field dirty during baseline diffing.
+		</member>
+		<member name="deterministic" type="bool" setter="set_deterministic" getter="get_deterministic" default="false">
+			Marks this field as safe/canonicalized for deterministic lockstep and rollback checksum verification.
+		</member>
+		<member name="dod_buffer_id" type="int" setter="set_dod_buffer_id" getter="get_dod_buffer_id" default="-1">
+			Optional [MemoryManagerResource] buffer ID associated with this field when binding custom DOD columns.
+		</member>
+		<member name="dod_column_offset" type="int" setter="set_dod_column_offset" getter="get_dod_column_offset" default="0">
+			Optional byte offset within each element of [member dod_buffer_id].
+		</member>
+		<member name="dod_column_stride" type="int" setter="set_dod_column_stride" getter="get_dod_column_stride" default="0">
+			Optional element byte stride inside [member dod_buffer_id] ([code]0[/code] uses natural field size).
+		</member>
+		<member name="field_name" type="String" setter="set_field_name" getter="get_field_name" default="&quot;position&quot;">
+			Human-readable field name hashed into the compiled schema signature.
+		</member>
+		<member name="field_type" type="int" setter="set_field_type" getter="get_field_type" default="7">
+			Primitive, vector, quaternion, color, or fixed-byte type of this field. See [enum FieldTypeConst].
+		</member>
+		<member name="fixed_byte_length" type="int" setter="set_fixed_byte_length" getter="get_fixed_byte_length" default="4">
+			Byte length used when [member field_type] is [constant FIELD_BYTES_FIXED].
+		</member>
+		<member name="interpolate" type="bool" setter="set_interpolate" getter="get_interpolate" default="true">
+			If [code]true[/code], remote snapshots blend this field smoothly when syncing to SceneTree nodes or interpolation tasks.
+		</member>
+		<member name="max_value" type="float" setter="set_max_value" getter="get_max_value" default="1024.0">
+			Upper range bound used by bounded quantization modes ([constant QUANT_U8], [constant QUANT_U16], [constant QUANT_U32]).
+		</member>
+		<member name="min_value" type="float" setter="set_min_value" getter="get_min_value" default="-1024.0">
+			Lower range bound used by bounded quantization modes.
+		</member>
+		<member name="node_property_path" type="NodePath" setter="set_node_property_path" getter="get_node_property_path" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] property reference used when syncing bound Godot nodes with [DataOrientedNetworking].
+		</member>
+		<member name="priority_weight" type="float" setter="set_priority_weight" getter="get_priority_weight" default="1.0">
+			Relative replication priority weight used when packet byte budgets prioritize fields/entities.
+		</member>
+		<member name="quantization_mode" type="int" setter="set_quantization_mode" getter="get_quantization_mode" default="2">
+			Wire quantization or compression encoding applied to this field. See [enum QuantizationModeConst].
+		</member>
+	</members>
+	<constants>
+		<constant name="FIELD_BOOL" value="0">
+			Single-bit boolean field.
+		</constant>
+		<constant name="FIELD_INT32" value="1">
+			Signed 32-bit integer field.
+		</constant>
+		<constant name="FIELD_UINT32" value="2">
+			Unsigned 32-bit integer field.
+		</constant>
+		<constant name="FIELD_INT64" value="3">
+			Signed 64-bit integer field.
+		</constant>
+		<constant name="FIELD_FLOAT32" value="4">
+			32-bit IEEE-754 floating-point scalar.
+		</constant>
+		<constant name="FIELD_FLOAT64" value="5">
+			64-bit IEEE-754 floating-point scalar.
+		</constant>
+		<constant name="FIELD_VECTOR2" value="6">
+			Two-component floating-point vector.
+		</constant>
+		<constant name="FIELD_VECTOR3" value="7">
+			Three-component floating-point vector.
+		</constant>
+		<constant name="FIELD_VECTOR4" value="8">
+			Four-component floating-point vector.
+		</constant>
+		<constant name="FIELD_QUATERNION" value="9">
+			Unit quaternion rotation.
+		</constant>
+		<constant name="FIELD_COLOR" value="10">
+			RGBA color stored as 4 floats.
+		</constant>
+		<constant name="FIELD_BYTES_FIXED" value="11">
+			Fixed-length opaque byte payload of size [member fixed_byte_length].
+		</constant>
+		<constant name="QUANT_RAW_IEEE_LE" value="0">
+			Uncompressed little-endian IEEE-754 or integer representation.
+		</constant>
+		<constant name="QUANT_U8" value="1">
+			8-bit unsigned uniform quantization across [member min_value] to [member max_value].
+		</constant>
+		<constant name="QUANT_U16" value="2">
+			16-bit unsigned uniform quantization across [member min_value] to [member max_value].
+		</constant>
+		<constant name="QUANT_U32" value="3">
+			32-bit unsigned uniform quantization across [member min_value] to [member max_value].
+		</constant>
+		<constant name="QUANT_HALF_FLOAT_16" value="4">
+			Deterministic software IEEE-754 binary16 half-float encoding.
+		</constant>
+		<constant name="QUANT_SMALLEST_THREE_QUAT" value="5">
+			48-bit smallest-three quaternion packing (2-bit index + 3x15-bit components).
+		</constant>
+		<constant name="QUANT_VARINT_LEB128" value="6">
+			Unsigned LEB128 variable-length integer encoding.
+		</constant>
+		<constant name="QUANT_VARINT_ZIGZAG" value="7">
+			Signed ZigZag + LEB128 variable-length integer encoding.
+		</constant>
+		<constant name="QUANT_FIXED_Q16_16" value="8">
+			Cross-ISA deterministic Q16.16 signed fixed-point encoding.
+		</constant>
+		<constant name="QUANT_FIXED_Q32_32" value="9">
+			Cross-ISA deterministic Q32.32 signed fixed-point encoding.
+		</constant>
+	</constants>
+</class>

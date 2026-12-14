@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamMaterialsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [MaterializerWorkspace], [MaterialsInspector], and the [code]ideam.materials.materializer_ingest[/code] service hook.
+	</brief_description>
+	<description>
+		[IdeamMaterialsPlugin] activates the [code]IdeamMaterials[/code] domain inside the Godot editor, mounts [MaterialsInspector], registers [MaterializerWorkspace] in [ToolRegistry], exposes [code]Ideam/Materializer Workspace[/code] under the Tools menu, and provides the [code]ideam.materials.materializer_ingest[/code] handshake consumed by [code]IdeamImages[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamMaterials"[/code].
+			</description>
+		</method>
+		<method name="is_images_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamImages[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="open_materializer_workspace">
+			<return type="void" />
+			<description>
+				Opens or focuses the shared floating [MaterializerWorkspace] window.
+			</description>
+		</method>
+	</methods>
+</class>

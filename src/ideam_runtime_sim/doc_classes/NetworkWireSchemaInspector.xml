@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NetworkWireSchemaInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin rendering live wire bit-budgets, preset builders, and determinism diagnostics.
+	</brief_description>
+	<description>
+		[NetworkWireSchemaInspector] is an editor-only ([code]TOOLS_ENABLED[/code]) [IdeamEditorInspectorPlugin] embedding an interactive wire-layout and bit-budget card above [NetworkWireSchemaResource] and [DataOrientedNetworking] properties in the Godot Inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

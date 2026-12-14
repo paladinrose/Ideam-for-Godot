@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedNavigation" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree DOD navigation coordinator managing contiguous agent buffers, flow fields, influence maps, NavigationServer path refreshes, and WorkerThreadPool crowd steering.
+	</brief_description>
+	<description>
+		[DataOrientedNavigation] owns or shares a [MemoryManagerResource] arena through [code]NavigationDOD[/code] to manage up to [member max_agents] contiguous SoA navigation agents. It integrates optional [NavigationFlowFieldResource] and [NavigationInfluenceMapResource] layers, refreshes dirty agent paths in parallel against Godot's [NavigationServer3D] ([method refresh_dirty_paths]), and executes two-phase [WorkerThreadPool] crowd steering and position integration ([method step_navigation]).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_agents">
+			<return type="void" />
+			<description>
+				Clears all registered agent slots and resets selection ranges without freeing the arena buffers.
+			</description>
+		</method>
+		<method name="get_active_agent_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of currently active navigation agent slots.
+			</description>
+		</method>
+		<method name="get_agent_position" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the world-space position of agent [param slot], or [code]Vector3.ZERO[/code] if invalid.
+			</description>
+		</method>
+		<method name="get_agent_velocity" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the current world-space velocity of agent [param slot], or [code]Vector3.ZERO[/code] if invalid.
+			</description>
+		</method>
+		<method name="get_all_agent_positions" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Returns all agent positions up to the active slot high-water mark.
+			</description>
+		</method>
+		<method name="get_all_agent_velocities" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+				Returns all agent velocities up to the active slot high-water mark.
+			</description>
+		</method>
+		<method name="get_buffer_manifest" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a [Dictionary] mapping [code]*_buffer_id[/code] property keys to [code]MemoryManagerDOD[/code] buffer IDs for binding custom [TaskGraphResource] pipelines.
+			</description>
+		</method>
+		<method name="get_last_tick_telemetry" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns telemetry from the most recent [method step_navigation] call: [code]duration_ms[/code], [code]active_agents[/code], [code]chunk_count[/code], and [code]used_worker_pool[/code].
+			</description>
+		</method>
+		<method name="initialize_navigation">
+			<return type="bool" />
+			<description>
+				Allocates or re-initializes the underlying [code]NavigationDOD[/code] SoA buffers using [member memory_manager_resource] if assigned. Returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="refresh_dirty_paths">
+			<return type="int" />
+			<param index="0" name="optimize" type="bool" default="true" />
+			<description>
+				Queries [NavigationServer3D] in parallel across [WorkerThreadPool] for all agents marked dirty by [method set_agent_goal], updates their preferred velocities toward the next waypoint, and emits [signal paths_refreshed]. Returns the number of paths refreshed.
+			</description>
+		</method>
+		<method name="register_agent">
+			<return type="int" />
+			<param index="0" name="pos" type="Vector3" />
+			<param index="1" name="vel" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="2" name="radius" type="float" default="0.5" />
+			<param index="3" name="max_speed" type="float" default="5.0" />
+			<param index="4" name="navigation_layers" type="int" default="1" />
+			<description>
+				Allocates an O(1) DOD slot for an agent with initial [param pos], [param vel], avoidance [param radius], [param max_speed], and [param navigation_layers]. Returns the allocated slot index, or [code]-1[/code] if capacity is exhausted.
+			</description>
+		</method>
+		<method name="resolve_default_navigation_map">
+			<return type="RID" />
+			<description>
+				Returns [member navigation_map_rid] if valid, or resolves and caches the navigation map RID from the node's [World3D] viewport.
+			</description>
+		</method>
+		<method name="set_agent_goal">
+			<return type="void" />
+			<param index="0" name="slot" type="int" />
+			<param index="1" name="goal" type="Vector3" />
+			<description>
+				Assigns a world-space [param goal] to agent [param slot] and flags its NavigationServer path as dirty for [method refresh_dirty_paths].
+			</description>
+		</method>
+		<method name="set_agent_position">
+			<return type="void" />
+			<param index="0" name="slot" type="int" />
+			<param index="1" name="pos" type="Vector3" />
+			<description>
+				Teleports or overrides the DOD position of agent [param slot].
+			</description>
+		</method>
+		<method name="set_agent_preferred_velocity">
+			<return type="void" />
+			<param index="0" name="slot" type="int" />
+			<param index="1" name="pref_vel" type="Vector3" />
+			<description>
+				Directly overrides the preferred steering velocity of agent [param slot].
+			</description>
+		</method>
+		<method name="step_navigation">
+			<return type="void" />
+			<param index="0" name="dt" type="float" />
+			<description>
+				Advances the attached [member influence_map] (if valid), rebuilds the crowd spatial hash, runs Boids/ORCA steering and integration across [WorkerThreadPool] slices over [param dt], and emits [signal navigation_stepped].
+			</description>
+		</method>
+		<method name="unregister_agent">
+			<return type="bool" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Frees and recycles agent [param slot]. Returns [code]false[/code] if the slot was not active.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="alignment_weight" type="float" setter="set_alignment_weight" getter="get_alignment_weight" default="0.6">
+			Boids neighbor velocity alignment weight.
+		</member>
+		<member name="auto_step_physics" type="bool" setter="set_auto_step_physics" getter="get_auto_step_physics" default="false">
+			Automatically calls [method step_navigation] during [code]_physics_process[/code].
+		</member>
+		<member name="cohesion_weight" type="float" setter="set_cohesion_weight" getter="get_cohesion_weight" default="0.4">
+			Boids neighbor center-of-mass cohesion weight.
+		</member>
+		<member name="flow_field" type="NavigationFlowFieldResource" setter="set_flow_field" getter="get_flow_field">
+			Optional contiguous flow field used to guide active crowd agents.
+		</member>
+		<member name="flow_weight" type="float" setter="set_flow_weight" getter="get_flow_weight" default="1.0">
+			Weight applied to sampled [member flow_field] directions.
+		</member>
+		<member name="influence_map" type="NavigationInfluenceMapResource" setter="set_influence_map" getter="get_influence_map">
+			Optional scalar influence map stepped each tick and sampled via gradient steering.
+		</member>
+		<member name="influence_weight" type="float" setter="set_influence_weight" getter="get_influence_weight" default="0.0">
+			Weight applied to sampled [member influence_map] gradients.
+		</member>
+		<member name="max_agents" type="int" setter="set_max_agents" getter="get_max_agents" default="4096">
+			Maximum contiguous agent capacity allocated by [method initialize_navigation].
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Optional shared [MemoryManagerResource] arena hosting the navigation DOD buffers.
+		</member>
+		<member name="navigation_map_rid" type="RID" setter="set_navigation_map_rid" getter="get_navigation_map_rid" default="RID()">
+			Target [NavigationServer3D] map RID used by [method refresh_dirty_paths].
+		</member>
+		<member name="neighbor_radius" type="float" setter="set_neighbor_radius" getter="get_neighbor_radius" default="4.0">
+			Spatial hash cell size and neighbor search radius in meters.
+		</member>
+		<member name="orca_time_horizon" type="float" setter="set_orca_time_horizon" getter="get_orca_time_horizon" default="2.0">
+			Lookahead time horizon in seconds for 2D ORCA reciprocal collision avoidance.
+		</member>
+		<member name="parallel_execution" type="bool" setter="set_parallel_execution" getter="get_parallel_execution" default="true">
+			Enables [WorkerThreadPool] range batching for steering, integration, and path refreshes.
+		</member>
+		<member name="parallel_min_batch_size" type="int" setter="set_parallel_min_batch_size" getter="get_parallel_min_batch_size" default="64">
+			Minimum active element count before fanning out across [WorkerThreadPool].
+		</member>
+		<member name="separation_radius" type="float" setter="set_separation_radius" getter="get_separation_radius" default="1.25">
+			Minimum personal-space separation radius for Boids avoidance in meters.
+		</member>
+		<member name="separation_weight" type="float" setter="set_separation_weight" getter="get_separation_weight" default="1.5">
+			Boids separation repulsion multiplier.
+		</member>
+		<member name="space_mode" type="int" setter="set_space_mode" getter="get_space_mode" default="0">
+			Coordinate projection mode ([code]0 = 3D XZ Plane[/code], [code]1 = 2D XY Plane[/code], [code]2 = 3D Full[/code]).
+		</member>
+		<member name="steering_mode" type="int" setter="set_steering_mode" getter="get_steering_mode" default="2">
+			Crowd steering solver ([code]0 = Boids[/code], [code]1 = ORCA[/code], [code]2 = Hybrid Boids+ORCA[/code], [code]3 = Flow Only[/code]).
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] associated with this navigation coordinator.
+		</member>
+	</members>
+	<signals>
+		<signal name="navigation_stepped">
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="active_agents" type="int" />
+			<param index="2" name="used_worker_pool" type="bool" />
+			<description>
+				Emitted at the end of [method step_navigation] with the timestep, active agent count, and whether [WorkerThreadPool] was used.
+			</description>
+		</signal>
+		<signal name="paths_refreshed">
+			<param index="0" name="path_count" type="int" />
+			<description>
+				Emitted after [method refresh_dirty_paths] resolves one or more dirty agent paths.
+			</description>
+		</signal>
+	</signals>
+</class>

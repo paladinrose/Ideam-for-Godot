@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MaterialStyle3DResource" inherits="Style3DResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Material-domain [Style3DResource] adding PBR scalar, color, texture, and shader parameter overrides.
+	</brief_description>
+	<description>
+		[MaterialStyle3DResource] extends Tier 0 [Style3DResource] so [MaterialThemeResource] can participate in CSS-like cascade resolution ([code]!important &gt; layer &gt; priority &gt; specificity[/code]) without circular pack dependencies, while carrying typed albedo, emission, roughness, metallic, custom shader uniform dictionaries, and an optional [MaterialEffectResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_to_material" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="material" type="Material" />
+			<description>
+				Applies all enabled PBR overrides and custom color, scalar, and texture parameter dictionaries onto [param material].
+			</description>
+		</method>
+		<method name="apply_to_mesh_instance" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="mesh" type="MeshInstance3D" />
+			<param index="1" name="surface_index" type="int" default="-1" />
+			<description>
+				Applies [member Style3DResource.material_override] or styles active surface materials on [param mesh]. Pass [code]-1[/code] for [param surface_index] to style all surfaces. Returns the number of surfaces modified.
+			</description>
+		</method>
+		<method name="get_color_parameter" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="fallback" type="Color" default="Color(1, 1, 1, 1)" />
+			<description>
+				Returns the custom [Color] parameter named [param name], or [param fallback] if unset.
+			</description>
+		</method>
+		<method name="get_scalar_parameter" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="fallback" type="float" default="0.0" />
+			<description>
+				Returns the custom scalar [float] parameter named [param name], or [param fallback] if unset.
+			</description>
+		</method>
+		<method name="get_texture_parameter" qualifiers="const">
+			<return type="Texture2D" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Returns the custom [Texture2D] parameter named [param name], or [code]null[/code] if unset.
+			</description>
+		</method>
+		<method name="set_color_parameter">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="color" type="Color" />
+			<description>
+				Stores a custom [Color] parameter override under [param name].
+			</description>
+		</method>
+		<method name="set_scalar_parameter">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Stores a custom scalar [float] parameter override under [param name].
+			</description>
+		</method>
+		<method name="set_texture_parameter">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="texture" type="Texture2D" />
+			<description>
+				Stores a custom [Texture2D] parameter override under [param name].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="albedo_color_override" type="Color" setter="set_albedo_color_override" getter="get_albedo_color_override" default="Color(1, 1, 1, 1)">
+			Albedo [Color] applied when [member has_albedo_override] is [code]true[/code].
+		</member>
+		<member name="color_parameters" type="Dictionary" setter="set_color_parameters" getter="get_color_parameters" default="{}">
+			Map of [StringName] parameter keys to [Color] overrides.
+		</member>
+		<member name="default_effect" type="MaterialEffectResource" setter="set_default_effect" getter="get_default_effect">
+			Optional [MaterialEffectResource] associated with this style rule.
+		</member>
+		<member name="emission_color_override" type="Color" setter="set_emission_color_override" getter="get_emission_color_override" default="Color(0, 0, 0, 1)">
+			Emission [Color] applied when [member has_emission_override] is [code]true[/code].
+		</member>
+		<member name="has_albedo_override" type="bool" setter="set_has_albedo_override" getter="get_has_albedo_override" default="false">
+			Enables applying [member albedo_color_override] onto target materials.
+		</member>
+		<member name="has_emission_override" type="bool" setter="set_has_emission_override" getter="get_has_emission_override" default="false">
+			Enables applying [member emission_color_override] onto target materials.
+		</member>
+		<member name="metallic_override" type="float" setter="set_metallic_override" getter="get_metallic_override" default="-1.0">
+			Metallic factor applied when non-negative ([code]0.0[/code] to [code]1.0[/code]); negative values leave target metallic unchanged.
+		</member>
+		<member name="roughness_override" type="float" setter="set_roughness_override" getter="get_roughness_override" default="-1.0">
+			Roughness factor applied when non-negative ([code]0.0[/code] to [code]1.0[/code]); negative values leave target roughness unchanged.
+		</member>
+		<member name="scalar_parameters" type="Dictionary" setter="set_scalar_parameters" getter="get_scalar_parameters" default="{}">
+			Map of [StringName] parameter keys to scalar [float] overrides.
+		</member>
+		<member name="texture_parameters" type="Dictionary" setter="set_texture_parameters" getter="get_texture_parameters" default="{}">
+			Map of [StringName] parameter keys to [Texture2D] overrides.
+		</member>
+	</members>
+</class>
