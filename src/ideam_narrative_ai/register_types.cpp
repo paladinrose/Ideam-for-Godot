@@ -1,6 +1,9 @@
 #include "register_types.h"
 
 #include "godot/linguistics/linguistics_registration.h"
+#include "godot/minds/minds_registration.h"
+#include "godot/narratives/narratives_registration.h"
+#include "godot/communications/communications_registration.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -8,9 +11,15 @@
 
 void initialize_ideam_narrative_ai_module(godot::ModuleInitializationLevel p_level) {
     ideam::godot_ext::register_linguistics_types(p_level);
+    ideam::godot_ext::register_minds_types(p_level);
+    ideam::godot_ext::register_narratives_types(p_level);
+    ideam::godot_ext::register_communications_types(p_level);
 }
 
 void uninitialize_ideam_narrative_ai_module(godot::ModuleInitializationLevel p_level) {
+    ideam::godot_ext::unregister_communications_types(p_level);
+    ideam::godot_ext::unregister_narratives_types(p_level);
+    ideam::godot_ext::unregister_minds_types(p_level);
     ideam::godot_ext::unregister_linguistics_types(p_level);
 }
 

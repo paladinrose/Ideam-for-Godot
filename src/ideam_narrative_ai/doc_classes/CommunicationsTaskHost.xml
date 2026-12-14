@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationsTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree [TaskGraphHost] node staging and stepping a [DataOrientedCommunications] domain resource.
+	</brief_description>
+	<description>
+		[CommunicationsTaskHost] integrates [DataOrientedCommunications] into the Godot SceneTree, optionally staging bound resources on [method Node._ready] and executing selected [code]COM1[/code]–[code]COM4[/code] pipeline waves on demand via [method step_communications_pipeline].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="step_communications_pipeline">
+			<return type="bool" />
+			<description>
+				Runs [method DataOrientedCommunications.execute_pipeline_direct] with [member active_stage_mask], emits [signal communications_pipeline_executed] with the decoded epistemic handoffs on success, and returns [code]true[/code] if execution succeeded.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_stage_mask" type="int" setter="set_active_stage_mask" getter="get_active_stage_mask" default="15">
+			Bitmask selecting which pipeline waves run ([code]1 = Wave1_DiscourseTurn[/code], [code]2 = Wave2_ChannelSNR[/code], [code]4 = Wave3_PhonemeDegrade[/code], [code]8 = Wave4_ReceiverMindHandoff[/code]).
+		</member>
+		<member name="auto_stage_on_ready" type="bool" setter="set_auto_stage_on_ready" getter="get_auto_stage_on_ready" default="true">
+			When [code]true[/code], calls [method DataOrientedCommunications.stage_resources_to_dod] automatically during [method Node._ready].
+		</member>
+		<member name="domain_resource" type="DataOrientedCommunications" setter="set_domain_resource" getter="get_domain_resource">
+			The [DataOrientedCommunications] resource executed by this host node.
+		</member>
+	</members>
+	<signals>
+		<signal name="communications_pipeline_executed">
+			<param index="0" name="epistemic_handoffs" type="Array" />
+			<description>
+				Emitted after [method step_communications_pipeline] succeeds with the array of epistemic handoff dictionaries.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RelationshipMap" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive directed social graph editor for inspecting and authoring [Character] relationships.
+	</brief_description>
+	<description>
+		[RelationshipMap] displays [Relationship] edges across an entire [Narrative] or focused around a single [Character]. Nodes are color-coded by [Narreme] type, edges display relationship titles and seme counts, and toolbar controls create or end relationships through [IdeamUndoRedo].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="auto_layout">
+			<return type="void" />
+			<description>
+				Arranges visible nodes radially (centered on [method get_focal_character] when set) and redraws the canvas.
+			</description>
+		</method>
+		<method name="get_focal_character" qualifiers="const">
+			<return type="Character" />
+			<description>
+				Returns the optional focal [Character] filtering the displayed relationship graph.
+			</description>
+		</method>
+		<method name="get_narrative" qualifiers="const">
+			<return type="Narrative" />
+			<description>
+				Returns the bound [Narrative] resource.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the active [ToolContext].
+			</description>
+		</method>
+		<method name="refresh_map">
+			<return type="void" />
+			<description>
+				Rebuilds graph nodes, edges, and picker options and triggers a canvas redraw.
+			</description>
+		</method>
+		<method name="set_focal_character">
+			<return type="void" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Scopes the view around [param character] and refreshes the radial graph.
+			</description>
+		</method>
+		<method name="set_narrative">
+			<return type="void" />
+			<param index="0" name="narrative" type="Narrative" />
+			<description>
+				Binds [param narrative] to supply characters, roles, and target narremes.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns [param context] for undo/redo propagation and help dispatch.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="narreme_selected">
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Emitted when the user clicks any [Narreme] card in the relationship graph.
+			</description>
+		</signal>
+	</signals>
+</class>

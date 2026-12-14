@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Location" inherits="Narreme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Narrative setting node tracking resident characters, props, and directed topological connections to neighboring locations.
+	</brief_description>
+	<description>
+		[Location] represents a concrete setting or a symbolic place in a [Narrative]. It manages undoable [member characters] and [member props] occupancy lists as well as directed [member connected_locations] edges, enabling BFS shortest-path queries via [method find_path_to] and reachability sweeps via [method get_reachable_locations].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="character_entrance">
+			<return type="void" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Registers [param character] as present at this location and emits [signal character_entered].
+			</description>
+		</method>
+		<method name="character_exit">
+			<return type="void" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Removes [param character] from [member characters] and emits [signal character_exited].
+			</description>
+		</method>
+		<method name="character_exit_at">
+			<return type="void" />
+			<param index="0" name="character_ID" type="int" />
+			<description>
+				Removes the character at index [param character_ID] from [member characters].
+			</description>
+		</method>
+		<method name="connect_location">
+			<return type="bool" />
+			<param index="0" name="target" type="Location" />
+			<param index="1" name="bidirectional" type="bool" default="false" />
+			<description>
+				Adds a directed connection to [param target] (and the reverse edge if [param bidirectional] is [code]true[/code]).
+			</description>
+		</method>
+		<method name="disconnect_location">
+			<return type="bool" />
+			<param index="0" name="target" type="Location" />
+			<param index="1" name="bidirectional" type="bool" default="false" />
+			<description>
+				Removes the directed edge to [param target] (and the reverse edge if [param bidirectional] is [code]true[/code]).
+			</description>
+		</method>
+		<method name="disconnect_location_at">
+			<return type="bool" />
+			<param index="0" name="connection_id" type="int" />
+			<description>
+				Removes the outgoing connection at [param connection_id] in [member connected_locations].
+			</description>
+		</method>
+		<method name="find_path_to" qualifiers="const">
+			<return type="Location[]" />
+			<param index="0" name="target" type="Location" />
+			<param index="1" name="max_depth" type="int" default="64" />
+			<description>
+				Finds the shortest directed path from this location to [param target] up to [param max_depth] hops using BFS.
+			</description>
+		</method>
+		<method name="get_character_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Returns the index of [param character] in [member characters], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_connected_location_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="target" type="Location" />
+			<description>
+				Returns the index of [param target] in [member connected_locations], or [code]-1[/code] if not connected.
+			</description>
+		</method>
+		<method name="get_connection_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of outgoing location connections.
+			</description>
+		</method>
+		<method name="get_distance_to" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="target" type="Location" />
+			<param index="1" name="max_depth" type="int" default="64" />
+			<description>
+				Returns the directed hop distance to [param target] within [param max_depth], or [code]-1[/code] if unreachable.
+			</description>
+		</method>
+		<method name="get_prop_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Returns the index of [param prop] in [member props], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_reachable_locations" qualifiers="const">
+			<return type="Location[]" />
+			<param index="0" name="max_depth" type="int" default="64" />
+			<description>
+				Returns all locations reachable via directed edges from this node within [param max_depth] hops.
+			</description>
+		</method>
+		<method name="has_character" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Returns [code]true[/code] if [param character] is currently located here.
+			</description>
+		</method>
+		<method name="has_connections" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if [member connected_locations] is non-empty.
+			</description>
+		</method>
+		<method name="has_path_to" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="target" type="Location" />
+			<param index="1" name="max_depth" type="int" default="64" />
+			<description>
+				Returns [code]true[/code] if a directed path exists from this location to [param target] within [param max_depth] hops.
+			</description>
+		</method>
+		<method name="has_prop" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Returns [code]true[/code] if [param prop] is present at this location.
+			</description>
+		</method>
+		<method name="is_connected_to" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="target" type="Location" />
+			<description>
+				Returns [code]true[/code] if [param target] has an immediate directed edge from this location.
+			</description>
+		</method>
+		<method name="prop_entrance">
+			<return type="void" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Registers [param prop] as present at this location and emits [signal prop_entered].
+			</description>
+		</method>
+		<method name="prop_exit">
+			<return type="void" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Removes [param prop] from [member props] and emits [signal prop_exited].
+			</description>
+		</method>
+		<method name="prop_exit_at">
+			<return type="void" />
+			<param index="0" name="prop_ID" type="int" />
+			<description>
+				Removes the prop at index [param prop_ID] from [member props].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="characters" type="Character[]" setter="set_characters" getter="get_characters" default="[]">
+			Characters currently occupying this location.
+		</member>
+		<member name="connected_locations" type="Location[]" setter="set_connected_locations" getter="get_connected_locations" default="[]">
+			Directed neighbor [Location] edges reachable in one step from this location.
+		</member>
+		<member name="props" type="Prop[]" setter="set_props" getter="get_props" default="[]">
+			Props currently placed at this location.
+		</member>
+	</members>
+	<signals>
+		<signal name="character_entered">
+			<param index="0" name="character" type="Character" />
+			<description>
+				Emitted when [param character] enters this location.
+			</description>
+		</signal>
+		<signal name="character_exited">
+			<param index="0" name="character" type="Character" />
+			<description>
+				Emitted when [param character] leaves this location.
+			</description>
+		</signal>
+		<signal name="location_connected">
+			<param index="0" name="target" type="Location" />
+			<description>
+				Emitted when an outgoing edge to [param target] is added.
+			</description>
+		</signal>
+		<signal name="location_disconnected">
+			<param index="0" name="target" type="Location" />
+			<description>
+				Emitted when an outgoing edge to [param target] is removed.
+			</description>
+		</signal>
+		<signal name="prop_entered">
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Emitted when [param prop] is placed at this location.
+			</description>
+		</signal>
+		<signal name="prop_exited">
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Emitted when [param prop] leaves this location.
+			</description>
+		</signal>
+	</signals>
+</class>

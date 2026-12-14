@@ -8,13 +8,13 @@
 #include <godot_cpp/variant/dictionary.hpp>
 
 #include "godot/games/gameplay/gameplay_style.h"
-#include "godot/games/scene_transition.h"
 
 namespace ideam::godot_ext {
 
 // Forward Declarations
 class GameBoard;
 class GameInteraction;
+class SceneTransition;
 
 // DOD NOTE: Extracting these enums from the class scope allows them to be used directly 
 // in dense Structure of Arrays (SoA) containers without requiring the inclusion 

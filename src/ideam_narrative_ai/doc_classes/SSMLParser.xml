@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SSMLParser" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Static W3C SSML 1.1 parser and exporter converting markup into [UtteranceResource] assets and PanPhon masks.
+	</brief_description>
+	<description>
+		[SSMLParser] translates W3C SSML 1.1 [code]&lt;voice&gt;[/code], [code]&lt;prosody&gt;[/code], and [code]&lt;phoneme&gt;[/code] elements into [UtteranceResource] instances, soft-hooked [code]Spline2DResource[/code] prosody curves, and 16-bit PanPhon articulatory feature masks for noisy-channel transmission.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="export_utterance_to_ssml" qualifiers="static">
+			<return type="String" />
+			<param index="0" name="utterance" type="UtteranceResource" />
+			<description>
+				Serializes [param utterance] into a W3C SSML 1.1 [code]&lt;speak&gt;[/code] XML string (or returns an empty string if [param utterance] is null).
+			</description>
+		</method>
+		<method name="extract_phoneme_masks_from_ssml" qualifiers="static">
+			<return type="PackedInt32Array" />
+			<param index="0" name="ssml" type="String" />
+			<description>
+				Parses [param ssml] and returns the resulting array of 16-bit PanPhon articulatory feature masks.
+			</description>
+		</method>
+		<method name="parse_ssml_to_utterance" qualifiers="static">
+			<return type="UtteranceResource" />
+			<param index="0" name="ssml" type="String" />
+			<description>
+				Instantiates a new [UtteranceResource] and populates it by parsing [param ssml].
+			</description>
+		</method>
+	</methods>
+</class>

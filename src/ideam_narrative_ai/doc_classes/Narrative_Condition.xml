@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Narrative_Condition" inherits="Incident_Condition" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Predicate condition evaluating a unary or binary narrative assertion over one or two [Narreme] targets.
+	</brief_description>
+	<description>
+		[Narrative_Condition] binds a [member subject] [Narreme], an integer [member condition] index, and an optional [member object] [Narreme], along with symbolic replacement flags ([member subject_is_symbolic], [member object_is_symbolic]) and portable semantic metadata ([member semantic_predicate_key], [member semantic_frame]). When evaluated, it queries [method Narreme.check_narrative_condition] and emits transition signals inherited from [GameplayConditionBase].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_configuration">
+			<return type="void" />
+			<param index="0" name="subject" type="Narreme" />
+			<param index="1" name="condition" type="int" />
+			<param index="2" name="object" type="Narreme" />
+			<param index="3" name="subject_symbolic" type="bool" default="false" />
+			<param index="4" name="object_symbolic" type="bool" default="false" />
+			<param index="5" name="action_name" type="String" default="&quot;Configure Narrative Condition&quot;" />
+			<description>
+				Atomically updates subject, predicate ID, optional object, and symbolic flags, recording a single undo/redo step when [IdeamUndoRedo] is bound.
+			</description>
+		</method>
+		<method name="format_sentence" qualifiers="const">
+			<return type="String" />
+			<description>
+				Renders the configured subject, predicate display fragment, and optional object into a readable preview sentence.
+			</description>
+		</method>
+		<method name="get_semantic_descriptor" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns the semantic descriptor dictionary for the active subject, condition ID, and optional object.
+			</description>
+		</method>
+		<method name="set_condition_by_key">
+			<return type="bool" />
+			<param index="0" name="canonical_key" type="StringName" />
+			<description>
+				Looks up a predicate ID on [member subject] matching [param canonical_key] and applies it if valid.
+			</description>
+		</method>
+		<method name="sync_semantic_predicate_key">
+			<return type="void" />
+			<description>
+				Refreshes [member semantic_predicate_key] to stay synchronized with the active [member subject], [member condition], and [member object].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="condition" type="int" setter="set_condition" getter="get_condition" default="0">
+			Index of the narrative condition predicate supported by [member subject].
+		</member>
+		<member name="object" type="Narreme" setter="set_object" getter="get_object">
+			Optional target [Narreme] for binary conditions (for example a [Location], [Character], or [Prop]).
+		</member>
+		<member name="object_is_symbolic" type="bool" setter="set_object_is_symbolic" getter="get_object_is_symbolic" default="false">
+			When [code]true[/code], treats [member object] as a symbolic slot eligible for runtime substitution via [Narrative].
+		</member>
+		<member name="semantic_frame" type="SemanticFrameResource" setter="set_semantic_frame" getter="get_semantic_frame">
+			Optional FrameNet semantic frame backing language-agnostic predicate authoring.
+		</member>
+		<member name="semantic_predicate_key" type="StringName" setter="set_semantic_predicate_key" getter="get_semantic_predicate_key" default="&amp;&quot;&quot;">
+			Canonical predicate identifier cached from [member subject] for symbolic portability across subtypes.
+		</member>
+		<member name="subject" type="Narreme" setter="set_subject" getter="get_subject">
+			Primary [Narreme] inspected when evaluating this condition.
+		</member>
+		<member name="subject_is_symbolic" type="bool" setter="set_subject_is_symbolic" getter="get_subject_is_symbolic" default="false">
+			When [code]true[/code], treats [member subject] as a symbolic slot eligible for runtime substitution via [Narrative].
+		</member>
+	</members>
+	<signals>
+		<signal name="condition_changed">
+			<param index="0" name="narcon" type="Narrative_Condition" />
+			<description>
+				Emitted when the predicate [member condition] index changes after initialization.
+			</description>
+		</signal>
+		<signal name="object_changed">
+			<param index="0" name="narcon" type="Narrative_Condition" />
+			<description>
+				Emitted when [member object] changes after initialization.
+			</description>
+		</signal>
+		<signal name="subject_changed">
+			<param index="0" name="narcon" type="Narrative_Condition" />
+			<description>
+				Emitted when [member subject] changes after initialization.
+			</description>
+		</signal>
+	</signals>
+</class>

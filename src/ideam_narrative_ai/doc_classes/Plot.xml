@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Plot" inherits="Narreme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite story arc or quest tracking ordered [Plot_Event] beats and progression states.
+	</brief_description>
+	<description>
+		[Plot] represents a literal storyline or symbolic story archetype composed of [member plot_events] ([Plot_Event] elements). Evaluating [method evaluate_plot_status] inspects linked [Incident] outcomes against each beat's requirement lane to drive [member status] through [constant PLOT_NOT_BEGUN], [constant PLOT_IN_PROGRESS], [constant PLOT_COMPLETE], [constant PLOT_CANNOT_COMPLETE], and [constant PLOT_FAILED].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_plot_event">
+			<return type="void" />
+			<param index="0" name="new_plot_event" type="Plot_Event" />
+			<description>
+				Appends [param new_plot_event] to [member plot_events], connects listeners, and emits [signal plot_event_added].
+			</description>
+		</method>
+		<method name="evaluate_plot_status">
+			<return type="int" enum="Plot.PlotStatus" />
+			<description>
+				Re-evaluates every beat in [member plot_events] to update [member status] and emit progression signals.
+			</description>
+		</method>
+		<method name="gather_plot_events">
+			<return type="void" />
+			<description>
+				Initializes and wires listeners for all entries in [member plot_events].
+			</description>
+		</method>
+		<method name="get_plot_event_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="plot_event" type="Plot_Event" />
+			<description>
+				Returns the array index of [param plot_event] in [member plot_events], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="has_plot_event" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="plot_event" type="Plot_Event" />
+			<description>
+				Returns [code]true[/code] if [param plot_event] is part of this plot.
+			</description>
+		</method>
+		<method name="remove_plot_event">
+			<return type="void" />
+			<param index="0" name="plot_event" type="Plot_Event" />
+			<description>
+				Removes [param plot_event] from [member plot_events] and emits [signal plot_event_removed].
+			</description>
+		</method>
+		<method name="remove_plot_event_at">
+			<return type="void" />
+			<param index="0" name="plot_event_ID" type="int" />
+			<description>
+				Removes the plot event at index [param plot_event_ID] from [member plot_events].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="plot_events" type="Plot_Event[]" setter="set_plot_events" getter="get_plot_events" default="[]">
+			Ordered sequence of [Plot_Event] outcome rules defining this plot's victory, progression, and failure lanes.
+		</member>
+		<member name="status" type="int" setter="set_status" getter="get_status" enum="Plot.PlotStatus" default="0">
+			Current progression state of this plot arc.
+		</member>
+	</members>
+	<signals>
+		<signal name="begun">
+			<description>
+				Emitted when the plot transitions into [constant PLOT_IN_PROGRESS].
+			</description>
+		</signal>
+		<signal name="cannot_complete">
+			<description>
+				Emitted when a mandatory beat becomes impossible, locking the plot in [constant PLOT_CANNOT_COMPLETE].
+			</description>
+		</signal>
+		<signal name="completed">
+			<description>
+				Emitted when all mandatory beats succeed or an instant-success beat triggers.
+			</description>
+		</signal>
+		<signal name="failed">
+			<description>
+				Emitted when an instant-failure beat triggers.
+			</description>
+		</signal>
+		<signal name="plot_event_added">
+			<description>
+				Emitted when a [Plot_Event] is appended to [member plot_events].
+			</description>
+		</signal>
+		<signal name="plot_event_removed">
+			<description>
+				Emitted when a [Plot_Event] is removed from [member plot_events].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="PLOT_NOT_BEGUN" value="0" enum="PlotStatus">
+			No beat has triggered yet.
+		</constant>
+		<constant name="PLOT_IN_PROGRESS" value="1" enum="PlotStatus">
+			At least one beat has progressed, with completion still possible.
+		</constant>
+		<constant name="PLOT_COMPLETE" value="2" enum="PlotStatus">
+			Plot completed successfully.
+		</constant>
+		<constant name="PLOT_CANNOT_COMPLETE" value="3" enum="PlotStatus">
+			Plot can no longer reach completion due to an impossible prerequisite.
+		</constant>
+		<constant name="PLOT_FAILED" value="4" enum="PlotStatus">
+			Plot entered an explicit failure state.
+		</constant>
+	</constants>
+</class>

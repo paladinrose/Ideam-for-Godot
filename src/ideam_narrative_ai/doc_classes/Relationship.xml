@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Relationship" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Directed labeled tie connecting an owning [Character] to another [Narreme].
+	</brief_description>
+	<description>
+		[Relationship] represents a social, spatial, or thematic edge originating from a [Character] toward a target [member relation] [Narreme], identified by [member title] and optionally enriched with [member semantic_tags] for symbolic role casting and graph traversal.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="commit_edit">
+			<return type="void" />
+			<param index="0" name="title" type="String" />
+			<param index="1" name="relation" type="Narreme" />
+			<param index="2" name="tags" type="SemanticTagSetResource" default="null" />
+			<param index="3" name="action_name" type="String" default="&quot;Edit Relationship&quot;" />
+			<description>
+				Commits changes to [member title], [member relation], and optional [member semantic_tags] in one undoable step.
+			</description>
+		</method>
+		<method name="get_or_create_semantic_tags">
+			<return type="SemanticTagSetResource" />
+			<description>
+				Returns [member semantic_tags], creating a new [SemanticTagSetResource] if none is assigned.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="relation" type="Narreme" setter="set_relation" getter="get_relation">
+			Target [Narreme] linked by this directed relationship edge.
+		</member>
+		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional semantic seme tags characterizing this relationship.
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title" default="&quot;&quot;">
+			Relationship label (such as [code]"Mentor"[/code], [code]"Rival"[/code], or [code]"Guards"[/code]).
+		</member>
+	</members>
+</class>

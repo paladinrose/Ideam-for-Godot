@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Causal_Condition" inherits="Incident_Condition" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite dependency gate requiring child [GameplayConditionBase] entries to match expected target statuses.
+	</brief_description>
+	<description>
+		[Causal_Condition] evaluates a paired list of child [member conditions] ([GameplayConditionBase]) and required [member causes] (status integers from [code]GameplayConditionStatus[/code]). It resolves as [code]MET[/code] when all child conditions reach their required statuses, or [code]CANNOT_MEET[/code] if any permanent failure prevents satisfaction.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_condition">
+			<return type="void" />
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<param index="1" name="cause" type="int" enum="ideam.core.GameplayConditionStatus" />
+			<description>
+				Appends a child [param condition] and its required [param cause] status through [IdeamUndoRedo] when available.
+			</description>
+		</method>
+		<method name="remove_condition_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the child condition and matching expected cause at index [param id].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="causes" type="int[]" setter="set_causes" getter="get_causes" default="[]">
+			Parallel array of expected [code]GameplayConditionStatus[/code] integer values corresponding to [member conditions].
+		</member>
+		<member name="conditions" type="GameplayConditionBase[]" setter="set_conditions" getter="get_conditions" default="[]">
+			Ordered list of prerequisite [GameplayConditionBase] resources evaluated by this causal gate.
+		</member>
+	</members>
+	<signals>
+		<signal name="condition_added">
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<param index="1" name="cause" type="int" />
+			<description>
+				Emitted after a prerequisite condition and cause are inserted.
+			</description>
+		</signal>
+		<signal name="condition_removed">
+			<param index="0" name="at" type="int" />
+			<description>
+				Emitted after a prerequisite condition at index [param at] is removed.
+			</description>
+		</signal>
+	</signals>
+</class>

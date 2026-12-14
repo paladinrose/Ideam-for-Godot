@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Incident_Condition" inherits="GameplayConditionBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base class for narrative and causal prerequisites attached to an [Incident], extending [GameplayConditionBase].
+	</brief_description>
+	<description>
+		[Incident_Condition] extends [GameplayConditionBase] (from [code]ideam_runtime_sim[/code]) so gameplay rules and narrative incidents share the unified [code]GameplayConditionStatus[/code] evaluation contract without cyclic cross-pack dependencies. Subclasses include [Narrative_Condition] and [Causal_Condition], while concrete [GameplayCondition] resources can also participate directly alongside them inside [Incident].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="initialize">
+			<return type="void" />
+			<description>
+				Marks the condition initialized and delegates startup logic to [method GameplayConditionBase.initialize].
+			</description>
+		</method>
+	</methods>
+</class>

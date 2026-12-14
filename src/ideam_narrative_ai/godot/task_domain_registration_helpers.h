@@ -5,7 +5,11 @@
  * @brief Shared ADR 0003 UI matrix & runtime task factory helpers for `ideam_narrative_ai` domains.
  */
 
+#include "core/memory/views/aosoa_view.h"
+#include "core/memory/views/atomic_view.h"
 #include "core/memory/views/bridge_view.h"
+#include "core/memory/views/ring_view.h"
+#include "core/memory/views/sparse_set_view.h"
 #include "core/memory/views/static_stencil_view.h"
 #include "core/memory/views/stencil_view.h"
 #include "core/memory/views/swap_view.h"
@@ -38,10 +42,19 @@ template <typename T_Logic>
     using Strat = typename T_Logic::DefaultStrategy;
     if constexpr (core::ViewTraits<V>::is_static_stencil) {
         return static_cast<uint32_t>(core::MemoryView::StaticStencilView);
-    } else if constexpr (std::is_same_v<V, core::BridgeView<Val, Val, Strat::dimensions, Strat>>) {
+    } else if constexpr (std::is_same_v<V, core::BridgeView<Val, Val, 1, Strat>> ||
+                         std::is_same_v<V, core::BridgeView<Val, Val, Strat::dimensions, Strat>>) {
         return static_cast<uint32_t>(core::MemoryView::BridgeView);
     } else if constexpr (std::is_same_v<V, core::SwapView<Val, Strat>>) {
         return static_cast<uint32_t>(core::MemoryView::SwapView);
+    } else if constexpr (std::is_same_v<V, core::RingView<Val, Strat>>) {
+        return static_cast<uint32_t>(core::MemoryView::RingView);
+    } else if constexpr (std::is_same_v<V, core::SparseSetView<Val, Strat>>) {
+        return static_cast<uint32_t>(core::MemoryView::SparseSetView);
+    } else if constexpr (std::is_same_v<V, core::AtomicView<Val, Strat>>) {
+        return static_cast<uint32_t>(core::MemoryView::AtomicView);
+    } else if constexpr (std::is_same_v<V, core::AOSOAView<Val, 8, Strat>>) {
+        return static_cast<uint32_t>(core::MemoryView::AOSOA_Tight_AVX2);
     } else if constexpr (std::is_same_v<V, core::StencilView<Val, Strat>>) {
         return static_cast<uint32_t>(core::MemoryView::StencilView);
     } else {

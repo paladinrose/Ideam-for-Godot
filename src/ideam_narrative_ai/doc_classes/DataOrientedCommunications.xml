@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedCommunications" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot resource bridge driving the 15-slot [code]CommunicationsDOD[/code] arena and 4-wave noisy-channel pipeline.
+	</brief_description>
+	<description>
+		[DataOrientedCommunications] allocates contiguous DOD buffers in [MemoryManagerResource] for transceivers, mediums, discourse turns, signal packets, PanPhon phoneme streams, and epistemic mind handoffs, stages [CommunicationMediumResource], [DiscourseResource], and [LanguageAssetResource] data, and runs the 4-wave [code]COM1[/code]–[code]COM4[/code] Shannon-Weaver pipeline.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="execute_pipeline_direct">
+			<return type="bool" />
+			<param index="0" name="stage_mask" type="int" default="15" />
+			<description>
+				Synchronously executes the selected waves ([param stage_mask]) of the [code]COM1[/code]–[code]COM4[/code] pipeline against the bound [MemoryManagerResource].
+			</description>
+		</method>
+		<method name="initialize_dod_buffers">
+			<return type="bool" />
+			<description>
+				Allocates all 15 [code]IdeamCommunications[/code] DOD buffers on [member memory_manager_resource].
+			</description>
+		</method>
+		<method name="read_epistemic_handoffs_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads back [code]EpistemicHandoffPOD[/code] records from DOD memory as an array of dictionaries containing decoded fact IDs, sememes, confidence, and [code]honest_misreference[/code] flags.
+			</description>
+		</method>
+		<method name="read_signal_packets_as_dicts" qualifiers="const">
+			<return type="Array" />
+			<description>
+				Reads back [code]SignalPacketPOD[/code] rows from DOD memory as an array of summary dictionaries.
+			</description>
+		</method>
+		<method name="stage_resources_to_dod">
+			<return type="bool" />
+			<description>
+				Initializes DOD buffers if needed and uploads [member default_medium], [member language_asset], and [member active_discourse] state into the arena.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_discourse" type="DiscourseResource" setter="set_active_discourse" getter="get_active_discourse">
+			Optional [DiscourseResource] whose medium, turn state, and participants are staged into DOD buffers.
+		</member>
+		<member name="default_medium" type="CommunicationMediumResource" setter="set_default_medium" getter="get_default_medium">
+			Default [CommunicationMediumResource] staged when [member active_discourse] lacks a bound medium.
+		</member>
+		<member name="language_asset" type="LanguageAssetResource" setter="set_language_asset" getter="get_language_asset">
+			[LanguageAssetResource] supplying reference lexeme and phoneme CSR tables for Stage 4 decoding.
+		</member>
+		<member name="max_phoneme_stream_len" type="int" setter="set_max_phoneme_stream_len" getter="get_max_phoneme_stream_len" default="16384">
+			Maximum total 16-bit PanPhon phoneme entries allocated for in-flight and lexicon CSR streams.
+		</member>
+		<member name="max_signal_packets" type="int" setter="set_max_signal_packets" getter="get_max_signal_packets" default="512">
+			Maximum concurrent [code]SignalPacketPOD[/code] capacity allocated in DOD buffers.
+		</member>
+		<member name="memory_manager_resource" type="MemoryManagerResource" setter="set_memory_manager_resource" getter="get_memory_manager_resource">
+			Shared [MemoryManagerResource] owning the master DOD memory arena.
+		</member>
+		<member name="min_audible_snr_db" type="float" setter="set_min_audible_snr_db" getter="get_min_audible_snr_db" default="-5.0">
+			Minimum effective SNR (dB) threshold used by [code]COM2[/code] audibility queries.
+		</member>
+		<member name="task_graph_resource" type="TaskGraphResource" setter="set_task_graph_resource" getter="get_task_graph_resource">
+			Optional [TaskGraphResource] bound to the underlying [code]CommunicationsDOD[/code] execution context.
+		</member>
+		<member name="unintelligible_ceiling" type="float" setter="set_unintelligible_ceiling" getter="get_unintelligible_ceiling" default="0.55">
+			Maximum normalized phonetic alignment distance permitted before [code]COM4[/code] marks a word unintelligible.
+		</member>
+	</members>
+</class>

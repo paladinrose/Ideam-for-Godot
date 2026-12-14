@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamCommunicationsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin activating [code]IdeamCommunications[/code], registering [CommunicationsInspector], and exposing cross-domain handshake queries.
+	</brief_description>
+	<description>
+		[IdeamCommunicationsPlugin] registers [code]res://addons/ideam_narrative_ai/resources/project_communications_settings.res[/code] and the [code]IdeamCommunications[/code] task manifest with the ecosystem registry, activates the [code]IdeamCommunications[/code] domain in [IdeamTaskRegistry], installs [CommunicationsInspector], and exposes [IdeamUndoRedo] and lateral plugin handshake helpers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper bound to the active editor [EditorUndoRedoManager].
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamCommunications"[/code].
+			</description>
+		</method>
+		<method name="is_games_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGames[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_linguistics_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamLinguistics[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_minds_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamMinds[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_narratives_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamNarratives[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_splines_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamSplines[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active editor [EditorUndoRedoManager] from the [IdeamCommunicationsPlugin] singleton, or [code]null[/code] if unavailable.
+			</description>
+		</method>
+	</methods>
+</class>

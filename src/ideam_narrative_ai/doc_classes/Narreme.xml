@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Narreme" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Fundamental unit of narrative structure in [code]IdeamNarratives[/code] representing either a concrete (Literal) story element or a template (Symbolic) form.
+	</brief_description>
+	<description>
+		[Narreme] is the shared base [Resource] for [Character], [Prop], [Location], [Incident], [Plot], and [Narrative] in [code]ideam_narrative_ai[/code]. Each narreme carries an [member official_name], [member traits], [member narrative_groups], a 4D personality/tonal [member affinity] vector, and an optional [SemanticTagSetResource] for zero-branch language-agnostic similarity scoring ([method score_similarity]) and semantic condition predicate resolution.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="check_narrative_condition">
+			<return type="int" />
+			<param index="0" name="condition_id" type="int" />
+			<param index="1" name="conditional_narreme" type="Narreme" default="null" />
+			<description>
+				Evaluates a unary or binary condition identified by [param condition_id] against this narreme and optional [param conditional_narreme], returning a [code]GameplayConditionStatus[/code] integer.
+			</description>
+		</method>
+		<method name="describe_narrative_condition" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="condition_id" type="int" />
+			<param index="1" name="narreme" type="Narreme" default="null" />
+			<description>
+				Returns semantic metadata for [param condition_id] (including canonical key, display fragment, and FrameNet frame mapping).
+			</description>
+		</method>
+		<method name="find_condition_id_by_key" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="canonical_key" type="StringName" />
+			<param index="1" name="narreme" type="Narreme" default="null" />
+			<description>
+				Resolves a portable semantic predicate key ([param canonical_key]) to a local condition index compatible with [param narreme], or [code]-1[/code] if none matches.
+			</description>
+		</method>
+		<method name="get_class_name_str" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the canonical C++/Godot class name of this narreme subtype.
+			</description>
+		</method>
+		<method name="get_narrative_condition_descriptors" qualifiers="const">
+			<return type="Dictionary[]" />
+			<param index="0" name="narreme" type="Narreme" default="null" />
+			<description>
+				Returns structured condition descriptors supported by this narreme (sole-subject when [param narreme] is [code]null[/code], or binary when provided).
+			</description>
+		</method>
+		<method name="get_narrative_conditions" qualifiers="const">
+			<return type="String[]" />
+			<param index="0" name="narreme" type="Narreme" default="null" />
+			<description>
+				Returns human-readable condition display fragments available for this narreme and optional target [param narreme].
+			</description>
+		</method>
+		<method name="get_or_create_semantic_tags">
+			<return type="SemanticTagSetResource" />
+			<description>
+				Returns [member semantic_tags], lazily instantiating a new [SemanticTagSetResource] if unset.
+			</description>
+		</method>
+		<method name="initialize">
+			<return type="void" />
+			<description>
+				Initializes the narreme once and emits [signal ready].
+			</description>
+		</method>
+		<method name="score_similarity" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="other" type="Narreme" />
+			<description>
+				Computes a similarity score between [code]0.0[/code] and [code]1.0[/code] comparing traits, narrative groups, affinity cosine alignment, and semantic seme bitmasks against [param other].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="affinity" type="Vector4" setter="set_affinity" getter="get_affinity" default="Vector4(0, 0, 0, 0)">
+			Four-dimensional tonal/personality affinity coordinate used during symbolic role casting and similarity scoring.
+		</member>
+		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
+			Optional tutorial/help topic override used by [NarrativesInspector]; defaults to the subclass name when empty.
+		</member>
+		<member name="narrative_groups" type="String[]" setter="set_narrative_groups" getter="get_narrative_groups" default="[]">
+			Logical story group tags (factions, motifs, cast groups) assigned to this narreme.
+		</member>
+		<member name="official_name" type="String" setter="set_official_name" getter="get_official_name" default="&quot;&quot;">
+			Primary authoring and display name identifying this narreme.
+		</member>
+		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional hierarchical seme bitmask attachment used for cross-linguistic symbolic role fitting.
+		</member>
+		<member name="traits" type="String[]" setter="set_traits" getter="get_traits" default="[]">
+			Descriptive trait tokens characterizing this narreme for symbolic matching and rule filtering.
+		</member>
+	</members>
+	<signals>
+		<signal name="ready">
+			<description>
+				Emitted the first time [method initialize] completes.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationsInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin rendering Shannon-Weaver SNR/noise diagnostics and injecting shared [IdeamUndoRedo] for [code]IdeamCommunications[/code] assets.
+	</brief_description>
+	<description>
+		[CommunicationsInspector] handles [CommunicationMediumResource], [UtteranceResource], [DiscourseResource], [CommunicationTransmitterNode], [CommunicationReceiverNode], [CommunicationSpeechBox2D], and [CommunicationSpeechBubble3D] objects in the Godot Inspector, injecting the shared [IdeamUndoRedo] stack and displaying live SNR, noise-tier, phoneme-mask, and discourse-turn summaries.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

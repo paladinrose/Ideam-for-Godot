@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamMindsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [code]IdeamMinds[/code] handshake state, settings paths, and editor undo/redo helpers.
+	</brief_description>
+	<description>
+		[IdeamMindsPlugin] activates [code]IdeamMinds[/code] inside the Godot editor, registers [code]res://addons/ideam_narrative_ai/resources/project_minds_settings.res[/code] with the Wizard Settings ecosystem registry, exposes lateral plugin handshake queries, and provides [IdeamUndoRedo] / [EditorUndoRedoManager] accessors.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper bound to the editor's active [EditorUndoRedoManager].
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamMinds"[/code].
+			</description>
+		</method>
+		<method name="is_games_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGames[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_geometry_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGeometry[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_narratives_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamNarratives[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_tiles_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTiles[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the active editor [EditorUndoRedoManager] from the [IdeamMindsPlugin] singleton, or [code]null[/code] if unavailable.
+			</description>
+		</method>
+	</methods>
+</class>

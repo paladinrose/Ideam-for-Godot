@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MindTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree [TaskGraphHost] executing a [DataOrientedMind] resource and optionally sharing arenas with sibling domain hosts.
+	</brief_description>
+	<description>
+		[MindTaskHost] mounts a [DataOrientedMind] resource inside the SceneTree, initializes its DOD pipeline on [code]_ready()[/code], steps the cognitive graph on [code]_process()[/code], and supports binding to an external [TaskGraphHost] (such as a narrative or linguistics host) to share a unified [code]MemoryManagerDOD[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_shared_task_host">
+			<return type="bool" />
+			<param index="0" name="other_host" type="TaskGraphHost" />
+			<description>
+				Binds [member mind_resource] to reuse [param other_host]'s [code]MemoryManagerDOD[/code] and rebuilds the cognitive pipeline against it.
+			</description>
+		</method>
+		<method name="execute_mind_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Steps [member mind_resource] for [param delta] seconds.
+			</description>
+		</method>
+		<method name="setup_mind_host">
+			<return type="void" />
+			<description>
+				Initializes the minds DOD pipeline, automatically wiring to [member shared_host_node_path] if configured and [member share_host_memory] is [code]true[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_execute_in_process" type="bool" setter="set_auto_execute_in_process" getter="get_auto_execute_in_process" default="true">
+			When [code]true[/code], calls [method execute_mind_step] automatically each frame outside the editor.
+		</member>
+		<member name="auto_setup_on_ready" type="bool" setter="set_auto_setup_on_ready" getter="get_auto_setup_on_ready" default="true">
+			When [code]true[/code], calls [method setup_mind_host] during [code]_ready()[/code] outside the editor.
+		</member>
+		<member name="mind_resource" type="DataOrientedMind" setter="set_mind_resource" getter="get_mind_resource">
+			The [DataOrientedMind] resource managed and stepped by this host node.
+		</member>
+		<member name="share_host_memory" type="bool" setter="set_share_host_memory" getter="get_share_host_memory" default="true">
+			When [code]true[/code], shares memory arenas with the host referenced by [member shared_host_node_path].
+		</member>
+		<member name="shared_host_node_path" type="NodePath" setter="set_shared_host_node_path" getter="get_shared_host_node_path" default="NodePath(&quot;&quot;)">
+			Optional relative or absolute [NodePath] to another [TaskGraphHost] node whose [code]MemoryManagerDOD[/code] should be shared.
+		</member>
+	</members>
+</class>

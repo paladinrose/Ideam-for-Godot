@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DiscourseResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Sacks-Schegloff-Jefferson conversational turn-taking resource managing interlocutors, utterances, and TRP evaluation.
+	</brief_description>
+	<description>
+		[DiscourseResource] models a multi-party conversation using the Sacks-Schegloff-Jefferson (1974) turn-allocation state machine (Rule 1a speaker selects next, Rule 1b listener self-selection by excitation/urgency, Rule 1c speaker continues, and pragmatic interruption). It binds a [CommunicationMediumResource], ordered [UtteranceResource] entries, and a participant roster with [IdeamUndoRedo] snapshot history.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores turn indices, speaker IDs, and participant roster from a snapshot dictionary.
+			</description>
+		</method>
+		<method name="begin_discourse">
+			<return type="void" />
+			<param index="0" name="initial_speaker_id" type="int" default="-1" />
+			<description>
+				Starts the discourse session at turn [code]0[/code], selecting [param initial_speaker_id] (or the first participant when [code]-1[/code]) and emitting [signal discourse_begun].
+			</description>
+		</method>
+		<method name="commit_discourse_turn">
+			<return type="void" />
+			<param index="0" name="next_speaker_id" type="int" />
+			<param index="1" name="action_name" type="String" default="&quot;Advance Discourse Turn&quot;" />
+			<description>
+				Advances [member current_turn], assigns [param next_speaker_id], and commits an [IdeamUndoRedo] snapshot action.
+			</description>
+		</method>
+		<method name="conclude_discourse">
+			<return type="void" />
+			<description>
+				Marks the discourse session inactive and emits [signal discourse_concluded].
+			</description>
+		</method>
+		<method name="dismiss_participant">
+			<return type="void" />
+			<param index="0" name="participant_id" type="int" />
+			<description>
+				Removes the participant matching [param participant_id] from [member participants] and emits [signal participant_left].
+			</description>
+		</method>
+		<method name="evaluate_next_turn">
+			<return type="int" />
+			<param index="0" name="prosody_pitch_delta" type="float" default="-0.25" />
+			<param index="1" name="interruption_margin_db" type="float" default="0.0" />
+			<description>
+				Evaluates Sacks-Schegloff-Jefferson turn allocation over [member participants] using [param prosody_pitch_delta] and [param interruption_margin_db], updates speaker/turn state, emits [signal turn_allocated], and returns the applied [code]DiscourseAllocationOutcome[/code] ID.
+			</description>
+		</method>
+		<method name="get_last_applied_rule" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the [code]DiscourseAllocationOutcome[/code] constant applied by the most recent [method evaluate_next_turn] call.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures turn state and participant entries into a [Dictionary] for undo/redo snapshots.
+			</description>
+		</method>
+		<method name="introduce_participant">
+			<return type="void" />
+			<param index="0" name="participant_id" type="int" />
+			<param index="1" name="mind_agent_id" type="int" default="-1" />
+			<param index="2" name="excitation_urgency" type="float" default="0.0" />
+			<param index="3" name="turn_claim_priority" type="float" default="0.0" />
+			<param index="4" name="addressed_target_id" type="int" default="-1" />
+			<param index="5" name="wants_floor" type="bool" default="false" />
+			<description>
+				Adds or updates an interlocutor entry in [member participants] and emits [signal participant_joined] when a new participant is added.
+			</description>
+		</method>
+		<method name="is_discourse_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while the discourse session is active between [method begin_discourse] and [method conclude_discourse].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="current_speaker_id" type="int" setter="set_current_speaker_id" getter="get_current_speaker_id" default="-1">
+			Participant ID of the interlocutor currently holding the conversational floor.
+		</member>
+		<member name="current_turn" type="int" setter="set_current_turn" getter="get_current_turn" default="-1">
+			Zero-based turn counter incremented on speaker transitions.
+		</member>
+		<member name="medium" type="CommunicationMediumResource" setter="set_medium" getter="get_medium">
+			Shared [CommunicationMediumResource] governing signal attenuation and noise for this discourse.
+		</member>
+		<member name="next_selected_speaker_id" type="int" setter="set_next_selected_speaker_id" getter="get_next_selected_speaker_id" default="-1">
+			Participant ID selected to speak next (via Rule 1a, 1b, or interruption).
+		</member>
+		<member name="participants" type="Array" setter="set_participants" getter="get_participants" default="[]">
+			Array of participant dictionaries storing [code]participant_id[/code], [code]mind_agent_id[/code], [code]excitation_urgency[/code], [code]turn_claim_priority[/code], [code]addressed_target_id[/code], and [code]wants_floor[/code].
+		</member>
+		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional [SemanticTagSetResource] categorizing this discourse's domain or tone.
+		</member>
+		<member name="utterances" type="UtteranceResource[]" setter="set_utterances" getter="get_utterances" default="[]">
+			Ordered list of [UtteranceResource] Turn Construction Units associated with this discourse.
+		</member>
+	</members>
+	<signals>
+		<signal name="discourse_begun">
+			<param index="0" name="initial_speaker_id" type="int" />
+			<description>
+				Emitted by [method begin_discourse] with the chosen [param initial_speaker_id].
+			</description>
+		</signal>
+		<signal name="discourse_concluded">
+			<description>
+				Emitted by [method conclude_discourse] when the conversation ends.
+			</description>
+		</signal>
+		<signal name="participant_joined">
+			<param index="0" name="participant_id" type="int" />
+			<description>
+				Emitted when [method introduce_participant] registers a new interlocutor.
+			</description>
+		</signal>
+		<signal name="participant_left">
+			<param index="0" name="participant_id" type="int" />
+			<description>
+				Emitted when [method dismiss_participant] removes an interlocutor.
+			</description>
+		</signal>
+		<signal name="turn_allocated">
+			<param index="0" name="turn_index" type="int" />
+			<param index="1" name="speaker_id" type="int" />
+			<param index="2" name="rule_id" type="int" />
+			<description>
+				Emitted by [method evaluate_next_turn] with the resulting turn index, active speaker ID, and Sacks-Schegloff-Jefferson rule outcome.
+			</description>
+		</signal>
+	</signals>
+</class>

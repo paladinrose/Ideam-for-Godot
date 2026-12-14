@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="InformationMatrixResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Shared epistemic world registry managing multi-source Akashic Tomes, ground-truth facts, hypotheses, and categorical syllogisms.
+	</brief_description>
+	<description>
+		[InformationMatrixResource] wraps [code]ideam::core::InformationMatrixDOD[/code] as a serializable Godot [Resource]. It stores objective and supernatural/institutional Akashic Tomes, canonical world facts, abductive hypotheses, and Aristotelian syllogism definitions consumed by [MindAgentNode] and [DataOrientedMind].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clear_facts">
+			<return type="void" />
+			<description>
+				Clears all registered Akashic Tomes, ground-truth facts, hypotheses, syllogisms, and per-agent beliefs in the matrix.
+			</description>
+		</method>
+		<method name="get_fact_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the total number of ground-truth facts currently stored across all Akashic Tomes.
+			</description>
+		</method>
+		<method name="get_fact_truth_value" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="fact_id" type="int" />
+			<param index="1" name="tome_id" type="int" default="0" />
+			<description>
+				Queries the truth value stored for [param fact_id] within [param tome_id], returning [code]0[/code] if not found.
+			</description>
+		</method>
+		<method name="get_tome_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of Akashic Tomes registered in this matrix.
+			</description>
+		</method>
+		<method name="is_syllogism_form_valid" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="figure" type="int" />
+			<param index="1" name="major_q" type="int" />
+			<param index="2" name="minor_q" type="int" />
+			<param index="3" name="conclusion_q" type="int" />
+			<description>
+				Evaluates the compile-time 256-entry Aristotelian syllogism LUT and returns [code]true[/code] if the specified figure and quantifier mood form is valid.
+			</description>
+		</method>
+		<method name="register_akashic_tome">
+			<return type="int" />
+			<param index="0" name="tome_id" type="int" default="0" />
+			<param index="1" name="authority_weight" type="float" default="1.0" />
+			<param index="2" name="domain_flags" type="int" default="0" />
+			<description>
+				Registers or updates an Akashic Tome truth channel with [param authority_weight] and domain bitflags, returning its resolved tome ID.
+			</description>
+		</method>
+		<method name="register_fact">
+			<return type="int" />
+			<param index="0" name="subject_id" type="int" />
+			<param index="1" name="predicate_id" type="int" />
+			<param index="2" name="truth_value" type="int" />
+			<param index="3" name="location_id" type="int" default="0" />
+			<param index="4" name="salience" type="float" default="1.0" />
+			<description>
+				Registers or updates a ground-truth fact in [member default_tome_id] and returns its assigned [code]fact_id[/code].
+			</description>
+		</method>
+		<method name="register_fact_in_tome">
+			<return type="int" />
+			<param index="0" name="tome_id" type="int" />
+			<param index="1" name="subject_id" type="int" />
+			<param index="2" name="predicate_id" type="int" />
+			<param index="3" name="truth_value" type="int" />
+			<param index="4" name="location_id" type="int" default="0" />
+			<param index="5" name="salience" type="float" default="1.0" />
+			<description>
+				Registers or updates a ground-truth fact in [param tome_id] and returns its assigned [code]fact_id[/code].
+			</description>
+		</method>
+		<method name="register_hypothesis">
+			<return type="int" />
+			<param index="0" name="hypothesis_fact_id" type="int" />
+			<param index="1" name="theory_group_id" type="int" />
+			<param index="2" name="required_observation_mask" type="int" default="0" />
+			<param index="3" name="consistency_score" type="float" default="1.0" />
+			<description>
+				Registers an abductive candidate hypothesis linking [param hypothesis_fact_id] and observation bits, returning its slot index.
+			</description>
+		</method>
+		<method name="register_syllogism">
+			<return type="int" />
+			<param index="0" name="major_fact_id" type="int" />
+			<param index="1" name="minor_fact_id" type="int" />
+			<param index="2" name="conclusion_fact_id" type="int" />
+			<param index="3" name="figure" type="int" />
+			<param index="4" name="major_q" type="int" />
+			<param index="5" name="minor_q" type="int" />
+			<param index="6" name="conclusion_q" type="int" />
+			<param index="7" name="tome_id" type="int" default="0" />
+			<description>
+				Registers a categorical syllogism rule connecting premise and conclusion facts, returning its slot index.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_tome_id" type="int" setter="set_default_tome_id" getter="get_default_tome_id" default="0">
+			Default Akashic Tome ID used by [method register_fact].
+		</member>
+	</members>
+</class>

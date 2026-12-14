@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Prop" inherits="Narreme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Significant narrative object or symbolic artifact tracked across locations and character inventories.
+	</brief_description>
+	<description>
+		[Prop] represents either a concrete item or a symbolic plot artifact in a [Narrative]. It tracks its holding [member possessor] and spatial [member current_location], emitting lifecycle signals when taken, released, lost, found, or moved between locations.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="become_lost">
+			<return type="void" />
+			<description>
+				Clears [member possessor] (without assigning another holder) and emits [signal became_lost].
+			</description>
+		</method>
+		<method name="enter_location">
+			<return type="void" />
+			<param index="0" name="new_location" type="Location" />
+			<description>
+				Moves this prop into [param new_location], leaving any previous [Location].
+			</description>
+		</method>
+		<method name="found_by">
+			<return type="void" />
+			<param index="0" name="finder" type="Character" />
+			<description>
+				Assigns [param finder] as [member possessor] from an unowned state and emits [signal found].
+			</description>
+		</method>
+		<method name="leave_current_location">
+			<return type="void" />
+			<description>
+				Detaches this prop from [member current_location] and emits [signal location_exited].
+			</description>
+		</method>
+		<method name="released_by">
+			<return type="void" />
+			<param index="0" name="old_possessor" type="Character" />
+			<description>
+				Clears [member possessor] when released by [param old_possessor] and emits [signal released].
+			</description>
+		</method>
+		<method name="taken_by">
+			<return type="void" />
+			<param index="0" name="new_possessor" type="Character" />
+			<description>
+				Transfers possession of this prop to [param new_possessor], emitting [signal taken] (or [signal found] if previously unowned).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="current_location" type="Location" setter="set_current_location" getter="get_current_location">
+			Current [Location] containing this prop.
+		</member>
+		<member name="possessor" type="Character" setter="set_possessor" getter="get_possessor">
+			Current [Character] holding this prop, or [code]null[/code] if unowned.
+		</member>
+	</members>
+	<signals>
+		<signal name="became_lost">
+			<description>
+				Emitted when the prop transitions to a lost, unowned state.
+			</description>
+		</signal>
+		<signal name="found">
+			<param index="0" name="foundBy" type="Character" />
+			<description>
+				Emitted when an unowned prop is claimed by [param foundBy].
+			</description>
+		</signal>
+		<signal name="location_entered">
+			<param index="0" name="new_location" type="Location" />
+			<description>
+				Emitted after this prop enters [param new_location].
+			</description>
+		</signal>
+		<signal name="location_exited">
+			<param index="0" name="previous_location" type="Location" />
+			<description>
+				Emitted after this prop leaves [param previous_location].
+			</description>
+		</signal>
+		<signal name="released">
+			<param index="0" name="releasedBy" type="Character" />
+			<description>
+				Emitted when [param releasedBy] relinquishes ownership of this prop.
+			</description>
+		</signal>
+		<signal name="taken">
+			<param index="0" name="takenBy" type="Character" />
+			<description>
+				Emitted when possession transfers directly from a previous owner to [param takenBy].
+			</description>
+		</signal>
+	</signals>
+</class>

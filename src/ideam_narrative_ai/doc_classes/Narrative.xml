@@ -1,0 +1,1102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Narrative" inherits="Narreme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Master container managing five paired Literal and Symbolic [Narreme] families, dynamic casting assignments, and story lifecycle.
+	</brief_description>
+	<description>
+		[Narrative] orchestrates complete interactive stories in [code]ideam_narrative_ai[/code]. It stores parallel Literal (Real) and Symbolic (Abstract) rosters for [Character]/Role, [Prop]/Symbol, [Location]/Place, [Incident]/Moment, and [Plot]/Story alongside integer assignment maps. Authors and procedural directors can convert narremes between real and symbolic pools, instantiate concrete clones from symbolic templates, score best-fit candidates, and dynamically fill or vacate symbolic slots while synchronizing relationships and [Narrative_Condition] predicates across undo/redo history.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_character">
+			<return type="void" />
+			<param index="0" name="new_character" type="Character" />
+			<description>
+				Appends a literal [Character] to [member characters] and emits [signal character_added].
+			</description>
+		</method>
+		<method name="add_incident">
+			<return type="void" />
+			<param index="0" name="new_incident" type="Incident" />
+			<description>
+				Appends a literal [Incident] to [member incidents] and emits [signal incident_added].
+			</description>
+		</method>
+		<method name="add_location">
+			<return type="void" />
+			<param index="0" name="new_location" type="Location" />
+			<description>
+				Appends a literal [Location] to [member locations] and emits [signal location_added].
+			</description>
+		</method>
+		<method name="add_moment">
+			<return type="void" />
+			<param index="0" name="new_moment" type="Incident" />
+			<description>
+				Appends a symbolic moment ([Incident]) to [member moments] and emits [signal moment_added].
+			</description>
+		</method>
+		<method name="add_place">
+			<return type="void" />
+			<param index="0" name="new_place" type="Location" />
+			<description>
+				Appends a symbolic place ([Location]) to [member places] and emits [signal place_added].
+			</description>
+		</method>
+		<method name="add_plot">
+			<return type="void" />
+			<param index="0" name="new_plot" type="Plot" />
+			<description>
+				Appends a literal [Plot] to [member plots] and emits [signal plot_added].
+			</description>
+		</method>
+		<method name="add_prop">
+			<return type="void" />
+			<param index="0" name="new_prop" type="Prop" />
+			<description>
+				Appends a literal [Prop] to [member props] and emits [signal prop_added].
+			</description>
+		</method>
+		<method name="add_role">
+			<return type="void" />
+			<param index="0" name="new_role" type="Character" />
+			<description>
+				Appends a symbolic role ([Character]) to [member roles] and emits [signal role_added].
+			</description>
+		</method>
+		<method name="add_story">
+			<return type="void" />
+			<param index="0" name="new_story" type="Plot" />
+			<description>
+				Appends a symbolic story ([Plot]) to [member stories] and emits [signal story_added].
+			</description>
+		</method>
+		<method name="add_symbol">
+			<return type="void" />
+			<param index="0" name="new_symbol" type="Prop" />
+			<description>
+				Appends a symbolic symbol ([Prop]) to [member symbols] and emits [signal symbol_added].
+			</description>
+		</method>
+		<method name="begin_narrative">
+			<return type="void" />
+			<description>
+				Starts narrative evaluation and emits [signal narrative_begun].
+			</description>
+		</method>
+		<method name="convert_character_to_role">
+			<return type="int" />
+			<param index="0" name="character_id" type="int" />
+			<description>
+				Moves the literal [Character] at [param character_id] into [member roles] and returns its new symbolic index.
+			</description>
+		</method>
+		<method name="convert_incident_to_moment">
+			<return type="int" />
+			<param index="0" name="incident_id" type="int" />
+			<description>
+				Moves the literal [Incident] at [param incident_id] into [member moments] and returns its new symbolic index.
+			</description>
+		</method>
+		<method name="convert_location_to_place">
+			<return type="int" />
+			<param index="0" name="location_id" type="int" />
+			<description>
+				Moves the literal [Location] at [param location_id] into [member places] and returns its new symbolic index.
+			</description>
+		</method>
+		<method name="convert_moment_to_incident">
+			<return type="int" />
+			<param index="0" name="moment_id" type="int" />
+			<description>
+				Moves the symbolic moment at [param moment_id] into literal [member incidents] and returns its new index.
+			</description>
+		</method>
+		<method name="convert_place_to_location">
+			<return type="int" />
+			<param index="0" name="place_id" type="int" />
+			<description>
+				Moves the symbolic place at [param place_id] into literal [member locations] and returns its new index.
+			</description>
+		</method>
+		<method name="convert_plot_to_story">
+			<return type="int" />
+			<param index="0" name="plot_id" type="int" />
+			<description>
+				Moves the literal [Plot] at [param plot_id] into [member stories] and returns its new symbolic index.
+			</description>
+		</method>
+		<method name="convert_prop_to_symbol">
+			<return type="int" />
+			<param index="0" name="prop_id" type="int" />
+			<description>
+				Moves the literal [Prop] at [param prop_id] into [member symbols] and returns its new symbolic index.
+			</description>
+		</method>
+		<method name="convert_role_to_character">
+			<return type="int" />
+			<param index="0" name="role_id" type="int" />
+			<description>
+				Moves the symbolic role at [param role_id] into literal [member characters] and returns its new index.
+			</description>
+		</method>
+		<method name="convert_story_to_plot">
+			<return type="int" />
+			<param index="0" name="story_id" type="int" />
+			<description>
+				Moves the symbolic story at [param story_id] into literal [member plots] and returns its new index.
+			</description>
+		</method>
+		<method name="convert_symbol_to_prop">
+			<return type="int" />
+			<param index="0" name="symbol_id" type="int" />
+			<description>
+				Moves the symbolic symbol at [param symbol_id] into literal [member props] and returns its new index.
+			</description>
+		</method>
+		<method name="convert_to_literal">
+			<return type="int" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Converts any symbolic [param narreme] owned by this narrative into its corresponding literal pool and returns its new literal index.
+			</description>
+		</method>
+		<method name="convert_to_symbolic">
+			<return type="int" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Converts any literal [param narreme] owned by this narrative into its corresponding symbolic pool and returns its new symbolic index.
+			</description>
+		</method>
+		<method name="end_narrative">
+			<return type="void" />
+			<description>
+				Concludes narrative evaluation and emits [signal narrative_ended].
+			</description>
+		</method>
+		<method name="fill_moment">
+			<return type="void" />
+			<param index="0" name="moment_ID" type="int" />
+			<param index="1" name="incident_ID" type="int" />
+			<param index="2" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" />
+			<description>
+				Casts literal [Incident] [param incident_ID] into symbolic slot [param moment_ID] using [param replace_type] rules.
+			</description>
+		</method>
+		<method name="fill_place">
+			<return type="void" />
+			<param index="0" name="place_ID" type="int" />
+			<param index="1" name="location_ID" type="int" />
+			<param index="2" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" />
+			<description>
+				Casts literal [Location] [param location_ID] into symbolic slot [param place_ID] using [param replace_type] rules.
+			</description>
+		</method>
+		<method name="fill_role">
+			<return type="void" />
+			<param index="0" name="role_ID" type="int" />
+			<param index="1" name="character_ID" type="int" />
+			<param index="2" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" />
+			<description>
+				Casts literal [Character] [param character_ID] into symbolic slot [param role_ID] and updates matching references.
+			</description>
+		</method>
+		<method name="fill_story">
+			<return type="void" />
+			<param index="0" name="story_ID" type="int" />
+			<param index="1" name="plot_ID" type="int" />
+			<param index="2" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" />
+			<description>
+				Casts literal [Plot] [param plot_ID] into symbolic slot [param story_ID] using [param replace_type] rules.
+			</description>
+		</method>
+		<method name="fill_symbol">
+			<return type="void" />
+			<param index="0" name="symbol_ID" type="int" />
+			<param index="1" name="prop_ID" type="int" />
+			<param index="2" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" />
+			<description>
+				Casts literal [Prop] [param prop_ID] into symbolic slot [param symbol_ID] using [param replace_type] rules.
+			</description>
+		</method>
+		<method name="find_literal_from_symbolic" qualifiers="const">
+			<return type="Narreme" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Returns the literal [Narreme] currently filling symbolic [param narreme], or [code]null[/code] if unassigned.
+			</description>
+		</method>
+		<method name="find_narreme_from_symbolic_relationship" qualifiers="const">
+			<return type="Narreme" />
+			<param index="0" name="relationship" type="Relationship" />
+			<description>
+				Resolves the concrete target of a symbolic [Relationship] to its assigned literal [Narreme].
+			</description>
+		</method>
+		<method name="find_symbolic_from_literal" qualifiers="const">
+			<return type="Narreme[]" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Returns all symbolic forms currently filled by literal [param narreme].
+			</description>
+		</method>
+		<method name="gather_character_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all literal [member characters].
+			</description>
+		</method>
+		<method name="gather_incident_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all literal [member incidents].
+			</description>
+		</method>
+		<method name="gather_location_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all literal [member locations].
+			</description>
+		</method>
+		<method name="gather_moment_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all symbolic [member moments].
+			</description>
+		</method>
+		<method name="gather_place_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all symbolic [member places].
+			</description>
+		</method>
+		<method name="gather_plot_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all literal [member plots].
+			</description>
+		</method>
+		<method name="gather_prop_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all literal [member props].
+			</description>
+		</method>
+		<method name="gather_role_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all symbolic [member roles].
+			</description>
+		</method>
+		<method name="gather_story_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all symbolic [member stories].
+			</description>
+		</method>
+		<method name="gather_symbol_names" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns [member Narreme.official_name] strings for all symbolic [member symbols].
+			</description>
+		</method>
+		<method name="get_all_moments_incident_is_filling" qualifiers="const">
+			<return type="int[]" />
+			<param index="0" name="incident_ID" type="int" />
+			<description>
+				Returns all moment indices filled by literal incident [param incident_ID].
+			</description>
+		</method>
+		<method name="get_all_narremes" qualifiers="const">
+			<return type="Narreme[]" />
+			<param index="0" name="filter" type="int" enum="Narrative.NarremeFilterMode" default="0" />
+			<param index="1" name="class_filter" type="String" default="&quot;&quot;" />
+			<description>
+				Collects narremes across all five families matching [param filter] (All/Literal/Symbolic) and optional [param class_filter].
+			</description>
+		</method>
+		<method name="get_all_places_location_is_filling" qualifiers="const">
+			<return type="int[]" />
+			<param index="0" name="location_ID" type="int" />
+			<description>
+				Returns all place indices filled by literal location [param location_ID].
+			</description>
+		</method>
+		<method name="get_all_roles_character_is_filling" qualifiers="const">
+			<return type="int[]" />
+			<param index="0" name="character_ID" type="int" />
+			<description>
+				Returns all role indices filled by literal character [param character_ID].
+			</description>
+		</method>
+		<method name="get_all_storys_plot_is_filling" qualifiers="const">
+			<return type="int[]" />
+			<param index="0" name="plot_ID" type="int" />
+			<description>
+				Returns all story indices filled by literal plot [param plot_ID].
+			</description>
+		</method>
+		<method name="get_all_symbols_prop_is_filling" qualifiers="const">
+			<return type="int[]" />
+			<param index="0" name="prop_ID" type="int" />
+			<description>
+				Returns all symbol indices filled by literal prop [param prop_ID].
+			</description>
+		</method>
+		<method name="get_best_fit_character_for_role" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="role_ID" type="int" />
+			<param index="1" name="character_mask" type="int[]" />
+			<param index="2" name="best_fit" type="int" enum="Narrative.BestNarrativeFit" />
+			<description>
+				Scores unmasked literal characters against symbolic [param role_ID] under [param best_fit] and returns the top index (or [code]-1[/code]).
+			</description>
+		</method>
+		<method name="get_best_fit_incident_for_moment" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="moment_ID" type="int" />
+			<param index="1" name="incident_mask" type="int[]" />
+			<param index="2" name="best_fit" type="int" enum="Narrative.BestNarrativeFit" />
+			<description>
+				Scores unmasked literal incidents against symbolic [param moment_ID] under [param best_fit] and returns the top index (or [code]-1[/code]).
+			</description>
+		</method>
+		<method name="get_best_fit_location_for_place" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="place_ID" type="int" />
+			<param index="1" name="location_mask" type="int[]" />
+			<param index="2" name="best_fit" type="int" enum="Narrative.BestNarrativeFit" />
+			<description>
+				Scores unmasked literal locations against symbolic [param place_ID] under [param best_fit] and returns the top index (or [code]-1[/code]).
+			</description>
+		</method>
+		<method name="get_best_fit_plot_for_story" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="story_ID" type="int" />
+			<param index="1" name="plot_mask" type="int[]" />
+			<param index="2" name="best_fit" type="int" enum="Narrative.BestNarrativeFit" />
+			<description>
+				Scores unmasked literal plots against symbolic [param story_ID] under [param best_fit] and returns the top index (or [code]-1[/code]).
+			</description>
+		</method>
+		<method name="get_best_fit_prop_for_symbol" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="symbol_ID" type="int" />
+			<param index="1" name="prop_mask" type="int[]" />
+			<param index="2" name="best_fit" type="int" enum="Narrative.BestNarrativeFit" />
+			<description>
+				Scores unmasked literal props against symbolic [param symbol_ID] under [param best_fit] and returns the top index (or [code]-1[/code]).
+			</description>
+		</method>
+		<method name="get_character_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Returns the index of [param character] in [member characters], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_incident_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Returns the index of [param incident] in [member incidents], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_location_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="location" type="Location" />
+			<description>
+				Returns the index of [param location] in [member locations], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_moment_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="moment" type="Incident" />
+			<description>
+				Returns the index of [param moment] in [member moments], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_place_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="place" type="Location" />
+			<description>
+				Returns the index of [param place] in [member places], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_plot_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="plot" type="Plot" />
+			<description>
+				Returns the index of [param plot] in [member plots], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_prop_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Returns the index of [param prop] in [member props], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_role_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="role" type="Character" />
+			<description>
+				Returns the index of [param role] in [member roles], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_story_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="story" type="Plot" />
+			<description>
+				Returns the index of [param story] in [member stories], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_symbol_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="symbol" type="Prop" />
+			<description>
+				Returns the index of [param symbol] in [member symbols], or [code]-1[/code].
+			</description>
+		</method>
+		<method name="get_symbolic_forms" qualifiers="const">
+			<return type="String[]" />
+			<description>
+				Returns the canonical names of the five symbolic pools ([code]role[/code], [code]symbol[/code], [code]place[/code], [code]moment[/code], [code]story[/code]).
+			</description>
+		</method>
+		<method name="get_symbolic_lists" qualifiers="const">
+			<return type="Array[]" />
+			<description>
+				Returns an array containing all five symbolic roster [TypedArray] collections.
+			</description>
+		</method>
+		<method name="has_character" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Returns [code]true[/code] if [param character] exists in [member characters].
+			</description>
+		</method>
+		<method name="has_incident" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Returns [code]true[/code] if [param incident] exists in [member incidents].
+			</description>
+		</method>
+		<method name="has_location" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="location" type="Location" />
+			<description>
+				Returns [code]true[/code] if [param location] exists in [member locations].
+			</description>
+		</method>
+		<method name="has_moment" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="moment" type="Incident" />
+			<description>
+				Returns [code]true[/code] if [param moment] exists in [member moments].
+			</description>
+		</method>
+		<method name="has_place" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="place" type="Location" />
+			<description>
+				Returns [code]true[/code] if [param place] exists in [member places].
+			</description>
+		</method>
+		<method name="has_plot" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="plot" type="Plot" />
+			<description>
+				Returns [code]true[/code] if [param plot] exists in [member plots].
+			</description>
+		</method>
+		<method name="has_prop" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Returns [code]true[/code] if [param prop] exists in [member props].
+			</description>
+		</method>
+		<method name="has_role" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="role" type="Character" />
+			<description>
+				Returns [code]true[/code] if [param role] exists in [member roles].
+			</description>
+		</method>
+		<method name="has_story" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="story" type="Plot" />
+			<description>
+				Returns [code]true[/code] if [param story] exists in [member stories].
+			</description>
+		</method>
+		<method name="has_symbol" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="symbol" type="Prop" />
+			<description>
+				Returns [code]true[/code] if [param symbol] exists in [member symbols].
+			</description>
+		</method>
+		<method name="instantiate_character_from_role">
+			<return type="Character" />
+			<param index="0" name="role_id" type="int" />
+			<param index="1" name="new_name" type="String" default="&quot;&quot;" />
+			<param index="2" name="auto_fill" type="bool" default="true" />
+			<param index="3" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" default="0" />
+			<description>
+				Clones the symbolic role at [param role_id] into a new literal [Character], optionally filling the slot automatically.
+			</description>
+		</method>
+		<method name="instantiate_incident_from_moment">
+			<return type="Incident" />
+			<param index="0" name="moment_id" type="int" />
+			<param index="1" name="new_name" type="String" default="&quot;&quot;" />
+			<param index="2" name="auto_fill" type="bool" default="true" />
+			<param index="3" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" default="0" />
+			<description>
+				Clones the symbolic moment at [param moment_id] into a new literal [Incident].
+			</description>
+		</method>
+		<method name="instantiate_literal_from_symbolic">
+			<return type="Narreme" />
+			<param index="0" name="symbolic" type="Narreme" />
+			<param index="1" name="new_name" type="String" default="&quot;&quot;" />
+			<param index="2" name="auto_fill" type="bool" default="true" />
+			<description>
+				Clones any symbolic [param symbolic] narreme into its corresponding literal family.
+			</description>
+		</method>
+		<method name="instantiate_location_from_place">
+			<return type="Location" />
+			<param index="0" name="place_id" type="int" />
+			<param index="1" name="new_name" type="String" default="&quot;&quot;" />
+			<param index="2" name="auto_fill" type="bool" default="true" />
+			<param index="3" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" default="0" />
+			<description>
+				Clones the symbolic place at [param place_id] into a new literal [Location].
+			</description>
+		</method>
+		<method name="instantiate_plot_from_story">
+			<return type="Plot" />
+			<param index="0" name="story_id" type="int" />
+			<param index="1" name="new_name" type="String" default="&quot;&quot;" />
+			<param index="2" name="auto_fill" type="bool" default="true" />
+			<param index="3" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" default="0" />
+			<description>
+				Clones the symbolic story at [param story_id] into a new literal [Plot].
+			</description>
+		</method>
+		<method name="instantiate_prop_from_symbol">
+			<return type="Prop" />
+			<param index="0" name="symbol_id" type="int" />
+			<param index="1" name="new_name" type="String" default="&quot;&quot;" />
+			<param index="2" name="auto_fill" type="bool" default="true" />
+			<param index="3" name="replace_type" type="int" enum="Narrative.NarrativeReplacementType" default="0" />
+			<description>
+				Clones the symbolic symbol at [param symbol_id] into a new literal [Prop].
+			</description>
+		</method>
+		<method name="is_narreme_literal" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Returns [code]true[/code] if [param narreme] resides in any of the five literal pools.
+			</description>
+		</method>
+		<method name="is_narreme_symbolic" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Returns [code]true[/code] if [param narreme] resides in any of the five symbolic pools.
+			</description>
+		</method>
+		<method name="path_has_changed">
+			<return type="void" />
+			<param index="0" name="node" type="Variant" />
+			<description>
+				Notification hook triggered when a narrative node's scene path changes.
+			</description>
+		</method>
+		<method name="propagate_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Recursively propagates [param undo_redo] to this narrative and all owned narremes, conditions, events, and relationships.
+			</description>
+		</method>
+		<method name="remove_character">
+			<return type="void" />
+			<param index="0" name="character" type="Character" />
+			<description>
+				Removes [param character] from [member characters] and clears stale slot assignments.
+			</description>
+		</method>
+		<method name="remove_character_at">
+			<return type="void" />
+			<param index="0" name="character_ID" type="int" />
+			<description>
+				Removes the character at index [param character_ID] from [member characters].
+			</description>
+		</method>
+		<method name="remove_incident">
+			<return type="void" />
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Removes [param incident] from [member incidents].
+			</description>
+		</method>
+		<method name="remove_incident_at">
+			<return type="void" />
+			<param index="0" name="incident_ID" type="int" />
+			<description>
+				Removes the incident at index [param incident_ID] from [member incidents].
+			</description>
+		</method>
+		<method name="remove_location">
+			<return type="void" />
+			<param index="0" name="location" type="Location" />
+			<description>
+				Removes [param location] from [member locations].
+			</description>
+		</method>
+		<method name="remove_location_at">
+			<return type="void" />
+			<param index="0" name="location_ID" type="int" />
+			<description>
+				Removes the location at index [param location_ID] from [member locations].
+			</description>
+		</method>
+		<method name="remove_moment">
+			<return type="void" />
+			<param index="0" name="moment" type="Incident" />
+			<description>
+				Removes [param moment] from [member moments].
+			</description>
+		</method>
+		<method name="remove_moment_at">
+			<return type="void" />
+			<param index="0" name="moment_ID" type="int" />
+			<description>
+				Removes the moment at index [param moment_ID] from [member moments].
+			</description>
+		</method>
+		<method name="remove_place">
+			<return type="void" />
+			<param index="0" name="place" type="Location" />
+			<description>
+				Removes [param place] from [member places].
+			</description>
+		</method>
+		<method name="remove_place_at">
+			<return type="void" />
+			<param index="0" name="place_ID" type="int" />
+			<description>
+				Removes the place at index [param place_ID] from [member places].
+			</description>
+		</method>
+		<method name="remove_plot">
+			<return type="void" />
+			<param index="0" name="plot" type="Plot" />
+			<description>
+				Removes [param plot] from [member plots].
+			</description>
+		</method>
+		<method name="remove_plot_at">
+			<return type="void" />
+			<param index="0" name="plot_ID" type="int" />
+			<description>
+				Removes the plot at index [param plot_ID] from [member plots].
+			</description>
+		</method>
+		<method name="remove_prop">
+			<return type="void" />
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Removes [param prop] from [member props].
+			</description>
+		</method>
+		<method name="remove_prop_at">
+			<return type="void" />
+			<param index="0" name="prop_ID" type="int" />
+			<description>
+				Removes the prop at index [param prop_ID] from [member props].
+			</description>
+		</method>
+		<method name="remove_role">
+			<return type="void" />
+			<param index="0" name="role" type="Character" />
+			<description>
+				Removes [param role] from [member roles].
+			</description>
+		</method>
+		<method name="remove_role_at">
+			<return type="void" />
+			<param index="0" name="role_ID" type="int" />
+			<description>
+				Removes the role at index [param role_ID] from [member roles].
+			</description>
+		</method>
+		<method name="remove_story">
+			<return type="void" />
+			<param index="0" name="story" type="Plot" />
+			<description>
+				Removes [param story] from [member stories].
+			</description>
+		</method>
+		<method name="remove_story_at">
+			<return type="void" />
+			<param index="0" name="story_ID" type="int" />
+			<description>
+				Removes the story at index [param story_ID] from [member stories].
+			</description>
+		</method>
+		<method name="remove_symbol">
+			<return type="void" />
+			<param index="0" name="symbol" type="Prop" />
+			<description>
+				Removes [param symbol] from [member symbols].
+			</description>
+		</method>
+		<method name="remove_symbol_at">
+			<return type="void" />
+			<param index="0" name="symbol_ID" type="int" />
+			<description>
+				Removes the symbol at index [param symbol_ID] from [member symbols].
+			</description>
+		</method>
+		<method name="setup_narrative">
+			<return type="void" />
+			<description>
+				Performs initial roster validation when the narrative is initialized.
+			</description>
+		</method>
+		<method name="vacate_moment">
+			<return type="void" />
+			<param index="0" name="moment_ID" type="int" />
+			<description>
+				Clears the literal assignment for symbolic moment [param moment_ID] and emits [signal moment_vacated].
+			</description>
+		</method>
+		<method name="vacate_place">
+			<return type="void" />
+			<param index="0" name="place_ID" type="int" />
+			<description>
+				Clears the literal assignment for symbolic place [param place_ID] and emits [signal place_vacated].
+			</description>
+		</method>
+		<method name="vacate_role">
+			<return type="void" />
+			<param index="0" name="role_ID" type="int" />
+			<description>
+				Clears the literal assignment for symbolic role [param role_ID] and emits [signal role_vacated].
+			</description>
+		</method>
+		<method name="vacate_story">
+			<return type="void" />
+			<param index="0" name="story_ID" type="int" />
+			<description>
+				Clears the literal assignment for symbolic story [param story_ID] and emits [signal story_vacated].
+			</description>
+		</method>
+		<method name="vacate_symbol">
+			<return type="void" />
+			<param index="0" name="symbol_ID" type="int" />
+			<description>
+				Clears the literal assignment for symbolic symbol [param symbol_ID] and emits [signal symbol_vacated].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="begin_narrative_on_ready" type="bool" setter="set_begin_narrative_on_ready" getter="get_begin_narrative_on_ready" default="true">
+			When [code]true[/code], automatically calls [method begin_narrative] during runtime initialization.
+		</member>
+		<member name="characters" type="Character[]" setter="set_characters" getter="get_characters" default="[]">
+			Literal [Character] roster.
+		</member>
+		<member name="incidents" type="Incident[]" setter="set_incidents" getter="get_incidents" default="[]">
+			Literal [Incident] roster.
+		</member>
+		<member name="locations" type="Location[]" setter="set_locations" getter="get_locations" default="[]">
+			Literal [Location] roster.
+		</member>
+		<member name="moment_assignments" type="int[]" setter="set_moment_assignments" getter="get_moment_assignments" default="[]">
+			Parallel array mapping each symbolic moment index to a literal incident index (or [code]-1[/code] if unassigned).
+		</member>
+		<member name="moments" type="Incident[]" setter="set_moments" getter="get_moments" default="[]">
+			Symbolic moment templates corresponding to literal [member incidents].
+		</member>
+		<member name="place_assignments" type="int[]" setter="set_place_assignments" getter="get_place_assignments" default="[]">
+			Parallel array mapping each symbolic place index to a literal location index (or [code]-1[/code] if unassigned).
+		</member>
+		<member name="places" type="Location[]" setter="set_places" getter="get_places" default="[]">
+			Symbolic place templates corresponding to literal [member locations].
+		</member>
+		<member name="plots" type="Plot[]" setter="set_plots" getter="get_plots" default="[]">
+			Literal [Plot] roster.
+		</member>
+		<member name="props" type="Prop[]" setter="set_props" getter="get_props" default="[]">
+			Literal [Prop] roster.
+		</member>
+		<member name="role_assignments" type="int[]" setter="set_role_assignments" getter="get_role_assignments" default="[]">
+			Parallel array mapping each symbolic role index to a literal character index (or [code]-1[/code] if unassigned).
+		</member>
+		<member name="roles" type="Character[]" setter="set_roles" getter="get_roles" default="[]">
+			Symbolic role templates corresponding to literal [member characters].
+		</member>
+		<member name="stories" type="Plot[]" setter="set_stories" getter="get_stories" default="[]">
+			Symbolic story templates corresponding to literal [member plots].
+		</member>
+		<member name="story_assignments" type="int[]" setter="set_story_assignments" getter="get_story_assignments" default="[]">
+			Parallel array mapping each symbolic story index to a literal plot index (or [code]-1[/code] if unassigned).
+		</member>
+		<member name="symbol_assignments" type="int[]" setter="set_symbol_assignments" getter="get_symbol_assignments" default="[]">
+			Parallel array mapping each symbolic symbol index to a literal prop index (or [code]-1[/code] if unassigned).
+		</member>
+		<member name="symbols" type="Prop[]" setter="set_symbols" getter="get_symbols" default="[]">
+			Symbolic item templates corresponding to literal [member props].
+		</member>
+	</members>
+	<signals>
+		<signal name="character_added">
+			<param index="0" name="character" type="Character" />
+			<description>
+				Emitted when a literal character is added.
+			</description>
+		</signal>
+		<signal name="character_removed">
+			<param index="0" name="character" type="Character" />
+			<description>
+				Emitted when a literal character is removed.
+			</description>
+		</signal>
+		<signal name="incident_added">
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Emitted when a literal incident is added.
+			</description>
+		</signal>
+		<signal name="incident_removed">
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Emitted when a literal incident is removed.
+			</description>
+		</signal>
+		<signal name="location_added">
+			<param index="0" name="location" type="Location" />
+			<description>
+				Emitted when a literal location is added.
+			</description>
+		</signal>
+		<signal name="location_removed">
+			<param index="0" name="location" type="Location" />
+			<description>
+				Emitted when a literal location is removed.
+			</description>
+		</signal>
+		<signal name="moment_added">
+			<param index="0" name="moment" type="Incident" />
+			<description>
+				Emitted when a symbolic moment is added.
+			</description>
+		</signal>
+		<signal name="moment_filled">
+			<param index="0" name="moment" type="Incident" />
+			<param index="1" name="incident" type="Incident" />
+			<description>
+				Emitted when a symbolic moment is cast with a literal incident.
+			</description>
+		</signal>
+		<signal name="moment_removed">
+			<param index="0" name="moment" type="Incident" />
+			<description>
+				Emitted when a symbolic moment is removed.
+			</description>
+		</signal>
+		<signal name="moment_vacated">
+			<param index="0" name="moment" type="Incident" />
+			<param index="1" name="incident" type="Incident" />
+			<description>
+				Emitted when a symbolic moment assignment is vacated.
+			</description>
+		</signal>
+		<signal name="narrative_begun">
+			<description>
+				Emitted when [method begin_narrative] runs.
+			</description>
+		</signal>
+		<signal name="narrative_ended">
+			<description>
+				Emitted when [method end_narrative] runs.
+			</description>
+		</signal>
+		<signal name="place_added">
+			<param index="0" name="place" type="Location" />
+			<description>
+				Emitted when a symbolic place is added.
+			</description>
+		</signal>
+		<signal name="place_filled">
+			<param index="0" name="place" type="Location" />
+			<param index="1" name="location" type="Location" />
+			<description>
+				Emitted when a symbolic place is filled by a literal location.
+			</description>
+		</signal>
+		<signal name="place_removed">
+			<param index="0" name="place" type="Location" />
+			<description>
+				Emitted when a symbolic place is removed.
+			</description>
+		</signal>
+		<signal name="place_vacated">
+			<param index="0" name="place" type="Location" />
+			<param index="1" name="location" type="Location" />
+			<description>
+				Emitted when a symbolic place assignment is vacated.
+			</description>
+		</signal>
+		<signal name="plot_added">
+			<param index="0" name="plot" type="Plot" />
+			<description>
+				Emitted when a literal plot is added.
+			</description>
+		</signal>
+		<signal name="plot_removed">
+			<param index="0" name="plot" type="Plot" />
+			<description>
+				Emitted when a literal plot is removed.
+			</description>
+		</signal>
+		<signal name="prop_added">
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Emitted when a literal prop is added.
+			</description>
+		</signal>
+		<signal name="prop_removed">
+			<param index="0" name="prop" type="Prop" />
+			<description>
+				Emitted when a literal prop is removed.
+			</description>
+		</signal>
+		<signal name="role_added">
+			<param index="0" name="role" type="Character" />
+			<description>
+				Emitted when a symbolic role is added.
+			</description>
+		</signal>
+		<signal name="role_filled">
+			<param index="0" name="role" type="Character" />
+			<param index="1" name="character" type="Character" />
+			<description>
+				Emitted when a symbolic role is filled by a literal character.
+			</description>
+		</signal>
+		<signal name="role_removed">
+			<param index="0" name="role" type="Character" />
+			<description>
+				Emitted when a symbolic role is removed.
+			</description>
+		</signal>
+		<signal name="role_vacated">
+			<param index="0" name="role" type="Character" />
+			<param index="1" name="character" type="Character" />
+			<description>
+				Emitted when a symbolic role assignment is vacated.
+			</description>
+		</signal>
+		<signal name="roster_changed">
+			<description>
+				Emitted whenever any literal or symbolic roster pool or assignment changes.
+			</description>
+		</signal>
+		<signal name="story_added">
+			<param index="0" name="story" type="Plot" />
+			<description>
+				Emitted when a symbolic story is added.
+			</description>
+		</signal>
+		<signal name="story_filled">
+			<param index="0" name="story" type="Plot" />
+			<param index="1" name="plot" type="Plot" />
+			<description>
+				Emitted when a symbolic story is filled by a literal plot.
+			</description>
+		</signal>
+		<signal name="story_removed">
+			<param index="0" name="story" type="Plot" />
+			<description>
+				Emitted when a symbolic story is removed.
+			</description>
+		</signal>
+		<signal name="story_vacated">
+			<param index="0" name="story" type="Plot" />
+			<param index="1" name="plot" type="Plot" />
+			<description>
+				Emitted when a symbolic story assignment is vacated.
+			</description>
+		</signal>
+		<signal name="symbol_added">
+			<param index="0" name="symbol" type="Prop" />
+			<description>
+				Emitted when a symbolic symbol is added.
+			</description>
+		</signal>
+		<signal name="symbol_filled">
+			<param index="0" name="symbol" type="Prop" />
+			<param index="1" name="prop" type="Prop" />
+			<description>
+				Emitted when a symbolic symbol is filled by a literal prop.
+			</description>
+		</signal>
+		<signal name="symbol_removed">
+			<param index="0" name="symbol" type="Prop" />
+			<description>
+				Emitted when a symbolic symbol is removed.
+			</description>
+		</signal>
+		<signal name="symbol_vacated">
+			<param index="0" name="symbol" type="Prop" />
+			<param index="1" name="prop" type="Prop" />
+			<description>
+				Emitted when a symbolic symbol assignment is vacated.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="FIT_BASIC" value="0" enum="BestNarrativeFit">
+			Matches candidates by name token overlap and basic traits.
+		</constant>
+		<constant name="FIT_SYMBOLIC" value="1" enum="BestNarrativeFit">
+			Matches candidates primarily using symbolic template descriptors and groups.
+		</constant>
+		<constant name="FIT_LITERAL" value="2" enum="BestNarrativeFit">
+			Matches candidates primarily using literal affinities and semantic tags.
+		</constant>
+		<constant name="FIT_THOROUGH" value="3" enum="BestNarrativeFit">
+			Combines trait intersection, group membership, affinity vectors, and seme bitmask similarity.
+		</constant>
+		<constant name="REPLACE_SYMBOLIC" value="0" enum="NarrativeReplacementType">
+			Rewrites symbolic references to point at the newly cast literal narreme.
+		</constant>
+		<constant name="REPLACE_LITERAL" value="1" enum="NarrativeReplacementType">
+			Copies literal attributes onto the symbolic slot view.
+		</constant>
+		<constant name="REPLACE_THOROUGH" value="2" enum="NarrativeReplacementType">
+			Performs full bidirectional replacement across relationships and narrative conditions.
+		</constant>
+		<constant name="FILTER_ALL" value="0" enum="NarremeFilterMode">
+			Includes both literal and symbolic narremes.
+		</constant>
+		<constant name="FILTER_LITERAL_ONLY" value="1" enum="NarremeFilterMode">
+			Restricts queries to literal (real) narremes.
+		</constant>
+		<constant name="FILTER_SYMBOLIC_ONLY" value="2" enum="NarremeFilterMode">
+			Restricts queries to symbolic (template) narremes.
+		</constant>
+	</constants>
+</class>

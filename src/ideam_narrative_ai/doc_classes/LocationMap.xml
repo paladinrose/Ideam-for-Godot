@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LocationMap" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive directed-graph visualizer and editor for [Location] topology and BFS pathfinding.
+	</brief_description>
+	<description>
+		[LocationMap] renders draggable [Location] and symbolic Place cards with character/prop occupancy counts, directed one-way and bidirectional edges, inline edge connection/disconnection actions, and live shortest-path BFS highlighting via [method Location.find_path_to].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="auto_layout">
+			<return type="void" />
+			<description>
+				Arranges all active locations evenly in a ring layout and redraws the graph canvas.
+			</description>
+		</method>
+		<method name="get_locations" qualifiers="const">
+			<return type="Location[]" />
+			<description>
+				Returns the explicit [Location] array when bound outside a full [Narrative].
+			</description>
+		</method>
+		<method name="get_narrative" qualifiers="const">
+			<return type="Narrative" />
+			<description>
+				Returns the bound [Narrative] resource.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the active [ToolContext].
+			</description>
+		</method>
+		<method name="refresh_map">
+			<return type="void" />
+			<description>
+				Synchronizes nodes from the bound [Narrative] or location list, updates selectors, and redraws the map.
+			</description>
+		</method>
+		<method name="set_locations">
+			<return type="void" />
+			<param index="0" name="locations" type="Location[]" />
+			<description>
+				Binds an explicit subset of [Location] resources to display on the canvas.
+			</description>
+		</method>
+		<method name="set_narrative">
+			<return type="void" />
+			<param index="0" name="narrative" type="Narrative" />
+			<description>
+				Binds a [Narrative] whose literal locations and symbolic places populate the map.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns [param context] for undo/redo and help integration.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="location_selected">
+			<param index="0" name="location" type="Location" />
+			<description>
+				Emitted when the user clicks a [Location] card on the canvas or selects it in the source dropdown.
+			</description>
+		</signal>
+	</signals>
+</class>

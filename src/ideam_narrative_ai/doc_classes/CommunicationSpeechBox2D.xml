@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationSpeechBox2D" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Runtime 2D speech-box presenter with spline-driven reveal timing, prosody font modulation, and accessibility scaling.
+	</brief_description>
+	<description>
+		[CommunicationSpeechBox2D] manages speaker-name and dialogue-body child controls ([Label] or [RichTextLabel]), reveals decoded text at [member reveal_rate_cps] shaped by a soft-hooked [code]Spline1DResource[/code] ([member reveal_curve]), modulates font size via a soft-hooked [code]Spline2DResource[/code] ([member active_prosody_spline]), and applies closed-caption scaling and speaker-label visibility from [GameplayAccessibilityOption].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="close_dialogue_box">
+			<return type="void" />
+			<description>
+				Stops active reveal playback, clears [member full_text], hides the control, and emits [signal box_closed].
+			</description>
+		</method>
+		<method name="complete_dialogue">
+			<return type="void" />
+			<description>
+				Finishes revealing the current utterance ([member visible_ratio] set to [code]1.0[/code]) and emits [signal dialogue_completed].
+			</description>
+		</method>
+		<method name="display_utterance">
+			<return type="void" />
+			<param index="0" name="speaker" type="String" />
+			<param index="1" name="decoded_text" type="String" />
+			<param index="2" name="rate_cps" type="float" default="24.0" />
+			<param index="3" name="prosody" type="Resource" default="null" />
+			<description>
+				Opens the speech box and begins revealing [param decoded_text] attributed to [param speaker] at [param rate_cps] characters per second using optional [param prosody] ([code]Spline2DResource[/code]).
+			</description>
+		</method>
+		<method name="fast_track_dialogue">
+			<return type="void" />
+			<description>
+				Immediately stops timed progression and completes the dialogue reveal via [method complete_dialogue].
+			</description>
+		</method>
+		<method name="open_dialogue_box">
+			<return type="void" />
+			<description>
+				Ensures child text controls exist, makes the speech box visible, and emits [signal box_opened].
+			</description>
+		</method>
+		<method name="stop_dialogue">
+			<return type="void" />
+			<description>
+				Pauses timed reveal progression without altering the current [member visible_ratio].
+			</description>
+		</method>
+		<method name="update_dialogue">
+			<return type="void" />
+			<param index="0" name="normalized_progress" type="float" />
+			<description>
+				Advances reveal progress to [param normalized_progress] ([code]0.0..1.0[/code]), sampling [member reveal_curve] when assigned and completing when progress reaches [code]1.0[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="accessibility_option" type="GameplayAccessibilityOption" setter="set_accessibility_option" getter="get_accessibility_option">
+			Optional [GameplayAccessibilityOption] controlling caption text scale, background opacity, and speaker-label visibility.
+		</member>
+		<member name="active_prosody_spline" type="Resource" setter="set_active_prosody_spline" getter="get_active_prosody_spline">
+			Optional [code]Spline2DResource[/code] (soft-referenced as [Resource]) modulating font size by prosodic volume.
+		</member>
+		<member name="full_text" type="String" setter="set_full_text" getter="get_full_text" default="&quot;&quot;">
+			Full dialogue text displayed by the main text control.
+		</member>
+		<member name="interlocutor_id" type="int" setter="set_interlocutor_id" getter="get_interlocutor_id" default="0">
+			Identifier included in [signal dialogue_started], [signal dialogue_updated], and [signal dialogue_completed].
+		</member>
+		<member name="label_type" type="int" setter="set_label_type" getter="get_label_type" enum="CommunicationSpeechBox2D.TextClass" default="0">
+			Control class ([enum TextClass]) instantiated for the speaker-name label child.
+		</member>
+		<member name="main_text_type" type="int" setter="set_main_text_type" getter="get_main_text_type" enum="CommunicationSpeechBox2D.TextClass" default="1">
+			Control class ([enum TextClass]) instantiated for the dialogue-body child.
+		</member>
+		<member name="reveal_curve" type="Resource" setter="set_reveal_curve" getter="get_reveal_curve">
+			Optional [code]Spline1DResource[/code] (soft-referenced as [Resource]) shaping normalized character reveal easing.
+		</member>
+		<member name="reveal_rate_cps" type="float" setter="set_reveal_rate_cps" getter="get_reveal_rate_cps" default="24.0">
+			Base character reveal speed in characters per second.
+		</member>
+		<member name="speaker_name" type="String" setter="set_speaker_name" getter="get_speaker_name" default="&quot;Speaker&quot;">
+			Speaker name displayed above the main dialogue body.
+		</member>
+		<member name="visible_ratio" type="float" setter="set_visible_ratio" getter="get_visible_ratio" default="0.0">
+			Fraction of [member full_text] currently revealed in [code][0.0, 1.0][/code].
+		</member>
+	</members>
+	<signals>
+		<signal name="box_closed">
+			<description>
+				Emitted when [method close_dialogue_box] hides the presenter.
+			</description>
+		</signal>
+		<signal name="box_opened">
+			<description>
+				Emitted when [method open_dialogue_box] shows the presenter.
+			</description>
+		</signal>
+		<signal name="dialogue_completed">
+			<param index="0" name="interlocutor_id" type="int" />
+			<description>
+				Emitted when the dialogue reveal reaches completion.
+			</description>
+		</signal>
+		<signal name="dialogue_started">
+			<param index="0" name="interlocutor_id" type="int" />
+			<description>
+				Emitted when [method display_utterance] starts revealing a new utterance.
+			</description>
+		</signal>
+		<signal name="dialogue_updated">
+			<param index="0" name="interlocutor_id" type="int" />
+			<param index="1" name="visible_ratio" type="float" />
+			<description>
+				Emitted during progressive reveal updates with the current [param visible_ratio].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="TEXT_CLASS_LABEL" value="0" enum="TextClass">
+			Uses a standard Godot [Label] control.
+		</constant>
+		<constant name="TEXT_CLASS_RICH_TEXT_LABEL" value="1" enum="TextClass">
+			Uses a Godot [RichTextLabel] control with BBCode support.
+		</constant>
+	</constants>
+</class>

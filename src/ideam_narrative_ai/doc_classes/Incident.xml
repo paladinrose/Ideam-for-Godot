@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Incident" inherits="Narreme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Atomic story event or symbolic moment resolved when all attached [GameplayConditionBase] prerequisites are met.
+	</brief_description>
+	<description>
+		[Incident] evaluates a list of [member conditions] ([GameplayConditionBase] subclasses such as [Narrative_Condition], [Causal_Condition], or [GameplayCondition]) and transitions between [constant HAS_NOT_HAPPENED], [constant HAS_HAPPENED], and [constant CANNOT_HAPPEN]. It optionally attaches a [SemanticFrameResource] for FrameNet action classification and emits [signal happened] or [signal cannot_happen] for downstream [Plot_Event] observers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_condition">
+			<return type="void" />
+			<param index="0" name="new_condition" type="GameplayConditionBase" />
+			<description>
+				Appends [param new_condition] to [member conditions], wires signal observers, and emits [signal condition_added].
+			</description>
+		</method>
+		<method name="commit_semantic_frame">
+			<return type="void" />
+			<param index="0" name="frame" type="SemanticFrameResource" />
+			<param index="1" name="action_name" type="String" default="&quot;Set Incident Semantic Frame&quot;" />
+			<description>
+				Assigns [member semantic_frame] using [IdeamUndoRedo] when bound.
+			</description>
+		</method>
+		<method name="create_narrative_condition">
+			<return type="void" />
+			<param index="0" name="object" type="Narreme" />
+			<param index="1" name="condition" type="int" />
+			<param index="2" name="subject" type="Narreme" default="null" />
+			<description>
+				Constructs and adds a new [Narrative_Condition] configuring [param object], [param condition], and optional [param subject].
+			</description>
+		</method>
+		<method name="evaluate_condition">
+			<return type="int" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Evaluates the condition at index [param id] and returns its [code]GameplayConditionStatus[/code] integer.
+			</description>
+		</method>
+		<method name="evaluate_incident">
+			<return type="int" enum="Incident.IncidentStatus" />
+			<description>
+				Re-evaluates all prerequisites in [member conditions], updating [member status] and emitting [signal happened] or [signal cannot_happen] on transition.
+			</description>
+		</method>
+		<method name="gather_conditions">
+			<return type="void" />
+			<description>
+				Ensures all existing entries in [member conditions] are initialized and signal-connected.
+			</description>
+		</method>
+		<method name="get_condition_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<description>
+				Returns the index of [param condition] in [member conditions], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="has_condition" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<description>
+				Returns [code]true[/code] if [param condition] belongs to [member conditions].
+			</description>
+		</method>
+		<method name="remove_condition">
+			<return type="void" />
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<description>
+				Removes [param condition] from [member conditions] and emits [signal condition_removed].
+			</description>
+		</method>
+		<method name="remove_condition_at">
+			<return type="void" />
+			<param index="0" name="condition_ID" type="int" />
+			<description>
+				Removes the condition at index [param condition_ID] from [member conditions].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="conditions" type="GameplayConditionBase[]" setter="set_conditions" getter="get_conditions" default="[]">
+			Prerequisites evaluated jointly to resolve whether this incident happens or becomes impossible.
+		</member>
+		<member name="semantic_frame" type="SemanticFrameResource" setter="set_semantic_frame" getter="get_semantic_frame">
+			Optional FrameNet semantic frame classifying the dramatic action embodied by this incident.
+		</member>
+		<member name="status" type="int" setter="set_status" getter="get_status" enum="Incident.IncidentStatus" default="0">
+			Current resolution status of this incident.
+		</member>
+	</members>
+	<signals>
+		<signal name="cannot_happen">
+			<description>
+				Emitted when one or more prerequisite conditions make this incident impossible.
+			</description>
+		</signal>
+		<signal name="condition_added">
+			<param index="0" name="new_condition" type="GameplayConditionBase" />
+			<description>
+				Emitted when a prerequisite condition is added.
+			</description>
+		</signal>
+		<signal name="condition_removed">
+			<param index="0" name="removed_condition" type="GameplayConditionBase" />
+			<description>
+				Emitted when a prerequisite condition is removed.
+			</description>
+		</signal>
+		<signal name="happened">
+			<description>
+				Emitted when all prerequisites succeed and the incident takes place.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="HAS_NOT_HAPPENED" value="0" enum="IncidentStatus">
+			Incident prerequisites are still pending resolution.
+		</constant>
+		<constant name="HAS_HAPPENED" value="1" enum="IncidentStatus">
+			All prerequisites were met and the incident has occurred.
+		</constant>
+		<constant name="CANNOT_HAPPEN" value="2" enum="IncidentStatus">
+			A permanent blocker prevents the incident from ever occurring.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarrativesComposer" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Floating [ToolWorkspace] window hosting all [code]IdeamNarratives[/code] visual authoring tools.
+	</brief_description>
+	<description>
+		[NarrativesComposer] unifies [NarrativeControl], [LocationMap], [RelationshipMap], [PlotOutliner], and [NarrativeConditionField] inside a tabbed workspace window with command-bar view switching, sidebar category tabs, and bidirectional Inspector synchronization.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_narrative_view_mode" qualifiers="const">
+			<return type="int" enum="NarrativesComposer.NarrativeViewMode" />
+			<description>
+				Returns the active visualization mode for open [Narrative] assets.
+			</description>
+		</method>
+		<method name="set_narrative_view_mode">
+			<return type="void" />
+			<param index="0" name="mode" type="int" enum="NarrativesComposer.NarrativeViewMode" />
+			<description>
+				Switches the center workspace control for the active [Narrative] to [param mode].
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="VIEW_ROSTER" value="0" enum="NarrativeViewMode">
+			Displays [NarrativeControl] for Literal vs. Symbolic narreme roster management.
+		</constant>
+		<constant name="VIEW_LOCATION_MAP" value="1" enum="NarrativeViewMode">
+			Displays [LocationMap] for spatial graph topology editing and BFS path queries.
+		</constant>
+		<constant name="VIEW_RELATIONSHIP_MAP" value="2" enum="NarrativeViewMode">
+			Displays [RelationshipMap] for multi-character relationship editing.
+		</constant>
+		<constant name="VIEW_PLOT_OUTLINER" value="3" enum="NarrativeViewMode">
+			Displays [PlotOutliner] for plot beats, incidents, and condition clauses.
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Plot_Event" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Links an [Incident] to a [Plot] along with its expected outcome lane requirement.
+	</brief_description>
+	<description>
+		[Plot_Event] pairs a story [member incident] with an [enum IncidentRequirement] outcome rule (optional open event, mandatory completion requirement, impossible blocker, instant plot win, or instant plot failure) evaluated by [Plot] during story progression checks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="check_requirement" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the linked [member incident]'s current status satisfies [member requirement].
+			</description>
+		</method>
+		<method name="commit_edit">
+			<return type="void" />
+			<param index="0" name="title" type="String" />
+			<param index="1" name="incident" type="Incident" />
+			<param index="2" name="requirement" type="int" enum="Plot_Event.IncidentRequirement" />
+			<param index="3" name="action_name" type="String" default="&quot;Edit Plot Event&quot;" />
+			<description>
+				Updates [member title], [member incident], and [member requirement] in a single undoable transaction when [IdeamUndoRedo] is present.
+			</description>
+		</method>
+		<method name="initialize">
+			<return type="void" />
+			<description>
+				Connects status listeners to [member incident] and marks the plot event ready.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="incident" type="Incident" setter="set_incident" getter="get_incident">
+			Target [Incident] monitored by this plot event entry.
+		</member>
+		<member name="requirement" type="int" setter="set_requirement" getter="get_requirement" enum="Plot_Event.IncidentRequirement" default="1">
+			Outcome lane specifying how [member incident] contributes to the owning [Plot]'s status.
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title" default="&quot;&quot;">
+			Descriptive authoring label for this beat inside [PlotOutliner].
+		</member>
+	</members>
+	<signals>
+		<signal name="incident_changed">
+			<param index="0" name="plot_event" type="Plot_Event" />
+			<description>
+				Emitted when the linked [member incident] reference changes after initialization.
+			</description>
+		</signal>
+		<signal name="status_changed">
+			<description>
+				Emitted when [member requirement] changes or the linked [member incident] reports a state change.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="INCIDENT_REQ_HAS_NOT_HAPPENED" value="0" enum="IncidentRequirement">
+			Incident has not yet occurred; marks the event as an open non-blocking beat.
+		</constant>
+		<constant name="INCIDENT_REQ_HAS_HAPPENED" value="1" enum="IncidentRequirement">
+			Incident must occur for the plot to complete normally.
+		</constant>
+		<constant name="INCIDENT_REQ_CANNOT_HAPPEN" value="2" enum="IncidentRequirement">
+			Incident must remain unachievable; failing to happen is expected.
+		</constant>
+		<constant name="INCIDENT_REQ_INSTANT_SUCCESS" value="3" enum="IncidentRequirement">
+			Completes the owning [Plot] immediately if this incident happens.
+		</constant>
+		<constant name="INCIDENT_REQ_INSTANT_FAILURE" value="4" enum="IncidentRequirement">
+			Fails the owning [Plot] immediately if this incident happens.
+		</constant>
+	</constants>
+</class>

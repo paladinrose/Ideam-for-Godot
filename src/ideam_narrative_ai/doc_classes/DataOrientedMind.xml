@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedMind" inherits="InformationMatrixResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented epistemic simulation bridge driving contiguous [code]MindDOD[/code] arenas and the 5-wave cognitive task pipeline.
+	</brief_description>
+	<description>
+		[DataOrientedMind] extends [InformationMatrixResource] to bake [AgentMindResource] profiles, Akashic Tomes, facts, hypotheses, syllogisms, and belief catalogues into 64-byte cache-aligned DOD buffers owned by [code]MemoryManagerDOD[/code]. It builds a Kahn-sorted [code]TaskGraphDOD[/code] across sensory decoding, affect appraisal, abductive/inductive/deductive reasoning, discourse prosody, and sememe morphology stages.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_minds_metadata_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<description>
+				Appends a minds metadata task node to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code] (or [code]-1[/code] on failure).
+			</description>
+		</method>
+		<method name="add_minds_query_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="query_op" type="int" default="0" />
+			<param index="2" name="properties" type="Dictionary" default="{}" />
+			<param index="3" name="priority" type="int" default="0" />
+			<param index="4" name="use_registry_factory" type="bool" default="false" />
+			<description>
+				Appends a minds query task node (cull or add mode via [param query_op]) to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code].
+			</description>
+		</method>
+		<method name="add_minds_transform_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<description>
+				Appends a minds transform task node to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code].
+			</description>
+		</method>
+		<method name="bake_to_dod">
+			<return type="void" />
+			<description>
+				Resets all DOD slots and bakes [member agent_minds] and the inherited [InformationMatrixResource] tables into contiguous buffers.
+			</description>
+		</method>
+		<method name="execute_dod_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes one step of the active cognitive task graph for [param delta] seconds and optionally syncs mutated states back to Godot resources.
+			</description>
+		</method>
+		<method name="get_agent_dod_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="mind" type="AgentMindResource" />
+			<description>
+				Returns the baked contiguous DOD agent slot index assigned to [param mind], or [code]-1[/code] if not baked.
+			</description>
+		</method>
+		<method name="get_buffer_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="semantic_name" type="StringName" />
+			<description>
+				Returns the numeric DOD buffer ID bound to [param semantic_name], or [code]-1[/code] if unknown.
+			</description>
+		</method>
+		<method name="get_buffer_manifest_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary mapping all registered [code]IdeamMinds[/code] canonical and alias buffer names to their active DOD buffer IDs.
+			</description>
+		</method>
+		<method name="queue_sensory_observation_event">
+			<return type="bool" />
+			<param index="0" name="sensor_agent_id" type="int" />
+			<param index="1" name="target_fact_id" type="int" />
+			<param index="2" name="sensed_value" type="int" />
+			<param index="3" name="raw_clarity" type="float" default="1.0" />
+			<param index="4" name="environmental_noise" type="float" default="0.0" />
+			<param index="5" name="perceived_fact_id" type="int" default="0" />
+			<param index="6" name="tome_id" type="int" default="0" />
+			<param index="7" name="modality" type="int" default="0" />
+			<description>
+				Enqueues a sensory observation event into the lockless DOD sensory ring buffer for processing on the next wave execution.
+			</description>
+		</method>
+		<method name="rebuild_dod_task_graph">
+			<return type="void" />
+			<description>
+				Rebuilds the active [code]TaskGraphDOD[/code] according to [member dod_execution_mode], [member pipeline_stage_mask], and [member custom_task_graph_resource].
+			</description>
+		</method>
+		<method name="schedule_node_between_stages">
+			<return type="bool" />
+			<param index="0" name="upstream_stage_flag" type="int" />
+			<param index="1" name="downstream_stage_flag" type="int" />
+			<param index="2" name="custom_node_id" type="int" />
+			<description>
+				Connects [param custom_node_id] between [param upstream_stage_flag]'s exit node and [param downstream_stage_flag]'s entry node.
+			</description>
+		</method>
+		<method name="schedule_node_with_stage">
+			<return type="bool" />
+			<param index="0" name="stage_flag" type="int" />
+			<param index="1" name="custom_node_id" type="int" />
+			<param index="2" name="join_downstream" type="bool" default="false" />
+			<description>
+				Co-schedules [param custom_node_id] alongside [param stage_flag], optionally connecting it to the following stage.
+			</description>
+		</method>
+		<method name="setup_dod_pipeline">
+			<return type="void" />
+			<description>
+				Initializes DOD memory buffers, bakes all mind and fact data via [method bake_to_dod], and builds the task graph via [method rebuild_dod_task_graph].
+			</description>
+		</method>
+		<method name="sync_oop_resources_from_dod">
+			<return type="void" />
+			<description>
+				Writes mutated agent excitation, active emotion bitmasks, and updated belief catalogue rows back to Godot resources.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="agent_minds" type="AgentMindResource[]" setter="set_agent_minds" getter="get_agent_minds" default="[]">
+			Array of [AgentMindResource] profiles baked into the DOD agent and belief tables.
+		</member>
+		<member name="auto_connect_pipeline_stages" type="bool" setter="set_auto_connect_pipeline_stages" getter="get_auto_connect_pipeline_stages" default="true">
+			When [code]true[/code], enabled cognitive wave stages are automatically chained with dependency edges.
+		</member>
+		<member name="auto_sync_resources_from_dod" type="bool" setter="set_auto_sync_resources_from_dod" getter="get_auto_sync_resources_from_dod" default="true">
+			When [code]true[/code], calls [method sync_oop_resources_from_dod] automatically after each [method execute_dod_step].
+		</member>
+		<member name="custom_task_graph_resource" type="TaskGraphResource" setter="set_custom_task_graph_resource" getter="get_custom_task_graph_resource">
+			User-authored [TaskGraphResource] compiled when [member dod_execution_mode] is [constant MIND_DOD_EXEC_CUSTOM_GRAPH_RESOURCE].
+		</member>
+		<member name="dod_execution_mode" type="int" setter="set_dod_execution_mode" getter="get_dod_execution_mode" enum="MindDODExecutionMode" default="1">
+			Selects how the minds DOD pipeline constructs and steps its task graph.
+		</member>
+		<member name="max_dod_agents" type="int" setter="set_max_dod_agents" getter="get_max_dod_agents" default="1024">
+			Maximum agent row capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_akashic_tomes" type="int" setter="set_max_dod_akashic_tomes" getter="get_max_dod_akashic_tomes" default="64">
+			Maximum Akashic Tome channel capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_beliefs" type="int" setter="set_max_dod_beliefs" getter="get_max_dod_beliefs" default="32768">
+			Maximum sparse belief catalogue row capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_facts" type="int" setter="set_max_dod_facts" getter="get_max_dod_facts" default="8192">
+			Maximum ground-truth fact row capacity allocated in DOD buffers.
+		</member>
+		<member name="pipeline_stage_mask" type="int" setter="set_pipeline_stage_mask" getter="get_pipeline_stage_mask" default="31">
+			Bitmask controlling which cognitive wave stages are injected during [method rebuild_dod_task_graph].
+		</member>
+	</members>
+	<constants>
+		<constant name="MIND_DOD_EXEC_DISABLED" value="0" enum="MindDODExecutionMode">
+			Disables DOD pipeline execution.
+		</constant>
+		<constant name="MIND_DOD_EXEC_COMPOSABLE_STAGES" value="1" enum="MindDODExecutionMode">
+			Builds the default composable cognitive wave pipeline controlled by [member pipeline_stage_mask].
+		</constant>
+		<constant name="MIND_DOD_EXEC_CUSTOM_GRAPH_RESOURCE" value="2" enum="MindDODExecutionMode">
+			Compiles [member custom_task_graph_resource] against the MindDOD buffer manifest.
+		</constant>
+		<constant name="MIND_DOD_EXEC_MANUAL_GRAPH" value="3" enum="MindDODExecutionMode">
+			Allocates DOD buffers while leaving the task graph empty for script-driven node wiring.
+		</constant>
+	</constants>
+</class>

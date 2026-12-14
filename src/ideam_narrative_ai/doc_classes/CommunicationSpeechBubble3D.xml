@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationSpeechBubble3D" inherits="Label3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Runtime 3D speech-bubble [Label3D] presenter with progressive substring reveal, prosody scale modulation, and accessibility support.
+	</brief_description>
+	<description>
+		[CommunicationSpeechBubble3D] displays world-space dialogue above speakers using timed substring reveal shaped by a soft-hooked [code]Spline1DResource[/code] ([member reveal_curve]), dynamic [member Label3D.pixel_size] modulation from a soft-hooked [code]Spline2DResource[/code] ([member active_prosody_spline]), and closed-caption scaling from [GameplayAccessibilityOption].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="display_utterance">
+			<return type="void" />
+			<param index="0" name="speaker" type="String" />
+			<param index="1" name="decoded_text" type="String" />
+			<param index="2" name="rate_cps" type="float" default="24.0" />
+			<param index="3" name="prosody" type="Resource" default="null" />
+			<description>
+				Shows the 3D bubble and starts progressively revealing [param decoded_text] attributed to [param speaker] at [param rate_cps] characters per second using optional [param prosody] ([code]Spline2DResource[/code]).
+			</description>
+		</method>
+		<method name="fast_track_dialogue">
+			<return type="void" />
+			<description>
+				Immediately completes the text reveal ([member visible_ratio] set to [code]1.0[/code]) and emits [signal dialogue_completed].
+			</description>
+		</method>
+		<method name="update_visible_ratio">
+			<return type="void" />
+			<description>
+				Recomputes the visible substring of [member full_text] and updates [member Label3D.pixel_size] from [member active_prosody_spline] and [member accessibility_option].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="accessibility_option" type="GameplayAccessibilityOption" setter="set_accessibility_option" getter="get_accessibility_option">
+			Optional [GameplayAccessibilityOption] supplying caption text scaling and speaker-label visibility.
+		</member>
+		<member name="active_prosody_spline" type="Resource" setter="set_active_prosody_spline" getter="get_active_prosody_spline">
+			Optional [code]Spline2DResource[/code] (soft-referenced as [Resource]) modulating 3D label pixel size by prosodic volume.
+		</member>
+		<member name="full_text" type="String" setter="set_full_text" getter="get_full_text" default="&quot;&quot;">
+			Full dialogue text revealed progressively across the 3D speech bubble.
+		</member>
+		<member name="reveal_curve" type="Resource" setter="set_reveal_curve" getter="get_reveal_curve">
+			Optional [code]Spline1DResource[/code] (soft-referenced as [Resource]) shaping normalized reveal timing.
+		</member>
+		<member name="reveal_rate_cps" type="float" setter="set_reveal_rate_cps" getter="get_reveal_rate_cps" default="24.0">
+			Base character reveal rate in characters per second.
+		</member>
+		<member name="speaker_name" type="String" setter="set_speaker_name" getter="get_speaker_name" default="&quot;&quot;">
+			Speaker prefix rendered before the dialogue text when speaker labels are enabled.
+		</member>
+		<member name="visible_ratio" type="float" setter="set_visible_ratio" getter="get_visible_ratio" default="1.0">
+			Fraction of [member full_text] currently visible in [code][0.0, 1.0][/code].
+		</member>
+	</members>
+	<signals>
+		<signal name="bubble_closed">
+			<description>
+				Emitted when the 3D speech bubble closes.
+			</description>
+		</signal>
+		<signal name="bubble_opened">
+			<description>
+				Emitted when [method display_utterance] opens the 3D speech bubble.
+			</description>
+		</signal>
+		<signal name="dialogue_completed">
+			<param index="0" name="interlocutor_id" type="int" />
+			<description>
+				Emitted when progressive text reveal completes.
+			</description>
+		</signal>
+		<signal name="dialogue_started">
+			<param index="0" name="interlocutor_id" type="int" />
+			<description>
+				Emitted when [method display_utterance] begins revealing an utterance.
+			</description>
+		</signal>
+		<signal name="dialogue_updated">
+			<param index="0" name="interlocutor_id" type="int" />
+			<param index="1" name="visible_ratio" type="float" />
+			<description>
+				Emitted each frame during reveal progression with the current [param visible_ratio].
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarrativeTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree [TaskGraphHost] bridge that drives a [DataOrientedNarrative] and links live property columns from a [DataOrientedGame].
+	</brief_description>
+	<description>
+		[NarrativeTaskHost] hosts a [member narrative_resource] inside a Godot scene tree. On initialization it can share its [code]MemoryManagerDOD[/code] and [code]TaskGraphDOD[/code] with a [DataOrientedGame] referenced by [member game_node_path] (binding live modded game property buffers directly into the gameplay condition bridge stage) or with another shared [TaskGraphHost].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_data_oriented_game">
+			<return type="bool" />
+			<param index="0" name="game" type="DataOrientedGame" />
+			<description>
+				Links [param game]'s active DOD property buffers into [member narrative_resource] and rebuilds the narrative task graph.
+			</description>
+		</method>
+		<method name="execute_narrative_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Advances [member narrative_resource] by [param delta] seconds, syncs optional graph UI snapshots, and emits [signal narrative_step_completed].
+			</description>
+		</method>
+		<method name="setup_narrative_host">
+			<return type="void" />
+			<description>
+				Configures shared or isolated DOD arenas, connects any referenced [DataOrientedGame], starts the narrative if requested, and emits [signal narrative_host_ready].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_execute_in_process" type="bool" setter="set_auto_execute_in_process" getter="get_auto_execute_in_process" default="true">
+			When [code]true[/code], invokes [method execute_narrative_step] automatically during [code]_process[/code].
+		</member>
+		<member name="auto_setup_on_ready" type="bool" setter="set_auto_setup_on_ready" getter="get_auto_setup_on_ready" default="true">
+			When [code]true[/code], invokes [method setup_narrative_host] automatically during [code]_ready[/code].
+		</member>
+		<member name="game_node_path" type="NodePath" setter="set_game_node_path" getter="get_game_node_path" default="NodePath(&quot;&quot;)">
+			Optional path to a [DataOrientedGame] node providing shared memory arenas and gameplay property columns.
+		</member>
+		<member name="narrative_resource" type="DataOrientedNarrative" setter="set_narrative_resource" getter="get_narrative_resource">
+			Target [DataOrientedNarrative] resource executed by this SceneTree host.
+		</member>
+		<member name="share_game_memory_manager" type="bool" setter="set_share_game_memory_manager" getter="get_share_game_memory_manager" default="true">
+			When [code]true[/code], co-locates narrative DOD buffers inside the linked [DataOrientedGame]'s [code]MemoryManagerDOD[/code].
+		</member>
+	</members>
+	<signals>
+		<signal name="narrative_host_ready">
+			<description>
+				Emitted after [method setup_narrative_host] finishes configuring the narrative pipeline.
+			</description>
+		</signal>
+		<signal name="narrative_step_completed">
+			<param index="0" name="delta" type="float" />
+			<description>
+				Emitted after [method execute_narrative_step] completes a frame step.
+			</description>
+		</signal>
+	</signals>
+</class>

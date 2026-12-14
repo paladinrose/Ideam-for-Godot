@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationReceiverNode" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree node receiving degraded signal packets, detecting honest misreferences, and driving 2D/3D speech presenters.
+	</brief_description>
+	<description>
+		[CommunicationReceiverNode] applies listener skills, [AgentMindResource] semantic expectations, and [InformationMatrixResource] Akashic Tome context to incoming transmissions, emits signals when utterances are decoded or misreferenced, triggers optional TTS playback, and forwards decoded text and prosody to bound [CommunicationSpeechBox2D] or [CommunicationSpeechBubble3D] nodes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_last_received_packet" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns the summary [Dictionary] produced by the most recent received utterance.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="akashic_tome" type="InformationMatrixResource" setter="set_akashic_tome" getter="get_akashic_tome">
+			Optional [InformationMatrixResource] providing Akashic Tome context for decoded belief handoffs.
+		</member>
+		<member name="auto_speak_tts" type="bool" setter="set_auto_speak_tts" getter="get_auto_speak_tts" default="false">
+			When [code]true[/code], automatically invokes [method UtteranceResource.speak] upon receiving a decoded utterance.
+		</member>
+		<member name="expected_sememe_id" type="int" setter="set_expected_sememe_id" getter="get_expected_sememe_id" default="-1">
+			Listener's prior expected [code]SememeID[/code] used to bias ambiguous phonetic decoding ([code]-1[/code] if none).
+		</member>
+		<member name="language_asset" type="LanguageAssetResource" setter="set_language_asset" getter="get_language_asset">
+			Optional [LanguageAssetResource] used to decode incoming phoneme feature streams.
+		</member>
+		<member name="listen_skill" type="float" setter="set_listen_skill" getter="get_listen_skill" default="1.0">
+			Listener decoding skill multiplier improving effective SNR and expectation-biased lexical recovery.
+		</member>
+		<member name="listener_mind" type="AgentMindResource" setter="set_listener_mind" getter="get_listener_mind">
+			Optional [AgentMindResource] identifying the listening cognitive agent.
+		</member>
+		<member name="mind_agent_id" type="int" setter="set_mind_agent_id" getter="get_mind_agent_id" default="-1">
+			Fallback agent ID used when [member listener_mind] is unassigned.
+		</member>
+		<member name="perception_bonus_db" type="float" setter="set_perception_bonus_db" getter="get_perception_bonus_db" default="0.0">
+			Direct SNR bonus (dB) representing listener perceptual acuity.
+		</member>
+		<member name="receiver_id" type="int" setter="set_receiver_id" getter="get_receiver_id" default="0">
+			Numeric receiver slot identifier for DOD batch mapping.
+		</member>
+		<member name="speech_box_2d_path" type="NodePath" setter="set_speech_box_2d_path" getter="get_speech_box_2d_path" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] to a [CommunicationSpeechBox2D] presenter in the SceneTree.
+		</member>
+		<member name="speech_bubble_3d_path" type="NodePath" setter="set_speech_bubble_3d_path" getter="get_speech_bubble_3d_path" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] to a [CommunicationSpeechBubble3D] presenter in the SceneTree.
+		</member>
+		<member name="world_position" type="Vector3" setter="set_world_position" getter="get_world_position" default="Vector3(0, 0, 0)">
+			3D listener position used for Euclidean distance attenuation calculations.
+		</member>
+	</members>
+	<signals>
+		<signal name="honest_misreference_recorded">
+			<param index="0" name="source_fact_id" type="int" />
+			<param index="1" name="decoded_fact_id" type="int" />
+			<description>
+				Emitted when noise-induced phoneme degradation shifted decoded meaning, producing [param decoded_fact_id] different from [param source_fact_id].
+			</description>
+		</signal>
+		<signal name="signal_received">
+			<param index="0" name="packet_summary" type="Dictionary" />
+			<description>
+				Emitted whenever an incoming packet summary dictionary is processed by this receiver.
+			</description>
+		</signal>
+		<signal name="utterance_decoded">
+			<param index="0" name="decoded_text" type="String" />
+			<param index="1" name="effective_snr_db" type="float" />
+			<param index="2" name="honest_misreference" type="bool" />
+			<description>
+				Emitted after decoding an utterance with its reconstructed text, effective SNR (dB), and misreference flag.
+			</description>
+		</signal>
+	</signals>
+</class>

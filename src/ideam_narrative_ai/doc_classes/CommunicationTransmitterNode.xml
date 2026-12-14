@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationTransmitterNode" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree node encoding speaker utterances, RPG elocution skills, and mind state into noisy-channel transmissions.
+	</brief_description>
+	<description>
+		[CommunicationTransmitterNode] encodes an [UtteranceResource] into a 16-bit PanPhon articulatory feature stream using a bound [LanguageAssetResource] (or default core lexicon), applies elocution skill and prosody curves (soft-hooked [code]Spline2DResource[/code]), and transmits the signal through a [CommunicationMediumResource] to a target [CommunicationReceiverNode].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="transmit_utterance">
+			<return type="Dictionary" />
+			<param index="0" name="utterance" type="UtteranceResource" />
+			<param index="1" name="medium" type="CommunicationMediumResource" />
+			<param index="2" name="receiver" type="CommunicationReceiverNode" />
+			<param index="3" name="random_seed" type="int" default="1337" />
+			<description>
+				Executes the 6-stage Shannon-Weaver noisy-channel transmission of [param utterance] through [param medium] to [param receiver] using [param random_seed], emitting [signal transmission_started] and [signal signal_emitted] and returning a decoded summary [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_lect_id" type="int" setter="set_active_lect_id" getter="get_active_lect_id" default="0">
+			Speaker's active dialect or sociolect ID used during lexical lookup.
+		</member>
+		<member name="default_prosody_spline" type="Resource" setter="set_default_prosody_spline" getter="get_default_prosody_spline">
+			Fallback [code]Spline2DResource[/code] (soft-referenced as [Resource]) sampled when an utterance lacks its own prosody spline.
+		</member>
+		<member name="elocution_skill" type="float" setter="set_elocution_skill" getter="get_elocution_skill" default="1.0">
+			Speaker articulation skill multiplier reducing encoder consonant slurring and boosting effective SNR.
+		</member>
+		<member name="language_asset" type="LanguageAssetResource" setter="set_language_asset" getter="get_language_asset">
+			Optional [LanguageAssetResource] supplying lexicon and phoneme mappings for encoding.
+		</member>
+		<member name="mind_agent_id" type="int" setter="set_mind_agent_id" getter="get_mind_agent_id" default="-1">
+			Fallback agent ID used when [member speaker_mind] is unassigned.
+		</member>
+		<member name="projection_power_db" type="float" setter="set_projection_power_db" getter="get_projection_power_db" default="65.0">
+			Baseline vocal/signal emission power in decibels.
+		</member>
+		<member name="speaker_display_name" type="String" setter="set_speaker_display_name" getter="get_speaker_display_name" default="&quot;Speaker&quot;">
+			Display label forwarded to receiver speech-box presenters.
+		</member>
+		<member name="speaker_mind" type="AgentMindResource" setter="set_speaker_mind" getter="get_speaker_mind">
+			Optional [AgentMindResource] supplying the speaker's authoritative agent ID.
+		</member>
+		<member name="transmitter_id" type="int" setter="set_transmitter_id" getter="get_transmitter_id" default="0">
+			Numeric transmitter slot identifier for DOD batch mapping.
+		</member>
+		<member name="world_position" type="Vector3" setter="set_world_position" getter="get_world_position" default="Vector3(0, 0, 0)">
+			3D emission position used to compute Euclidean distance attenuation against the receiver.
+		</member>
+	</members>
+	<signals>
+		<signal name="signal_emitted">
+			<param index="0" name="packet_summary" type="Dictionary" />
+			<description>
+				Emitted after [method transmit_utterance] completes with the transmission summary [Dictionary].
+			</description>
+		</signal>
+		<signal name="transmission_started">
+			<param index="0" name="raw_text" type="String" />
+			<description>
+				Emitted at the start of [method transmit_utterance] with the speaker's raw source text.
+			</description>
+		</signal>
+	</signals>
+</class>

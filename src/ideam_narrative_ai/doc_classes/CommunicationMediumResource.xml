@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="CommunicationMediumResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Physical or logical transmission medium defining ambient noise, attenuation, occlusion, and articulatory bit-flip sensitivities.
+	</brief_description>
+	<description>
+		[CommunicationMediumResource] configures Stage 2 and Stage 3 of the Shannon-Weaver noisy-channel pipeline. It models ambient noise floors, distance attenuation, wall/bulkhead occlusion damping, reverberation smear penalties, and Miller-Nicely psycholinguistic vulnerability multipliers across Place, Manner, and Voicing/Vowel articulatory feature tiers, with [SemanticTagSetResource] tagging and [IdeamUndoRedo] snapshot transactions.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores all medium acoustic and psycholinguistic parameters from a snapshot dictionary produced by [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="classify_noise_tier_preview" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="effective_snr_db" type="float" />
+			<description>
+				Maps [param effective_snr_db] to a Miller-Nicely [code]NoiseVulnerabilityTier[/code] index ([code]0[/code] clean through [code]4[/code] unintelligible dropout).
+			</description>
+		</method>
+		<method name="commit_noise_profile">
+			<return type="void" />
+			<param index="0" name="ambient_db" type="float" />
+			<param index="1" name="attenuation_per_m" type="float" />
+			<param index="2" name="occlusion_db" type="float" />
+			<param index="3" name="action_name" type="String" default="&quot;Edit Communication Medium Noise Profile&quot;" />
+			<description>
+				Updates [member ambient_noise_db], [member attenuation_db_per_m], and [member occlusion_damping_db] and records an undoable [IdeamUndoRedo] transaction named [param action_name].
+			</description>
+		</method>
+		<method name="compute_effective_snr_db_preview" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="distance_m" type="float" />
+			<param index="1" name="projection_power_db" type="float" default="65.0" />
+			<param index="2" name="elocution_skill" type="float" default="1.0" />
+			<param index="3" name="listen_skill" type="float" default="1.0" />
+			<param index="4" name="perception_bonus_db" type="float" default="0.0" />
+			<description>
+				Computes an inspector/editor preview of the effective signal-to-noise ratio (dB) at [param distance_m] meters for the specified speaker and listener parameters.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures all serialized medium properties into a [Dictionary] suitable for [method apply_snapshot_state].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="ambient_noise_db" type="float" setter="set_ambient_noise_db" getter="get_ambient_noise_db" default="50.0">
+			Background ambient noise floor in decibels (e.g., crowd chatter, rain, or electromagnetic static).
+		</member>
+		<member name="attenuation_db_per_m" type="float" setter="set_attenuation_db_per_m" getter="get_attenuation_db_per_m" default="0.6">
+			Signal path-loss decay rate in decibels per meter between transmitter and receiver.
+		</member>
+		<member name="manner_flip_sensitivity" type="float" setter="set_manner_flip_sensitivity" getter="get_manner_flip_sensitivity" default="0.55">
+			Multiplier scaling bit-flip probability for Manner of Articulation PanPhon features under heavy noise.
+		</member>
+		<member name="medium_id" type="int" setter="set_medium_id" getter="get_medium_id" default="0">
+			Logical medium identifier indexed by [code]SignalPacketPOD.medium_id[/code] in DOD batches.
+		</member>
+		<member name="modality" type="int" setter="set_modality" getter="get_modality" default="0">
+			Transmission modality ([code]0 = SpokenAcoustic[/code], [code]1 = WrittenInscription[/code], [code]2 = RadioElectromagnetic[/code], [code]3 = NonVerbalGesture[/code], [code]4 = CymaticResonance[/code]).
+		</member>
+		<member name="occlusion_damping_db" type="float" setter="set_occlusion_damping_db" getter="get_occlusion_damping_db" default="0.0">
+			Additional signal loss in decibels caused by obstacles such as walls, doors, or bulkheads.
+		</member>
+		<member name="place_flip_sensitivity" type="float" setter="set_place_flip_sensitivity" getter="get_place_flip_sensitivity" default="1.0">
+			Multiplier scaling bit-flip probability for Place of Articulation PanPhon features (most fragile tier).
+		</member>
+		<member name="reverb_intelligibility_penalty" type="int" setter="set_reverb_intelligibility_penalty" getter="get_reverb_intelligibility_penalty" default="0">
+			Reverberation smear penalty in [code]0..255[/code] adding path loss and elevating bit-flip probability.
+		</member>
+		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional [SemanticTagSetResource] describing contextual domain tags for this medium.
+		</member>
+		<member name="voicing_flip_sensitivity" type="float" setter="set_voicing_flip_sensitivity" getter="get_voicing_flip_sensitivity" default="0.2">
+			Multiplier scaling bit-flip/erasure probability for resilient Voicing and Vowel features under extreme noise.
+		</member>
+	</members>
+</class>

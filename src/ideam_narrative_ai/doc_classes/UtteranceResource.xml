@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="UtteranceResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authored utterance resource combining raw text, TTS parameters, soft-hooked [code]Spline2DResource[/code] prosody, PanPhon masks, and epistemic bindings.
+	</brief_description>
+	<description>
+		[UtteranceResource] represents a single Turn Construction Unit (TCU) in [code]IdeamCommunications[/code]. It unifies surface dialogue text, [DisplayServer] text-to-speech parameters, Sacks-Schegloff-Jefferson TCU/resolution metadata, explicit 16-bit PanPhon articulatory masks, Akashic Tome fact/sememe bindings, W3C SSML 1.1 import/export, and an optional [code]Spline2DResource[/code] prosody curve ([code]X = Volume, Y = Pitch[/code]) accessed via zero-include soft hooks.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores utterance text, prosody, TTS, and epistemic properties from a snapshot dictionary.
+			</description>
+		</method>
+		<method name="commit_utterance_edit">
+			<return type="void" />
+			<param index="0" name="new_text" type="String" />
+			<param index="1" name="new_pitch" type="float" />
+			<param index="2" name="new_rate" type="float" />
+			<param index="3" name="new_volume" type="int" />
+			<param index="4" name="action_name" type="String" default="&quot;Edit Utterance Resource&quot;" />
+			<description>
+				Atomically updates [member raw_text], [member pitch], [member rate], and [member volume] and commits an [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="export_to_ssml" qualifiers="const">
+			<return type="String" />
+			<description>
+				Serializes this utterance's text, voice metadata, and prosody settings into a W3C SSML 1.1 [code]&lt;speak&gt;[/code] document.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures the current utterance state as a [Dictionary] for undo/redo snapshots.
+			</description>
+		</method>
+		<method name="parse_from_ssml">
+			<return type="void" />
+			<param index="0" name="ssml" type="String" />
+			<description>
+				Parses a W3C SSML 1.1 document, populating [member raw_text], TTS voice/prosody fields, [member phoneme_masks], and [member prosody_spline] (instantiating [code]Spline2DResource[/code] dynamically when available).
+			</description>
+		</method>
+		<method name="sample_prosody_at" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="normalized_time" type="float" />
+			<description>
+				Evaluates [code](volume_gain, pitch_multiplier)[/code] at [param normalized_time] ([code]0.0..1.0[/code]) from [member prosody_spline] when available, or falls back to [code](volume / 100.0, pitch)[/code].
+			</description>
+		</method>
+		<method name="speak" qualifiers="const">
+			<return type="void" />
+			<description>
+				Speaks [member raw_text] immediately via [method DisplayServer.tts_speak] using this resource's voice and synthesis properties.
+			</description>
+		</method>
+		<method name="stop_speaking" qualifiers="const">
+			<return type="void" />
+			<description>
+				Halts active platform TTS playback via [method DisplayServer.tts_stop].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_lect_id" type="int" setter="set_active_lect_id" getter="get_active_lect_id" default="0">
+			Dialect or sociolect identifier used when encoding and decoding lexemes for this utterance.
+		</member>
+		<member name="age" type="int" setter="set_age" getter="get_age" default="0">
+			Optional SSML/TTS speaker age hint in years.
+		</member>
+		<member name="desired_languages" type="PackedStringArray" setter="set_desired_languages" getter="get_desired_languages" default="PackedStringArray()">
+			BCP-47 language tags extracted from or exported to SSML [code]xml:lang[/code] attributes.
+		</member>
+		<member name="expected_sememe_id" type="int" setter="set_expected_sememe_id" getter="get_expected_sememe_id" default="-1">
+			Speaker's intended primary [code]SememeID[/code] ([code]-1[/code] if unspecified).
+		</member>
+		<member name="gender" type="int" setter="set_gender" getter="get_gender" default="0">
+			TTS voice gender hint ([code]0 = Unspecified[/code], [code]1 = Female[/code], [code]2 = Male[/code], [code]3 = Neutral[/code]).
+		</member>
+		<member name="interrupt" type="bool" setter="set_interrupt" getter="get_interrupt" default="false">
+			When [code]true[/code], [method speak] interrupts any currently playing TTS utterance.
+		</member>
+		<member name="phoneme_masks" type="PackedInt32Array" setter="set_phoneme_masks" getter="get_phoneme_masks" default="PackedInt32Array()">
+			Explicit sequence of 16-bit PanPhon articulatory feature masks for this utterance.
+		</member>
+		<member name="pitch" type="float" setter="set_pitch" getter="get_pitch" default="1.0">
+			Baseline TTS pitch multiplier clamped to [code][0.0, 2.0][/code].
+		</member>
+		<member name="prosody_spline" type="Resource" setter="set_prosody_spline" getter="get_prosody_spline">
+			Optional [code]Spline2DResource[/code] (soft-referenced as [Resource] without hard Tier 1 linking) mapping normalized time to [code](Volume, Pitch)[/code].
+		</member>
+		<member name="rate" type="float" setter="set_rate" getter="get_rate" default="1.0">
+			TTS speech rate multiplier clamped to [code][0.1, 10.0][/code].
+		</member>
+		<member name="raw_text" type="String" setter="set_raw_text" getter="get_raw_text" default="&quot;&quot;">
+			Surface text of the utterance prior to noisy-channel transmission.
+		</member>
+		<member name="resolution_type" type="int" setter="set_resolution_type" getter="get_resolution_type" default="0">
+			Sacks-Schegloff-Jefferson TRP resolution state ([code]0 = Unresolved[/code], [code]1 = Intonational[/code], [code]2 = Grammatical[/code], [code]3 = Pragmatical[/code]).
+		</member>
+		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
+			Optional [SemanticTagSetResource] describing thematic/pragmatic tags on this utterance.
+		</member>
+		<member name="source_fact_id" type="int" setter="set_source_fact_id" getter="get_source_fact_id" default="-1">
+			Ground-truth Akashic Tome [code]FactPod[/code] identifier intended by the speaker ([code]-1[/code] if unbound).
+		</member>
+		<member name="tcu_type" type="int" setter="set_tcu_type" getter="get_tcu_type" default="4">
+			Turn Construction Unit grammatical granularity ([code]0 = Undefined[/code], [code]1 = Lexical[/code], [code]2 = Phrasal[/code], [code]3 = Clausal[/code], [code]4 = Sentential[/code]).
+		</member>
+		<member name="utterance_id" type="int" setter="set_utterance_id" getter="get_utterance_id" default="0">
+			Integer identifier forwarded to [method DisplayServer.tts_speak].
+		</member>
+		<member name="variant" type="int" setter="set_variant" getter="get_variant" default="0">
+			Optional SSML voice variant index.
+		</member>
+		<member name="voice_name" type="String" setter="set_voice_name" getter="get_voice_name" default="&quot;&quot;">
+			Platform TTS voice identifier passed to [method DisplayServer.tts_speak].
+		</member>
+		<member name="volume" type="int" setter="set_volume" getter="get_volume" default="80">
+			TTS output volume percentage in [code][0, 100][/code].
+		</member>
+	</members>
+</class>

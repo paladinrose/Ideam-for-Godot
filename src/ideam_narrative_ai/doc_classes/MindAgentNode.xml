@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MindAgentNode" inherits="Node" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		SceneTree node binding an agent entity to a shared [InformationMatrixResource] and an [AgentMindResource] profile.
+	</brief_description>
+	<description>
+		[MindAgentNode] provides gameplay scripts with direct methods to record fact perceptions (including mistaken or misreferenced Akashic Tome entries) and query an agent's current believed values, confidence, acceptance, intuition charge, and knowledge status.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_fact_known" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="fact_id" type="int" />
+			<description>
+				Returns [code]true[/code] if the agent's belief about [param fact_id] satisfies [member AgentMindResource.knowledge_threshold].
+			</description>
+		</method>
+		<method name="is_fact_misreferenced" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="fact_id" type="int" />
+			<description>
+				Returns [code]true[/code] if the agent's catalogued fact or tome reference diverges from the underlying ground-truth fact or tome.
+			</description>
+		</method>
+		<method name="perceive_fact">
+			<return type="void" />
+			<param index="0" name="fact_id" type="int" />
+			<param index="1" name="perceived_value" type="int" />
+			<param index="2" name="confidence" type="float" default="1.0" />
+			<param index="3" name="source_agent_id" type="int" default="0" />
+			<param index="4" name="acceptance" type="float" default="0.0" />
+			<description>
+				Inserts or updates a direct belief entry for [param fact_id] in the bound [member information_matrix] using the agent's primary Akashic Tome.
+			</description>
+		</method>
+		<method name="perceive_misreferenced_fact">
+			<return type="void" />
+			<param index="0" name="catalogued_fact_id" type="int" />
+			<param index="1" name="true_fact_id" type="int" />
+			<param index="2" name="perceived_value" type="int" />
+			<param index="3" name="confidence" type="float" default="1.0" />
+			<param index="4" name="acceptance" type="float" default="0.0" />
+			<param index="5" name="believed_tome_id" type="int" default="0" />
+			<param index="6" name="true_tome_id" type="int" default="0" />
+			<description>
+				Records an honest misreferencing belief where the agent indexes [param catalogued_fact_id] under [param believed_tome_id] rather than the true underlying fact and tome.
+			</description>
+		</method>
+		<method name="query_belief_acceptance" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="fact_id" type="int" />
+			<description>
+				Returns the agent's stored acceptance weight for [param fact_id], or [code]0.0[/code] if unset.
+			</description>
+		</method>
+		<method name="query_belief_confidence" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="fact_id" type="int" />
+			<description>
+				Returns the agent's stored epistemic confidence for [param fact_id], or [code]0.0[/code] if unset.
+			</description>
+		</method>
+		<method name="query_belief_intuition_charge" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="fact_id" type="int" />
+			<description>
+				Returns the agent's accumulated abductive intuition charge for [param fact_id], or [code]0.0[/code] if unset.
+			</description>
+		</method>
+		<method name="query_believed_value" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="fact_id" type="int" />
+			<description>
+				Returns the agent's currently believed integer value for [param fact_id], or [code]0[/code] if unset.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="agent_mind" type="AgentMindResource" setter="set_agent_mind" getter="get_agent_mind">
+			Per-agent epistemic profile resource bound to this node.
+		</member>
+		<member name="information_matrix" type="InformationMatrixResource" setter="set_information_matrix" getter="get_information_matrix">
+			Shared world [InformationMatrixResource] consulted and updated by this agent node.
+		</member>
+	</members>
+</class>

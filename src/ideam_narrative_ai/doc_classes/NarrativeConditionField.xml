@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarrativeConditionField" inherits="HBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Single-line malleable sentence editor for configuring a [Narrative_Condition].
+	</brief_description>
+	<description>
+		[NarrativeConditionField] presents a [Narrative_Condition] as [code][Subject] [Predicate] [Optional Object][/code] with Literal/Symbolic popup pickers, dynamically filtered predicate descriptors, a FrameNet semantic badge, and atomic commits routed through [method Narrative_Condition.commit_configuration].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_condition" qualifiers="const">
+			<return type="Narrative_Condition" />
+			<description>
+				Returns the bound [Narrative_Condition] resource.
+			</description>
+		</method>
+		<method name="get_narrative" qualifiers="const">
+			<return type="Narrative" />
+			<description>
+				Returns the [Narrative] used to populate Subject and Object candidate lists.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the active [ToolContext].
+			</description>
+		</method>
+		<method name="refresh_display">
+			<return type="void" />
+			<description>
+				Synchronizes the Subject button, Predicate dropdown, Object button, and semantic badge with the active condition.
+			</description>
+		</method>
+		<method name="set_condition">
+			<return type="void" />
+			<param index="0" name="condition" type="Narrative_Condition" />
+			<description>
+				Binds [param condition] and refreshes the editor display.
+			</description>
+		</method>
+		<method name="set_narrative">
+			<return type="void" />
+			<param index="0" name="narrative" type="Narrative" />
+			<description>
+				Assigns the context [Narrative] providing candidate narremes for popup pickers.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns [param context] and forwards its undo/redo stack to [member condition].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="object_filter_mode" type="int" setter="set_object_filter_mode" getter="get_object_filter_mode" default="0">
+			Filter scope (All / Literal / Symbolic) applied to the Object popup picker.
+		</member>
+		<member name="subject_filter_mode" type="int" setter="set_subject_filter_mode" getter="get_subject_filter_mode" default="0">
+			Filter scope (All / Literal / Symbolic) applied to the Subject popup picker.
+		</member>
+	</members>
+	<signals>
+		<signal name="condition_edited">
+			<param index="0" name="condition" type="Narrative_Condition" />
+			<description>
+				Emitted whenever the user commits a Subject, Predicate, or Object edit.
+			</description>
+		</signal>
+	</signals>
+</class>

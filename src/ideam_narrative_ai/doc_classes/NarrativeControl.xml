@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarrativeControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dual-column Literal vs. Symbolic roster manager control for editing [Narrative] assets.
+	</brief_description>
+	<description>
+		[NarrativeControl] is a Tier 1 DomainTool widget displaying side-by-side Literal (Real) and Symbolic lists across all five [Narreme] families (Characters/Roles, Locations/Places, Props/Symbols, Incidents/Moments, Plots/Stories). It routes additions, removals, conversions, symbolic instantiations, auto-fit scoring, and slot assignments through [Narrative]'s undoable API.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_active_family" qualifiers="const">
+			<return type="int" enum="NarrativeControl.NarremeFamily" />
+			<description>
+				Returns the currently selected narreme family tab.
+			</description>
+		</method>
+		<method name="get_narrative" qualifiers="const">
+			<return type="Narrative" />
+			<description>
+				Returns the bound [Narrative] resource.
+			</description>
+		</method>
+		<method name="get_tool_context" qualifiers="const">
+			<return type="ToolContext" />
+			<description>
+				Returns the active [ToolContext] providing undo/redo and help routing.
+			</description>
+		</method>
+		<method name="refresh_lists">
+			<return type="void" />
+			<description>
+				Repopulates both Literal and Symbolic [ItemList] views from [method get_narrative].
+			</description>
+		</method>
+		<method name="set_active_family">
+			<return type="void" />
+			<param index="0" name="family" type="int" enum="NarrativeControl.NarremeFamily" />
+			<description>
+				Switches the displayed family tab to [param family] and refreshes columns.
+			</description>
+		</method>
+		<method name="set_narrative">
+			<return type="void" />
+			<param index="0" name="narrative" type="Narrative" />
+			<description>
+				Binds [param narrative] to this control and connects roster change listeners.
+			</description>
+		</method>
+		<method name="set_tool_context">
+			<return type="void" />
+			<param index="0" name="context" type="ToolContext" />
+			<description>
+				Assigns [param context] and propagates its [IdeamUndoRedo] wrapper to the bound [Narrative].
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="narreme_selected">
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Emitted when the user selects a Literal or Symbolic item in either column.
+			</description>
+		</signal>
+		<signal name="open_narreme_requested">
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Emitted when the user double-clicks (activates) an item to open its dedicated tool tab.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="FAMILY_CHARACTERS" value="0" enum="NarremeFamily">
+			Displays Literal [Character] items alongside Symbolic Roles.
+		</constant>
+		<constant name="FAMILY_LOCATIONS" value="1" enum="NarremeFamily">
+			Displays Literal [Location] items alongside Symbolic Places.
+		</constant>
+		<constant name="FAMILY_PROPS" value="2" enum="NarremeFamily">
+			Displays Literal [Prop] items alongside Symbolic Symbols.
+		</constant>
+		<constant name="FAMILY_INCIDENTS" value="3" enum="NarremeFamily">
+			Displays Literal [Incident] items alongside Symbolic Moments.
+		</constant>
+		<constant name="FAMILY_PLOTS" value="4" enum="NarremeFamily">
+			Displays Literal [Plot] items alongside Symbolic Stories.
+		</constant>
+	</constants>
+</class>

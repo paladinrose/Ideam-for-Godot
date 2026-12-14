@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedNarrative" inherits="Narrative" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data-oriented narrative simulation bridge flattening [Narrative] resources into cache-aligned [code]NarrativeDOD[/code] SoA buffers and a 7-stage [code]TaskGraphDOD[/code].
+	</brief_description>
+	<description>
+		[DataOrientedNarrative] extends [Narrative] to bake Literal/Symbolic narreme pairs, directed [Relationship] CSR graphs, [GameplayConditionBase] dependency trees ([Narrative_Condition], [Causal_Condition], [GameplayCondition]), and [Plot_Event] progressions into contiguous 64-byte aligned buffers managed by [code]MemoryManagerDOD[/code]. It supports composable 7-stage pipelines, custom [TaskGraphResource] authoring, zero-allocation event ring staging, and optional synchronization of status transitions back to Godot OOP resources and signals.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_narratives_metadata_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<param index="4" name="view" type="int" default="0" />
+			<param index="5" name="strategy" type="int" default="0" />
+			<param index="6" name="element_type" type="int" default="2" />
+			<description>
+				Appends a narrative metadata task node to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code] (or [code]-1[/code]).
+			</description>
+		</method>
+		<method name="add_narratives_query_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="query_op" type="int" default="0" />
+			<param index="2" name="properties" type="Dictionary" default="{}" />
+			<param index="3" name="priority" type="int" default="0" />
+			<param index="4" name="use_registry_factory" type="bool" default="false" />
+			<param index="5" name="view" type="int" default="0" />
+			<param index="6" name="strategy" type="int" default="0" />
+			<param index="7" name="element_type" type="int" default="2" />
+			<description>
+				Appends a narrative query task node using [param query_op] (cull or add mode) to the active [code]TaskGraphDOD[/code].
+			</description>
+		</method>
+		<method name="add_narratives_transform_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<param index="4" name="view" type="int" default="0" />
+			<param index="5" name="strategy" type="int" default="0" />
+			<param index="6" name="element_type" type="int" default="2" />
+			<description>
+				Appends a narrative transform task node to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code].
+			</description>
+		</method>
+		<method name="bake_to_dod">
+			<return type="void" />
+			<description>
+				Resets DOD slot allocators and flattens all literal/symbolic narremes, assignments, relationships, conditions, incidents, and plots into [code]NarrativeDOD[/code].
+			</description>
+		</method>
+		<method name="dispatch_dod_signals_to_oop">
+			<return type="int" />
+			<description>
+				Drains DOD character-goal and story signal ring buffers on the main thread, emitting matching signals on mapped Godot resources, and returns the count dispatched.
+			</description>
+		</method>
+		<method name="execute_dod_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Steps the active narrative [code]TaskGraphDOD[/code] by [param delta] seconds and optionally synchronizes OOP resources and signals.
+			</description>
+		</method>
+		<method name="get_buffer_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="semantic_name" type="StringName" />
+			<description>
+				Returns the numeric [code]MemoryManagerDOD[/code] buffer ID for [param semantic_name], or [code]-1[/code] if not registered.
+			</description>
+		</method>
+		<method name="get_buffer_manifest_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary mapping all 75+ narrative canonical/alias buffer slot keys to active buffer IDs.
+			</description>
+		</method>
+		<method name="get_condition_dod_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<description>
+				Returns the DOD condition row slot mapped to [param condition], or [code]-1[/code] if unbaked.
+			</description>
+		</method>
+		<method name="get_condition_for_dod_slot" qualifiers="const">
+			<return type="GameplayConditionBase" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the [GameplayConditionBase] mapped to DOD condition [param slot], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_incident_dod_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Returns the DOD incident row slot mapped to [param incident], or [code]-1[/code] if unbaked.
+			</description>
+		</method>
+		<method name="get_incident_for_dod_slot" qualifiers="const">
+			<return type="Incident" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the [Incident] resource mapped to DOD incident [param slot], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_narreme_dod_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="narreme" type="Narreme" />
+			<description>
+				Returns the DOD narreme row slot mapped to [param narreme], or [code]-1[/code] if unbaked.
+			</description>
+		</method>
+		<method name="get_narreme_for_dod_slot" qualifiers="const">
+			<return type="Narreme" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the [Narreme] resource mapped to DOD narreme [param slot], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_plot_dod_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="plot" type="Plot" />
+			<description>
+				Returns the DOD plot row slot mapped to [param plot], or [code]-1[/code] if unbaked.
+			</description>
+		</method>
+		<method name="get_plot_for_dod_slot" qualifiers="const">
+			<return type="Plot" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the [Plot] resource mapped to DOD plot [param slot], or [code]null[/code].
+			</description>
+		</method>
+		<method name="get_symbolic_dod_slot" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="symbolic" type="Narreme" />
+			<description>
+				Returns the DOD symbolic slot index mapped to symbolic [param symbolic], or [code]-1[/code] if unbaked.
+			</description>
+		</method>
+		<method name="get_symbolic_for_dod_slot" qualifiers="const">
+			<return type="Narreme" />
+			<param index="0" name="slot" type="int" />
+			<description>
+				Returns the symbolic [Narreme] mapped to symbolic [param slot], or [code]null[/code].
+			</description>
+		</method>
+		<method name="queue_gameplay_condition_event">
+			<return type="bool" />
+			<param index="0" name="condition" type="GameplayConditionBase" />
+			<param index="1" name="new_status" type="int" />
+			<param index="2" name="property_value" type="int" default="0" />
+			<description>
+				Stages a gameplay condition status update event onto the DOD event ring buffer for evaluation on the next step.
+			</description>
+		</method>
+		<method name="queue_spatial_transfer">
+			<return type="bool" />
+			<param index="0" name="narreme" type="Narreme" />
+			<param index="1" name="new_location" type="Location" />
+			<param index="2" name="new_possessor" type="Character" default="null" />
+			<description>
+				Stages a spatial location or possession transfer command for a [Character] or [Prop] in the DOD spatial transfer ring.
+			</description>
+		</method>
+		<method name="rebuild_dod_task_graph">
+			<return type="void" />
+			<description>
+				Clears and rebuilds the active [code]TaskGraphDOD[/code] according to [member dod_execution_mode] and [member dod_pipeline_stage_mask].
+			</description>
+		</method>
+		<method name="schedule_node_between_stages">
+			<return type="bool" />
+			<param index="0" name="upstream_stage_flag" type="int" />
+			<param index="1" name="downstream_stage_flag" type="int" />
+			<param index="2" name="custom_node_id" type="int" />
+			<description>
+				Inserts [param custom_node_id] sequentially between [param upstream_stage_flag] and [param downstream_stage_flag] stage anchors.
+			</description>
+		</method>
+		<method name="schedule_node_with_stage">
+			<return type="bool" />
+			<param index="0" name="stage_flag" type="int" />
+			<param index="1" name="custom_node_id" type="int" />
+			<param index="2" name="join_downstream" type="bool" default="false" />
+			<description>
+				Co-schedules [param custom_node_id] within the topological wave corresponding to [param stage_flag].
+			</description>
+		</method>
+		<method name="setup_dod_pipeline">
+			<return type="void" />
+			<description>
+				Initializes the isolated [code]NarrativeDOD[/code] arena, bakes authored resources, compiles the task graph, and emits [signal dod_pipeline_ready].
+			</description>
+		</method>
+		<method name="sync_oop_resources_from_dod">
+			<return type="void" />
+			<description>
+				Writes condition, incident, and plot statuses computed in DOD buffers back onto their mapped Godot resources.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="dod_auto_connect_pipeline_stages" type="bool" setter="set_auto_connect_pipeline_stages" getter="get_auto_connect_pipeline_stages" default="true">
+			When [code]true[/code], enabled stages in [member dod_pipeline_stage_mask] are automatically linked in topological order.
+		</member>
+		<member name="dod_auto_dispatch_signals_to_oop" type="bool" setter="set_auto_dispatch_signals_to_oop" getter="get_auto_dispatch_signals_to_oop" default="true">
+			When [code]true[/code], calls [method dispatch_dod_signals_to_oop] automatically after each [method execute_dod_step].
+		</member>
+		<member name="dod_auto_sync_resources_from_dod" type="bool" setter="set_auto_sync_resources_from_dod" getter="get_auto_sync_resources_from_dod" default="true">
+			When [code]true[/code], calls [method sync_oop_resources_from_dod] automatically after each [method execute_dod_step].
+		</member>
+		<member name="dod_custom_task_graph_resource" type="TaskGraphResource" setter="set_custom_task_graph_resource" getter="get_custom_task_graph_resource">
+			User-authored [TaskGraphResource] compiled against [code]NarrativeDOD[/code] buffers when [member dod_execution_mode] is [constant NARRATIVE_DOD_EXEC_CUSTOM_GRAPH_RESOURCE].
+		</member>
+		<member name="dod_execution_mode" type="int" setter="set_dod_execution_mode" getter="get_dod_execution_mode" enum="DataOrientedNarrative.NarrativeDODExecutionMode" default="1">
+			Selects how the narrative DOD task graph is constructed and stepped.
+		</member>
+		<member name="dod_pipeline_stage_mask" type="int" setter="set_pipeline_stage_mask" getter="get_pipeline_stage_mask" default="127">
+			Bitmask controlling which of the 7 narrative pipeline stages are injected into the task graph.
+		</member>
+		<member name="max_dod_conditions" type="int" setter="set_max_dod_conditions" getter="get_max_dod_conditions" default="4096">
+			Maximum condition row capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_incidents" type="int" setter="set_max_dod_incidents" getter="get_max_dod_incidents" default="2048">
+			Maximum incident row capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_narremes" type="int" setter="set_max_dod_narremes" getter="get_max_dod_narremes" default="2048">
+			Maximum narreme identity row capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_plots" type="int" setter="set_max_dod_plots" getter="get_max_dod_plots" default="1024">
+			Maximum plot progression row capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_relationships" type="int" setter="set_max_dod_relationships" getter="get_max_dod_relationships" default="8192">
+			Maximum directed relationship edge capacity allocated in DOD buffers.
+		</member>
+		<member name="max_dod_symbolic_slots" type="int" setter="set_max_dod_symbolic_slots" getter="get_max_dod_symbolic_slots" default="2048">
+			Maximum symbolic assignment slot capacity allocated in DOD buffers.
+		</member>
+	</members>
+	<signals>
+		<signal name="dod_pipeline_ready">
+			<description>
+				Emitted after [code]NarrativeDOD[/code] buffers are baked and the task graph is built.
+			</description>
+		</signal>
+		<signal name="dod_step_completed">
+			<param index="0" name="delta" type="float" />
+			<description>
+				Emitted at the end of [method execute_dod_step] for [param delta] seconds.
+			</description>
+		</signal>
+		<signal name="dod_story_signal_emitted">
+			<param index="0" name="signal_type" type="int" />
+			<param index="1" name="source_slot" type="int" />
+			<param index="2" name="related_slot" type="int" />
+			<param index="3" name="status_payload" type="int" />
+			<description>
+				Emitted for every story event dequeued from the DOD signal ring buffer during [method dispatch_dod_signals_to_oop].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="NARRATIVE_DOD_EXEC_DISABLED" value="0" enum="NarrativeDODExecutionMode">
+			Disables DOD pipeline execution, leaving pure OOP resource evaluation active.
+		</constant>
+		<constant name="NARRATIVE_DOD_EXEC_COMPOSABLE_STAGES" value="1" enum="NarrativeDODExecutionMode">
+			Builds the default composable 7-stage narrative pipeline selected by [member dod_pipeline_stage_mask].
+		</constant>
+		<constant name="NARRATIVE_DOD_EXEC_CUSTOM_GRAPH_RESOURCE" value="2" enum="NarrativeDODExecutionMode">
+			Compiles [member dod_custom_task_graph_resource] against [code]NarrativeDOD[/code] buffers.
+		</constant>
+		<constant name="NARRATIVE_DOD_EXEC_MANUAL_GRAPH" value="3" enum="NarrativeDODExecutionMode">
+			Allocates DOD buffers and leaves the task graph open for custom script-built task nodes.
+		</constant>
+	</constants>
+</class>

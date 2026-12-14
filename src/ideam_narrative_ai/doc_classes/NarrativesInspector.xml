@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarrativesInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector header plugin displaying live telemetry, [IdeamUndoRedo] injection, and [NarrativesComposer] shortcuts.
+	</brief_description>
+	<description>
+		[NarrativesInspector] attaches to [Narreme], [Relationship], [GameplayConditionBase], and [Plot_Event] objects in the Godot Inspector. It injects [IdeamNarrativesPlugin]'s shared undo/redo stack into inspected resources and adds a summary header with an [code]Open in Composer[/code] action and context help trigger.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

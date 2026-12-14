@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Character" inherits="Narreme" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Story actor narreme tracking spatial location, inventory possessions, directed relationships, and plot goals.
+	</brief_description>
+	<description>
+		[Character] represents a literal actor or a symbolic role inside a [Narrative]. It supports undoable spatial transitions ([method enter_location], [method leave_current_location]), [Prop] possession management, directed [Relationship] graphs toward any [Narreme], and [Plot] goal tracking.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="begin_relationship">
+			<return type="void" />
+			<param index="0" name="relation" type="Narreme" />
+			<param index="1" name="title" type="String" />
+			<description>
+				Creates or assigns a [Relationship] titled [param title] pointing to [param relation] and appends it to [member relationships].
+			</description>
+		</method>
+		<method name="change_relation">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="newRelation" type="Narreme" />
+			<description>
+				Rebinds the target [Narreme] on the relationship at index [param id] and emits [signal relation_changed].
+			</description>
+		</method>
+		<method name="change_relationship">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="newTitle" type="String" />
+			<description>
+				Renames the relationship at index [param id] to [param newTitle] and emits [signal relationship_changed].
+			</description>
+		</method>
+		<method name="check_goal_status" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="goal" type="Plot" />
+			<description>
+				Evaluates and returns the [code]PlotStatus[/code] of [param goal] if tracked by this character.
+			</description>
+		</method>
+		<method name="check_goal_status_at" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="goal_ID" type="int" />
+			<description>
+				Returns the [code]PlotStatus[/code] of the goal at [param goal_ID] in [member goals].
+			</description>
+		</method>
+		<method name="end_relationship">
+			<return type="void" />
+			<param index="0" name="relationship" type="Relationship" />
+			<description>
+				Removes [param relationship] from [member relationships] and emits [signal relationship_ended].
+			</description>
+		</method>
+		<method name="end_relationship_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the relationship at index [param id] from [member relationships].
+			</description>
+		</method>
+		<method name="enter_location">
+			<return type="void" />
+			<param index="0" name="newLocation" type="Location" />
+			<description>
+				Moves this character out of any previous location and into [param newLocation], updating bidirectional membership and undo history.
+			</description>
+		</method>
+		<method name="get_goal_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="goal" type="Plot" />
+			<description>
+				Returns the array index of [param goal] in [member goals], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_possession_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="possession" type="Prop" />
+			<description>
+				Returns the array index of [param possession] in [member possessions], or [code]-1[/code] if not held.
+			</description>
+		</method>
+		<method name="get_relation_ids" qualifiers="const">
+			<return type="int[]" />
+			<param index="0" name="target" type="Narreme" />
+			<description>
+				Returns all indices in [member relationships] targeting [param target].
+			</description>
+		</method>
+		<method name="get_relationship_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Returns the first relationship index in [member relationships] matching [param title], or [code]-1[/code] if none exists.
+			</description>
+		</method>
+		<method name="goal_fail">
+			<return type="void" />
+			<param index="0" name="goal_ID" type="int" />
+			<description>
+				Marks the goal at [param goal_ID] failed and emits [signal goal_failed].
+			</description>
+		</method>
+		<method name="goal_success">
+			<return type="void" />
+			<param index="0" name="goal_ID" type="int" />
+			<description>
+				Marks the goal at [param goal_ID] achieved and emits [signal goal_achieved].
+			</description>
+		</method>
+		<method name="has_goal" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="goal" type="Plot" />
+			<description>
+				Returns [code]true[/code] if [param goal] is in [member goals].
+			</description>
+		</method>
+		<method name="has_possession_of" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="possession" type="Prop" />
+			<description>
+				Returns [code]true[/code] if [param possession] is currently held in [member possessions].
+			</description>
+		</method>
+		<method name="leave_current_location">
+			<return type="void" />
+			<description>
+				Removes this character from [member current_location] and emits [signal location_exited].
+			</description>
+		</method>
+		<method name="lose_possession">
+			<return type="void" />
+			<param index="0" name="possession" type="Prop" />
+			<description>
+				Removes [param possession] from [member possessions] and emits [signal possession_lost].
+			</description>
+		</method>
+		<method name="lose_possession_at">
+			<return type="void" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the prop at index [param id] from [member possessions].
+			</description>
+		</method>
+		<method name="remove_goal">
+			<return type="void" />
+			<param index="0" name="goal" type="Plot" />
+			<description>
+				Removes [param goal] from [member goals] and emits [signal goal_removed].
+			</description>
+		</method>
+		<method name="remove_goal_at">
+			<return type="void" />
+			<param index="0" name="goal_ID" type="int" />
+			<description>
+				Removes the goal at index [param goal_ID] from [member goals].
+			</description>
+		</method>
+		<method name="set_goal">
+			<return type="void" />
+			<param index="0" name="goal" type="Plot" />
+			<description>
+				Adds [param goal] to [member goals] if not already tracked and emits [signal new_goal_set].
+			</description>
+		</method>
+		<method name="take_possession">
+			<return type="void" />
+			<param index="0" name="possession" type="Prop" />
+			<description>
+				Adds [param possession] to [member possessions] and updates ownership on the [Prop], or emits [signal already_has_possession] if held.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="current_location" type="Location" setter="set_current_location" getter="get_current_location">
+			Current [Location] occupied by this character.
+		</member>
+		<member name="goals" type="Plot[]" setter="set_goals" getter="get_goals" default="[]">
+			List of [Plot] objectives pursued by this character.
+		</member>
+		<member name="possessions" type="Prop[]" setter="set_possessions" getter="get_possessions" default="[]">
+			List of [Prop] items currently held by this character.
+		</member>
+		<member name="relationships" type="Relationship[]" setter="set_relationships" getter="get_relationships" default="[]">
+			Outgoing directed [Relationship] resources originating from this character.
+		</member>
+	</members>
+	<signals>
+		<signal name="already_has_possession">
+			<param index="0" name="possession" type="Prop" />
+			<description>
+				Emitted when [method take_possession] is called with a prop already held.
+			</description>
+		</signal>
+		<signal name="goal_achieved">
+			<param index="0" name="achieved_goal" type="Plot" />
+			<description>
+				Emitted when one of this character's [Plot] goals completes.
+			</description>
+		</signal>
+		<signal name="goal_failed">
+			<param index="0" name="failed_goal" type="Plot" />
+			<description>
+				Emitted when one of this character's [Plot] goals fails or becomes impossible.
+			</description>
+		</signal>
+		<signal name="goal_removed">
+			<param index="0" name="goal" type="Plot" />
+			<description>
+				Emitted when a goal is removed from [member goals].
+			</description>
+		</signal>
+		<signal name="location_entered">
+			<param index="0" name="new_location" type="Location" />
+			<description>
+				Emitted after this character enters [param new_location].
+			</description>
+		</signal>
+		<signal name="location_exited">
+			<param index="0" name="location_exited" type="Location" />
+			<description>
+				Emitted after this character leaves [param location_exited].
+			</description>
+		</signal>
+		<signal name="new_goal_set">
+			<param index="0" name="new_goal" type="Plot" />
+			<description>
+				Emitted when a new [Plot] goal is assigned via [method set_goal].
+			</description>
+		</signal>
+		<signal name="possession_lost">
+			<param index="0" name="lost_possession" type="Prop" />
+			<description>
+				Emitted when [param lost_possession] is dropped or taken away.
+			</description>
+		</signal>
+		<signal name="possession_taken">
+			<param index="0" name="new_possession" type="Prop" />
+			<description>
+				Emitted when [param new_possession] is acquired.
+			</description>
+		</signal>
+		<signal name="relation_changed">
+			<param index="0" name="relationship" type="Relationship" />
+			<param index="1" name="old_relation" type="Narreme" />
+			<description>
+				Emitted when a relationship's target [Narreme] changes.
+			</description>
+		</signal>
+		<signal name="relationship_changed">
+			<param index="0" name="relationship" type="Relationship" />
+			<param index="1" name="old_title" type="String" />
+			<description>
+				Emitted when a relationship's title changes.
+			</description>
+		</signal>
+		<signal name="relationship_ended">
+			<param index="0" name="ended_relationship" type="Relationship" />
+			<description>
+				Emitted after an outgoing [Relationship] is removed.
+			</description>
+		</signal>
+		<signal name="relationship_started">
+			<param index="0" name="new_relationship" type="Relationship" />
+			<description>
+				Emitted after a new outgoing [Relationship] is added.
+			</description>
+		</signal>
+	</signals>
+</class>
