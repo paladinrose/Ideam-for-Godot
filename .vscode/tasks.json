@@ -212,6 +212,47 @@
                 "panel": "shared",
                 "clear": true
             }
+        },
+        {
+            "label": "Ideam: Fast Launch Godot Console (No Build, No Debugger)",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "scripts/launch_godot.ps1",
+                "-Mode",
+                "editor-console",
+                "-Verbose"
+            ],
+            "group": "none",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "Ideam: Headless Godot Extension Smoke Test",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "scripts/launch_godot.ps1",
+                "-Mode",
+                "headless-check"
+            ],
+            "group": "test",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            }
         }
     ]
 }

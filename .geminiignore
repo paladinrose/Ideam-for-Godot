@@ -1,26 +1,41 @@
 # 1. Deny everything by default
 /*
 
-# 2. Whitelist Pack-First Source & Build Architecture
+# 2. Whitelist Pack-First Source, Tooling & Agent Bridge
+!GEMINI.md
 !SConstruct
 !Doxyfile
+!.agents/
+!.agents/**
+!.vscode/
+!.vscode/**
 !scripts/
 !docs/
 !src/
 !src/ideam_*/
 !src/ideam_*/**
+!godot_live.log
 
-# 3. Whitelist GDExtension manifests (but ignore compiled binaries)
+# 3. Whitelist Legacy Reference (read-only targeted debugging comparisons; never bulk-scan)
+!src/legacy/
+!src/legacy/**
+!legacy_doc_classes/
+!legacy_doc_classes/**
+
+# 4. Whitelist GDExtension manifests, Agent Bridge, and scratch screenshots/notes
 !godot-project/
+!godot-project/project.godot
 !godot-project/addons/
 !godot-project/addons/ideam_*/
 !godot-project/addons/ideam_*/*.gdextension
+!godot-project/addons/ideam_agent_bridge/
+!godot-project/addons/ideam_agent_bridge/**
+!godot-project/.agent_tmp/
+!godot-project/.agent_tmp/**
 
-# 4. Block heavy third-party, build, and binary folders
+# 5. Block heavy third-party, build, and binary folders
 src/external/
 src/*/gen/
-src/legacy/
-legacy_doc_classes/
 executable/
 godot-cpp/
 godot-project/.godot/
@@ -33,7 +48,7 @@ scripts/__pycache__/
 compile_commands.json
 .scons_last_build.log
 
-# 5. Block binary/non-code artifacts
+# 6. Block binary/non-code artifacts (keep *.png and *.json readable for .agent_tmp)
 *.dll
 *.so
 *.dylib

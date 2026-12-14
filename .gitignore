@@ -37,6 +37,11 @@ docs/reference/doxygen/
 src/legacy/
 legacy_doc_classes/
 
+# --- Local Debug Logs & Agent Bridge Scratch ---
+godot_live.log
+godot_editor.log
+godot-project/.agent_tmp/
+
 # --- OS & Editor Junk ---
 .DS_Store
 Thumbs.db

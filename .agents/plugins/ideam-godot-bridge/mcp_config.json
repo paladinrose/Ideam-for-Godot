@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ideam-godot-bridge": {
+      "command": "python",
+      "args": [
+        "D:/Game Dev/Projects/GDExtensions/Ideam for Godot/.agents/plugins/ideam-godot-bridge/scripts/godot_bridge_mcp.py"
+      ],
+      "env": {
+        "IDEAM_WORKSPACE_ROOT": "D:/Game Dev/Projects/GDExtensions/Ideam for Godot",
+        "IDEAM_AGENT_BRIDGE_PORT": "47777",
+        "IDEAM_AGENT_RUNTIME_PORT": "47778"
+      }
+    }
+  }
+}

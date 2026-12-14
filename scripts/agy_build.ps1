@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("ideam_foundation", "ideam_spatial", "ideam_presentation", "ideam_runtime_sim", "ideam_worldgen", "ideam_narrative_ai")]
+    [ValidateSet("all", "ideam_foundation", "ideam_spatial", "ideam_presentation", "ideam_runtime_sim", "ideam_worldgen", "ideam_narrative_ai")]
     [string]$Pack = "ideam_foundation",
     [ValidateSet("template_debug", "template_release")]
     [string]$Target = "template_debug",
