@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MetadataLinguisticsManager" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Zero-[Resource] per-object linguistic metadata storage and contiguous 64-byte DOD profile batch packer.
+	</brief_description>
+	<description>
+		[MetadataLinguisticsManager] reads and writes [code]__ideam_ling_*[/code] semantic tags, 192-bit seme bitmasks, dialect IDs, valences, and cached 64-byte [code]LinguisticProfilePOD[/code] blobs directly on arbitrary Godot [Object] metadata without requiring sidecar resource files. It also harvests custom user-authored object metadata keys via [member prompt_parser].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_object_nuclear_seme" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="tag" type="String" />
+			<description>
+				Appends a nuclear seme [param tag] to [param object] metadata and updates cached bitmask words.
+			</description>
+		</method>
+		<method name="add_object_peripheral_seme" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="tag" type="String" />
+			<description>
+				Appends a peripheral seme [param tag] to [param object] metadata and updates cached bitmask words.
+			</description>
+		</method>
+		<method name="apply_object_metadata_snapshot" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="snapshot" type="Dictionary" />
+			<description>
+				Restores [code]__ideam_ling_*[/code] metadata on [param object] from a previously captured [param snapshot].
+			</description>
+		</method>
+		<method name="clear_linguistic_metadata" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Removes all [code]__ideam_ling_*[/code] semantic metadata keys from [param object].
+			</description>
+		</method>
+		<method name="commit_clear_linguistic_metadata">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="action_name" type="String" default="&quot;Clear Object Linguistic Metadata&quot;" />
+			<description>
+				Clears linguistic metadata on [param object] using [member undo_redo] when bound so editor changes are undoable.
+			</description>
+		</method>
+		<method name="commit_object_seme_tags">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="nuclear_tags" type="PackedStringArray" />
+			<param index="2" name="peripheral_tags" type="PackedStringArray" />
+			<param index="3" name="action_name" type="String" default="&quot;Set Object Linguistic Metadata&quot;" />
+			<description>
+				Writes [param nuclear_tags] and [param peripheral_tags] to [param object] metadata through [member undo_redo] when available.
+			</description>
+		</method>
+		<method name="compute_metadata_affinity_between_objects" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="object_a" type="Object" />
+			<param index="1" name="object_b" type="Object" />
+			<param index="2" name="nuclear_weight" type="float" default="0.75" />
+			<param index="3" name="peripheral_weight" type="float" default="0.25" />
+			<description>
+				Computes semantic affinity between [param object_a] and [param object_b] directly from their cached metadata descriptors or bitmasks.
+			</description>
+		</method>
+		<method name="get_cached_profile_pod_bytes" qualifiers="static">
+			<return type="PackedByteArray" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the cached 64-byte [code]LinguisticProfilePOD[/code] buffer stored on [param object], or builds one from metadata if absent.
+			</description>
+		</method>
+		<method name="get_object_emotive_valence" qualifiers="static">
+			<return type="float" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the stored affective valence in [code][-1.0, 1.0][/code] on [param object].
+			</description>
+		</method>
+		<method name="get_object_lect_id" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the dialect/lect identifier stored on [param object], or [code]0[/code] when unset.
+			</description>
+		</method>
+		<method name="get_object_metadata_snapshot" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Captures all [code]__ideam_ling_*[/code] keys on [param object] into a undo-safe [Dictionary] snapshot.
+			</description>
+		</method>
+		<method name="get_object_nuclear_bitmask_words" qualifiers="static">
+			<return type="PackedInt64Array" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the three 64-bit nuclear seme words stored in [param object] metadata.
+			</description>
+		</method>
+		<method name="get_object_nuclear_seme_tags" qualifiers="static">
+			<return type="PackedStringArray" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the explicit nuclear seme tags attached to [param object].
+			</description>
+		</method>
+		<method name="get_object_peripheral_bitmask_words" qualifiers="static">
+			<return type="PackedInt64Array" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the three 64-bit peripheral seme words stored in [param object] metadata.
+			</description>
+		</method>
+		<method name="get_object_peripheral_seme_tags" qualifiers="static">
+			<return type="PackedStringArray" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns the explicit peripheral seme tags attached to [param object].
+			</description>
+		</method>
+		<method name="get_object_semantic_aliases" qualifiers="static">
+			<return type="PackedStringArray" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns human-readable alias strings stored on [param object] for dialogue and NLP lookup.
+			</description>
+		</method>
+		<method name="harvest_user_metadata_semantics" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="include_private_keys" type="bool" default="false" />
+			<description>
+				Inspects custom metadata keys and string/bool values on [param object] (skipping leading underscore keys unless [param include_private_keys] is [code]true[/code]) and returns a compiled [SemanticTagSetResource].
+			</description>
+		</method>
+		<method name="has_linguistic_metadata" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Returns [code]true[/code] if [param object] carries any [code]__ideam_ling_*[/code] metadata keys.
+			</description>
+		</method>
+		<method name="pack_objects_metadata_to_dod_buffer" qualifiers="static">
+			<return type="PackedByteArray" />
+			<param index="0" name="objects" type="Array" />
+			<description>
+				Packs metadata profiles from all [param objects] into a contiguous [PackedByteArray] of 64-byte [code]LinguisticProfilePOD[/code] entries.
+			</description>
+		</method>
+		<method name="read_tag_set_from_metadata" qualifiers="static">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Reconstructs a [SemanticTagSetResource] from [code]__ideam_ling_*[/code] metadata stored on [param object].
+			</description>
+		</method>
+		<method name="set_object_emotive_valence" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="valence" type="float" />
+			<description>
+				Sets emotive polarity [param valence] in [code][-1.0, 1.0][/code] on [param object] metadata.
+			</description>
+		</method>
+		<method name="set_object_lect_id" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="lect_id" type="int" />
+			<description>
+				Sets the preferred dialect/lect ID on [param object] metadata.
+			</description>
+		</method>
+		<method name="set_object_seme_tags" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="nuclear_tags" type="PackedStringArray" />
+			<param index="2" name="peripheral_tags" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="3" name="emotive_valence" type="float" default="0.0" />
+			<param index="4" name="lexical_category" type="int" default="1" />
+			<param index="5" name="lect_id" type="int" default="0" />
+			<description>
+				Writes explicit seme tags, valence, lexical category, dialect ID, and compiled 64-byte POD metadata onto [param object].
+			</description>
+		</method>
+		<method name="set_object_semantic_aliases" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="aliases" type="PackedStringArray" />
+			<description>
+				Stores alternate display or parser aliases on [param object] metadata.
+			</description>
+		</method>
+		<method name="write_tag_set_to_metadata" qualifiers="static">
+			<return type="void" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="tag_set" type="SemanticTagSetResource" />
+			<description>
+				Serializes [param tag_set] tags, compiled bitmask words, valence, and POD bytes onto [param object] metadata.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="prompt_parser" type="SemanticPromptParser" setter="set_prompt_parser" getter="get_prompt_parser">
+			Parser used to normalize user-authored metadata keys and string values into seme tags.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional undo/redo wrapper used by [method commit_object_seme_tags] and [method commit_clear_linguistic_metadata].
+		</member>
+	</members>
+</class>

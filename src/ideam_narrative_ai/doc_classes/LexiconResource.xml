@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LexiconResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Authorable vocabulary, PanPhon IPA phonology, WordNet/FrameNet taxonomy, and BPE tokenizer [Resource].
+	</brief_description>
+	<description>
+		[LexiconResource] aggregates [SememeResource] and [SemanticFrameResource] definitions alongside morpheme, lexeme, synset relation, and BPE vocab tables. It supports CMUdict, HuggingFace tokenizer JSON, SentencePiece TSV, WordNet JSON, and MRL JSON importers, GBNF grammar export, phonetic Hamming distance evaluation, and snapshot undo/redo.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores lexicon fields and tables from a snapshot dictionary previously captured via [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="clear_lexicon">
+			<return type="void" />
+			<description>
+				Clears all registered sememes, semantic frames, morphemes, lexemes, synset relations, and BPE tables.
+			</description>
+		</method>
+		<method name="compute_phonetic_distance_between_words" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="word_a" type="String" />
+			<param index="1" name="word_b" type="String" />
+			<description>
+				Computes normalized articulatory feature DTW distance between [param word_a] and [param word_b] in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="decode_bpe_tokens" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="token_ids" type="PackedInt32Array" />
+			<description>
+				Reconstructs UTF-8 text from an array of subword [param token_ids].
+			</description>
+		</method>
+		<method name="decode_noisy_phoneme_masks_to_surface" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="noisy_masks" type="PackedInt32Array" />
+			<param index="1" name="expected_sememe_id" type="int" default="-1" />
+			<param index="2" name="preferred_lect_id" type="int" default="0" />
+			<description>
+				Decodes a sequence of noisy 16-bit PanPhon articulatory masks against registered lexemes under optional [param expected_sememe_id] and [param preferred_lect_id] priors.
+			</description>
+		</method>
+		<method name="decompose_word_into_morphemes" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="word" type="String" />
+			<description>
+				Segments [param word] into matched prefix, root stem, suffix, and combined morphological semantics.
+			</description>
+		</method>
+		<method name="encode_word_to_phoneme_masks" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="word" type="String" />
+			<description>
+				Encodes [param word] into a packed sequence of 16-bit PanPhon articulatory feature masks.
+			</description>
+		</method>
+		<method name="export_gbnf_grammar" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="context_tags" type="SemanticTagSetResource" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<param index="2" name="min_affinity" type="float" default="0.15" />
+			<description>
+				Generates a GBNF constrained-decoding grammar populated with lexicon surface forms compatible with [param context_tags].
+			</description>
+		</method>
+		<method name="find_semantic_frame_resource_by_name" qualifiers="const">
+			<return type="SemanticFrameResource" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Looks up a registered [SemanticFrameResource] matching [param name], returning [code]null[/code] if absent.
+			</description>
+		</method>
+		<method name="find_sememe_resource_by_label" qualifiers="const">
+			<return type="SememeResource" />
+			<param index="0" name="label" type="StringName" />
+			<description>
+				Looks up a registered [SememeResource] matching [param label], returning [code]null[/code] if absent.
+			</description>
+		</method>
+		<method name="get_bpe_vocab_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of BPE vocabulary entries compiled in this lexicon.
+			</description>
+		</method>
+		<method name="get_lexeme_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of compiled surface lexemes in this lexicon.
+			</description>
+		</method>
+		<method name="get_morpheme_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of compiled derivational and inflectional morphemes in this lexicon.
+			</description>
+		</method>
+		<method name="get_phoneme_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of phoneme definitions compiled in this lexicon.
+			</description>
+		</method>
+		<method name="get_semantic_frame_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of Berkeley FrameNet frames registered in this lexicon.
+			</description>
+		</method>
+		<method name="get_seme_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of named componential seme definitions in this lexicon.
+			</description>
+		</method>
+		<method name="get_sememe_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of compiled sememes in this lexicon.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures current lexicon configuration and tables into a serializable snapshot [Dictionary].
+			</description>
+		</method>
+		<method name="get_synset_relation_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of WordNet synset relation edges compiled in this lexicon.
+			</description>
+		</method>
+		<method name="import_cmudict_text">
+			<return type="int" />
+			<param index="0" name="cmudict_text" type="String" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<description>
+				Parses ARPAbet pronunciation lines from [param cmudict_text] under [param lect_id] and returns the number of imported entries.
+			</description>
+		</method>
+		<method name="import_huggingface_tokenizer_json">
+			<return type="int" />
+			<param index="0" name="json_text" type="String" />
+			<description>
+				Imports BPE vocab and merge rules from HuggingFace [code]tokenizer.json[/code] text and returns imported symbol count.
+			</description>
+		</method>
+		<method name="import_mrl_embeddings_json">
+			<return type="int" />
+			<param index="0" name="json_text" type="String" />
+			<description>
+				Imports Matryoshka float vectors for named concepts from [param json_text], quantizing them into 1-bit binary descriptors.
+			</description>
+		</method>
+		<method name="import_sentencepiece_vocab_text">
+			<return type="int" />
+			<param index="0" name="tsv_text" type="String" />
+			<description>
+				Imports SentencePiece unigram/BPE vocabulary pieces from [param tsv_text].
+			</description>
+		</method>
+		<method name="import_wordnet_synsets_json">
+			<return type="int" />
+			<param index="0" name="json_text" type="String" />
+			<description>
+				Imports WordNet synset records and hypernym/hyponym links from [param json_text].
+			</description>
+		</method>
+		<method name="is_sememe_hypernym_of" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="hypernym_label" type="StringName" />
+			<param index="1" name="hyponym_label" type="StringName" />
+			<param index="2" name="max_depth" type="int" default="6" />
+			<description>
+				Returns [code]true[/code] if [param hypernym_label] is an ancestor of [param hyponym_label] within [param max_depth] synset hops.
+			</description>
+		</method>
+		<method name="populate_default_english_ipa_inventory">
+			<return type="void" />
+			<description>
+				Populates built-in English PanPhon IPA phonemes, core seme dimensions, and starter morphemes.
+			</description>
+		</method>
+		<method name="register_lexeme_entry">
+			<return type="int" />
+			<param index="0" name="surface_form" type="String" />
+			<param index="1" name="sememe_label" type="StringName" />
+			<param index="2" name="lexical_category" type="int" default="1" />
+			<param index="3" name="lect_id" type="int" default="0" />
+			<param index="4" name="register_formality" type="int" default="128" />
+			<param index="5" name="corpus_frequency" type="float" default="1.0" />
+			<param index="6" name="slm_bpe_token_id" type="int" default="-1" />
+			<description>
+				Registers a surface lexeme mapped to [param sememe_label] and returns its lexeme ID.
+			</description>
+		</method>
+		<method name="register_morpheme_entry">
+			<return type="int" />
+			<param index="0" name="form" type="String" />
+			<param index="1" name="kind" type="int" />
+			<param index="2" name="primary_seme_tag" type="String" />
+			<param index="3" name="negates_root" type="bool" default="false" />
+			<param index="4" name="category_shift" type="int" default="0" />
+			<description>
+				Registers an affix or stem morpheme entry and returns its assigned morpheme ID.
+			</description>
+		</method>
+		<method name="register_semantic_frame_resource">
+			<return type="int" />
+			<param index="0" name="frame" type="SemanticFrameResource" />
+			<description>
+				Adds [param frame] to [member semantic_frame_resources] if absent and returns its frame ID.
+			</description>
+		</method>
+		<method name="register_sememe_resource">
+			<return type="int" />
+			<param index="0" name="sememe" type="SememeResource" />
+			<description>
+				Adds [param sememe] to [member sememe_resources] if absent and returns its sememe ID.
+			</description>
+		</method>
+		<method name="register_synset_relation">
+			<return type="bool" />
+			<param index="0" name="source_label" type="StringName" />
+			<param index="1" name="target_label" type="StringName" />
+			<param index="2" name="relation_type" type="int" default="0" />
+			<param index="3" name="weight" type="float" default="1.0" />
+			<description>
+				Adds a directed WordNet taxonomy edge between [param source_label] and [param target_label].
+			</description>
+		</method>
+		<method name="tokenize_bpe_pieces" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="text" type="String" />
+			<description>
+				Tokenizes [param text] using compiled BPE merge rules and returns surface subword piece strings.
+			</description>
+		</method>
+		<method name="tokenize_bpe_subwords" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="text" type="String" />
+			<description>
+				Tokenizes [param text] using compiled BPE merge rules and returns numeric subword token IDs.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_lect_id" type="int" setter="set_default_lect_id" getter="get_default_lect_id" default="0">
+			Default dialect identifier used when registering or querying entries without an explicit lect override.
+		</member>
+		<member name="lexeme_entries" type="Array" setter="set_lexeme_entries" getter="get_lexeme_entries" default="[]">
+			Serialized dictionaries storing surface forms, sememe associations, POS tags, and frequency weights.
+		</member>
+		<member name="lexicon_name" type="String" setter="set_lexicon_name" getter="get_lexicon_name" default="&quot;DefaultLexicon&quot;">
+			Descriptive name for this lexicon asset.
+		</member>
+		<member name="morpheme_entries" type="Array" setter="set_morpheme_entries" getter="get_morpheme_entries" default="[]">
+			Serialized dictionaries storing prefixes, suffixes, negation flags, and seme associations.
+		</member>
+		<member name="semantic_frame_resources" type="SemanticFrameResource[]" setter="set_semantic_frame_resources" getter="get_semantic_frame_resources" default="[]">
+			Registered Berkeley FrameNet predicate-argument frame resources.
+		</member>
+		<member name="sememe_resources" type="SememeResource[]" setter="set_sememe_resources" getter="get_sememe_resources" default="[]">
+			Registered sememe concept resources managed by this lexicon.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional editor undo/redo helper attached by [LinguisticsInspector].
+		</member>
+	</members>
+</class>

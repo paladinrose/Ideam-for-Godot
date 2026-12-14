@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LinguisticObjectProfiler" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Ingestion compiler harvesting Godot class lineage, UI text, properties, methods, signals, metadata, and [PackedScene] [SceneState] into [SemanticTagSetResource] and 64-byte DOD profiles.
+	</brief_description>
+	<description>
+		[LinguisticObjectProfiler] gathers semantic cues across configurable Godot channels (script class names, [ClassDB] inheritance hierarchies, node/resource names and groups, UI control text, reflected properties, methods, signals, object metadata, and uninstantiated [PackedScene] data). It compiles harvested features into [SemanticTagSetResource] instances, 32-byte reflection signatures, and 64-byte cache-aligned [code]LinguisticProfilePOD[/code] buffers for lock-free [DataOrientedLinguistics] queries.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_reflection_signature_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Compiles a 32-byte reflection signature for [param object] and returns its hashed class, name prefix/suffix, group/tag, property, method, and signal trait masks as a [Dictionary].
+			</description>
+		</method>
+		<method name="compute_semantic_similarity_between_objects" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="object_a" type="Object" />
+			<param index="1" name="object_b" type="Object" />
+			<param index="2" name="nuclear_weight" type="float" default="0.75" />
+			<param index="3" name="peripheral_weight" type="float" default="0.25" />
+			<description>
+				Profiles [param object_a] and [param object_b] into semantic descriptors and returns their weighted Tversky/componential similarity in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="does_object_match_prompt" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="natural_language_prompt" type="String" />
+			<param index="2" name="min_affinity" type="float" default="0.35" />
+			<description>
+				Parses [param natural_language_prompt] and returns [code]true[/code] when [param object] achieves at least [param min_affinity] semantic similarity.
+			</description>
+		</method>
+		<method name="inspect_object_linguistic_breakdown" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="object" type="Object" />
+			<description>
+				Runs all reflection and UI harvesting channels on [param object] and returns a detailed breakdown dictionary containing harvested tokens, seme tags, bitmasks, coherence mask, valence, and the compiled [SemanticTagSetResource].
+			</description>
+		</method>
+		<method name="profile_node_subtree" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="root_node" type="Node" />
+			<param index="1" name="max_depth" type="int" default="4" />
+			<description>
+				Profiles [param root_node] as nuclear semantics and merges child nodes up to [param max_depth] levels deep as peripheral context tags.
+			</description>
+		</method>
+		<method name="profile_object" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="object" type="Object" />
+			<param index="1" name="use_cached_metadata_if_present" type="bool" default="false" />
+			<description>
+				Harvests all enabled semantic channels on [param object] into a [SemanticTagSetResource], optionally returning cached [code]__ideam_ling_*[/code] metadata when [param use_cached_metadata_if_present] is [code]true[/code].
+			</description>
+		</method>
+		<method name="profile_objects_to_dod_buffer" qualifiers="const">
+			<return type="PackedByteArray" />
+			<param index="0" name="objects" type="Array" />
+			<param index="1" name="cache_in_metadata" type="bool" default="true" />
+			<description>
+				Compiles every [Object] in [param objects] into a contiguous [PackedByteArray] of 64-byte [code]LinguisticProfilePOD[/code] records ready for DOD arena staging.
+			</description>
+		</method>
+		<method name="profile_packed_scene" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="scene" type="PackedScene" />
+			<description>
+				Profiles an uninstantiated [PackedScene] via its [SceneState], using the root node for nuclear semantics and child nodes for peripheral tags.
+			</description>
+		</method>
+		<method name="profile_scene_state_node" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="state" type="SceneState" />
+			<param index="1" name="node_idx" type="int" />
+			<description>
+				Extracts semantic tags from serialized node type, name, groups, UI text properties, and metadata at [param node_idx] in [param state] without instantiating nodes.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_cache_pod_in_metadata" type="bool" setter="set_auto_cache_pod_in_metadata" getter="get_auto_cache_pod_in_metadata" default="true">
+			If [code]true[/code], caches the compiled 64-byte [code]LinguisticProfilePOD[/code] on profiled objects using [MetadataLinguisticsManager].
+		</member>
+		<member name="enabled_channels_mask" type="int" setter="set_enabled_channels_mask" getter="get_enabled_channels_mask" default="1023">
+			Bitmask controlling which harvesting channels (class hierarchy, names, groups, UI text, properties, methods, signals, metadata, explicit resources, [SceneState]) run during profiling.
+		</member>
+		<member name="include_child_ui_labels" type="bool" setter="set_include_child_ui_labels" getter="get_include_child_ui_labels" default="true">
+			If [code]true[/code], harvests immediate child [Label], [Button], [LineEdit], and [RichTextLabel] text when profiling composite controls.
+		</member>
+		<member name="include_engine_base_members" type="bool" setter="set_include_engine_base_members" getter="get_include_engine_base_members" default="false">
+			If [code]true[/code], includes built-in Godot engine base properties, methods, and signals rather than filtering them out as boilerplate.
+		</member>
+		<member name="max_inheritance_depth" type="int" setter="set_max_inheritance_depth" getter="get_max_inheritance_depth" default="5">
+			Maximum [ClassDB] ancestor depth walked while harvesting class-lineage semantics.
+		</member>
+		<member name="max_ui_items_to_sample" type="int" setter="set_max_ui_items_to_sample" getter="get_max_ui_items_to_sample" default="16">
+			Maximum item, tab, or immediate child control entries sampled per UI widget.
+		</member>
+		<member name="metadata_manager" type="MetadataLinguisticsManager" setter="set_metadata_manager" getter="get_metadata_manager">
+			Helper used to read/write [code]__ideam_ling_*[/code] metadata and harvest user-authored metadata keys.
+		</member>
+		<member name="prompt_parser" type="SemanticPromptParser" setter="set_prompt_parser" getter="get_prompt_parser">
+			Parser used to normalize compound identifiers and UI strings into canonical seme bitmasks.
+		</member>
+	</members>
+</class>

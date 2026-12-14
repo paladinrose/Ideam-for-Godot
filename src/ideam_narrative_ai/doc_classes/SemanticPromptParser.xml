@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SemanticPromptParser" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Compiles natural-language prompts and Godot compound identifiers into [SemanticTagSetResource] bitmasks, FrameNet clauses, and SLM constraints.
+	</brief_description>
+	<description>
+		[SemanticPromptParser] splits natural language and compound Godot identifiers ([code]PascalCase[/code], [code]camelCase[/code], [code]snake_case[/code], [code]kebab-case[/code]), resolves lemmas and morphological stems against [member language_asset], parses FrameNet agent/patient/instrument clauses, scores prompt similarity, and emits GBNF/BPE constraint dictionaries for embedded SLMs and tutorials.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="compile_prompt_to_slm_constraints" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="prompt" type="String" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<description>
+				Compiles [param prompt] under dialect [param lect_id] into GBNF grammar rules, permitted BPE token IDs, and semantic tag metadata for downstream SLM constrained decoding.
+			</description>
+		</method>
+		<method name="extract_structured_tokens" qualifiers="const">
+			<return type="Array" />
+			<param index="0" name="prompt" type="String" />
+			<description>
+				Decomposes each token in [param prompt] into morphological stems, POS tags, and resolved sememe hints.
+			</description>
+		</method>
+		<method name="parse_identifier_to_tag_set" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="identifier" type="String" />
+			<param index="1" name="head_noun_only_nuclear" type="bool" default="true" />
+			<description>
+				Splits a compound code identifier [param identifier] into normalized tokens and compiles a [SemanticTagSetResource], placing leading modifiers into peripheral bits when [param head_noun_only_nuclear] is [code]true[/code].
+			</description>
+		</method>
+		<method name="parse_prompt_to_semantic_frame" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="prompt" type="String" />
+			<description>
+				Extracts the evoking frame, agent, patient, instrument, and role-fit telemetry from [param prompt].
+			</description>
+		</method>
+		<method name="parse_prompt_to_tag_set" qualifiers="const">
+			<return type="SemanticTagSetResource" />
+			<param index="0" name="prompt" type="String" />
+			<description>
+				Parses natural-language [param prompt] tokens against [member language_asset] into a [SemanticTagSetResource].
+			</description>
+		</method>
+		<method name="score_prompt_similarity" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="prompt_a" type="String" />
+			<param index="1" name="prompt_b" type="String" />
+			<description>
+				Returns normalized componential similarity in [code][0.0, 1.0][/code] between [param prompt_a] and [param prompt_b].
+			</description>
+		</method>
+		<method name="split_compound_identifier" qualifiers="static">
+			<return type="PackedStringArray" />
+			<param index="0" name="identifier" type="String" />
+			<description>
+				Splits [code]PascalCase[/code], [code]camelCase[/code], [code]snake_case[/code], and [code]kebab-case[/code] strings in [param identifier] into lowercase tokens.
+			</description>
+		</method>
+		<method name="tokenize_and_normalize_prompt" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="prompt" type="String" />
+			<description>
+				Normalizes [param prompt] into filtered lowercase canonical tokens suitable for semantic indexing.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="language_asset" type="LanguageAssetResource" setter="set_language_asset" getter="get_language_asset">
+			Vocabulary and grammar asset used to resolve sememes, morphology, BPE tokens, and FrameNet triggers.
+		</member>
+		<member name="treat_modifiers_as_peripheral" type="bool" setter="set_treat_modifiers_as_peripheral" getter="get_treat_modifiers_as_peripheral" default="false">
+			If [code]true[/code], adjectival and adverbial modifiers in prompts populate peripheral seme bits rather than nuclear bits.
+		</member>
+	</members>
+</class>

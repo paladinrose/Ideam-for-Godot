@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LinguisticsInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor inspector plugin rendering NLP, MRL binary embedding, FrameNet role-fit, and lexicon telemetry panels for [code]IdeamLinguistics[/code] resources.
+	</brief_description>
+	<description>
+		[LinguisticsInspector] handles [LanguageAssetResource], [LexiconResource], [GrammarRuleResource], [SememeResource], [SemanticTagSetResource], and [SemanticFrameResource], injecting [IdeamUndoRedo] handles, summary metrics, one-click built-in vocabulary population, and a live prompt/clause affinity tester.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

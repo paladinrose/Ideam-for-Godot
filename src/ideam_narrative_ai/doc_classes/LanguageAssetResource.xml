@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LanguageAssetResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified multi-lexicon and cascading-grammar language bundle with built-in Godot and wizard semantic vocabularies.
+	</brief_description>
+	<description>
+		[LanguageAssetResource] merges multiple [LexiconResource] tables and [GrammarRuleResource] cascades into a single unified [code]SemanticLexiconCore[/code] runtime image. It provides high-level morphology decomposition, WordNet hypernym lookup, FrameNet verb matching, PanPhon phonetic encode/decode, and SLM vocabulary/GBNF constraint compilation.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_grammar_rule">
+			<return type="void" />
+			<param index="0" name="rule" type="GrammarRuleResource" />
+			<description>
+				Appends [param rule] to [member grammar_rules] if not already present.
+			</description>
+		</method>
+		<method name="add_lexicon">
+			<return type="void" />
+			<param index="0" name="lexicon" type="LexiconResource" />
+			<description>
+				Appends [param lexicon] to [member lexicons] if absent and marks the unified lexicon cache dirty.
+			</description>
+		</method>
+		<method name="apply_cascading_grammar" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="base_word" type="String" />
+			<param index="1" name="lexical_category" type="int" />
+			<param index="2" name="lect_id" type="int" />
+			<param index="3" name="active_seme_tags" type="PackedStringArray" />
+			<description>
+				Applies matching rules from [member grammar_rules] in CSS specificity order to inflect or rewrite [param base_word].
+			</description>
+		</method>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores language metadata and properties from a dictionary snapshot captured by [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="compile_slm_vocabulary_constraints" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="context_tags" type="SemanticTagSetResource" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<param index="2" name="previous_lexical_category" type="int" default="0" />
+			<param index="3" name="min_affinity" type="float" default="0.2" />
+			<description>
+				Compiles allowed lexeme surface forms, allowed BPE token IDs, and GBNF production strings conditioned on [param context_tags], dialect [param lect_id], and prior POS [param previous_lexical_category].
+			</description>
+		</method>
+		<method name="decode_bpe_tokens" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="token_ids" type="PackedInt32Array" />
+			<description>
+				Decodes an array of BPE token IDs back into a surface string using the unified lexicon.
+			</description>
+		</method>
+		<method name="decode_noisy_phonemes_to_surface" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="noisy_masks" type="PackedInt32Array" />
+			<param index="1" name="expected_sememe_id" type="int" default="-1" />
+			<param index="2" name="lect_id" type="int" default="0" />
+			<description>
+				Decodes [param noisy_masks] via weighted articulatory Hamming distance against unified lexemes under optional [param expected_sememe_id] and [param lect_id] priors.
+			</description>
+		</method>
+		<method name="decompose_word_morphology" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="word" type="String" />
+			<description>
+				Splits [param word] into affixes and root stem, returning matched morphemes and negation state.
+			</description>
+		</method>
+		<method name="encode_text_to_phoneme_masks" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="text" type="String" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<description>
+				Encodes [param text] under [param lect_id] into a packed sequence of 16-bit PanPhon articulatory masks.
+			</description>
+		</method>
+		<method name="export_gbnf_grammar" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="context_tags" type="SemanticTagSetResource" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<param index="2" name="min_affinity" type="float" default="0.15" />
+			<description>
+				Exports a GBNF grammar constrained to unified lexicon entries matching [param context_tags].
+			</description>
+		</method>
+		<method name="find_semantic_frame_for_verb" qualifiers="const">
+			<return type="SemanticFrameResource" />
+			<param index="0" name="verb" type="String" />
+			<description>
+				Finds a registered [SemanticFrameResource] evoked by [param verb] across attached lexicons.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures current language name, ISO code, and default lect into a snapshot [Dictionary].
+			</description>
+		</method>
+		<method name="import_cmudict_text">
+			<return type="int" />
+			<param index="0" name="cmudict_text" type="String" />
+			<param index="1" name="lect_id" type="int" default="0" />
+			<description>
+				Imports ARPAbet pronouncing entries into the primary lexicon under [param lect_id].
+			</description>
+		</method>
+		<method name="import_huggingface_tokenizer_json">
+			<return type="int" />
+			<param index="0" name="json_text" type="String" />
+			<description>
+				Imports HuggingFace tokenizer JSON vocabulary and merges into the primary lexicon.
+			</description>
+		</method>
+		<method name="import_mrl_embeddings_json">
+			<return type="int" />
+			<param index="0" name="json_text" type="String" />
+			<description>
+				Imports Matryoshka float embeddings into the primary lexicon and quantizes them to binary descriptors.
+			</description>
+		</method>
+		<method name="import_sentencepiece_vocab_text">
+			<return type="int" />
+			<param index="0" name="tsv_text" type="String" />
+			<description>
+				Imports SentencePiece vocabulary pieces from [param tsv_text] into the primary lexicon.
+			</description>
+		</method>
+		<method name="import_wordnet_synsets_json">
+			<return type="int" />
+			<param index="0" name="json_text" type="String" />
+			<description>
+				Imports WordNet synsets and taxonomic relations into the primary lexicon.
+			</description>
+		</method>
+		<method name="is_sememe_hypernym_of" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="hypernym_label" type="StringName" />
+			<param index="1" name="hyponym_label" type="StringName" />
+			<param index="2" name="max_depth" type="int" default="6" />
+			<description>
+				Checks unified synset relation edges to determine whether [param hypernym_label] subsumes [param hyponym_label].
+			</description>
+		</method>
+		<method name="lookup_or_infer_sememe_for_token" qualifiers="const">
+			<return type="SememeResource" />
+			<param index="0" name="token" type="String" />
+			<description>
+				Resolves an existing [SememeResource] matching [param token] or synthesizes one from morphological decomposition and hashed seme bits.
+			</description>
+		</method>
+		<method name="populate_builtin_godot_and_wizard_vocabulary">
+			<return type="void" />
+			<description>
+				Populates the primary lexicon with built-in English IPA phonology, Godot structural/UI concepts, FrameNet event schemas, and starter wizard vocabulary.
+			</description>
+		</method>
+		<method name="tokenize_bpe_pieces" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="text" type="String" />
+			<description>
+				Tokenizes [param text] into subword string pieces using the unified lexicon.
+			</description>
+		</method>
+		<method name="tokenize_bpe_subwords" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="text" type="String" />
+			<description>
+				Tokenizes [param text] into numeric BPE subword IDs using the unified lexicon.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="default_lect_id" type="int" setter="set_default_lect_id" getter="get_default_lect_id" default="0">
+			Default dialect identifier for phonetic encoding and constraint compilation.
+		</member>
+		<member name="grammar_rules" type="GrammarRuleResource[]" setter="set_grammar_rules" getter="get_grammar_rules" default="[]">
+			Cascading [GrammarRuleResource] rules evaluated across surface transformation and SLM masking.
+		</member>
+		<member name="language_code" type="String" setter="set_language_code" getter="get_language_code" default="&quot;en&quot;">
+			ISO language code identifying this bundle (defaults to [code]"en"[/code]).
+		</member>
+		<member name="language_name" type="String" setter="set_language_name" getter="get_language_name" default="&quot;Common&quot;">
+			Human-readable name of the language or dialect family.
+		</member>
+		<member name="lexicons" type="LexiconResource[]" setter="set_lexicons" getter="get_lexicons" default="[]">
+			Ordered array of [LexiconResource] tables merged into the unified runtime lexicon.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional editor undo/redo helper attached by [LinguisticsInspector].
+		</member>
+	</members>
+</class>

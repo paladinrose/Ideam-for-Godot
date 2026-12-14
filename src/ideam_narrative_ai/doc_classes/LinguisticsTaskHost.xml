@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="LinguisticsTaskHost" inherits="TaskGraphHost" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		[SceneTree] [TaskGraphHost] node executing a [DataOrientedLinguistics] pipeline and optional shared-arena bridging.
+	</brief_description>
+	<description>
+		[LinguisticsTaskHost] hosts a [DataOrientedLinguistics] resource inside the live [SceneTree], automatically initializing its DOD memory arena on [code]_ready[/code] or binding into another [TaskGraphHost] (such as a mind, narrative, or worldgen host) via [member shared_host_node_path] so downstream domains read linguistic buffers with zero copies.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_shared_task_host">
+			<return type="bool" />
+			<param index="0" name="other_host" type="TaskGraphHost" />
+			<description>
+				Binds [member domain_resource] into the shared [code]MemoryManagerDOD[/code] owned by [param other_host] so linguistics buffers coexist inside the same arena.
+			</description>
+		</method>
+		<method name="execute_linguistics_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Runs one step of [member domain_resource] for [param delta] seconds.
+			</description>
+		</method>
+		<method name="setup_linguistics_host">
+			<return type="void" />
+			<description>
+				Initializes [member domain_resource] standalone or wires it to [member shared_host_node_path] when [member share_host_memory] is [code]true[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_execute_in_process" type="bool" setter="set_auto_execute_in_process" getter="get_auto_execute_in_process" default="false">
+			If [code]true[/code], executes [method execute_linguistics_step] automatically every [code]_process[/code] frame at runtime.
+		</member>
+		<member name="auto_setup_on_ready" type="bool" setter="set_auto_setup_on_ready" getter="get_auto_setup_on_ready" default="true">
+			If [code]true[/code], invokes [method setup_linguistics_host] automatically when entering the runtime [SceneTree].
+		</member>
+		<member name="domain_resource" type="DataOrientedLinguistics" setter="set_domain_resource" getter="get_domain_resource">
+			The [DataOrientedLinguistics] resource managed and executed by this host node.
+		</member>
+		<member name="share_host_memory" type="bool" setter="set_share_host_memory" getter="get_share_host_memory" default="true">
+			If [code]true[/code] and [member shared_host_node_path] resolves to a valid [TaskGraphHost], shares that host's [code]MemoryManagerDOD[/code] instead of creating an isolated arena.
+		</member>
+		<member name="shared_host_node_path" type="NodePath" setter="set_shared_host_node_path" getter="get_shared_host_node_path" default="NodePath(&quot;&quot;)">
+			Optional [NodePath] to a companion [TaskGraphHost] whose DOD memory arena should be shared.
+		</member>
+	</members>
+</class>

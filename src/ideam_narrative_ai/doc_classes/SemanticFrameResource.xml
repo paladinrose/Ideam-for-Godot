@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SemanticFrameResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Berkeley FrameNet and PropBank predicate-argument frame defining selectional restrictions for Agent, Patient, and Instrument roles.
+	</brief_description>
+	<description>
+		[SemanticFrameResource] models an event or relational schema via [member frame_name], evoking verbs or nouns ([member evoking_lexical_units]), required seme masks for [code]Agent[/code], [code]Patient[/code], and [code]Instrument[/code] arguments, and resulting [member consequent_state_seme_tags]. It evaluates role plausibility via [method evaluate_role_fit] and compiles into a 32-byte [code]SemanticFramePOD[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="evaluate_role_fit" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="agent_tags" type="SemanticTagSetResource" />
+			<param index="1" name="patient_tags" type="SemanticTagSetResource" />
+			<param index="2" name="instrument_tags" type="SemanticTagSetResource" default="null" />
+			<description>
+				Evaluates selectional restriction fit in [code][0.0, 1.0][/code] for candidate [param agent_tags], [param patient_tags], and optional [param instrument_tags] against this frame's required role masks.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="consequent_state_seme_tags" type="PackedStringArray" setter="set_consequent_state_seme_tags" getter="get_consequent_state_seme_tags" default="PackedStringArray()">
+			Seme tags representing post-action state changes entailed when this frame resolves cleanly.
+		</member>
+		<member name="evoking_lexical_units" type="PackedStringArray" setter="set_evoking_lexical_units" getter="get_evoking_lexical_units" default="PackedStringArray()">
+			Surface verbs or nominal triggers that evoke this semantic frame in prompts or dialogue.
+		</member>
+		<member name="frame_name" type="StringName" setter="set_frame_name" getter="get_frame_name" default="&amp;&quot;&quot;">
+			Canonical name of the semantic frame (such as [code]&amp;"Hostile_encounter"[/code] or [code]&amp;"Giving"[/code]).
+		</member>
+		<member name="parent_frame_name" type="StringName" setter="set_parent_frame_name" getter="get_parent_frame_name" default="&amp;&quot;&quot;">
+			Optional inherited parent frame name in the FrameNet hierarchy.
+		</member>
+		<member name="required_agent_seme_tags" type="PackedStringArray" setter="set_required_agent_seme_tags" getter="get_required_agent_seme_tags" default="PackedStringArray()">
+			Selectional restriction seme tags expected on the initiating Agent role.
+		</member>
+		<member name="required_instrument_seme_tags" type="PackedStringArray" setter="set_required_instrument_seme_tags" getter="get_required_instrument_seme_tags" default="PackedStringArray()">
+			Optional selectional restriction seme tags expected on an Instrument argument.
+		</member>
+		<member name="required_patient_seme_tags" type="PackedStringArray" setter="set_required_patient_seme_tags" getter="get_required_patient_seme_tags" default="PackedStringArray()">
+			Selectional restriction seme tags expected on the affected Patient or target role.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional editor undo/redo helper attached by [LinguisticsInspector].
+		</member>
+		<member name="valence_polarity" type="float" setter="set_valence_polarity" getter="get_valence_polarity" default="0.0">
+			Affective valence of the event in [code][-1.0, 1.0][/code].
+		</member>
+	</members>
+</class>

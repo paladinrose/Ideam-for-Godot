@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamLinguisticsPlugin" inherits="IdeamEditorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor plugin registering [LinguisticsInspector], shared default linguistics services, and ecosystem handshakes.
+	</brief_description>
+	<description>
+		[IdeamLinguisticsPlugin] activates [code]IdeamLinguistics[/code] inside the Godot editor, mounts [LinguisticsInspector], provisions shared [LanguageAssetResource], [SemanticPromptParser], [MetadataLinguisticsManager], and [LinguisticObjectProfiler] instances, publishes settings path [code]res://addons/ideam_narrative_ai/resources/project_linguistics_settings.res[/code], and exposes ecosystem plugin handshake queries.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="create_undo_redo_wrapper" qualifiers="static">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Creates an [IdeamUndoRedo] wrapper bound to the editor's active [EditorUndoRedoManager].
+			</description>
+		</method>
+		<method name="get_default_language_asset" qualifiers="const">
+			<return type="LanguageAssetResource" />
+			<description>
+				Returns the shared default [LanguageAssetResource], lazily populating built-in English, WordNet, FrameNet, and wizard vocabulary.
+			</description>
+		</method>
+		<method name="get_default_prompt_parser" qualifiers="const">
+			<return type="SemanticPromptParser" />
+			<description>
+				Returns the shared editor [SemanticPromptParser] wired to the default language asset.
+			</description>
+		</method>
+		<method name="get_metadata_manager" qualifiers="const">
+			<return type="MetadataLinguisticsManager" />
+			<description>
+				Returns the shared [MetadataLinguisticsManager] wired to editor undo/redo and prompt parsing.
+			</description>
+		</method>
+		<method name="get_object_profiler" qualifiers="const">
+			<return type="LinguisticObjectProfiler" />
+			<description>
+				Returns the shared [LinguisticObjectProfiler] used across editor tools.
+			</description>
+		</method>
+		<method name="get_plugin_domain_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the canonical domain identifier [code]&amp;"IdeamLinguistics"[/code].
+			</description>
+		</method>
+		<method name="is_characters_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamCharacters[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_communications_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamCommunications[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_design_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamDesign[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_games_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamGames[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_minds_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamMinds[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_narratives_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamNarratives[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_procedural_generation_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamProceduralGeneration[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_quantum_darwinism_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamQuantumDarwinism[/code] or [code]IdeamQD[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_tasks_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamTasks[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="is_wfc_handshake_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when [code]IdeamWaveFunctionCollapse[/code] or [code]IdeamWFC[/code] is active in the ecosystem plugin registry.
+			</description>
+		</method>
+		<method name="undo_redo" qualifiers="static">
+			<return type="EditorUndoRedoManager" />
+			<description>
+				Returns the editor's [EditorUndoRedoManager] associated with the active [IdeamLinguisticsPlugin] singleton.
+			</description>
+		</method>
+	</methods>
+</class>

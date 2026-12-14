@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GrammarRuleResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		CSS-style cascading grammar, morphology, register shift, and SLM/GBNF constraint rule.
+	</brief_description>
+	<description>
+		[GrammarRuleResource] models surface inflection, stem substitution, formality shifts, peripheral seme injection, and GBNF production rules organized across CSS-style specificity and [enum GrammarCascadeLayer] ordering ([code]Base Syntax[/code] through [code]Speaker Idiolect[/code]). Nested [member child_rules] inherit and override parent rules during cascade resolution.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores grammar rule properties from a snapshot dictionary previously captured via [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="apply_to_surface_word" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="word" type="String" />
+			<description>
+				Applies prefix, suffix, or stem replacement operations defined by this rule onto [param word].
+			</description>
+		</method>
+		<method name="collect_cascaded_rules" qualifiers="const">
+			<return type="GrammarRuleResource[]" />
+			<description>
+				Flattens this rule and its [member child_rules] hierarchy sorted by cascade layer, [member is_important], specificity, and [member priority].
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes rule attributes into a snapshot [Dictionary] for undo/redo history.
+			</description>
+		</method>
+		<method name="get_specificity" qualifiers="const">
+			<return type="int" />
+			<description>
+				Computes CSS-style specificity weight from [member target_lect_id], [member required_seme_tag], [member forbidden_seme_tag], [member match_stem_pattern], and [member target_lexical_category].
+			</description>
+		</method>
+		<method name="matches_context" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="lexical_category" type="int" />
+			<param index="1" name="lect_id" type="int" />
+			<param index="2" name="active_seme_tags" type="PackedStringArray" />
+			<param index="3" name="surface_word" type="String" default="&quot;&quot;" />
+			<description>
+				Returns [code]true[/code] when this rule applies to [param lexical_category], [param lect_id], [param active_seme_tags], and optional [param surface_word].
+			</description>
+		</method>
+		<method name="outweighs" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="other" type="GrammarRuleResource" />
+			<description>
+				Returns [code]true[/code] if this rule takes cascade precedence over [param other] by importance, layer, specificity, and priority.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="affix_or_replacement" type="String" setter="set_affix_or_replacement" getter="get_affix_or_replacement" default="&quot;&quot;">
+			Prefix, suffix, or stem replacement string used when applying morphological transformations.
+		</member>
+		<member name="cascade_layer" type="int" setter="set_cascade_layer" getter="get_cascade_layer" enum="GrammarRuleResource.GrammarCascadeLayer" default="0">
+			Cascade evaluation stage in which this rule participates.
+		</member>
+		<member name="child_rules" type="GrammarRuleResource[]" setter="set_child_rules" getter="get_child_rules" default="[]">
+			Nested child [GrammarRuleResource] overrides collected during [method collect_cascaded_rules].
+		</member>
+		<member name="forbidden_seme_tag" type="StringName" setter="set_forbidden_seme_tag" getter="get_forbidden_seme_tag" default="&amp;&quot;&quot;">
+			Seme tag whose presence prevents this rule from matching.
+		</member>
+		<member name="formality_delta" type="int" setter="set_formality_delta" getter="get_formality_delta" default="0">
+			Signed register formality shift applied when [member operation] is [constant GRAMMAR_OP_SHIFT_REGISTER_FORMALITY].
+		</member>
+		<member name="gbnf_production_pattern" type="String" setter="set_gbnf_production_pattern" getter="get_gbnf_production_pattern" default="&quot;&quot;">
+			GBNF grammar snippet emitted when [member operation] is [constant GRAMMAR_OP_EMIT_GBNF_PRODUCTION].
+		</member>
+		<member name="is_important" type="bool" setter="set_is_important" getter="get_is_important" default="false">
+			Marks this rule as high-precedence ([code]!important[/code]) during cascade sorting.
+		</member>
+		<member name="match_stem_pattern" type="String" setter="set_match_stem_pattern" getter="get_match_stem_pattern" default="&quot;&quot;">
+			Optional surface stem substring or glob required for the rule to fire.
+		</member>
+		<member name="operation" type="int" setter="set_operation" getter="get_operation" enum="GrammarRuleResource.GrammarRuleOperation" default="0">
+			Transformation or constraint action executed when this rule matches.
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Numeric tie-breaker after cascade layer and specificity comparison.
+		</member>
+		<member name="required_seme_tag" type="StringName" setter="set_required_seme_tag" getter="get_required_seme_tag" default="&amp;&quot;&quot;">
+			Seme tag that must be active for this rule to match.
+		</member>
+		<member name="rule_name" type="String" setter="set_rule_name" getter="get_rule_name" default="&quot;&quot;">
+			Descriptive identifier for debugging and inspector display.
+		</member>
+		<member name="slm_allowed_category_mask" type="int" setter="set_slm_allowed_category_mask" getter="get_slm_allowed_category_mask" default="0">
+			Bitmask of allowed Universal Dependencies POS categories when constraining next-token SLM decoding.
+		</member>
+		<member name="target_lect_id" type="int" setter="set_target_lect_id" getter="get_target_lect_id" default="0">
+			Dialect or sociolect ID targeted by this rule ([code]0[/code] matches neutral base register).
+		</member>
+		<member name="target_lexical_category" type="int" setter="set_target_lexical_category" getter="get_target_lexical_category" default="0">
+			Target Universal Dependencies part-of-speech index ([code]0[/code] matches any category).
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional editor undo/redo helper attached by [LinguisticsInspector].
+		</member>
+	</members>
+	<constants>
+		<constant name="GRAMMAR_LAYER_BASE_SYNTAX" value="0" enum="GrammarCascadeLayer">
+			Base inflection and syntactic composition layer.
+		</constant>
+		<constant name="GRAMMAR_LAYER_MORPHOLOGY" value="1" enum="GrammarCascadeLayer">
+			Affixation and stem morphology layer.
+		</constant>
+		<constant name="GRAMMAR_LAYER_DIALECT_LECT" value="2" enum="GrammarCascadeLayer">
+			Regional or social dialect adaptation layer.
+		</constant>
+		<constant name="GRAMMAR_LAYER_REGISTER_FORMALITY" value="3" enum="GrammarCascadeLayer">
+			Politeness and formality register layer.
+		</constant>
+		<constant name="GRAMMAR_LAYER_SLM_CONSTRAINT" value="4" enum="GrammarCascadeLayer">
+			Neuro-symbolic GBNF and token-masking layer.
+		</constant>
+		<constant name="GRAMMAR_LAYER_SPEAKER_IDIOLECT" value="5" enum="GrammarCascadeLayer">
+			Individual character idiolect override layer.
+		</constant>
+		<constant name="GRAMMAR_OP_AFFIX_PREFIX" value="0" enum="GrammarRuleOperation">
+			Prepends [member affix_or_replacement] onto matched surface stems.
+		</constant>
+		<constant name="GRAMMAR_OP_AFFIX_SUFFIX" value="1" enum="GrammarRuleOperation">
+			Appends [member affix_or_replacement] onto matched surface stems.
+		</constant>
+		<constant name="GRAMMAR_OP_SUBSTITUTE_STEM" value="2" enum="GrammarRuleOperation">
+			Replaces matched surface forms with [member affix_or_replacement].
+		</constant>
+		<constant name="GRAMMAR_OP_CONSTRAIN_SLM_NEXT_CATEGORY" value="3" enum="GrammarRuleOperation">
+			Restricts candidate next SLM tokens using [member slm_allowed_category_mask].
+		</constant>
+		<constant name="GRAMMAR_OP_SHIFT_REGISTER_FORMALITY" value="4" enum="GrammarRuleOperation">
+			Applies [member formality_delta] to active utterance generation constraints.
+		</constant>
+		<constant name="GRAMMAR_OP_INJECT_PERIPHERAL_SEME" value="5" enum="GrammarRuleOperation">
+			Injects a peripheral seme bias during lexical selection.
+		</constant>
+		<constant name="GRAMMAR_OP_EMIT_GBNF_PRODUCTION" value="6" enum="GrammarRuleOperation">
+			Emits [member gbnf_production_pattern] into compiled SLM grammar output.
+		</constant>
+	</constants>
+</class>

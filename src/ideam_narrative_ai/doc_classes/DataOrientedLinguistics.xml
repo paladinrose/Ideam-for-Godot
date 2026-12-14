@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DataOrientedLinguistics" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Godot [Resource] bridge driving the contiguous [code]LinguisticsDOD[/code] memory arenas and Kahn-sorted 4-wave NLP task graph.
+	</brief_description>
+	<description>
+		[DataOrientedLinguistics] unifies [LanguageAssetResource] vocabularies and [LinguisticObjectProfiler] object snapshots with the pure C++26 DOD engine in [code]ideam_narrative_ai[/code]. It allocates cache-aligned buffers for phonemes, sememes, lexemes, synset hypernym propagation, BPE tokenization, Berkeley FrameNet role-fit clauses, and constrained SLM logit masks, and executes composable task stages or custom [TaskGraphResource] graphs.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_linguistics_metadata_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<description>
+				Appends a linguistics metadata task node to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code] (or [code]-1[/code] on failure).
+			</description>
+		</method>
+		<method name="add_linguistics_query_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="query_op" type="int" default="0" />
+			<param index="2" name="properties" type="Dictionary" default="{}" />
+			<param index="3" name="priority" type="int" default="0" />
+			<param index="4" name="use_registry_factory" type="bool" default="false" />
+			<description>
+				Appends a linguistics query task node (cull or add mode via [param query_op]) to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code].
+			</description>
+		</method>
+		<method name="add_linguistics_transform_node">
+			<return type="int" />
+			<param index="0" name="logic_id" type="int" />
+			<param index="1" name="properties" type="Dictionary" default="{}" />
+			<param index="2" name="priority" type="int" default="0" />
+			<param index="3" name="use_registry_factory" type="bool" default="false" />
+			<description>
+				Appends a linguistics transform task node to the active [code]TaskGraphDOD[/code] and returns its [code]NodeID[/code].
+			</description>
+		</method>
+		<method name="bake_objects_to_profile_buffer">
+			<return type="PackedByteArray" />
+			<param index="0" name="objects" type="Array" />
+			<param index="1" name="cache_in_metadata" type="bool" default="true" />
+			<description>
+				Profiles [param objects] via [method get_object_profiler], caches the resulting contiguous [code]LinguisticProfilePOD[/code] buffer, and stages it into the DOD arena when initialized.
+			</description>
+		</method>
+		<method name="bake_to_dod">
+			<return type="void" />
+			<description>
+				Resets all DOD slots, ensures a populated [member language_asset], bakes unified lexicon tables into contiguous DOD buffers, and uploads any staged object profile PODs.
+			</description>
+		</method>
+		<method name="execute_dod_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+				Executes one step of the active linguistics task graph for [param delta] seconds and optionally synchronizes resources back via [method sync_oop_resources_from_dod].
+			</description>
+		</method>
+		<method name="get_buffer_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="semantic_name" type="StringName" />
+			<description>
+				Returns the numeric DOD buffer slot ID bound to [param semantic_name], or [code]-1[/code] if uninitialized or unknown.
+			</description>
+		</method>
+		<method name="get_buffer_manifest_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns a dictionary describing the registered linguistics DOD buffer slots and their active counts/capacities.
+			</description>
+		</method>
+		<method name="get_compiled_slm_allowed_bpe_tokens" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Reads the BPE token IDs permitted by the active FrameNet/syntax constraint pass for downstream SLM logit masking.
+			</description>
+		</method>
+		<method name="get_decoded_utterance_result" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="utterance_slot" type="int" />
+			<description>
+				Returns phonetic DTW decode outputs ([code]decoded_lexeme_id[/code], [code]decoded_sememe_id[/code], [code]phonetic_distance[/code], [code]honest_misreference[/code], [code]decoded_surface[/code]) for [param utterance_slot].
+			</description>
+		</method>
+		<method name="get_frame_clause_result" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="clause_slot" type="int" />
+			<description>
+				Returns evaluated FrameNet predicate-argument clause fields ([code]frame_id[/code], [code]agent_sememe_id[/code], [code]patient_sememe_id[/code], [code]instrument_sememe_id[/code], [code]role_fit_score[/code], [code]consequent_applied[/code]) for [param clause_slot].
+			</description>
+		</method>
+		<method name="get_matched_sememe_indices" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="min_affinity" type="float" default="0.25" />
+			<description>
+				Returns all active sememe indices whose evaluated DOD affinity score meets or exceeds [param min_affinity].
+			</description>
+		</method>
+		<method name="get_object_profiler" qualifiers="const">
+			<return type="LinguisticObjectProfiler" />
+			<description>
+				Returns the [LinguisticObjectProfiler] attached to this resource, lazily instantiating one synchronized with [member language_asset] if unset.
+			</description>
+		</method>
+		<method name="get_sememe_affinity_scores" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns the contiguous array of affinity scores for all active sememes after query execution.
+			</description>
+		</method>
+		<method name="get_staged_profile_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of 64-byte [code]LinguisticProfilePOD[/code] entries currently staged for DOD upload.
+			</description>
+		</method>
+		<method name="get_staged_profile_pods" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Returns the raw staged byte buffer of 64-byte [code]LinguisticProfilePOD[/code] structs.
+			</description>
+		</method>
+		<method name="queue_frame_clause_evaluation">
+			<return type="int" />
+			<param index="0" name="frame_name" type="String" />
+			<param index="1" name="agent_token" type="String" />
+			<param index="2" name="patient_token" type="String" />
+			<param index="3" name="instrument_token" type="String" default="&quot;&quot;" />
+			<description>
+				Stages a FrameNet predicate-argument clause ([param frame_name], [param agent_token], [param patient_token], optional [param instrument_token]) for batch validation and returns its slot index.
+			</description>
+		</method>
+		<method name="queue_noisy_phonetic_utterance">
+			<return type="int" />
+			<param index="0" name="noisy_masks" type="PackedInt32Array" />
+			<param index="1" name="expected_sememe_id" type="int" default="-1" />
+			<param index="2" name="preferred_lect_id" type="int" default="0" />
+			<description>
+				Stages a sequence of 16-bit PanPhon articulatory masks for noisy phonetic Hamming DTW decoding and returns the assigned utterance slot index.
+			</description>
+		</method>
+		<method name="rebuild_dod_task_graph">
+			<return type="void" />
+			<description>
+				Rebuilds the active [code]TaskGraphDOD[/code] according to [member dod_execution_mode], [member pipeline_stage_mask], and [member custom_task_graph_resource].
+			</description>
+		</method>
+		<method name="schedule_node_between_stages">
+			<return type="bool" />
+			<param index="0" name="upstream_stage_flag" type="int" />
+			<param index="1" name="downstream_stage_flag" type="int" />
+			<param index="2" name="custom_node_id" type="int" />
+			<description>
+				Wires [param custom_node_id] between [param upstream_stage_flag] and [param downstream_stage_flag] in the active pipeline topology.
+			</description>
+		</method>
+		<method name="schedule_node_with_stage">
+			<return type="bool" />
+			<param index="0" name="stage_flag" type="int" />
+			<param index="1" name="custom_node_id" type="int" />
+			<param index="2" name="join_downstream" type="bool" default="false" />
+			<description>
+				Schedules [param custom_node_id] alongside [param stage_flag] and optionally joins downstream dependencies when [param join_downstream] is [code]true[/code].
+			</description>
+		</method>
+		<method name="set_object_profiler">
+			<return type="void" />
+			<param index="0" name="profiler" type="LinguisticObjectProfiler" />
+			<description>
+				Assigns the [LinguisticObjectProfiler] used for prompt parsing and batch object POD compilation.
+			</description>
+		</method>
+		<method name="set_query_prompt">
+			<return type="void" />
+			<param index="0" name="prompt" type="String" />
+			<description>
+				Parses [param prompt] into a [SemanticTagSetResource] and uploads it as the active DOD query context.
+			</description>
+		</method>
+		<method name="set_query_tag_set">
+			<return type="void" />
+			<param index="0" name="tag_set" type="SemanticTagSetResource" />
+			<description>
+				Uploads [param tag_set] (including excluded seme tags) directly into the DOD query context registers.
+			</description>
+		</method>
+		<method name="setup_dod_pipeline">
+			<return type="void" />
+			<description>
+				Initializes the DOD memory arena, bakes [member language_asset] and staged profiles, and constructs the task graph.
+			</description>
+		</method>
+		<method name="sync_oop_resources_from_dod">
+			<return type="void" />
+			<description>
+				Copies mutated DOD lexicon and sememe descriptor tables back into the primary [LexiconResource] of [member language_asset].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="auto_connect_pipeline_stages" type="bool" setter="set_auto_connect_pipeline_stages" getter="get_auto_connect_pipeline_stages" default="true">
+			If [code]true[/code], automatically connects enabled pipeline stages with dependency edges when building composable task graphs.
+		</member>
+		<member name="auto_sync_resources_from_dod" type="bool" setter="set_auto_sync_resources_from_dod" getter="get_auto_sync_resources_from_dod" default="true">
+			If [code]true[/code], automatically runs [method sync_oop_resources_from_dod] after each [method execute_dod_step] call.
+		</member>
+		<member name="custom_task_graph_resource" type="TaskGraphResource" setter="set_custom_task_graph_resource" getter="get_custom_task_graph_resource">
+			User-authored [TaskGraphResource] compiled when [member dod_execution_mode] is [constant LING_DOD_EXEC_CUSTOM_GRAPH_RESOURCE].
+		</member>
+		<member name="dod_execution_mode" type="int" setter="set_dod_execution_mode" getter="get_dod_execution_mode" enum="DataOrientedLinguistics.LinguisticsDODExecutionMode" default="1">
+			Selects how the linguistics DOD task graph is constructed and executed.
+		</member>
+		<member name="language_asset" type="LanguageAssetResource" setter="set_language_asset" getter="get_language_asset">
+			Unified language asset holding lexicons, phonemes, sememes, grammar cascade rules, and BPE tables baked into the DOD arena.
+		</member>
+		<member name="max_dod_bpe_vocab" type="int" setter="set_max_dod_bpe_vocab" getter="get_max_dod_bpe_vocab" default="16384">
+			Allocated capacity for BPE vocabulary and merge rule entries in DOD memory.
+		</member>
+		<member name="max_dod_lexemes" type="int" setter="set_max_dod_lexemes" getter="get_max_dod_lexemes" default="8192">
+			Allocated capacity for lexeme entries in DOD memory.
+		</member>
+		<member name="max_dod_phoneme_csr" type="int" setter="set_max_dod_phoneme_csr" getter="get_max_dod_phoneme_csr" default="32768">
+			Allocated capacity for packed 16-bit PanPhon CSR phoneme masks in DOD memory.
+		</member>
+		<member name="max_dod_semantic_frames" type="int" setter="set_max_dod_semantic_frames" getter="get_max_dod_semantic_frames" default="512">
+			Allocated capacity for Berkeley FrameNet semantic frames in DOD memory.
+		</member>
+		<member name="max_dod_sememes" type="int" setter="set_max_dod_sememes" getter="get_max_dod_sememes" default="4096">
+			Allocated capacity for 64-byte sememe descriptors and MRL binary embeddings in DOD memory.
+		</member>
+		<member name="max_dod_synset_relations" type="int" setter="set_max_dod_synset_relations" getter="get_max_dod_synset_relations" default="8192">
+			Allocated capacity for WordNet synset hypernym/hyponym edges in DOD memory.
+		</member>
+		<member name="pipeline_stage_mask" type="int" setter="set_pipeline_stage_mask" getter="get_pipeline_stage_mask" default="255">
+			Bitmask of enabled composable stages inside the 4-wave linguistics task pipeline.
+		</member>
+	</members>
+	<constants>
+		<constant name="LING_DOD_EXEC_DISABLED" value="0" enum="LinguisticsDODExecutionMode">
+			Disables DOD task graph execution so consumers fall back to OOP resources.
+		</constant>
+		<constant name="LING_DOD_EXEC_COMPOSABLE_STAGES" value="1" enum="LinguisticsDODExecutionMode">
+			Automatically constructs and connects the standard composable 4-wave linguistics pipeline.
+		</constant>
+		<constant name="LING_DOD_EXEC_CUSTOM_GRAPH_RESOURCE" value="2" enum="LinguisticsDODExecutionMode">
+			Compiles [member custom_task_graph_resource] against the allocated [code]LinguisticsDOD[/code] buffer slots.
+		</constant>
+		<constant name="LING_DOD_EXEC_MANUAL_GRAPH" value="3" enum="LinguisticsDODExecutionMode">
+			Allocates DOD buffers while leaving the task graph empty for caller-driven node construction.
+		</constant>
+	</constants>
+</class>

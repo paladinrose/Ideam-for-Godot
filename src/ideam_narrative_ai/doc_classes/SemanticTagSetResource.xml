@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SemanticTagSetResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Composite semantic query and profile descriptor unifying [SememeResource] entries, explicit/excluded tags, and MRL embeddings.
+	</brief_description>
+	<description>
+		[SemanticTagSetResource] combines zero or more [SememeResource] references, explicit nuclear/peripheral tags, contrastive excluded tags, and optional MRL float embeddings into a cached 64-byte [code]SememeDescriptorPOD[/code] and [code]LinguisticProfilePOD[/code] for fast bitwise matching across procedural generation, minds, and narrator systems.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_excluded_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Adds [param tag] to [member excluded_seme_tags] so its canonical seme bit is cleared from the union descriptor.
+			</description>
+		</method>
+		<method name="add_nuclear_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Adds [param tag] to [member explicit_nuclear_tags] if absent.
+			</description>
+		</method>
+		<method name="add_peripheral_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Adds [param tag] to [member explicit_peripheral_tags] if absent.
+			</description>
+		</method>
+		<method name="add_sememe">
+			<return type="void" />
+			<param index="0" name="sememe" type="SememeResource" />
+			<description>
+				Appends [param sememe] to [member sememes] and marks the compiled union descriptor dirty.
+			</description>
+		</method>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores the tag set from a dictionary snapshot captured by [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="clear_sememes">
+			<return type="void" />
+			<description>
+				Clears all attached [SememeResource] references and marks the union descriptor dirty.
+			</description>
+		</method>
+		<method name="compute_affinity_with" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="other" type="SemanticTagSetResource" />
+			<param index="1" name="nuclear_weight" type="float" default="0.75" />
+			<param index="2" name="peripheral_weight" type="float" default="0.25" />
+			<description>
+				Computes weighted semantic similarity between this tag set and [param other] in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="compute_tversky_affinity_with" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="candidate" type="SemanticTagSetResource" />
+			<param index="1" name="alpha" type="float" default="0.75" />
+			<param index="2" name="beta" type="float" default="0.25" />
+			<description>
+				Evaluates asymmetric Tversky similarity between this query tag set and [param candidate] using prototype weights [param alpha] and [param beta].
+			</description>
+		</method>
+		<method name="get_all_nuclear_tags" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns deduplicated nuclear seme tags collected from all attached sememes and [member explicit_nuclear_tags].
+			</description>
+		</method>
+		<method name="get_all_peripheral_tags" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns deduplicated peripheral seme tags collected from all attached sememes and [member explicit_peripheral_tags].
+			</description>
+		</method>
+		<method name="get_coherence_trait_mask32" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the 32-bit folded coherence trait mask computed from the compiled union descriptor.
+			</description>
+		</method>
+		<method name="get_nuclear_bitmask_words" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+				Returns the three 64-bit words forming the compiled 192-bit nuclear bitmask.
+			</description>
+		</method>
+		<method name="get_nuclear_popcount" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of active nuclear seme bits in the compiled descriptor.
+			</description>
+		</method>
+		<method name="get_nuclear_seme_mask_lo32" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the low 32 bits of the compiled nuclear seme mask for cross-pack WFC and PCG filters.
+			</description>
+		</method>
+		<method name="get_peripheral_bitmask_words" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+				Returns the three 64-bit words forming the compiled 192-bit peripheral bitmask.
+			</description>
+		</method>
+		<method name="get_peripheral_popcount" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of active peripheral seme bits in the compiled descriptor.
+			</description>
+		</method>
+		<method name="get_peripheral_seme_mask_lo32" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the low 32 bits of the compiled peripheral seme mask for cross-pack WFC and PCG filters.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes explicit tags, excluded tags, source prompt, and aggregate valence into a snapshot [Dictionary].
+			</description>
+		</method>
+		<method name="has_any_tag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Returns [code]true[/code] when [param tag] is active in either nuclear or peripheral seme bits.
+			</description>
+		</method>
+		<method name="has_nuclear_tag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Returns [code]true[/code] when [param tag] is active in the compiled nuclear seme bitmask.
+			</description>
+		</method>
+		<method name="has_peripheral_tag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Returns [code]true[/code] when [param tag] is active in the compiled peripheral seme bitmask.
+			</description>
+		</method>
+		<method name="load_from_profile_pod_bytes">
+			<return type="bool" />
+			<param index="0" name="bytes" type="PackedByteArray" />
+			<description>
+				Decodes a serialized 64-byte [code]LinguisticProfilePOD[/code] blob from [param bytes] into this tag set.
+			</description>
+		</method>
+		<method name="matches_required_nuclear_tags" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="required" type="SemanticTagSetResource" />
+			<description>
+				Returns [code]true[/code] if every active nuclear seme bit in [param required] is also set in this tag set.
+			</description>
+		</method>
+		<method name="merge_from">
+			<return type="void" />
+			<param index="0" name="other" type="SemanticTagSetResource" />
+			<description>
+				Merges sememes, explicit nuclear/peripheral tags, and excluded tags from [param other] into this tag set.
+			</description>
+		</method>
+		<method name="remove_sememe">
+			<return type="void" />
+			<param index="0" name="sememe" type="SememeResource" />
+			<description>
+				Removes [param sememe] from [member sememes] and marks the union descriptor dirty.
+			</description>
+		</method>
+		<method name="set_raw_bitmask_words">
+			<return type="void" />
+			<param index="0" name="nuclear_words" type="PackedInt64Array" />
+			<param index="1" name="peripheral_words" type="PackedInt64Array" />
+			<description>
+				Directly writes raw 64-bit mask words into the compiled union descriptor.
+			</description>
+		</method>
+		<method name="to_profile_pod_bytes" qualifiers="const">
+			<return type="PackedByteArray" />
+			<param index="0" name="source_channel_mask" type="int" default="256" />
+			<description>
+				Serializes this tag set as a 64-byte [code]LinguisticProfilePOD[/code] tagged with [param source_channel_mask].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="aggregate_valence" type="float" setter="set_aggregate_valence" getter="get_aggregate_valence" default="0.0">
+			Composite affective valence in [code][-1.0, 1.0][/code] overriding averaged member sememe valences when non-zero.
+		</member>
+		<member name="excluded_seme_tags" type="PackedStringArray" setter="set_excluded_seme_tags" getter="get_excluded_seme_tags" default="PackedStringArray()">
+			Seme tags stripped from the compiled union bitmasks (for negation or false boolean flags).
+		</member>
+		<member name="explicit_nuclear_tags" type="PackedStringArray" setter="set_explicit_nuclear_tags" getter="get_explicit_nuclear_tags" default="PackedStringArray()">
+			Directly authored nuclear seme tags merged into the compiled descriptor.
+		</member>
+		<member name="explicit_peripheral_tags" type="PackedStringArray" setter="set_explicit_peripheral_tags" getter="get_explicit_peripheral_tags" default="PackedStringArray()">
+			Directly authored peripheral seme tags merged into the compiled descriptor.
+		</member>
+		<member name="mrl_float_embedding" type="PackedFloat32Array" setter="set_mrl_float_embedding" getter="get_mrl_float_embedding" default="PackedFloat32Array()">
+			Optional Matryoshka float embedding quantized into the compiled union descriptor.
+		</member>
+		<member name="sememes" type="Array" setter="set_sememes" getter="get_sememes" default="[]">
+			Typed array of [SememeResource] entries unioned together.
+		</member>
+		<member name="source_prompt" type="String" setter="set_source_prompt" getter="get_source_prompt" default="&quot;&quot;">
+			Original prompt or identifier text that produced this tag set.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional editor undo/redo helper attached by [LinguisticsInspector].
+		</member>
+	</members>
+</class>

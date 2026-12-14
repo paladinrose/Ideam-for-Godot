@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SememeResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		WordNet-aligned semantic concept uniting symbolic componential seme tags and binary Matryoshka embeddings into a 64-byte DOD descriptor.
+	</brief_description>
+	<description>
+		[SememeResource] defines an atomic or canonical meaning unit in [code]IdeamLinguistics[/code]. It pairs WordNet synset identifiers, Universal Dependencies v2 lexical categories ([member lexical_category] / [method get_upos_tag]), nuclear and peripheral seme tag arrays, hypernym/holonym taxonomy edges, and optional float Matryoshka Representation Learning (MRL) embeddings quantized into a 192-bit [code]SememeDescriptorPOD[/code].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_nuclear_seme_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Adds [param tag] to [member nuclear_seme_tags] if not already present and marks the compiled descriptor dirty.
+			</description>
+		</method>
+		<method name="add_peripheral_seme_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Adds [param tag] to [member peripheral_seme_tags] if not already present and marks the compiled descriptor dirty.
+			</description>
+		</method>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores sememe properties from a snapshot dictionary previously captured via [method get_snapshot_state].
+			</description>
+		</method>
+		<method name="commit_seme_tags">
+			<return type="void" />
+			<param index="0" name="nuclear_tags" type="PackedStringArray" />
+			<param index="1" name="peripheral_tags" type="PackedStringArray" />
+			<param index="2" name="action_name" type="String" default="&quot;Modify Sememe Tags&quot;" />
+			<description>
+				Commits updated [param nuclear_tags] and [param peripheral_tags] through [member undo_redo] when available, recording [param action_name].
+			</description>
+		</method>
+		<method name="compute_affinity_with" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="other" type="SememeResource" />
+			<param index="1" name="nuclear_weight" type="float" default="0.75" />
+			<param index="2" name="peripheral_weight" type="float" default="0.25" />
+			<description>
+				Computes weighted componential affinity between this sememe and [param other] in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="compute_mrl_hamming_similarity_with" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="other" type="SememeResource" />
+			<description>
+				Computes normalized 1-bit quantized Matryoshka Hamming similarity between this sememe and [param other].
+			</description>
+		</method>
+		<method name="compute_tversky_affinity_with" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="other" type="SememeResource" />
+			<param index="1" name="alpha" type="float" default="0.75" />
+			<param index="2" name="beta" type="float" default="0.25" />
+			<description>
+				Computes asymmetric Tversky contrast similarity against [param other] weighted by prototype parameters [param alpha] and [param beta].
+			</description>
+		</method>
+		<method name="get_coherence_trait_mask32" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the 32-bit folded coherence trait mask derived from the compiled sememe descriptor.
+			</description>
+		</method>
+		<method name="get_mrl_binary_embedding_words" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+				Returns the quantized binary MRL words packed inside the compiled descriptor.
+			</description>
+		</method>
+		<method name="get_nuclear_bitmask_words" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+				Returns the three 64-bit words forming the 192-bit nuclear seme bitmask.
+			</description>
+		</method>
+		<method name="get_nuclear_popcount" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of active nuclear seme bits set in the compiled 192-bit descriptor.
+			</description>
+		</method>
+		<method name="get_nuclear_seme_mask_lo32" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the low 32 bits of the nuclear seme bitmask for lightweight cross-pack masks.
+			</description>
+		</method>
+		<method name="get_peripheral_bitmask_words" qualifiers="const">
+			<return type="PackedInt64Array" />
+			<description>
+				Returns the three 64-bit words forming the 192-bit peripheral seme bitmask.
+			</description>
+		</method>
+		<method name="get_peripheral_popcount" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of active peripheral seme bits set in the compiled 192-bit descriptor.
+			</description>
+		</method>
+		<method name="get_peripheral_seme_mask_lo32" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the low 32 bits of the peripheral seme bitmask for lightweight cross-pack masks.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures the sememe's tag arrays, label, synset ID, valence, and category into a serializable [Dictionary] for undo/redo snapshots.
+			</description>
+		</method>
+		<method name="get_upos_tag" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the canonical Universal Dependencies v2 UPOS string for [member lexical_category] (such as [code]"NOUN"[/code] or [code]"VERB"[/code]).
+			</description>
+		</method>
+		<method name="has_any_seme" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Returns [code]true[/code] if [param tag] resolves to either a nuclear or peripheral seme bit on this resource.
+			</description>
+		</method>
+		<method name="has_nuclear_seme" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Returns [code]true[/code] if [param tag] is set in the compiled nuclear seme bitmask.
+			</description>
+		</method>
+		<method name="has_peripheral_seme" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="tag" type="StringName" />
+			<description>
+				Returns [code]true[/code] if [param tag] is set in the compiled peripheral seme bitmask.
+			</description>
+		</method>
+		<method name="remove_nuclear_seme_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Removes [param tag] from [member nuclear_seme_tags] and marks the compiled descriptor dirty.
+			</description>
+		</method>
+		<method name="remove_peripheral_seme_tag">
+			<return type="void" />
+			<param index="0" name="tag" type="String" />
+			<description>
+				Removes [param tag] from [member peripheral_seme_tags] and marks the compiled descriptor dirty.
+			</description>
+		</method>
+		<method name="set_upos_tag">
+			<return type="void" />
+			<param index="0" name="upos" type="String" />
+			<description>
+				Parses a Universal Dependencies v2 [param upos] label and updates [member lexical_category].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="antonym_seme_tags" type="PackedStringArray" setter="set_antonym_seme_tags" getter="get_antonym_seme_tags" default="PackedStringArray()">
+			Contrastive antonym seme tags used for exclusionary semantic matching.
+		</member>
+		<member name="canonical_label" type="StringName" setter="set_canonical_label" getter="get_canonical_label" default="&amp;&quot;&quot;">
+			Canonical lemma or concept key identifying this sememe in lexicons.
+		</member>
+		<member name="emotive_valence" type="float" setter="set_emotive_valence" getter="get_emotive_valence" default="0.0">
+			Scalar affective polarity in [code][-1.0, 1.0][/code].
+		</member>
+		<member name="gloss_description" type="String" setter="set_gloss_description" getter="get_gloss_description" default="&quot;&quot;">
+			Human-readable WordNet or domain definition gloss for inspector clarity.
+		</member>
+		<member name="holonym_labels" type="PackedStringArray" setter="set_holonym_labels" getter="get_holonym_labels" default="PackedStringArray()">
+			Whole-part holonym concept labels contributing peripheral seme inheritance.
+		</member>
+		<member name="hypernym_labels" type="PackedStringArray" setter="set_hypernym_labels" getter="get_hypernym_labels" default="PackedStringArray()">
+			Parent hypernym concept labels contributing inherited nuclear seme bits and synset taxonomy edges.
+		</member>
+		<member name="lexical_category" type="int" setter="set_lexical_category" getter="get_lexical_category" default="1">
+			Universal Dependencies v2 part-of-speech index mapped to [method get_upos_tag].
+		</member>
+		<member name="mrl_float_embedding" type="PackedFloat32Array" setter="set_mrl_float_embedding" getter="get_mrl_float_embedding" default="PackedFloat32Array()">
+			Optional Matryoshka Representation Learning float vector quantized into the compiled descriptor's binary seme bits.
+		</member>
+		<member name="nuclear_seme_tags" type="PackedStringArray" setter="set_nuclear_seme_tags" getter="get_nuclear_seme_tags" default="PackedStringArray()">
+			Core defining seme tags compiled into the nuclear 192-bit bitmask.
+		</member>
+		<member name="peripheral_seme_tags" type="PackedStringArray" setter="set_peripheral_seme_tags" getter="get_peripheral_seme_tags" default="PackedStringArray()">
+			Contextual or associative seme tags compiled into the peripheral 192-bit bitmask.
+		</member>
+		<member name="primary_domain_id" type="int" setter="set_primary_domain_id" getter="get_primary_domain_id" default="0">
+			Primary Ideam semantic domain bucket (such as General, Spatial Topology, Entity Ontology, or UI &amp; Reflection).
+		</member>
+		<member name="sememic_form" type="int" setter="set_sememic_form" getter="get_sememic_form" default="2">
+			Granular denotation vs. connotation sememic form index.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Optional editor undo/redo wrapper used by [method commit_seme_tags].
+		</member>
+		<member name="unique_id" type="int" setter="set_unique_id" getter="get_unique_id" default="0">
+			Stable numeric identifier stored inside the compiled DOD sememe table.
+		</member>
+		<member name="wordnet_synset_id" type="String" setter="set_wordnet_synset_id" getter="get_wordnet_synset_id" default="&quot;&quot;">
+			Optional external WordNet synset offset identifier.
+		</member>
+	</members>
+</class>
