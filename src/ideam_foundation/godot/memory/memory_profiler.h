@@ -222,6 +222,9 @@ public:
     static void close_memory_profiler(
             godot::Ref<MemoryManagerResource> p_resource,
             godot::Control* p_owner = nullptr);
+
+    /** @brief Closes and frees the shared floating profiler window if open (call on plugin exit). */
+    static void close_shared_window();
 };
 
 } // namespace ideam::godot_ext

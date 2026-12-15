@@ -1,0 +1,21 @@
+[gd_resource type="TaskGraphResource" format=3 uid="uid://b11fe060j5em0"]
+
+[ext_resource type="ManagedBufferResource" uid="uid://cqunhj56kuekm" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_structural_command_arena.tres" id="1_8toqc"]
+[ext_resource type="ManagedBufferResource" uid="uid://cf7lfuoqntu56" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_topology_edges_aos.tres" id="2_biijw"]
+[ext_resource type="ManagedBufferResource" uid="uid://b4ueiku6rvqwg" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_task_execution_state_soa.tres" id="3_o8yk4"]
+[ext_resource type="MemoryManagerResource" uid="uid://kuh2q0nloxf8" path="res://tests/resources/new_memory_manager_resource.tres" id="4_rg8tq"]
+[ext_resource type="ManagedBufferResource" uid="uid://c5l12kdqs5lu6" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_memorygraph_state_arrays.tres" id="5_kk3g5"]
+[ext_resource type="ManagedBufferResource" uid="uid://dbbr5dvmdaaxn" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_topology_nodes_soa.tres" id="6_i333r"]
+[ext_resource type="ManagedBufferResource" uid="uid://cff2owqan5ryd" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_grant_registry_buffer.tres" id="7_a41fo"]
+[ext_resource type="ManagedBufferResource" uid="uid://plv55cnl1gwm" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_selection_command_queue.tres" id="8_bsnde"]
+
+[resource]
+exec_buffer = ExtResource("3_o8yk4")
+cmd_arena_buffer = ExtResource("1_8toqc")
+sel_arena_buffer = ExtResource("8_bsnde")
+meta_buffer = ExtResource("5_kk3g5")
+registry_buffer = ExtResource("7_a41fo")
+memory_manager = ExtResource("4_rg8tq")
+consumer_key = "res://tests/resources/new_task_graph_resource.tres"
+node_buffer = ExtResource("6_i333r")
+edge_buffer = ExtResource("2_biijw")

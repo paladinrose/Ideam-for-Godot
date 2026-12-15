@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamResourceLinkControl" inherits="PanelContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dual-environment UI card widget for dragging, dropping, picking, and displaying an [IdeamResourceLink].
+	</brief_description>
+	<description>
+		Renders a visually distinct badge showing both the friendly target name and its underlying UID/runtime ID, supporting typed drag-and-drop plus Editor file selection and Runtime live-registry picking.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="expected_class" type="StringName" setter="set_expected_class" getter="get_expected_class" default="&amp;&quot;&quot;">
+			Expected target class filter enforced on drops and pickers.
+		</member>
+		<member name="link" type="IdeamResourceLink" setter="set_link" getter="get_link">
+			Currently displayed [IdeamResourceLink].
+		</member>
+		<member name="read_only" type="bool" setter="set_read_only" getter="is_read_only" default="false">
+			When [code]true[/code], disables drag-and-drop, browsing, and clearing.
+		</member>
+	</members>
+	<signals>
+		<signal name="link_changed">
+			<param index="0" name="link" type="IdeamResourceLink" />
+			<description>
+				Emitted whenever the user picks, drops, or clears the bound link.
+			</description>
+		</signal>
+	</signals>
+</class>

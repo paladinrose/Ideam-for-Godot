@@ -26,8 +26,9 @@ protected:
     godot::Ref<ManagedBufferResource> registry_buffer;
 
     // Virtual pipeline override to inject MemoryGraph-specific utility footprints
-    virtual void _ensure_managed_buffers() override;
+    virtual bool _ensure_managed_buffers() override;
     virtual void _gather_managed_buffers(godot::TypedArray<ManagedBufferResource>& r_buffers) const override;
+    virtual void _apply_migrated_buffers(const godot::Dictionary& p_by_purpose) override;
 
     godot::Ref<MemoryGraphNodeResource> _get_node_by_name(const godot::StringName& p_name) const;
 

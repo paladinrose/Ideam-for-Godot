@@ -117,8 +117,42 @@
 			<param index="2" name="layout_type" type="Variant" />
 			<param index="3" name="byte_footprint" type="Variant" />
 			<param index="4" name="alignment" type="Variant" />
+			<param index="5" name="existing_buffer" type="Variant" default="null" />
 			<description>
-				Executes request managed buffer on MemoryManagerResource.
+				Resolves or allocates a ManagedBufferResource using 4-tier reuse (existing reference, tracked schema, disk cache, or new allocation) with strict dirty checking.
+			</description>
+		</method>
+		<method name="update_managed_buffer_layout">
+			<return type="Variant" />
+			<param index="0" name="buffer" type="Variant" />
+			<param index="1" name="layout_type" type="Variant" />
+			<param index="2" name="byte_footprint" type="Variant" />
+			<param index="3" name="alignment" type="Variant" />
+			<description>
+				Applies layout, byte footprint, and alignment updates onto an owned ManagedBufferResource under sole manager authority.
+			</description>
+		</method>
+		<method name="remove_managed_buffer_instance">
+			<return type="Variant" />
+			<param index="0" name="buffer" type="Variant" />
+			<description>
+				Detaches and removes a ManagedBufferResource instance from this MemoryManagerResource.
+			</description>
+		</method>
+		<method name="adopt_managed_buffer">
+			<return type="Variant" />
+			<param index="0" name="buffer" type="Variant" />
+			<param index="1" name="from_manager" type="Variant" default="null" />
+			<description>
+				Moves an existing ManagedBufferResource from another manager into this MemoryManagerResource, migrating its external .tres file if needed.
+			</description>
+		</method>
+		<method name="duplicate_managed_buffer_from">
+			<return type="Variant" />
+			<param index="0" name="source" type="Variant" />
+			<param index="1" name="consumer" type="Variant" />
+			<description>
+				Creates and persists an independent duplicate of a ManagedBufferResource owned by this MemoryManagerResource.
 			</description>
 		</method>
 		<method name="get_total_projected_footprint_bytes">

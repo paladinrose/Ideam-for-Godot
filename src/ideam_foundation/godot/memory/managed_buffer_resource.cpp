@@ -3,6 +3,8 @@
 #include "core/memory/memory_manager_dod.h"
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/math.hpp>
+#include <godot_cpp/core/object.hpp>
+#include <godot_cpp/core/object_id.hpp>
 
 using namespace godot;
 
@@ -31,15 +33,15 @@ void ManagedBufferResource::_bind_methods() {
     
     ClassDB::bind_method(D_METHOD("set_layout_type", "type"), &ManagedBufferResource::set_layout_type);
     ClassDB::bind_method(D_METHOD("get_layout_type"), &ManagedBufferResource::get_layout_type);
-    ADD_PROPERTY(PropertyInfo(Variant::INT, "layout_type"), "set_layout_type", "get_layout_type");
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "layout_type", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_READ_ONLY), "set_layout_type", "get_layout_type");
 
     ClassDB::bind_method(D_METHOD("set_byte_footprint", "bytes"), &ManagedBufferResource::set_byte_footprint);
     ClassDB::bind_method(D_METHOD("get_byte_footprint"), &ManagedBufferResource::get_byte_footprint);
-    ADD_PROPERTY(PropertyInfo(Variant::INT, "byte_footprint"), "set_byte_footprint", "get_byte_footprint");
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "byte_footprint", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_READ_ONLY), "set_byte_footprint", "get_byte_footprint");
 
     ClassDB::bind_method(D_METHOD("set_alignment", "alignment"), &ManagedBufferResource::set_alignment);
     ClassDB::bind_method(D_METHOD("get_alignment"), &ManagedBufferResource::get_alignment);
-    ADD_PROPERTY(PropertyInfo(Variant::INT, "alignment"), "set_alignment", "get_alignment");
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "alignment", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_READ_ONLY), "set_alignment", "get_alignment");
 
     ClassDB::bind_method(D_METHOD("is_live"), &ManagedBufferResource::is_live);
     ClassDB::bind_method(D_METHOD("has_schema"), &ManagedBufferResource::has_schema);
@@ -98,30 +100,80 @@ void ManagedBufferResource::set_live_buffer_id(int p_id) {
 int ManagedBufferResource::get_live_buffer_id() const { return live_buffer_id; }
 
 void ManagedBufferResource::set_manager_resource(const Ref<MemoryManagerResource>& p_manager) {
-    if (manager_resource == p_manager) return;
-    manager_resource = p_manager;
+    const uint64_t next_id = p_manager.is_valid() ? static_cast<uint64_t>(p_manager->get_instance_id()) : 0u;
+    if (manager_object_id_ == next_id) return;
+    manager_object_id_ = next_id;
     synthetic_schema.unref();
     emit_changed();
 }
-Ref<MemoryManagerResource> ManagedBufferResource::get_manager_resource() const { return manager_resource; }
+Ref<MemoryManagerResource> ManagedBufferResource::get_manager_resource() const {
+    if (manager_object_id_ == 0u) {
+        return Ref<MemoryManagerResource>();
+    }
+    if (Object* obj = ObjectDB::get_instance(ObjectID(manager_object_id_))) {
+        if (auto* mgr = Object::cast_to<MemoryManagerResource>(obj)) {
+            return Ref<MemoryManagerResource>(mgr);
+        }
+    }
+    return Ref<MemoryManagerResource>();
+}
+
+bool ManagedBufferResource::_apply_manager_layout(int p_layout_type, int p_byte_footprint, int p_alignment) {
+    bool changed = false;
+    if (fallback_layout_type != p_layout_type) {
+        fallback_layout_type = p_layout_type;
+        changed = true;
+    }
+    if (fallback_byte_footprint != p_byte_footprint) {
+        fallback_byte_footprint = p_byte_footprint;
+        changed = true;
+    }
+    if (fallback_alignment != p_alignment) {
+        fallback_alignment = p_alignment;
+        changed = true;
+    }
+    if (changed) {
+        synthetic_schema.unref();
+        emit_changed();
+    }
+    return changed;
+}
 
 void ManagedBufferResource::set_layout_type(int p_type) {
     if (fallback_layout_type == p_type) return;
+    if (const Ref<MemoryManagerResource> mgr = get_manager_resource(); mgr.is_valid()) {
+        mgr->update_managed_buffer_layout(
+                Ref<ManagedBufferResource>(this), p_type, fallback_byte_footprint, fallback_alignment);
+        return;
+    }
     fallback_layout_type = p_type;
+    synthetic_schema.unref();
     emit_changed();
 }
 int ManagedBufferResource::get_layout_type() const { return fallback_layout_type; }
 
 void ManagedBufferResource::set_byte_footprint(int p_bytes) {
     if (fallback_byte_footprint == p_bytes) return;
+    if (const Ref<MemoryManagerResource> mgr = get_manager_resource(); mgr.is_valid()) {
+        mgr->update_managed_buffer_layout(
+                Ref<ManagedBufferResource>(this), fallback_layout_type, p_bytes, fallback_alignment);
+        return;
+    }
     fallback_byte_footprint = p_bytes;
+    synthetic_schema.unref();
     emit_changed();
 }
 int ManagedBufferResource::get_byte_footprint() const { return fallback_byte_footprint; }
 
 void ManagedBufferResource::set_alignment(int p_alignment) {
     if (fallback_alignment == p_alignment) return;
+    if (const Ref<MemoryManagerResource> mgr = get_manager_resource(); mgr.is_valid()) {
+        mgr->update_managed_buffer_layout(
+                Ref<ManagedBufferResource>(this), fallback_layout_type, fallback_byte_footprint, p_alignment);
+        return;
+    }
     fallback_alignment = p_alignment;
+    synthetic_schema.unref();
     emit_changed();
 }
 int ManagedBufferResource::get_alignment() const { return fallback_alignment; }
@@ -129,8 +181,9 @@ int ManagedBufferResource::get_alignment() const { return fallback_alignment; }
 int ManagedBufferResource::resolve_buffer_id() const {
     if (live_buffer_id >= 0) return live_buffer_id;
 
-    if (schema_reference.is_valid() && manager_resource.is_valid()) {
-        TypedArray<MemoryBufferResource> schemas = manager_resource->get_buffer_schemas();
+    const Ref<MemoryManagerResource> mgr = get_manager_resource();
+    if (schema_reference.is_valid() && mgr.is_valid()) {
+        TypedArray<MemoryBufferResource> schemas = mgr->get_buffer_schemas();
         for (int i = 0; i < schemas.size(); ++i) {
             Ref<MemoryBufferResource> schema = schemas[i];
             if (schema == schema_reference) {
@@ -143,7 +196,8 @@ int ManagedBufferResource::resolve_buffer_id() const {
 }
 
 bool ManagedBufferResource::is_live() const {
-    if (!manager_resource.is_valid() || !manager_resource->is_initialized()) return false;
+    const Ref<MemoryManagerResource> mgr = get_manager_resource();
+    if (mgr.is_null() || !mgr->is_initialized()) return false;
     return resolve_buffer_id() >= 0;
 }
 
@@ -154,7 +208,8 @@ bool ManagedBufferResource::has_schema() const {
 ideam::core::MemoryBufferPOD* ManagedBufferResource::_get_live_pod() const {
     if (!is_live()) return nullptr;
 
-    std::shared_ptr<core::MemoryManagerDOD> backend = manager_resource->get_backend();
+    const Ref<MemoryManagerResource> mgr = get_manager_resource();
+    std::shared_ptr<core::MemoryManagerDOD> backend = mgr.is_valid() ? mgr->get_backend() : nullptr;
     if (!backend) return nullptr;
 
     int id = resolve_buffer_id();
@@ -303,12 +358,13 @@ String ManagedBufferResource::get_lifecycle_state_string() const {
 }
 
 int ManagedBufferResource::get_active_writer_count() const {
-    if (!manager_resource.is_valid()) return 0;
+    const Ref<MemoryManagerResource> mgr = get_manager_resource();
+    if (mgr.is_null()) return 0;
     int target_id = resolve_buffer_id();
     if (target_id < 0) return 0;
 
     int writers = 0;
-    TypedArray<MemoryGrantResource> grants = manager_resource->get_active_emulated_grants();
+    TypedArray<MemoryGrantResource> grants = mgr->get_active_emulated_grants();
     for (int i = 0; i < grants.size(); ++i) {
         Ref<MemoryGrantResource> grant = grants[i];
         if (!grant.is_valid()) continue;
@@ -325,12 +381,13 @@ int ManagedBufferResource::get_active_writer_count() const {
 }
 
 int ManagedBufferResource::get_active_reader_count() const {
-    if (!manager_resource.is_valid()) return 0;
+    const Ref<MemoryManagerResource> mgr = get_manager_resource();
+    if (mgr.is_null()) return 0;
     int target_id = resolve_buffer_id();
     if (target_id < 0) return 0;
 
     int readers = 0;
-    TypedArray<MemoryGrantResource> grants = manager_resource->get_active_emulated_grants();
+    TypedArray<MemoryGrantResource> grants = mgr->get_active_emulated_grants();
     for (int i = 0; i < grants.size(); ++i) {
         Ref<MemoryGrantResource> grant = grants[i];
         if (!grant.is_valid()) continue;

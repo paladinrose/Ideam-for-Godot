@@ -1,0 +1,8 @@
+[gd_resource type="ManagedBufferResource" format=3 uid="uid://cf7lfuoqntu56"]
+
+[resource]
+consumer_name = &"res://tests/resources/new_task_graph_resource.tres"
+purpose = &"Topology Edges AoS"
+layout_type = 64
+byte_footprint = 8192
+resource_name = "new_task_graph_resource_topology_edges_aos"

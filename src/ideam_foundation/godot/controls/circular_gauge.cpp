@@ -146,11 +146,19 @@ void CircularGauge::_notification(int p_what) {
 
         // --- 2. Calculate Radii & Center ---
         Vector2 size = get_size();
+        if (size.x <= 1.0f || size.y <= 1.0f) {
+            return;
+        }
         Vector2 center = size / 2.0f;
         float max_radius = std::min(size.x, size.y) / 2.0f;
-        float outer_radius = std::max(max_radius - margin, 0.1f);
-        float inner_radius = std::max(outer_radius - thickness, 10.0f);
+        float effective_margin = (max_radius <= margin * 1.5f) ? 1.0f : margin;
+        float outer_radius = std::max(max_radius - effective_margin, 1.0f);
+        float effective_thickness = std::min(thickness, outer_radius * 0.85f);
+        float inner_radius = std::clamp(outer_radius - effective_thickness, 0.0f, outer_radius - 0.5f);
         float total_thickness = outer_radius - inner_radius;
+        if (total_thickness < 0.5f) {
+            return;
+        }
 
         float start_rad = Math::deg_to_rad(start_angle);
         float end_rad = Math::deg_to_rad(end_angle);
@@ -327,7 +335,20 @@ float CircularGauge::_value_to_angle(float p_value) const {
 }
 
 void CircularGauge::_draw_gauge_segment(float p_start_rad, float p_end_rad, float p_outer_radius, float p_inner_radius, const Color &p_color) {
-    if (Math::is_equal_approx(p_start_rad, p_end_rad)) {
+    if (Math::is_equal_approx(p_start_rad, p_end_rad) || p_outer_radius < 0.5f) {
+        return;
+    }
+    if (draw_as_band && (p_outer_radius - p_inner_radius) < 0.5f) {
+        return;
+    }
+
+    // A full 360-degree annular band creates a self-touching slit polygon whose
+    // ear-clipping triangulation fails in Godot. Split into two simple 180-degree halves.
+    const float angle_range = p_end_rad - p_start_rad;
+    if (draw_as_band && std::abs(angle_range) >= static_cast<float>(Math::TAU) - 0.001f) {
+        const float mid_rad = p_start_rad + (angle_range * 0.5f);
+        _draw_gauge_segment(p_start_rad, mid_rad, p_outer_radius, p_inner_radius, p_color);
+        _draw_gauge_segment(mid_rad, p_end_rad, p_outer_radius, p_inner_radius, p_color);
         return;
     }
 
@@ -338,7 +359,6 @@ void CircularGauge::_draw_gauge_segment(float p_start_rad, float p_end_rad, floa
     PackedColorArray colors;
     colors.push_back(p_color);
 
-    float angle_range = p_end_rad - p_start_rad;
     float step = angle_range / static_cast<float>(segments);
 
     if (direction == DIRECTION_COUNTER_CLOCKWISE) {
@@ -380,7 +400,9 @@ void CircularGauge::_draw_gauge_segment(float p_start_rad, float p_end_rad, floa
         }
     }
 
-    draw_polygon(polygon, colors);
+    if (polygon.size() >= 3) {
+        draw_polygon(polygon, colors);
+    }
 }
 
 Vector2 CircularGauge::_get_minimum_size() const {

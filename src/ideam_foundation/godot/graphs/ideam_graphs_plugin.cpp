@@ -110,8 +110,10 @@ Window* IdeamGraphsPlugin::get_shared_composer_window() {
     if (!win) {
         win = memnew(Window);
         win->set_title("Graph Composer");
-        win->set_min_size(Vector2i(800, 600));
-        win->set_transient(true);
+        win->set_min_size(Vector2i(420, 280));
+        win->set_size(Vector2i(1040, 680));
+        win->set_transient(false);
+        win->set_transient_to_focused(false);
         win->set_exclusive(false);
         win->connect("close_requested", Callable(singleton, "_on_composer_window_closed"));
 

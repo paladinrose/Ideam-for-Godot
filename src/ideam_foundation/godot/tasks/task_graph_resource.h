@@ -35,8 +35,9 @@ protected:
     godot::Ref<ManagedBufferResource> sel_arena_buffer;
     
     // Virtual pipeline overrides
-    virtual void _ensure_managed_buffers() override;
+    virtual bool _ensure_managed_buffers() override;
     virtual void _gather_managed_buffers(godot::TypedArray<ManagedBufferResource>& r_managed_buffers) const override;
+    virtual void _apply_migrated_buffers(const godot::Dictionary& p_by_purpose) override;
 
 public:
     TaskGraphResource() = default;

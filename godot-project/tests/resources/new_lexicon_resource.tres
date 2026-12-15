@@ -1,0 +1,9 @@
+[gd_resource type="LexiconResource" format=3 uid="uid://mojs7do3yofv"]
+
+[sub_resource type="SemanticFrameResource" id="SemanticFrameResource_h4s0q"]
+
+[sub_resource type="SememeResource" id="SememeResource_fkxmc"]
+
+[resource]
+sememe_resources = Array[SememeResource]([SubResource("SememeResource_fkxmc")])
+semantic_frame_resources = Array[SemanticFrameResource]([SubResource("SemanticFrameResource_h4s0q")])

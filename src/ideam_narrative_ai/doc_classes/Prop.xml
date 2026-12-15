@@ -29,6 +29,12 @@
 				Assigns [param finder] as [member possessor] from an unowned state and emits [signal found].
 			</description>
 		</method>
+		<method name="get_possessor" qualifiers="const">
+			<return type="Character" />
+			<description>
+				Resolves and returns the [Character] holding this prop via [member possessor], or [code]null[/code] if unowned.
+			</description>
+		</method>
 		<method name="leave_current_location">
 			<return type="void" />
 			<description>
@@ -40,6 +46,13 @@
 			<param index="0" name="old_possessor" type="Character" />
 			<description>
 				Clears [member possessor] when released by [param old_possessor] and emits [signal released].
+			</description>
+		</method>
+		<method name="set_possessor">
+			<return type="void" />
+			<param index="0" name="possessor" type="Character" />
+			<description>
+				Binds [member possessor] to [param possessor] via a cycle-safe [IdeamResourceLink].
 			</description>
 		</method>
 		<method name="taken_by">
@@ -54,8 +67,8 @@
 		<member name="current_location" type="Location" setter="set_current_location" getter="get_current_location">
 			Current [Location] containing this prop.
 		</member>
-		<member name="possessor" type="Character" setter="set_possessor" getter="get_possessor">
-			Current [Character] holding this prop, or [code]null[/code] if unowned.
+		<member name="possessor" type="IdeamResourceLink" setter="set_possessor_link" getter="get_possessor_link">
+			Cycle-safe link to the current [Character] holding this prop, or [code]null[/code] if unowned.
 		</member>
 	</members>
 	<signals>

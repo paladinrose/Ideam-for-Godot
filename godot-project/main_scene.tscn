@@ -1,3 +1,23 @@
 [gd_scene format=3 uid="uid://bd5l628576qx7"]
 
+[sub_resource type="InformationMatrixResource" id="InformationMatrixResource_xi4mn"]
+
+[sub_resource type="AgentMindResource" id="AgentMindResource_h88im"]
+
 [node name="Node3D" type="Node3D" unique_id=2133088180]
+
+[node name="CommunicationTransmitterNode" type="CommunicationTransmitterNode" parent="." unique_id=1571858633]
+
+[node name="CommunicationReceiverNode" type="CommunicationReceiverNode" parent="." unique_id=1727328775]
+
+[node name="CommunicationSpeechBox2D" type="CommunicationSpeechBox2D" parent="." unique_id=710922254]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="CommunicationSpeechBubble3D" type="CommunicationSpeechBubble3D" parent="." unique_id=1752123780]
+speaker_name = "Speaker"
+text = "Speaker: "
+
+[node name="MindAgentNode" type="MindAgentNode" parent="." unique_id=2100076524]
+information_matrix = SubResource("InformationMatrixResource_xi4mn")
+agent_mind = SubResource("AgentMindResource_h88im")

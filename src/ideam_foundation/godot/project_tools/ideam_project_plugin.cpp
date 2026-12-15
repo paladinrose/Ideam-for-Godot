@@ -12,6 +12,7 @@
 #include <godot_cpp/classes/confirmation_dialog.hpp>
 #include <godot_cpp/classes/editor_interface.hpp>
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/window.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -169,6 +170,11 @@ void IdeamProjectPlugin::_enter_tree() {
     add_tool_menu_item("Ideam/Project Workspace", Callable(this, "open_project_workspace"));
     add_tool_menu_item("Ideam/Audit Plugin Dependencies", Callable(this, "open_dependency_audit_dialog"));
 
+    if (link_inspector_plugin_.is_null()) {
+        link_inspector_plugin_.instantiate();
+        add_inspector_plugin(link_inspector_plugin_);
+    }
+
     if (SceneTree *tree = get_tree()) {
         if (!tree->is_connected("node_added", Callable(this, "_on_tree_node_added"))) {
             tree->connect("node_added", Callable(this, "_on_tree_node_added"));
@@ -182,6 +188,11 @@ void IdeamProjectPlugin::_enter_tree() {
 void IdeamProjectPlugin::_exit_tree() {
     remove_tool_menu_item("Ideam/Project Workspace");
     remove_tool_menu_item("Ideam/Audit Plugin Dependencies");
+
+    if (link_inspector_plugin_.is_valid()) {
+        remove_inspector_plugin(link_inspector_plugin_);
+        link_inspector_plugin_.unref();
+    }
 
     if (SceneTree *tree = get_tree()) {
         if (tree->is_connected("node_added", Callable(this, "_on_tree_node_added"))) {
@@ -311,6 +322,39 @@ PackedStringArray IdeamProjectPlugin::_collect_active_plugin_ids(const StringNam
             }
         }
     }
+
+    // Godot activates enabled editor plugins alphabetically on startup, so a dependent
+    // plugin can enter the tree before its enabled prerequisite has finished _enter_tree().
+    // EditorInterface::is_plugin_enabled() only reflects plugins already loaded into the editor,
+    // so read ProjectSettings' "editor_plugins/enabled" list directly.
+    if (const Ref<PluginDependencyManifest> manifest = get_dependency_manifest(); manifest.is_valid()) {
+        std::unordered_set<std::string> enabled_cfgs;
+        if (ProjectSettings *ps = ProjectSettings::get_singleton()) {
+            const PackedStringArray enabled = ps->get_setting("editor_plugins/enabled", PackedStringArray());
+            for (int64_t i = 0; i < enabled.size(); ++i) {
+                const String cfg = enabled[i];
+                if (!cfg.is_empty()) {
+                    enabled_cfgs.insert(std::string(cfg.utf8().get_data()));
+                }
+            }
+        }
+        EditorInterface *ei = EditorInterface::get_singleton();
+        const TypedArray<PluginDependencyEntry> entries = manifest->get_entries();
+        for (int64_t i = 0; i < entries.size(); ++i) {
+            Ref<PluginDependencyEntry> entry = entries[i];
+            if (entry.is_null()) {
+                continue;
+            }
+            const String cfg = entry->get_addon_cfg_path();
+            if (cfg.is_empty()) {
+                continue;
+            }
+            const std::string cfg_key(cfg.utf8().get_data());
+            if (enabled_cfgs.contains(cfg_key) || (ei && ei->is_plugin_enabled(cfg))) {
+                append_unique(String(entry->get_plugin_id()));
+            }
+        }
+    }
     return out;
 }
 
@@ -412,12 +456,12 @@ void IdeamProjectPlugin::_show_cascade_dialog(
     if (!dlg) {
         dlg = memnew(ConfirmationDialog);
         dlg->set_min_size(Vector2i(460, 220));
-        // Non-exclusive + transient/always-on-top so popping while Project Settings
-        // (an exclusive modal child of /root) is open never triggers Godot's
-        // _set_transient_exclusive_child clash.
+        // Non-exclusive + non-transient so popping while Project Settings
+        // (an exclusive modal child of /root) is open never triggers Godot Windows'
+        // transient/on-top clash or duplicate transient_parent error.
         dlg->set_exclusive(false);
-        dlg->set_transient(true);
-        dlg->set_flag(Window::FLAG_ALWAYS_ON_TOP, true);
+        dlg->set_transient(false);
+        dlg->set_transient_to_focused(false);
         dlg->connect("confirmed", Callable(this, "_on_cascade_dialog_confirmed"));
         add_child(dlg);
         cascade_dialog_id_ = dlg->get_instance_id();
@@ -480,6 +524,24 @@ void IdeamProjectPlugin::_on_tree_node_removed(Node *p_node) {
     }
 
     const StringName plugin_id = _resolve_plugin_id_for_node(p_node);
+
+    // During editor shutdown or reload, Godot tears down addons alphabetically while
+    // leaving them enabled in ProjectSettings ("editor_plugins/enabled"). Skip cascade
+    // warnings and dialogs unless the plugin was actually disabled in settings.
+    if (const Ref<PluginDependencyManifest> manifest = get_dependency_manifest(); manifest.is_valid()) {
+        if (const Ref<PluginDependencyEntry> entry = manifest->find_entry(plugin_id); entry.is_valid()) {
+            const String cfg = entry->get_addon_cfg_path();
+            if (!cfg.is_empty()) {
+                if (ProjectSettings *ps = ProjectSettings::get_singleton()) {
+                    const PackedStringArray enabled = ps->get_setting("editor_plugins/enabled", PackedStringArray());
+                    if (enabled.has(cfg)) {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     const Dictionary plan      = check_disable_cascade(plugin_id);
     emit_signal("plugin_ecosystem_changed");
 

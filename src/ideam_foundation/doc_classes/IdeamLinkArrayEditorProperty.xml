@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamLinkArrayEditorProperty" inherits="EditorProperty" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Custom [EditorProperty] rendering an [Array] of [IdeamResourceLink] entries with drag-to-append support.
+	</brief_description>
+	<description>
+		Displays a list of [IdeamResourceLinkControl] rows with add/remove controls and drag-and-drop appending on the array header.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

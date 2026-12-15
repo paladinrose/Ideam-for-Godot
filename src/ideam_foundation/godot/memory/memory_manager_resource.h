@@ -40,6 +40,7 @@ private:
     float memory_scale_factor = 1.0f;  // Runtime adaptive memory scale (e.g., 0.5 for VR, 1.0 Desktop)
 
     std::shared_ptr<core::MemoryManagerDOD> backend_manager;
+    bool persist_manager_queued_ = false;
 
     void _set_buffer_schemas(const godot::TypedArray<MemoryBufferResource>& p_schemas);
     void _insert_buffer(int p_index, const godot::Ref<MemoryBufferResource>& p_buffer);
@@ -60,6 +61,9 @@ private:
     void _insert_emulated_grant(int p_index, const godot::Ref<MemoryGrantResource>& p_grant);
     void _release_emulated_grant(const godot::Ref<MemoryGrantResource>& p_grant);
     void _clear_all_emulated_grants();
+
+    void _queue_persist_to_disk();
+    void _persist_to_disk_deferred();
     
     
 protected:
@@ -136,9 +140,27 @@ public:
         const godot::StringName& p_purpose,
         int p_layout_type,
         int p_byte_footprint,
-        int p_alignment = 64
+        int p_alignment = 64,
+        const godot::Ref<ManagedBufferResource>& p_existing_buffer = godot::Ref<ManagedBufferResource>()
     );
 
+    bool update_managed_buffer_layout(
+        const godot::Ref<ManagedBufferResource>& p_buffer,
+        int p_layout_type,
+        int p_byte_footprint,
+        int p_alignment
+    );
+    bool remove_managed_buffer_instance(const godot::Ref<ManagedBufferResource>& p_buffer);
+    godot::Ref<ManagedBufferResource> adopt_managed_buffer(
+        const godot::Ref<ManagedBufferResource>& p_buffer,
+        const godot::Ref<MemoryManagerResource>& p_from_manager = godot::Ref<MemoryManagerResource>()
+    );
+    godot::Ref<ManagedBufferResource> duplicate_managed_buffer_from(
+        const godot::Ref<ManagedBufferResource>& p_source,
+        const godot::StringName& p_consumer
+    );
+
+    godot::String compute_managed_buffer_path(const godot::StringName& p_consumer, const godot::StringName& p_purpose) const;
     godot::String get_subresources_directory() const;
     void save_managed_buffer_to_disk(const godot::Ref<ManagedBufferResource>& p_buffer);
     

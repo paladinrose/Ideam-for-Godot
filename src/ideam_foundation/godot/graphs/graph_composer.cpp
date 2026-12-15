@@ -29,7 +29,7 @@ void GraphComposer::_ensure_ui() {
         return;
     }
 
-    set_anchors_preset(PRESET_FULL_RECT);
+    set_anchors_and_offsets_preset(PRESET_FULL_RECT);
     set_h_size_flags(SIZE_EXPAND_FILL);
     set_v_size_flags(SIZE_EXPAND_FILL);
 
@@ -165,6 +165,9 @@ void GraphComposer::open_graph(IdeamGraphEdit* p_graph_edit) {
 
     const String node_name = blueprint->get_name().is_empty() ? String("Untitled Graph") : blueprint->get_name();
     p_graph_edit->set_name(node_name);
+    p_graph_edit->set_anchors_and_offsets_preset(PRESET_FULL_RECT);
+    p_graph_edit->set_h_size_flags(SIZE_EXPAND_FILL);
+    p_graph_edit->set_v_size_flags(SIZE_EXPAND_FILL);
 
     tab_container->add_child(p_graph_edit);
     const int new_index = tab_container->get_tab_count() - 1;
@@ -197,8 +200,10 @@ void GraphComposer::close_graph(IdeamGraphEdit* p_graph_edit) {
 Window* GraphComposer::create_runtime_composer_window() {
     Window* runtime_window = memnew(Window);
     runtime_window->set_title("Runtime Graph Composer");
-    runtime_window->set_min_size(Vector2i(800, 600));
+    runtime_window->set_min_size(Vector2i(420, 280));
+    runtime_window->set_size(Vector2i(1040, 680));
     runtime_window->set_transient(false);
+    runtime_window->set_transient_to_focused(false);
     runtime_window->connect("close_requested", Callable(runtime_window, "queue_free"));
 
     if (SceneTree* tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop())) {

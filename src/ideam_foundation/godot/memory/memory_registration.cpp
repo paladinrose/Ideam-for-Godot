@@ -18,6 +18,7 @@
 #include "godot/memory/grant_request_window.h"
 #include "godot/memory/ideam_memory_plugin.h"
 #include "godot/memory/managed_buffer_view.h"
+#include "godot/memory/manager_swap_migration_dialog.h"
 #include "godot/memory/memory_block_button.h"
 #include "godot/memory/memory_buffer_column_panel.h"
 #include "godot/memory/memory_buffer_linkage_panel.h"
@@ -58,6 +59,7 @@ void register_memory_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         // 3 Graph Authoring UIs (deferred from B5.1)
         GDREGISTER_CLASS(GrantRequestWindow);
+        GDREGISTER_CLASS(ManagerSwapMigrationDialog);
         GDREGISTER_CLASS(MemoryGraphNode);
         GDREGISTER_CLASS(MemoryGraphEdit);
 

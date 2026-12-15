@@ -6,6 +6,7 @@
 #include "godot/narratives/narremes/narrative.h"
 #include "godot/narratives/narremes/plot.h"
 #include "godot/narratives/narremes/prop.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
@@ -21,9 +22,14 @@ void Character::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_current_location"), &Character::get_current_location);
     ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "current_location", PROPERTY_HINT_RESOURCE_TYPE, "Location"), "set_current_location", "get_current_location");
 
+    IdeamResourceRegistry::register_property_link_type("Character", "possessions", "Prop");
+
+    ClassDB::bind_method(D_METHOD("set_possession_links", "possessions"), &Character::set_possession_links);
+    ClassDB::bind_method(D_METHOD("get_possession_links"), &Character::get_possession_links);
+    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "possessions", PROPERTY_HINT_ARRAY_TYPE, "IdeamResourceLink"), "set_possession_links", "get_possession_links");
+
     ClassDB::bind_method(D_METHOD("set_possessions", "possessions"), &Character::set_possessions);
     ClassDB::bind_method(D_METHOD("get_possessions"), &Character::get_possessions);
-    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "possessions", PROPERTY_HINT_ARRAY_TYPE, "Prop"), "set_possessions", "get_possessions");
 
     ClassDB::bind_method(D_METHOD("set_relationships", "relationships"), &Character::set_relationships);
     ClassDB::bind_method(D_METHOD("get_relationships"), &Character::get_relationships);
@@ -88,11 +94,41 @@ void Character::set_current_location(const godot::Ref<Location> &p_location) {
 }
 godot::Ref<Location> Character::get_current_location() const { return current_location; }
 
-void Character::set_possessions(const godot::TypedArray<Prop> &p_possessions) {
-    possessions = p_possessions;
+void Character::set_possession_links(const godot::TypedArray<IdeamResourceLink> &p_links) {
+    possession_links = p_links;
+    for (int i = 0; i < possession_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = possession_links[i];
+        if (link.is_valid() && godot::String(link->get_expected_class()).is_empty()) {
+            link->set_expected_class("Prop");
+        }
+    }
     emit_changed();
 }
-godot::TypedArray<Prop> Character::get_possessions() const { return possessions; }
+godot::TypedArray<IdeamResourceLink> Character::get_possession_links() const { return possession_links; }
+
+void Character::set_possessions(const godot::TypedArray<Prop> &p_possessions) {
+    possession_links.clear();
+    for (int i = 0; i < p_possessions.size(); ++i) {
+        godot::Ref<Prop> prop = p_possessions[i];
+        if (prop.is_valid()) {
+            possession_links.append(IdeamResourceLink::from_resource(prop, "Prop"));
+        }
+    }
+    emit_changed();
+}
+godot::TypedArray<Prop> Character::get_possessions() const {
+    godot::TypedArray<Prop> out;
+    for (int i = 0; i < possession_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = possession_links[i];
+        if (link.is_valid()) {
+            godot::Ref<Prop> prop = link->resolve_as<Prop>();
+            if (prop.is_valid()) {
+                out.append(prop);
+            }
+        }
+    }
+    return out;
+}
 
 void Character::set_relationships(const godot::TypedArray<Relationship> &p_relationships) {
     relationships = p_relationships;
@@ -121,16 +157,18 @@ void Character::_apply_location_direct(const godot::Ref<Location> &p_new_locatio
 }
 
 void Character::_insert_possession_at_direct(int p_index, const godot::Ref<Prop> &p_prop) {
-    if (!p_prop.is_valid() || possessions.has(p_prop)) return;
-    possessions.insert(std::clamp(p_index, 0, static_cast<int>(possessions.size())), p_prop);
+    if (!p_prop.is_valid() || has_possession_of(p_prop)) return;
+    const godot::Ref<IdeamResourceLink> link = IdeamResourceLink::from_resource(p_prop, "Prop");
+    possession_links.insert(std::clamp(p_index, 0, static_cast<int>(possession_links.size())), link);
     emit_signal("possession_taken", p_prop);
     emit_changed();
 }
 
 void Character::_remove_possession_at_direct(int p_index) {
-    if (p_index < 0 || p_index >= possessions.size()) return;
-    const godot::Ref<Prop> lost = possessions[p_index];
-    possessions.remove_at(p_index);
+    if (p_index < 0 || p_index >= possession_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = possession_links[p_index];
+    const godot::Ref<Prop> lost = link.is_valid() ? link->resolve_as<Prop>() : godot::Ref<Prop>();
+    possession_links.remove_at(p_index);
     emit_signal("possession_lost", lost);
     emit_changed();
 }
@@ -222,7 +260,7 @@ int Character::take_possession(const godot::Ref<Prop> &p_possession) {
     if (id >= 0) {
         emit_signal("already_has_possession", p_possession);
     } else {
-        const int target_idx = static_cast<int>(possessions.size());
+        const int target_idx = static_cast<int>(possession_links.size());
         if (_can_record_undo()) {
             undo_redo_->create_action("Character Take Possession");
             undo_redo_->add_do_method(callable_mp(this, &Character::_insert_possession_at_direct).bind(target_idx, p_possession));
@@ -237,11 +275,20 @@ int Character::take_possession(const godot::Ref<Prop> &p_possession) {
 }
 
 int Character::get_possession_id(const godot::Ref<Prop> &p_possession) const {
-    return possessions.find(p_possession);
+    if (!p_possession.is_valid()) {
+        return -1;
+    }
+    for (int i = 0; i < possession_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = possession_links[i];
+        if (link.is_valid() && link->matches_resource(p_possession)) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 bool Character::has_possession_of(const godot::Ref<Prop> &p_possession) const {
-    return possessions.has(p_possession);
+    return get_possession_id(p_possession) >= 0;
 }
 
 void Character::lose_possession(const godot::Ref<Prop> &p_possession) {
@@ -249,8 +296,9 @@ void Character::lose_possession(const godot::Ref<Prop> &p_possession) {
 }
 
 void Character::lose_possession_at(int p_id) {
-    if (p_id < 0 || p_id >= possessions.size()) return;
-    const godot::Ref<Prop> possession = possessions[p_id];
+    if (p_id < 0 || p_id >= possession_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = possession_links[p_id];
+    const godot::Ref<Prop> possession = link.is_valid() ? link->resolve_as<Prop>() : godot::Ref<Prop>();
     if (_can_record_undo()) {
         undo_redo_->create_action("Character Lose Possession");
         undo_redo_->add_do_method(callable_mp(this, &Character::_remove_possession_at_direct).bind(p_id));
@@ -523,7 +571,7 @@ NarremeConditionStatus Character::check_narrative_condition(int p_condition_id, 
     } else {
         switch (p_condition_id) {
             case 0: return current_location.is_valid() ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            case 1: return (possessions.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 1: return (possession_links.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 2: return (relationships.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 3: return (goals.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         }

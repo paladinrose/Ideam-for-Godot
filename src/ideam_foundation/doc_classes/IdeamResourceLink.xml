@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamResourceLink" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Cycle-safe, trans-environment link targeting any Godot [Resource] across Editor, Runtime, and JSON.
+	</brief_description>
+	<description>
+		[IdeamResourceLink] stores non-owning identifiers ([member resource_uid], [member stable_id], [member fallback_path], [member expected_class], and [member display_name]) instead of retaining a strong [Resource] reference, eliminating circular serialization errors and reference-count leaks. At runtime and in the editor, [method resolve] resolves via weak [ObjectDB] handle, [code]IdeamResourceRegistry[/code], Godot UID, or fallback path.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_resource">
+			<return type="void" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="expected_class" type="StringName" default="&amp;&quot;&quot;" />
+			<description>
+				Binds this link to [param resource] without retaining a strong reference, registering its [code]ideam_stable_id[/code] metadata and recording its UID/path when saved on disk.
+			</description>
+		</method>
+		<method name="clear_link">
+			<return type="void" />
+			<description>
+				Clears target identifiers while preserving [member expected_class].
+			</description>
+		</method>
+		<method name="from_dictionary" qualifiers="static">
+			<return type="IdeamResourceLink" />
+			<param index="0" name="dict" type="Dictionary" />
+			<description>
+				Reconstructs an [IdeamResourceLink] from a JSON-compatible [Dictionary] produced by [method to_dictionary].
+			</description>
+		</method>
+		<method name="from_resource" qualifiers="static">
+			<return type="IdeamResourceLink" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="expected_class" type="StringName" default="&amp;&quot;&quot;" />
+			<description>
+				Creates a new [IdeamResourceLink] bound to [param resource].
+			</description>
+		</method>
+		<method name="get_badge_text" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the short UI badge string ([code]uid://...[/code], [code]#0x...[/code], or filename).
+			</description>
+		</method>
+		<method name="is_disk_backed" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if this link carries a disk UID or fallback file path.
+			</description>
+		</method>
+		<method name="is_empty" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when no target UID, stable ID, path, or cached object ID is assigned.
+			</description>
+		</method>
+		<method name="list_runtime_resources" qualifiers="static">
+			<return type="Resource[]" />
+			<param index="0" name="expected_class" type="StringName" default="&amp;&quot;&quot;" />
+			<description>
+				Lists all currently live resources registered in [code]IdeamResourceRegistry[/code] matching [param expected_class].
+			</description>
+		</method>
+		<method name="matches_resource" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="resource" type="Resource" />
+			<description>
+				Returns [code]true[/code] if [param resource] matches this link by identity, stable ID metadata, UID, or path.
+			</description>
+		</method>
+		<method name="register_runtime_resource" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="resource" type="Resource" />
+			<param index="1" name="preferred_id" type="int" default="0" />
+			<description>
+				Registers [param resource] in [code]IdeamResourceRegistry[/code] via its [code]ideam_stable_id[/code] metadata and returns the assigned ID.
+			</description>
+		</method>
+		<method name="resolve" qualifiers="const">
+			<return type="Resource" />
+			<description>
+				Resolves the target [Resource] across weak [ObjectDB] cache, [code]IdeamResourceRegistry[/code], Godot UID, and fallback path.
+			</description>
+		</method>
+		<method name="to_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Serializes link fields into a plain JSON-safe [Dictionary].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="display_name" type="String" setter="set_display_name" getter="get_display_name" default="&quot;&quot;">
+			Cached friendly display label for editor and runtime UI widgets.
+		</member>
+		<member name="expected_class" type="StringName" setter="set_expected_class" getter="get_expected_class" default="&amp;&quot;&quot;">
+			Required Godot class name enforced on drag-and-drop, pickers, and [method resolve].
+		</member>
+		<member name="fallback_path" type="String" setter="set_fallback_path" getter="get_fallback_path" default="&quot;&quot;">
+			Backup [code]res://[/code] or [code]user://[/code] file path if no UID is present.
+		</member>
+		<member name="resource_uid" type="String" setter="set_resource_uid" getter="get_resource_uid" default="&quot;&quot;">
+			Godot [code]uid://[/code] string for rename-safe disk asset links.
+		</member>
+		<member name="stable_id" type="int" setter="set_stable_id" getter="get_stable_id" default="0">
+			Non-zero 64-bit stable identifier synced with the target's [code]ideam_stable_id[/code] metadata for runtime and JSON resolution.
+		</member>
+	</members>
+</class>

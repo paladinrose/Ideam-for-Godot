@@ -8,7 +8,10 @@
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/panel_container.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/scroll_container.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
+
+#include <algorithm>
 
 namespace ideam::godot_ext::tool_ui {
 
@@ -155,13 +158,24 @@ godot::Window *create_floating_window(
         const godot::Vector2i &p_min_size) {
     auto *win = memnew(godot::Window);
     win->set_title(p_title);
-    win->set_min_size(p_min_size);
+    const godot::Vector2i compact_floor(
+            std::min(p_min_size.x, 420),
+            std::min(p_min_size.y, 280));
+    win->set_min_size(compact_floor);
     win->set_size(p_min_size);
     win->set_transient(false);
+    win->set_transient_to_focused(false);
     win->connect("close_requested", godot::Callable(win, "queue_free"));
 
     if (p_content) {
-        win->add_child(p_content);
+        auto *scroll = memnew(godot::ScrollContainer);
+        scroll->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
+        scroll->set_horizontal_scroll_mode(godot::ScrollContainer::SCROLL_MODE_AUTO);
+        scroll->set_vertical_scroll_mode(godot::ScrollContainer::SCROLL_MODE_AUTO);
+        p_content->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+        p_content->set_v_size_flags(godot::Control::SIZE_EXPAND_FILL);
+        scroll->add_child(p_content);
+        win->add_child(scroll);
     }
 
     if (auto *tree = godot::Object::cast_to<godot::SceneTree>(godot::Engine::get_singleton()->get_main_loop())) {

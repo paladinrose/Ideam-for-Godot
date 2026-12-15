@@ -19,6 +19,7 @@
 
 #include "export.h"
 #include "godot/editor/ideam_editor_plugin.h"
+#include "godot/editor/ideam_link_inspector_plugin.h"
 #include "godot/project_tools/plugin_dependency_manifest.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
@@ -52,6 +53,7 @@ private:
     bool handling_cascade_                  = false;
     PendingCascadeAction pending_action_    = PendingCascadeAction::NONE;
     godot::StringName pending_target_plugin_;
+    godot::Ref<IdeamLinkInspectorPlugin> link_inspector_plugin_;
 
     [[nodiscard]] godot::StringName _resolve_plugin_id_for_node(godot::Node *p_node) const;
     [[nodiscard]] godot::PackedStringArray _collect_active_plugin_ids(

@@ -1,0 +1,8 @@
+[gd_resource type="ManagedBufferResource" format=3 uid="uid://cff2owqan5ryd"]
+
+[resource]
+consumer_name = &"res://tests/resources/new_task_graph_resource.tres"
+purpose = &"Grant Registry Buffer"
+layout_type = 64
+byte_footprint = 524288
+resource_name = "new_task_graph_resource_grant_registry_buffer"

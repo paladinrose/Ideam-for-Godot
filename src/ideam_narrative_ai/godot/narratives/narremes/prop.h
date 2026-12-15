@@ -10,6 +10,7 @@
 #include "godot/narratives/narreme.h"
 #include "godot/narratives/narremes/character.h"
 #include "godot/narratives/narremes/location.h"
+#include "godot/utilities/ideam_resource_link.h"
 
 namespace ideam::godot_ext {
 
@@ -23,7 +24,7 @@ protected:
     static void _bind_methods();
 
 private:
-    godot::Ref<Character> possessor;
+    godot::Ref<IdeamResourceLink> possessor_link;
     godot::Ref<Location> current_location;
 
     void _apply_possessor_direct(const godot::Ref<Character> &p_new_possessor, bool p_as_lost = false);
@@ -34,6 +35,9 @@ public:
     ~Prop() override;
 
     void initialize() override;
+
+    void set_possessor_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_possessor_link() const;
 
     void set_possessor(const godot::Ref<Character> &p_possessor);
     [[nodiscard]] godot::Ref<Character> get_possessor() const;

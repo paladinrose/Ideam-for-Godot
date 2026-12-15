@@ -1,0 +1,8 @@
+[gd_resource type="ManagedBufferResource" format=3 uid="uid://dbbr5dvmdaaxn"]
+
+[resource]
+consumer_name = &"res://tests/resources/new_task_graph_resource.tres"
+purpose = &"Topology Nodes SoA"
+layout_type = 64
+byte_footprint = 8192
+resource_name = "new_task_graph_resource_topology_nodes_soa"

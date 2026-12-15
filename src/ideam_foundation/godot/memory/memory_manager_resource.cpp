@@ -8,6 +8,7 @@
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/dir_access.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/resource_saver.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
 
@@ -116,7 +117,23 @@ void MemoryManagerResource::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_managed_buffers", "managed_buffers"), &MemoryManagerResource::set_managed_buffers);
     ClassDB::bind_method(D_METHOD("get_managed_buffers"), &MemoryManagerResource::get_managed_buffers);
     ClassDB::bind_method(D_METHOD("move_managed_buffer", "from_index", "to_index"), &MemoryManagerResource::move_managed_buffer);
-    ClassDB::bind_method(D_METHOD("request_managed_buffer", "consumer", "purpose", "layout_type", "byte_footprint", "alignment"), &MemoryManagerResource::request_managed_buffer, DEFVAL(64));
+    ClassDB::bind_method(
+            D_METHOD("request_managed_buffer", "consumer", "purpose", "layout_type", "byte_footprint", "alignment", "existing_buffer"),
+            &MemoryManagerResource::request_managed_buffer,
+            DEFVAL(64),
+            DEFVAL(godot::Ref<ManagedBufferResource>()));
+    ClassDB::bind_method(
+            D_METHOD("update_managed_buffer_layout", "buffer", "layout_type", "byte_footprint", "alignment"),
+            &MemoryManagerResource::update_managed_buffer_layout);
+    ClassDB::bind_method(D_METHOD("remove_managed_buffer_instance", "buffer"), &MemoryManagerResource::remove_managed_buffer_instance);
+    ClassDB::bind_method(
+            D_METHOD("adopt_managed_buffer", "buffer", "from_manager"),
+            &MemoryManagerResource::adopt_managed_buffer,
+            DEFVAL(godot::Ref<MemoryManagerResource>()));
+    ClassDB::bind_method(
+            D_METHOD("duplicate_managed_buffer_from", "source", "consumer"),
+            &MemoryManagerResource::duplicate_managed_buffer_from);
+    ClassDB::bind_method(D_METHOD("_persist_to_disk_deferred"), &MemoryManagerResource::_persist_to_disk_deferred);
 
     ClassDB::bind_method(D_METHOD("get_total_projected_footprint_bytes"), &MemoryManagerResource::get_total_projected_footprint_bytes);
     
@@ -579,9 +596,33 @@ void MemoryManagerResource::_move_managed_buffer(int p_from_index, int p_to_inde
     emit_changed();
 }
 
+godot::String MemoryManagerResource::compute_managed_buffer_path(
+        const godot::StringName& p_consumer,
+        const godot::StringName& p_purpose) const {
+    const godot::String current_path = get_path();
+    if (current_path.is_empty() || !current_path.begins_with("res://") || current_path.contains("::")) {
+        return godot::String();
+    }
+
+    const godot::String base_dir = current_path.get_base_dir();
+    godot::String manager_name = get_name();
+    if (manager_name.is_empty()) {
+        manager_name = current_path.get_file().get_basename();
+    }
+    const godot::String target_folder = base_dir.path_join(manager_name + godot::String("_resources"));
+
+    const godot::String consumer_clean = extract_consumer_basename(p_consumer);
+    godot::String purpose_clean = to_snake_case_slug(p_purpose);
+    if (purpose_clean.is_empty()) {
+        purpose_clean = "buffer";
+    }
+    const godot::String res_name = consumer_clean + godot::String("_") + purpose_clean;
+    return target_folder.path_join(res_name + godot::String(".tres"));
+}
+
 godot::String MemoryManagerResource::get_subresources_directory() const {
     godot::String current_path = get_path();
-    if (current_path.is_empty() || !current_path.begins_with("res://")) {
+    if (current_path.is_empty() || !current_path.begins_with("res://") || current_path.contains("::")) {
         return godot::String();
     }
 
@@ -601,6 +642,30 @@ godot::String MemoryManagerResource::get_subresources_directory() const {
     return target_folder;
 }
 
+void MemoryManagerResource::_queue_persist_to_disk() {
+    if (!godot::Engine::get_singleton()->is_editor_hint() || persist_manager_queued_) {
+        return;
+    }
+    const godot::String current_path = get_path();
+    if (current_path.is_empty() || !current_path.begins_with("res://") || current_path.contains("::")) {
+        return;
+    }
+    persist_manager_queued_ = true;
+    call_deferred("_persist_to_disk_deferred");
+}
+
+void MemoryManagerResource::_persist_to_disk_deferred() {
+    persist_manager_queued_ = false;
+    if (!godot::Engine::get_singleton()->is_editor_hint()) {
+        return;
+    }
+    const godot::String current_path = get_path();
+    if (current_path.is_empty() || !current_path.begins_with("res://") || current_path.contains("::")) {
+        return;
+    }
+    godot::ResourceSaver::get_singleton()->save(godot::Ref<MemoryManagerResource>(this), current_path);
+}
+
 void MemoryManagerResource::save_managed_buffer_to_disk(const godot::Ref<ManagedBufferResource>& p_buffer) {
     if (!godot::Engine::get_singleton()->is_editor_hint() || p_buffer.is_null()) {
         return;
@@ -611,20 +676,172 @@ void MemoryManagerResource::save_managed_buffer_to_disk(const godot::Ref<Managed
         return;
     }
 
-    godot::String consumer_clean = extract_consumer_basename(p_buffer->get_consumer_name());
-    godot::String purpose_clean = to_snake_case_slug(p_buffer->get_purpose());
-    if (purpose_clean.is_empty()) {
-        purpose_clean = "buffer";
+    godot::String save_path = p_buffer->get_path();
+    if (save_path.is_empty() || !save_path.begins_with(target_folder) || save_path.contains("::")) {
+        godot::String consumer_clean = extract_consumer_basename(p_buffer->get_consumer_name());
+        godot::String purpose_clean = to_snake_case_slug(p_buffer->get_purpose());
+        if (purpose_clean.is_empty()) {
+            purpose_clean = "buffer";
+        }
+        godot::String res_name = consumer_clean + godot::String("_") + purpose_clean;
+        save_path = target_folder.path_join(res_name + godot::String(".tres"));
+        if (p_buffer->get_name().is_empty()) {
+            p_buffer->set_name(res_name);
+        }
+        if (p_buffer->get_path().is_empty()) {
+            p_buffer->set_path(save_path);
+        }
     }
 
-    godot::String res_name = consumer_clean + "_" + purpose_clean;
-
-    godot::String save_path = target_folder.path_join(res_name + ".tres");
-    p_buffer->set_name(res_name);
-    p_buffer->set_path(save_path);
-
     godot::ResourceSaver::get_singleton()->save(p_buffer, save_path);
-    p_buffer->take_over_path(save_path);
+}
+
+bool MemoryManagerResource::update_managed_buffer_layout(
+        const godot::Ref<ManagedBufferResource>& p_buffer,
+        int p_layout_type,
+        int p_byte_footprint,
+        int p_alignment) {
+    if (p_buffer.is_null()) {
+        return false;
+    }
+    const bool owns_buffer = (p_buffer->get_manager_resource().ptr() == this)
+            || managed_buffer_schemas.has(p_buffer);
+    if (!owns_buffer) {
+        return false;
+    }
+
+    const bool changed = p_buffer->_apply_manager_layout(p_layout_type, p_byte_footprint, p_alignment);
+    if (changed) {
+        if (godot::Engine::get_singleton()->is_editor_hint()) {
+            save_managed_buffer_to_disk(p_buffer);
+        }
+        recalculate_emulated_grants();
+        emit_changed();
+    }
+    return changed;
+}
+
+bool MemoryManagerResource::remove_managed_buffer_instance(const godot::Ref<ManagedBufferResource>& p_buffer) {
+    if (p_buffer.is_null()) {
+        return false;
+    }
+    bool removed = false;
+    for (int i = managed_buffer_schemas.size() - 1; i >= 0; --i) {
+        godot::Ref<ManagedBufferResource> mb = managed_buffer_schemas[i];
+        if (mb == p_buffer) {
+            managed_buffer_schemas.remove_at(i);
+            removed = true;
+        }
+    }
+    if (p_buffer->get_manager_resource().ptr() == this) {
+        p_buffer->set_manager_resource(godot::Ref<MemoryManagerResource>());
+    }
+    if (removed) {
+        emit_changed();
+        notify_property_list_changed();
+        _queue_persist_to_disk();
+    }
+    return removed;
+}
+
+godot::Ref<ManagedBufferResource> MemoryManagerResource::adopt_managed_buffer(
+        const godot::Ref<ManagedBufferResource>& p_buffer,
+        const godot::Ref<MemoryManagerResource>& p_from_manager) {
+    if (p_buffer.is_null()) {
+        return godot::Ref<ManagedBufferResource>();
+    }
+    if (p_from_manager.is_valid() && p_from_manager.ptr() != this) {
+        p_from_manager->remove_managed_buffer_instance(p_buffer);
+    }
+
+    if (godot::Engine::get_singleton()->is_editor_hint()) {
+        const godot::String target_folder = get_subresources_directory();
+        const godot::String old_path = p_buffer->get_path();
+        if (!target_folder.is_empty() && (old_path.is_empty() || !old_path.begins_with(target_folder))) {
+            godot::String new_path = compute_managed_buffer_path(p_buffer->get_consumer_name(), p_buffer->get_purpose());
+            if (!new_path.is_empty() && new_path != old_path && godot::FileAccess::file_exists(new_path)) {
+                const godot::String stem = new_path.get_basename();
+                int suffix = 1;
+                while (godot::FileAccess::file_exists(stem + godot::String("_") + godot::String::num_int64(suffix) + godot::String(".tres"))) {
+                    ++suffix;
+                }
+                new_path = stem + godot::String("_") + godot::String::num_int64(suffix) + godot::String(".tres");
+            }
+            if (!new_path.is_empty()) {
+                p_buffer->set_name(new_path.get_file().get_basename());
+                p_buffer->take_over_path(new_path);
+                godot::ResourceSaver::get_singleton()->save(p_buffer, new_path);
+
+                if (!old_path.is_empty() && old_path != new_path && !old_path.contains("::") && godot::FileAccess::file_exists(old_path)) {
+                    godot::Ref<godot::DirAccess> old_dir = godot::DirAccess::open(old_path.get_base_dir());
+                    if (old_dir.is_valid()) {
+                        old_dir->remove(old_path.get_file());
+                    }
+                }
+            }
+        }
+    }
+
+    p_buffer->set_manager_resource(godot::Ref<MemoryManagerResource>(this));
+    bool added = false;
+    if (!managed_buffer_schemas.has(p_buffer)) {
+        managed_buffer_schemas.push_back(p_buffer);
+        added = true;
+    }
+
+    if (added) {
+        emit_changed();
+        notify_property_list_changed();
+        _queue_persist_to_disk();
+    }
+    return p_buffer;
+}
+
+godot::Ref<ManagedBufferResource> MemoryManagerResource::duplicate_managed_buffer_from(
+        const godot::Ref<ManagedBufferResource>& p_source,
+        const godot::StringName& p_consumer) {
+    if (p_source.is_null()) {
+        return godot::Ref<ManagedBufferResource>();
+    }
+    godot::Ref<ManagedBufferResource> dup;
+    dup.instantiate();
+    const godot::StringName target_consumer = !godot::String(p_consumer).is_empty()
+            ? p_consumer
+            : p_source->get_consumer_name();
+    dup->set_consumer_name(target_consumer);
+    dup->set_purpose(p_source->get_purpose());
+    dup->set_schema_reference(p_source->get_schema_reference());
+    dup->_apply_manager_layout(
+            p_source->get_layout_type(),
+            p_source->get_byte_footprint(),
+            p_source->get_alignment());
+    dup->set_manager_resource(godot::Ref<MemoryManagerResource>(this));
+
+    if (godot::Engine::get_singleton()->is_editor_hint()) {
+        const godot::String target_folder = get_subresources_directory();
+        if (!target_folder.is_empty()) {
+            godot::String save_path = compute_managed_buffer_path(target_consumer, p_source->get_purpose());
+            if (!save_path.is_empty() && godot::FileAccess::file_exists(save_path)) {
+                const godot::String stem = save_path.get_basename();
+                int suffix = 1;
+                while (godot::FileAccess::file_exists(stem + godot::String("_dup_") + godot::String::num_int64(suffix) + godot::String(".tres"))) {
+                    ++suffix;
+                }
+                save_path = stem + godot::String("_dup_") + godot::String::num_int64(suffix) + godot::String(".tres");
+            }
+            if (!save_path.is_empty()) {
+                dup->set_name(save_path.get_file().get_basename());
+                dup->set_path(save_path);
+                godot::ResourceSaver::get_singleton()->save(dup, save_path);
+            }
+        }
+    }
+
+    managed_buffer_schemas.push_back(dup);
+    emit_changed();
+    notify_property_list_changed();
+    _queue_persist_to_disk();
+    return dup;
 }
 
 godot::Ref<ManagedBufferResource> MemoryManagerResource::request_managed_buffer(
@@ -632,42 +849,102 @@ godot::Ref<ManagedBufferResource> MemoryManagerResource::request_managed_buffer(
     const godot::StringName& p_purpose,
     int p_layout_type,
     int p_byte_footprint,
-    int p_alignment) 
+    int p_alignment,
+    const godot::Ref<ManagedBufferResource>& p_existing_buffer)
 {
     godot::Ref<ManagedBufferResource> target_buffer;
-    bool is_new = true;
+    bool is_newly_created = false;
 
-    for (int i = 0; i < managed_buffer_schemas.size(); ++i) {
-        godot::Ref<ManagedBufferResource> mb = managed_buffer_schemas[i];
-        if (mb.is_valid() && mb->get_consumer_name() == p_consumer && mb->get_purpose() == p_purpose) {
-            target_buffer = mb;
-            is_new = false;
-            break;
+    const godot::String current_path = get_path();
+    godot::String own_folder;
+    if (!current_path.is_empty() && current_path.begins_with("res://") && !current_path.contains("::")) {
+        godot::String manager_name = get_name();
+        if (manager_name.is_empty()) {
+            manager_name = current_path.get_file().get_basename();
+        }
+        own_folder = current_path.get_base_dir().path_join(manager_name + "_resources");
+    }
+
+    // Tier 1: Reuse the consumer's already-serialized buffer reference if compatible with this manager.
+    if (p_existing_buffer.is_valid()) {
+        const godot::Ref<MemoryManagerResource> owner = p_existing_buffer->get_manager_resource();
+        const bool owner_ok = owner.is_null() || owner.ptr() == this;
+        const godot::String existing_path = p_existing_buffer->get_path();
+        const bool foreign_folder = !own_folder.is_empty()
+                && !existing_path.is_empty()
+                && !existing_path.begins_with(own_folder)
+                && existing_path.contains("_resources/");
+        if (owner_ok && !foreign_folder) {
+            target_buffer = p_existing_buffer;
         }
     }
 
-    if (is_new) {
+    // Tier 2: Reuse matching (consumer, purpose) already tracked on this MemoryManagerResource.
+    if (target_buffer.is_null()) {
+        for (int i = 0; i < managed_buffer_schemas.size(); ++i) {
+            godot::Ref<ManagedBufferResource> mb = managed_buffer_schemas[i];
+            if (mb.is_valid() && mb->get_consumer_name() == p_consumer && mb->get_purpose() == p_purpose) {
+                target_buffer = mb;
+                break;
+            }
+        }
+    }
+
+    // Tier 3: Reuse existing .tres on disk in <manager>_resources/ without instantiating or clobbering.
+    if (target_buffer.is_null()) {
+        const godot::String expected_path = compute_managed_buffer_path(p_consumer, p_purpose);
+        if (!expected_path.is_empty() && godot::ResourceLoader::get_singleton()->exists(expected_path)) {
+            godot::Ref<godot::Resource> loaded = godot::ResourceLoader::get_singleton()->load(expected_path);
+            godot::Ref<ManagedBufferResource> cached = loaded;
+            if (cached.is_valid()) {
+                target_buffer = cached;
+            }
+        }
+    }
+
+    // Tier 4: Instantiate only when Tiers 1-3 all miss.
+    if (target_buffer.is_null()) {
         target_buffer.instantiate();
+        is_newly_created = true;
+    }
+
+    // Dirty-check metadata: never mark disk-dirty on clean reload.
+    bool metadata_changed = false;
+    if (target_buffer->get_consumer_name() != p_consumer) {
         target_buffer->set_consumer_name(p_consumer);
+        metadata_changed = true;
+    }
+    if (target_buffer->get_purpose() != p_purpose) {
         target_buffer->set_purpose(p_purpose);
+        metadata_changed = true;
     }
-
-    target_buffer->set_layout_type(p_layout_type);
-    target_buffer->set_byte_footprint(p_byte_footprint);
-    target_buffer->set_alignment(p_alignment);
-    target_buffer->set_manager_resource(this);
-
-    // Save to disk in the editor immediately so it gains a unique external resource path
-    if (godot::Engine::get_singleton()->is_editor_hint()) {
-        save_managed_buffer_to_disk(target_buffer);
+    if (target_buffer->_apply_manager_layout(p_layout_type, p_byte_footprint, p_alignment)) {
+        metadata_changed = true;
     }
+    // Runtime-only back-pointer (PROPERTY_USAGE_NONE); does not dirty disk.
+    target_buffer->set_manager_resource(godot::Ref<MemoryManagerResource>(this));
 
-    if (is_new) {
+    bool schemas_changed = false;
+    if (!managed_buffer_schemas.has(target_buffer)) {
         managed_buffer_schemas.push_back(target_buffer);
+        schemas_changed = true;
     }
 
-    emit_changed();
-    notify_property_list_changed();
+    if (godot::Engine::get_singleton()->is_editor_hint()) {
+        const bool needs_path = target_buffer->get_path().is_empty() && !own_folder.is_empty();
+        if (is_newly_created || metadata_changed || needs_path) {
+            save_managed_buffer_to_disk(target_buffer);
+        }
+        if (schemas_changed) {
+            emit_changed();
+            notify_property_list_changed();
+            _queue_persist_to_disk();
+        } else if (metadata_changed) {
+            emit_changed();
+        }
+    } else if (schemas_changed || metadata_changed) {
+        emit_changed();
+    }
 
     return target_buffer;
 }
@@ -704,13 +981,18 @@ void MemoryManagerResource::_clear_consumer_buffers(const godot::StringName& p_c
     bool changed = false;
     for (int i = managed_buffer_schemas.size() - 1; i >= 0; --i) {
         godot::Ref<ManagedBufferResource> consumer_buffer = managed_buffer_schemas[i];
-        if (consumer_buffer->get_consumer_name() == p_consumer) {
+        if (consumer_buffer.is_valid() && consumer_buffer->get_consumer_name() == p_consumer) {
+            if (consumer_buffer->get_manager_resource().ptr() == this) {
+                consumer_buffer->set_manager_resource(godot::Ref<MemoryManagerResource>());
+            }
             managed_buffer_schemas.remove_at(i);
             changed = true;
         }
     }
     if (changed) {
         emit_changed();
+        notify_property_list_changed();
+        _queue_persist_to_disk();
     }
 }
 
@@ -725,22 +1007,52 @@ void MemoryManagerResource::register_consumer_buffers(const godot::StringName& p
     }
 }
 void MemoryManagerResource::_register_consumer_buffers(const godot::StringName& p_consumer, const godot::TypedArray<ManagedBufferResource>& p_buffers) {
+    // Compare existing consumer slice by Ref identity first so clean reloads are a pure no-op.
+    godot::TypedArray<ManagedBufferResource> existing_for_consumer;
+    for (int i = 0; i < managed_buffer_schemas.size(); ++i) {
+        godot::Ref<ManagedBufferResource> mb = managed_buffer_schemas[i];
+        if (mb.is_valid() && mb->get_consumer_name() == p_consumer) {
+            existing_for_consumer.push_back(mb);
+        }
+    }
+
+    if (existing_for_consumer.size() == p_buffers.size()) {
+        bool identical = true;
+        for (int i = 0; i < p_buffers.size(); ++i) {
+            if (existing_for_consumer[i] != p_buffers[i]) {
+                identical = false;
+                break;
+            }
+        }
+        if (identical) {
+            for (int i = 0; i < p_buffers.size(); ++i) {
+                godot::Ref<ManagedBufferResource> buf = p_buffers[i];
+                if (buf.is_valid() && buf->get_manager_resource().ptr() != this) {
+                    buf->set_manager_resource(godot::Ref<MemoryManagerResource>(this));
+                }
+            }
+            return;
+        }
+    }
+
     for (int i = managed_buffer_schemas.size() - 1; i >= 0; --i) {
         godot::Ref<ManagedBufferResource> consumer_buffer = managed_buffer_schemas[i];
-        if (consumer_buffer->get_consumer_name() == p_consumer) {
+        if (consumer_buffer.is_valid() && consumer_buffer->get_consumer_name() == p_consumer) {
             managed_buffer_schemas.remove_at(i);
         }
     }
-    
+
     for (int i = 0; i < p_buffers.size(); ++i) {
         godot::Ref<ManagedBufferResource> buf = p_buffers[i];
         if (buf.is_valid()) {
-            buf->set_manager_resource(this);
+            buf->set_manager_resource(godot::Ref<MemoryManagerResource>(this));
         }
     }
 
     managed_buffer_schemas.append_array(p_buffers);
     emit_changed();
+    notify_property_list_changed();
+    _queue_persist_to_disk();
 }
 
 int MemoryManagerResource::get_total_projected_footprint_bytes() const {
@@ -1284,11 +1596,13 @@ void MemoryManagerResource::serialize_subresources_to_disk() {
             res_name = prefix + godot::String("_") + godot::String::num_int64(index);
         }
         
-        // Construct the final path
+        // Construct the final path without overwriting existing resources in target_folder
         godot::String save_path = res->get_path();
         if (save_path.is_empty() || !save_path.begins_with(target_folder)) {
             save_path = target_folder.path_join(res_name + ".tres");
-            res->set_path(save_path);
+            if (res->get_path().is_empty()) {
+                res->set_path(save_path);
+            }
         }
         
         // Save to disk

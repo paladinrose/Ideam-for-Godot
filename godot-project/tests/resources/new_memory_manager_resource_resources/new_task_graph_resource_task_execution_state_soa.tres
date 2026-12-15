@@ -1,0 +1,7 @@
+[gd_resource type="ManagedBufferResource" format=3 uid="uid://b4ueiku6rvqwg"]
+
+[resource]
+consumer_name = &"res://tests/resources/new_task_graph_resource.tres"
+purpose = &"Task Execution State (SoA)"
+byte_footprint = 64
+resource_name = "new_task_graph_resource_task_execution_state_soa"

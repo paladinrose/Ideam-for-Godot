@@ -1,0 +1,8 @@
+[gd_resource type="ManagedBufferResource" format=3 uid="uid://plv55cnl1gwm"]
+
+[resource]
+consumer_name = &"res://tests/resources/new_task_graph_resource.tres"
+purpose = &"Selection Command Queue"
+layout_type = 64
+byte_footprint = 2002944
+resource_name = "new_task_graph_resource_selection_command_queue"

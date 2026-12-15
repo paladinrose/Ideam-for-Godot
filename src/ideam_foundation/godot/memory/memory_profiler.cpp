@@ -8,6 +8,7 @@
 #include "godot/memory/memory_inspectors.h"
 #include "godot/tools/domain/domain_tool_interface.h"
 #include "godot/tools/tool_registry.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -99,7 +100,7 @@ void MemoryProfiler::_ensure_ui() {
         undo_redo.instantiate();
     }
 
-    set_anchors_preset(PRESET_FULL_RECT);
+    set_anchors_and_offsets_preset(PRESET_FULL_RECT);
     set_h_size_flags(SIZE_EXPAND_FILL);
     set_v_size_flags(SIZE_EXPAND_FILL);
     set_process_input(true);
@@ -213,6 +214,7 @@ void MemoryProfiler::_ensure_ui() {
     // Column A: Sidebar Tabs
     sidebar_tabs = memnew(TabContainer);
     sidebar_tabs->set_custom_minimum_size(Vector2(200.0f, 0.0f));
+    sidebar_tabs->set_h_size_flags(SIZE_SHRINK_BEGIN);
     sidebar_tabs->set_v_size_flags(SIZE_EXPAND_FILL);
     sidebar_tabs->set_focus_mode(FOCUS_ALL);
     workspace_split->add_child(sidebar_tabs);
@@ -278,20 +280,27 @@ void MemoryProfiler::_ensure_ui() {
     center_scroll->add_child(view_container);
 
     memory_buffer_view = memnew(MemoryBufferView);
+    memory_buffer_view->set_h_size_flags(SIZE_EXPAND_FILL);
+    memory_buffer_view->set_v_size_flags(SIZE_EXPAND_FILL);
     view_container->add_child(memory_buffer_view);
 
     managed_buffer_view = memnew(ManagedBufferView);
     managed_buffer_view->set_visible(false);
+    managed_buffer_view->set_h_size_flags(SIZE_EXPAND_FILL);
+    managed_buffer_view->set_v_size_flags(SIZE_EXPAND_FILL);
     view_container->add_child(managed_buffer_view);
 
     memory_grant_view = memnew(MemoryGrantView);
     memory_grant_view->set_visible(false);
+    memory_grant_view->set_h_size_flags(SIZE_EXPAND_FILL);
+    memory_grant_view->set_v_size_flags(SIZE_EXPAND_FILL);
     view_container->add_child(memory_grant_view);
     memory_grant_view->connect("part_selection_inspection_requested", Callable(this, "_on_part_selection_inspection_requested"));
 
     // Column C: Pseudo-Inspector Panel
     inspector_panel = memnew(PanelContainer);
     inspector_panel->set_custom_minimum_size(Vector2(250.0f, 0.0f));
+    inspector_panel->set_h_size_flags(SIZE_SHRINK_END);
     inspector_panel->set_v_size_flags(SIZE_EXPAND_FILL);
     inspector_panel->set_focus_mode(FOCUS_ALL);
     workspace_inner_split->add_child(inspector_panel);
@@ -1537,19 +1546,35 @@ void MemoryProfiler::close_resource() {
 }
 
 Window* MemoryProfiler::create_profiler_window() {
-    Window* profiler_window = memnew(Window);
-    profiler_window->set_title("Memory Profiler");
-    profiler_window->set_min_size(Vector2i(900, 600));
-    profiler_window->set_transient(false);
-    profiler_window->connect("close_requested", Callable(profiler_window, "queue_free"));
-
-    auto* tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
-    if (tree && tree->get_root()) {
-        tree->get_root()->add_child(profiler_window);
+    auto* profiler = memnew(MemoryProfiler);
+    Window* profiler_window = tool_ui::create_floating_window(profiler, "Memory Profiler", Vector2i(1040, 680));
+    if (profiler_window) {
+        shared_window_id_ = profiler_window->get_instance_id();
     }
-    shared_window_id_ = profiler_window->get_instance_id();
     return profiler_window;
 }
+
+namespace {
+MemoryProfiler* find_profiler_in_container(Node* p_parent) {
+    if (!p_parent) {
+        return nullptr;
+    }
+    for (int i = 0; i < p_parent->get_child_count(); ++i) {
+        Node* child = p_parent->get_child(i);
+        if (auto* p = Object::cast_to<MemoryProfiler>(child)) {
+            return p;
+        }
+        if (auto* scroll = Object::cast_to<ScrollContainer>(child)) {
+            for (int j = 0; j < scroll->get_child_count(); ++j) {
+                if (auto* p = Object::cast_to<MemoryProfiler>(scroll->get_child(j))) {
+                    return p;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+} // namespace
 
 void MemoryProfiler::profile_memory_manager(Ref<MemoryManagerResource> p_resource, Control* p_owner, EditorUndoRedoManager* p_undo_redo) {
     if (p_resource.is_null()) {
@@ -1594,16 +1619,18 @@ void MemoryProfiler::profile_memory_manager(Ref<MemoryManagerResource> p_resourc
         }
 
         if (target_window) {
-            for (int i = 0; i < target_window->get_child_count(); ++i) {
-                target_profiler = Object::cast_to<MemoryProfiler>(target_window->get_child(i));
-                if (target_profiler) {
-                    break;
-                }
-            }
+            target_profiler = find_profiler_in_container(target_window);
 
             if (!target_profiler) {
+                auto* scroll = memnew(ScrollContainer);
+                scroll->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
+                scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+                scroll->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
                 target_profiler = memnew(MemoryProfiler);
-                target_window->add_child(target_profiler);
+                target_profiler->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+                target_profiler->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+                scroll->add_child(target_profiler);
+                target_window->add_child(scroll);
             }
             target_window->popup_centered();
             target_window->grab_focus();
@@ -1647,18 +1674,23 @@ void MemoryProfiler::close_memory_profiler(Ref<MemoryManagerResource> p_resource
             }
         }
         if (target_window) {
-            for (int j = 0; j < target_window->get_child_count(); ++j) {
-                target_profiler = Object::cast_to<MemoryProfiler>(target_window->get_child(j));
-                if (target_profiler) {
-                    break;
-                }
-            }
+            target_profiler = find_profiler_in_container(target_window);
         }
     }
 
     if (target_profiler && target_profiler->active_resource == p_resource) {
         target_profiler->close_resource();
     }
+}
+
+void MemoryProfiler::close_shared_window() {
+    if (shared_window_id_ == 0u) {
+        return;
+    }
+    if (auto* win = Object::cast_to<Window>(ObjectDB::get_instance(ObjectID(shared_window_id_)))) {
+        win->queue_free();
+    }
+    shared_window_id_ = 0u;
 }
 
 } // namespace ideam::godot_ext

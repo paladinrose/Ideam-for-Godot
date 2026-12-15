@@ -1,0 +1,8 @@
+[gd_resource type="ManagedBufferResource" format=3 uid="uid://cqunhj56kuekm"]
+
+[resource]
+consumer_name = &"res://tests/resources/new_task_graph_resource.tres"
+purpose = &"Structural Command Arena"
+layout_type = 64
+byte_footprint = 1048576
+resource_name = "new_task_graph_resource_structural_command_arena"

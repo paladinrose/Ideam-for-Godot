@@ -118,14 +118,14 @@ void TaskGraphResource::set_sel_arena_buffer(const godot::Ref<ManagedBufferResou
 }
 godot::Ref<ManagedBufferResource> TaskGraphResource::get_sel_arena_buffer() const { return sel_arena_buffer; }
 
-void TaskGraphResource::_ensure_managed_buffers() {
+bool TaskGraphResource::_ensure_managed_buffers() {
     // 1. Parent MemoryGraphResource updates its structures
-    MemoryGraphResource::_ensure_managed_buffers();
+    const bool base_changed = MemoryGraphResource::_ensure_managed_buffers();
 
     // Retrieve the attached MemoryManagerResource from base class
     godot::Ref<MemoryManagerResource> mgr = get_memory_manager();
     if (mgr.is_null()) {
-        return;
+        return base_changed;
     }
 
     constexpr int ALIGNMENT = 64;
@@ -155,29 +155,40 @@ void TaskGraphResource::_ensure_managed_buffers() {
     int padded_sel_arena = ((sel_bytes + (PAGE_SIZE - 1)) / PAGE_SIZE) * PAGE_SIZE;
 
     // Request buffers from the manager rather than instantiating locally
+    const godot::Ref<ManagedBufferResource> prev_exec = exec_buffer;
     exec_buffer = mgr->request_managed_buffer(
         get_consumer_key(),
         godot::StringName("Task Execution State (SoA)"),
         static_cast<int>(core::BufferLayoutType::FLAT),
         padded_exec_bytes,
-        ALIGNMENT
+        ALIGNMENT,
+        exec_buffer
     );
 
+    const godot::Ref<ManagedBufferResource> prev_cmd = cmd_arena_buffer;
     cmd_arena_buffer = mgr->request_managed_buffer(
         get_consumer_key(),
         godot::StringName("Structural Command Arena"),
         static_cast<int>(core::BufferLayoutType::PAGED),
         padded_cmd_arena,
-        ALIGNMENT
+        ALIGNMENT,
+        cmd_arena_buffer
     );
 
+    const godot::Ref<ManagedBufferResource> prev_sel = sel_arena_buffer;
     sel_arena_buffer = mgr->request_managed_buffer(
         get_consumer_key(),
         godot::StringName("Selection Command Queue"),
         static_cast<int>(core::BufferLayoutType::PAGED),
         padded_sel_arena,
-        ALIGNMENT
+        ALIGNMENT,
+        sel_arena_buffer
     );
+
+    return base_changed
+            || (prev_exec != exec_buffer)
+            || (prev_cmd != cmd_arena_buffer)
+            || (prev_sel != sel_arena_buffer);
 }
 
 void TaskGraphResource::_gather_managed_buffers(godot::TypedArray<ManagedBufferResource>& r_managed_buffers) const {
@@ -188,6 +199,19 @@ void TaskGraphResource::_gather_managed_buffers(godot::TypedArray<ManagedBufferR
     if (exec_buffer.is_valid()) r_managed_buffers.append(exec_buffer);
     if (cmd_arena_buffer.is_valid()) r_managed_buffers.append(cmd_arena_buffer);
     if (sel_arena_buffer.is_valid()) r_managed_buffers.append(sel_arena_buffer);
+}
+
+void TaskGraphResource::_apply_migrated_buffers(const godot::Dictionary& p_by_purpose) {
+    MemoryGraphResource::_apply_migrated_buffers(p_by_purpose);
+    if (p_by_purpose.has("Task Execution State (SoA)")) {
+        exec_buffer = p_by_purpose["Task Execution State (SoA)"];
+    }
+    if (p_by_purpose.has("Structural Command Arena")) {
+        cmd_arena_buffer = p_by_purpose["Structural Command Arena"];
+    }
+    if (p_by_purpose.has("Selection Command Queue")) {
+        sel_arena_buffer = p_by_purpose["Selection Command Queue"];
+    }
 }
 
 void TaskGraphResource::sync_execution_snapshots(

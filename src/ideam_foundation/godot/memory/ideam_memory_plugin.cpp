@@ -170,6 +170,7 @@ void IdeamMemoryPlugin::_exit_tree() {
     reg.unregister_workspace_launcher("MemoryProfiler");
     reg.unregister_plugin_tools("IdeamMemory");
 
+    MemoryProfiler::close_shared_window();
     set_plugin_active("IdeamMemory", false);
     IdeamEditorPlugin::_exit_tree();
 }

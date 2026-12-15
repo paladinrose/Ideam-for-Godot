@@ -36,6 +36,14 @@ private:
     godot::String consumer_key;
 
     bool is_update_queued = false;
+    bool persist_graph_queued_ = false;
+    bool is_applying_migration_ = false;
+    godot::Ref<MemoryManagerResource> pending_migration_target_;
+
+    void _queue_persist_to_disk();
+    void _persist_to_disk_deferred();
+    void _on_manager_swap_confirmed(const godot::Dictionary& p_actions);
+    void _on_manager_swap_cancelled();
 
 protected:
     static void _bind_methods();
@@ -45,9 +53,16 @@ protected:
     // Child classes (MemoryGraphResource, TaskGraphResource) 
     // will override this, call Super::_ensure_managed_buffers(), 
     // and then push their own specific utility profiles.
-    virtual void _ensure_managed_buffers();
+    // Returns true if any buffer Ref pointer on this graph changed.
+    virtual bool _ensure_managed_buffers();
 
     virtual void _gather_managed_buffers(godot::TypedArray<ManagedBufferResource>& r_buffers) const;
+
+    /**
+     * @brief Re-binds graph-owned ManagedBufferResource members from a purpose-keyed migration map.
+     * A null Variant value clears the slot so _ensure_managed_buffers() provisions a fresh default.
+     */
+    virtual void _apply_migrated_buffers(const godot::Dictionary& p_by_purpose);
 
     /**
      * @brief Resolves the incoming dependencies for a given node.
@@ -95,10 +110,18 @@ public:
     godot::Object* get_undo_redo() const { return undo_redo; }
 
     // --- Handshake Orchestration ---
-    void set_node_buffer(const godot::Ref<ManagedBufferResource>& p_buffer) { node_buffer = p_buffer; emit_changed(); }
+    void set_node_buffer(const godot::Ref<ManagedBufferResource>& p_buffer) {
+        if (node_buffer == p_buffer) return;
+        node_buffer = p_buffer;
+        emit_changed();
+    }
     godot::Ref<ManagedBufferResource> get_node_buffer() const { return node_buffer; }
 
-    void set_edge_buffer(const godot::Ref<ManagedBufferResource>& p_buffer) { edge_buffer = p_buffer; emit_changed(); }
+    void set_edge_buffer(const godot::Ref<ManagedBufferResource>& p_buffer) {
+        if (edge_buffer == p_buffer) return;
+        edge_buffer = p_buffer;
+        emit_changed();
+    }
     godot::Ref<ManagedBufferResource> get_edge_buffer() const { return edge_buffer; }
    
     void queue_update_managed_buffers();

@@ -2,6 +2,7 @@
 
 #include "godot/narratives/narremes/character.h"
 #include "godot/narratives/narremes/location.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
@@ -11,9 +12,14 @@ namespace ideam::godot_ext {
 void Prop::_bind_methods() {
     using namespace godot;
 
+    IdeamResourceRegistry::register_property_link_type("Prop", "possessor", "Character");
+
+    ClassDB::bind_method(D_METHOD("set_possessor_link", "possessor"), &Prop::set_possessor_link);
+    ClassDB::bind_method(D_METHOD("get_possessor_link"), &Prop::get_possessor_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "possessor", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_possessor_link", "get_possessor_link");
+
     ClassDB::bind_method(D_METHOD("set_possessor", "possessor"), &Prop::set_possessor);
     ClassDB::bind_method(D_METHOD("get_possessor"), &Prop::get_possessor);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "possessor", PROPERTY_HINT_RESOURCE_TYPE, "Character"), "set_possessor", "get_possessor");
 
     ClassDB::bind_method(D_METHOD("set_current_location", "current_location"), &Prop::set_current_location);
     ClassDB::bind_method(D_METHOD("get_current_location"), &Prop::get_current_location);
@@ -41,11 +47,27 @@ void Prop::initialize() {
     Narreme::initialize();
 }
 
-void Prop::set_possessor(const godot::Ref<Character> &p_possessor) {
-    possessor = p_possessor;
+void Prop::set_possessor_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (possessor_link == p_link) return;
+    possessor_link = p_link;
+    if (possessor_link.is_valid() && godot::String(possessor_link->get_expected_class()).is_empty()) {
+        possessor_link->set_expected_class("Character");
+    }
     emit_changed();
 }
-godot::Ref<Character> Prop::get_possessor() const { return possessor; }
+godot::Ref<IdeamResourceLink> Prop::get_possessor_link() const { return possessor_link; }
+
+void Prop::set_possessor(const godot::Ref<Character> &p_possessor) {
+    if (p_possessor.is_valid()) {
+        possessor_link = IdeamResourceLink::from_resource(p_possessor, "Character");
+    } else {
+        possessor_link.unref();
+    }
+    emit_changed();
+}
+godot::Ref<Character> Prop::get_possessor() const {
+    return possessor_link.is_valid() ? possessor_link->resolve_as<Character>() : godot::Ref<Character>();
+}
 
 void Prop::set_current_location(const godot::Ref<Location> &p_location) {
     current_location = p_location;
@@ -54,17 +76,17 @@ void Prop::set_current_location(const godot::Ref<Location> &p_location) {
 godot::Ref<Location> Prop::get_current_location() const { return current_location; }
 
 void Prop::_apply_possessor_direct(const godot::Ref<Character> &p_new_possessor, bool p_as_lost) {
-    const godot::Ref<Character> old_possessor = possessor;
+    const godot::Ref<Character> old_possessor = get_possessor();
     if (!p_new_possessor.is_valid()) {
-        possessor.unref();
+        possessor_link.unref();
         if (old_possessor.is_valid()) emit_signal("released", old_possessor);
         if (p_as_lost) emit_signal("became_lost");
     } else if (!old_possessor.is_valid()) {
-        possessor = p_new_possessor;
-        emit_signal("found", possessor);
+        possessor_link = IdeamResourceLink::from_resource(p_new_possessor, "Character");
+        emit_signal("found", p_new_possessor);
     } else if (old_possessor != p_new_possessor) {
-        possessor = p_new_possessor;
-        emit_signal("taken", possessor);
+        possessor_link = IdeamResourceLink::from_resource(p_new_possessor, "Character");
+        emit_signal("taken", p_new_possessor);
     }
     emit_changed();
 }
@@ -84,16 +106,16 @@ void Prop::_apply_location_direct(const godot::Ref<Location> &p_new_location) {
 }
 
 void Prop::taken_by(const godot::Ref<Character> &new_possessor) {
-    if (!possessor.is_valid()) {
+    const godot::Ref<Character> cur_possessor = get_possessor();
+    if (!cur_possessor.is_valid()) {
         found_by(new_possessor);
         return;
     }
-    if (possessor == new_possessor) return;
+    if (cur_possessor == new_possessor) return;
     if (_can_record_undo()) {
-        const godot::Ref<Character> old_possessor = possessor;
         undo_redo_->create_action("Prop Taken By Character");
         undo_redo_->add_do_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(new_possessor, false));
-        undo_redo_->add_undo_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(old_possessor, false));
+        undo_redo_->add_undo_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(cur_possessor, false));
         undo_redo_->commit_action();
     } else {
         _apply_possessor_direct(new_possessor, false);
@@ -101,7 +123,8 @@ void Prop::taken_by(const godot::Ref<Character> &new_possessor) {
 }
 
 void Prop::released_by(const godot::Ref<Character> &old_possessor) {
-    if (old_possessor != possessor || !possessor.is_valid()) return;
+    const godot::Ref<Character> cur_possessor = get_possessor();
+    if (old_possessor != cur_possessor || !cur_possessor.is_valid()) return;
     if (_can_record_undo()) {
         undo_redo_->create_action("Prop Released By Character");
         undo_redo_->add_do_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(godot::Ref<Character>(), false));
@@ -114,7 +137,7 @@ void Prop::released_by(const godot::Ref<Character> &old_possessor) {
 
 void Prop::become_lost() {
     if (_can_record_undo()) {
-        const godot::Ref<Character> old_possessor = possessor;
+        const godot::Ref<Character> old_possessor = get_possessor();
         undo_redo_->create_action("Prop Become Lost");
         undo_redo_->add_do_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(godot::Ref<Character>(), true));
         undo_redo_->add_undo_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(old_possessor, false));
@@ -126,7 +149,7 @@ void Prop::become_lost() {
 
 void Prop::found_by(const godot::Ref<Character> &finder) {
     if (_can_record_undo()) {
-        const godot::Ref<Character> old_possessor = possessor;
+        const godot::Ref<Character> old_possessor = get_possessor();
         undo_redo_->create_action("Prop Found By Character");
         undo_redo_->add_do_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(finder, false));
         undo_redo_->add_undo_method(callable_mp(this, &Prop::_apply_possessor_direct).bind(old_possessor, !old_possessor.is_valid()));
@@ -200,13 +223,17 @@ NarremeConditionStatus Prop::check_narrative_condition(int p_condition_id, Narre
         if (class_name == "Character") {
             Character *conditional_character = godot::Object::cast_to<Character>(p_conditional_narreme);
             if (!conditional_character) return NarremeConditionStatus::UNKNOWN;
-            if (p_condition_id == 0) return (possessor.ptr() == conditional_character) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            if (p_condition_id == 0) {
+                const bool matches = possessor_link.is_valid()
+                        && possessor_link->matches_resource(godot::Ref<Character>(conditional_character));
+                return matches ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            }
             if (p_condition_id == 1) return (conditional_character->get_current_location() == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         } else if (class_name == "Prop") {
             Prop *conditional_prop = godot::Object::cast_to<Prop>(p_conditional_narreme);
             if (!conditional_prop) return NarremeConditionStatus::UNKNOWN;
             if (p_condition_id == 0) return (conditional_prop == this) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            if (p_condition_id == 1) return (conditional_prop->get_possessor() == possessor) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            if (p_condition_id == 1) return (conditional_prop->get_possessor() == get_possessor()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             if (p_condition_id == 2) return (conditional_prop->get_current_location() == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         } else if (class_name == "Location") {
             const godot::Ref<Location> conditional_location(godot::Object::cast_to<Location>(p_conditional_narreme));
@@ -215,8 +242,8 @@ NarremeConditionStatus Prop::check_narrative_condition(int p_condition_id, Narre
         }
     } else {
         switch (p_condition_id) {
-            case 0: return (!possessor.is_valid() && !current_location.is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            case 1: return (possessor.is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 0: return (!get_possessor().is_valid() && !current_location.is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 1: return (get_possessor().is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 2: return (current_location.is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         }
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamLinkInspectorPlugin" inherits="EditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Universal [EditorInspectorPlugin] handling [IdeamResourceLink] and [code]Array[IdeamResourceLink][/code] properties across all Ideam packs.
+	</brief_description>
+	<description>
+		Intercepts [IdeamResourceLink] properties and arrays on any inspected object and substitutes [IdeamLinkEditorProperty] / [IdeamLinkArrayEditorProperty] configured with the property's registered target class.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

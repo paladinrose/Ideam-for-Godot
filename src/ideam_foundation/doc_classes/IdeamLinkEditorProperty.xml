@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamLinkEditorProperty" inherits="EditorProperty" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Custom [EditorProperty] rendering a single [IdeamResourceLink] property via [IdeamResourceLinkControl].
+	</brief_description>
+	<description>
+		Provides drag-and-drop, click-to-load typed file modal, and color-coded UID/ID badge display inside the Godot Inspector.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

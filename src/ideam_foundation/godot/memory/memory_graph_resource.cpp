@@ -45,13 +45,13 @@ void MemoryGraphResource::set_registry_buffer(const godot::Ref<ManagedBufferReso
 }
 godot::Ref<ManagedBufferResource> MemoryGraphResource::get_registry_buffer() const { return registry_buffer; }
 
-void MemoryGraphResource::_ensure_managed_buffers() {
+bool MemoryGraphResource::_ensure_managed_buffers() {
     // 1. Let the base IdeamGraphResource request the structural Nodes/Edges (SoA/AoS)
-    IdeamGraphResource::_ensure_managed_buffers();
+    const bool base_changed = IdeamGraphResource::_ensure_managed_buffers();
 
     godot::Ref<MemoryManagerResource> mgr = get_memory_manager();
     if (mgr.is_null()) {
-        return;
+        return base_changed;
     }
 
     // Hardware padding constraint
@@ -67,12 +67,14 @@ void MemoryGraphResource::_ensure_managed_buffers() {
         padded_meta_bytes = ALIGNMENT;
     }
 
+    const godot::Ref<ManagedBufferResource> prev_meta = meta_buffer;
     meta_buffer = mgr->request_managed_buffer(
         get_consumer_key(),
         godot::StringName("MemoryGraph State Arrays"),
         static_cast<int>(core::BufferLayoutType::FLAT),
         padded_meta_bytes,
-        ALIGNMENT
+        ALIGNMENT,
+        meta_buffer
     );
 
     constexpr int PAGE_SIZE = 4096;
@@ -80,13 +82,17 @@ void MemoryGraphResource::_ensure_managed_buffers() {
     int registry_bytes = std::max(static_cast<int>(req_cap * sizeof(core::GrantPartPOD)), PAGE_SIZE);
     int padded_registry_bytes = ((registry_bytes + (PAGE_SIZE - 1)) / PAGE_SIZE) * PAGE_SIZE;
     
+    const godot::Ref<ManagedBufferResource> prev_registry = registry_buffer;
     registry_buffer = mgr->request_managed_buffer(
         get_consumer_key(),
         godot::StringName("Grant Registry Buffer"),
         static_cast<int>(core::BufferLayoutType::PAGED),
         padded_registry_bytes,
-        ALIGNMENT
+        ALIGNMENT,
+        registry_buffer
     );
+
+    return base_changed || (prev_meta != meta_buffer) || (prev_registry != registry_buffer);
 }
 
 void MemoryGraphResource::_gather_managed_buffers(godot::TypedArray<ManagedBufferResource>& r_buffers) const {
@@ -96,6 +102,16 @@ void MemoryGraphResource::_gather_managed_buffers(godot::TypedArray<ManagedBuffe
     // 2. Pack the specific Memory Graph profiles
     if (meta_buffer.is_valid()) r_buffers.append(meta_buffer);
     if (registry_buffer.is_valid()) r_buffers.append(registry_buffer);
+}
+
+void MemoryGraphResource::_apply_migrated_buffers(const godot::Dictionary& p_by_purpose) {
+    IdeamGraphResource::_apply_migrated_buffers(p_by_purpose);
+    if (p_by_purpose.has("MemoryGraph State Arrays")) {
+        meta_buffer = p_by_purpose["MemoryGraph State Arrays"];
+    }
+    if (p_by_purpose.has("Grant Registry Buffer")) {
+        registry_buffer = p_by_purpose["Grant Registry Buffer"];
+    }
 }
 
 godot::Ref<MemoryGraphNodeResource> MemoryGraphResource::_get_node_by_name(const godot::StringName& p_name) const {

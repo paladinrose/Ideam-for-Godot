@@ -9,6 +9,7 @@
 
 #include "godot/narratives/narreme.h"
 #include "godot/narratives/narremes/location.h"
+#include "godot/utilities/ideam_resource_link.h"
 
 #include <godot_cpp/variant/typed_array.hpp>
 
@@ -29,7 +30,7 @@ protected:
 
 private:
     godot::Ref<Location> current_location;
-    godot::TypedArray<Prop> possessions;
+    godot::TypedArray<IdeamResourceLink> possession_links;
     godot::TypedArray<Relationship> relationships;
     godot::TypedArray<Plot> goals;
 
@@ -51,6 +52,9 @@ public:
 
     void set_current_location(const godot::Ref<Location> &p_location);
     [[nodiscard]] godot::Ref<Location> get_current_location() const;
+
+    void set_possession_links(const godot::TypedArray<IdeamResourceLink> &p_links);
+    [[nodiscard]] godot::TypedArray<IdeamResourceLink> get_possession_links() const;
 
     void set_possessions(const godot::TypedArray<Prop> &p_possessions);
     [[nodiscard]] godot::TypedArray<Prop> get_possessions() const;

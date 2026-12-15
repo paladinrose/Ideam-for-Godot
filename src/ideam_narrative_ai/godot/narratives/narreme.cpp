@@ -1,4 +1,5 @@
 #include "godot/narratives/narreme.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 
@@ -80,6 +81,7 @@ void Narreme::_bind_methods() {
 }
 
 void Narreme::initialize() {
+    IdeamResourceRegistry::ensure_stable_id(this);
     if (_is_ready) return;
     _is_ready = true;
     emit_signal("ready");

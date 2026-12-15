@@ -1,3 +1,12 @@
 [gd_resource type="MemoryManagerResource" format=3 uid="uid://kuh2q0nloxf8"]
 
+[ext_resource type="ManagedBufferResource" uid="uid://dbbr5dvmdaaxn" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_topology_nodes_soa.tres" id="1_ynn7k"]
+[ext_resource type="ManagedBufferResource" uid="uid://cf7lfuoqntu56" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_topology_edges_aos.tres" id="2_7kart"]
+[ext_resource type="ManagedBufferResource" uid="uid://c5l12kdqs5lu6" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_memorygraph_state_arrays.tres" id="3_j4hmi"]
+[ext_resource type="ManagedBufferResource" uid="uid://cff2owqan5ryd" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_grant_registry_buffer.tres" id="4_8eig8"]
+[ext_resource type="ManagedBufferResource" uid="uid://b4ueiku6rvqwg" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_task_execution_state_soa.tres" id="5_mbdht"]
+[ext_resource type="ManagedBufferResource" uid="uid://cqunhj56kuekm" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_structural_command_arena.tres" id="6_lvqac"]
+[ext_resource type="ManagedBufferResource" uid="uid://plv55cnl1gwm" path="res://tests/resources/new_memory_manager_resource_resources/new_task_graph_resource_selection_command_queue.tres" id="7_v6fb0"]
+
 [resource]
+managed_buffer_schemas = Array[ManagedBufferResource]([ExtResource("1_ynn7k"), ExtResource("2_7kart"), ExtResource("3_j4hmi"), ExtResource("4_8eig8"), ExtResource("5_mbdht"), ExtResource("6_lvqac"), ExtResource("7_v6fb0")])

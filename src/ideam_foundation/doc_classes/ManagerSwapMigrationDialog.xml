@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ManagerSwapMigrationDialog" inherits="ConfirmationDialog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Editor modal dialog for choosing per-buffer migration actions when swapping MemoryManagerResources.
+	</brief_description>
+	<description>
+		Displays a columned list of managed buffers when a graph switches from one MemoryManagerResource to another, allowing each buffer to be moved, duplicated, or recreated with defaults.
+	</description>
+	<tutorials>
+	</tutorials>
+	<signals>
+		<signal name="migration_cancelled">
+			<description>
+				Emitted when the user cancels the manager swap migration dialog.
+			</description>
+		</signal>
+		<signal name="migration_confirmed">
+			<param index="0" name="actions_by_purpose" type="Dictionary" />
+			<description>
+				Emitted when the user confirms per-buffer migration actions keyed by buffer purpose.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="ACTION_MOVE" value="0" enum="MigrationAction">
+			Move the existing ManagedBufferResource to the new MemoryManagerResource.
+		</constant>
+		<constant name="ACTION_DUPLICATE" value="1" enum="MigrationAction">
+			Duplicate the ManagedBufferResource into the new MemoryManagerResource.
+		</constant>
+		<constant name="ACTION_CREATE_DEFAULT" value="2" enum="MigrationAction">
+			Create a new ManagedBufferResource with default parameters on the new MemoryManagerResource.
+		</constant>
+	</constants>
+</class>

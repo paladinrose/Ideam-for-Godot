@@ -1,0 +1,12 @@
+[gd_resource type="DiscourseResource" format=3 uid="uid://dpfnbs8m6gem2"]
+
+[sub_resource type="CommunicationMediumResource" id="CommunicationMediumResource_l1pio"]
+
+[sub_resource type="Spline2DResource" id="Spline2DResource_h88im"]
+
+[sub_resource type="UtteranceResource" id="UtteranceResource_xi4mn"]
+prosody_spline = SubResource("Spline2DResource_h88im")
+
+[resource]
+medium = SubResource("CommunicationMediumResource_l1pio")
+utterances = Array[UtteranceResource]([SubResource("UtteranceResource_xi4mn")])

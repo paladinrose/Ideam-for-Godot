@@ -16,6 +16,7 @@ class MemoryManagerResource;
 
 class IDEAM_FOUNDATION_API ManagedBufferResource : public godot::Resource {
     GDCLASS(ManagedBufferResource, godot::Resource)
+    friend class MemoryManagerResource;
 
     using BufferLayoutType = ideam::core::BufferLayoutType;
     using BufferAlignmentMode = ideam::core::BufferAlignmentMode;
@@ -28,7 +29,8 @@ private:
     // Dual-Mode References
     godot::Ref<MemoryBufferResource> schema_reference;
     int live_buffer_id = -1; // -1 represents INVALID_ID
-    godot::Ref<MemoryManagerResource> manager_resource;
+    // Weak non-owning ObjectDB handle to owning MemoryManagerResource (breaks Ref cycle).
+    uint64_t manager_object_id_ = 0u;
 
     // Fallback/AOT Profile Properties
     int fallback_layout_type = static_cast<int>(BufferLayoutType::FLAT);
@@ -40,6 +42,12 @@ private:
     mutable uint32_t cached_pod_version = 0;
 
     ideam::core::MemoryBufferPOD* _get_live_pod() const;
+
+    /**
+     * @brief Internal mutation gate invoked exclusively by MemoryManagerResource.
+     * Returns true if any layout/capacity/alignment value actually changed.
+     */
+    bool _apply_manager_layout(int p_layout_type, int p_byte_footprint, int p_alignment);
 
 protected:
     static void _bind_methods();

@@ -1,0 +1,12 @@
+[gd_resource type="Prop" format=3 uid="uid://oag24rh6dvvu"]
+
+[sub_resource type="IdeamResourceLink" id="IdeamResourceLink_xr64l"]
+resource_uid = "uid://cfwxi2bwcdk7w"
+stable_id = 4734444952832057
+fallback_path = "res://tests/resources/narratives/new_character.tres"
+expected_class = &"Character"
+display_name = "new_character"
+
+[resource]
+possessor = SubResource("IdeamResourceLink_xr64l")
+metadata/ideam_stable_id = 5754514045099349

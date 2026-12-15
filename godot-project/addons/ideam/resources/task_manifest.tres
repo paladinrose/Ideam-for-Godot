@@ -1,0 +1,14 @@
+[gd_resource type="TaskManifest" format=3 uid="uid://bo45ud8ey3sx4"]
+
+[resource]
+utility_matrix = {
+&"Entry Fill": {
+"node_class": &"EntryFillTaskGraphNode",
+"resource_class": &"EntryFillTaskResource"
+},
+&"Sub-Graph": {
+"node_class": &"SubGraphTaskGraphNode",
+"resource_class": &"SubGraphTaskResource"
+}
+}
+manifest_version = 12

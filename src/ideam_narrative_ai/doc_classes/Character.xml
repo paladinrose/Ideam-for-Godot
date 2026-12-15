@@ -82,6 +82,12 @@
 				Returns the array index of [param possession] in [member possessions], or [code]-1[/code] if not held.
 			</description>
 		</method>
+		<method name="get_possessions" qualifiers="const">
+			<return type="Prop[]" />
+			<description>
+				Resolves all [IdeamResourceLink] entries in [member possessions] and returns the active [Prop] instances.
+			</description>
+		</method>
 		<method name="get_relation_ids" qualifiers="const">
 			<return type="int[]" />
 			<param index="0" name="target" type="Narreme" />
@@ -165,6 +171,13 @@
 				Adds [param goal] to [member goals] if not already tracked and emits [signal new_goal_set].
 			</description>
 		</method>
+		<method name="set_possessions">
+			<return type="void" />
+			<param index="0" name="possessions" type="Prop[]" />
+			<description>
+				Replaces [member possessions] with cycle-safe [IdeamResourceLink] entries pointing to [param possessions].
+			</description>
+		</method>
 		<method name="take_possession">
 			<return type="void" />
 			<param index="0" name="possession" type="Prop" />
@@ -180,8 +193,8 @@
 		<member name="goals" type="Plot[]" setter="set_goals" getter="get_goals" default="[]">
 			List of [Plot] objectives pursued by this character.
 		</member>
-		<member name="possessions" type="Prop[]" setter="set_possessions" getter="get_possessions" default="[]">
-			List of [Prop] items currently held by this character.
+		<member name="possessions" type="IdeamResourceLink[]" setter="set_possession_links" getter="get_possession_links" default="[]">
+			List of cycle-safe [IdeamResourceLink] entries pointing to [Prop] items currently held by this character.
 		</member>
 		<member name="relationships" type="Relationship[]" setter="set_relationships" getter="get_relationships" default="[]">
 			Outgoing directed [Relationship] resources originating from this character.
