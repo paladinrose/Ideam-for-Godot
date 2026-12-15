@@ -412,6 +412,12 @@ void IdeamProjectPlugin::_show_cascade_dialog(
     if (!dlg) {
         dlg = memnew(ConfirmationDialog);
         dlg->set_min_size(Vector2i(460, 220));
+        // Non-exclusive + transient/always-on-top so popping while Project Settings
+        // (an exclusive modal child of /root) is open never triggers Godot's
+        // _set_transient_exclusive_child clash.
+        dlg->set_exclusive(false);
+        dlg->set_transient(true);
+        dlg->set_flag(Window::FLAG_ALWAYS_ON_TOP, true);
         dlg->connect("confirmed", Callable(this, "_on_cascade_dialog_confirmed"));
         add_child(dlg);
         cascade_dialog_id_ = dlg->get_instance_id();

@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *MATERIALS_TASK_DOMAIN_NAME   = "IdeamMaterials";
-inline constexpr const char *MATERIALS_TASK_MANIFEST_PATH = "res://addons/ideam_presentation/resources/materials_task_manifest.tres";
+inline constexpr const char *MATERIALS_TASK_MANIFEST_PATH = "res://addons/ideam/resources/materials_task_manifest.tres";
 inline constexpr int MATERIALS_TASK_MANIFEST_VERSION      = 1;
 
 enum class MaterialsTransformLogicId : uint32_t {

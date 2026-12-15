@@ -11,7 +11,6 @@
 #ifdef TOOLS_ENABLED
 #include "godot/cinematography/editor/cinematography_inspector.h"
 #include "godot/cinematography/ideam_cinematography_plugin.h"
-#include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif
 
 #include <godot_cpp/core/class_db.hpp>
@@ -65,7 +64,6 @@ void register_cinematography_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         GDREGISTER_CLASS(CinematographyInspector);
         GDREGISTER_CLASS(IdeamCinematographyPlugin);
-        godot::EditorPlugins::add_by_type<IdeamCinematographyPlugin>();
     }
 #endif
 }
@@ -78,7 +76,6 @@ void unregister_cinematography_types(godot::ModuleInitializationLevel p_level) {
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        godot::EditorPlugins::remove_by_type<IdeamCinematographyPlugin>();
     }
 #endif
 }

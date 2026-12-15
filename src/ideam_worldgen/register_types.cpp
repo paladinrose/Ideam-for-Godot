@@ -65,6 +65,7 @@ void uninitialize_ideam_worldgen_module(godot::ModuleInitializationLevel p_level
 #endif
 }
 
+#ifndef IDEAM_UNIFIED_BUILD
 extern "C" {
 GDExtensionBool GDE_EXPORT ideam_worldgen_library_init(
         GDExtensionInterfaceGetProcAddress p_get_proc_address,
@@ -79,3 +80,4 @@ GDExtensionBool GDE_EXPORT ideam_worldgen_library_init(
     return init_obj.init();
 }
 }
+#endif

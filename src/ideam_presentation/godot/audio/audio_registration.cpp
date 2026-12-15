@@ -10,7 +10,6 @@
 #ifdef TOOLS_ENABLED
 #include "godot/audio/editor/audio_inspector.h"
 #include "godot/audio/ideam_audio_plugin.h"
-#include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif
 
 #include <godot_cpp/classes/audio_stream.hpp>
@@ -150,7 +149,6 @@ void register_audio_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         GDREGISTER_CLASS(AudioInspector);
         GDREGISTER_CLASS(IdeamAudioPlugin);
-        godot::EditorPlugins::add_by_type<IdeamAudioPlugin>();
     }
 #endif
 }
@@ -163,7 +161,6 @@ void unregister_audio_types(godot::ModuleInitializationLevel p_level) {
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        godot::EditorPlugins::remove_by_type<IdeamAudioPlugin>();
     }
 #endif
 }

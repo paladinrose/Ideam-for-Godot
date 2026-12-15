@@ -32,7 +32,7 @@ private:
     static IdeamGraphsPlugin* singleton;
 
     static constexpr std::string_view GRAPHS_SETTINGS_PATH =
-            "res://addons/ideam_foundation/resources/project_graphs_settings.res";
+            "res://addons/ideam/resources/project_graphs_settings.res";
 
     godot::Ref<godot::EditorInspectorPlugin> graph_inspector;
     uint64_t graph_composer_window_id_ = 0u;

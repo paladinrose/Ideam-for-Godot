@@ -246,7 +246,7 @@ void IdeamNarrativesPlugin::_create_template(const godot::String &folder_name, c
 
     godot::Ref<godot::DirAccess> template_dir = godot::DirAccess::open(folder_path);
     if (template_dir.is_valid() && !template_dir->file_exists("default_template.gd")) {
-        godot::String source_path = godot::String("res://addons/ideam_narrative_ai/resources/") + default_file_name;
+        godot::String source_path = godot::String("res://addons/ideam/resources/") + default_file_name;
         godot::Ref<godot::FileAccess> default_text = godot::FileAccess::open(source_path, godot::FileAccess::READ);
 
         if (default_text.is_valid()) {

@@ -50,6 +50,7 @@ void uninitialize_ideam_presentation_module(godot::ModuleInitializationLevel p_l
 #endif
 }
 
+#ifndef IDEAM_UNIFIED_BUILD
 extern "C" {
 GDExtensionBool GDE_EXPORT ideam_presentation_library_init(
         GDExtensionInterfaceGetProcAddress p_get_proc_address,
@@ -64,3 +65,4 @@ GDExtensionBool GDE_EXPORT ideam_presentation_library_init(
     return init_obj.init();
 }
 }
+#endif

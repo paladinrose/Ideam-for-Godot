@@ -56,7 +56,7 @@ private:
     static IdeamSplinesPlugin *singleton;
 
     static constexpr std::string_view SPLINES_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_splines_settings.res";
+        "res://addons/ideam/resources/project_splines_settings.res";
 
     // Active Editor Inspector Plugins (1D - 4D + Multi-Track SplineTweener)
     godot::Ref<Spline1DResourceInspector> spline_1d_inspector;

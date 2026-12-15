@@ -63,7 +63,10 @@ GraphSnapshot build_graph_snapshot(
         core::project_tools::PluginNodeStatePOD node{};
         node.plugin_index = idx;
         node.tier         = static_cast<uint8_t>(entry->get_tier() < 0 ? 0 : (entry->get_tier() > 3 ? 3 : entry->get_tier()));
-        node.active       = active_set.contains(key) ? 1u : 0u;
+        // Runtime-only domains without an editor plugin.cfg (e.g. IdeamMesh, IdeamAnimation,
+        // IdeamPhysics, IdeamNavigation) are built into the unified extension and treated as Always Active.
+        const bool always_active_runtime_domain = entry->get_addon_cfg_path().is_empty();
+        node.active       = (always_active_runtime_domain || active_set.contains(key)) ? 1u : 0u;
         node.pack_id      = encode_pack_id(entry->get_pack_id());
         snap.nodes.push_back(node);
     }
@@ -458,43 +461,43 @@ Ref<PluginDependencyManifest> PluginDependencyManifest::create_default_manifest(
 
     // Tier 1 — ideam_spatial
     manifest->register_entry(make_entry("IdeamMesh", "Ideam Mesh", "IdeamMeshPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamGeometry", "Ideam Geometry", "IdeamGeometryPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamSplines", "Ideam Splines", "IdeamSplinesPlugin", "ideam_spatial", 1, {"IdeamMesh", "IdeamGeometry"}));
-    manifest->register_entry(make_entry("IdeamSurfaces", "Ideam Surfaces", "IdeamSurfacesPlugin", "ideam_spatial", 1, {"IdeamMesh", "IdeamGeometry", "IdeamSplines"}));
-    manifest->register_entry(make_entry("IdeamTiles", "Ideam Tiles", "IdeamTilesPlugin", "ideam_spatial", 1, {"IdeamGeometry", "IdeamSplines"}));
-    manifest->register_entry(make_entry("IdeamImages", "Ideam Images", "IdeamImagesPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}));
+    manifest->register_entry(make_entry("IdeamGeometry", "Ideam Geometry", "IdeamGeometryPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_geometry/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamSplines", "Ideam Splines", "IdeamSplinesPlugin", "ideam_spatial", 1, {"IdeamMesh", "IdeamGeometry"}, {}, "res://addons/ideam_splines/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamSurfaces", "Ideam Surfaces", "IdeamSurfacesPlugin", "ideam_spatial", 1, {"IdeamMesh", "IdeamGeometry", "IdeamSplines"}, {}, "res://addons/ideam_surfaces/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamTiles", "Ideam Tiles", "IdeamTilesPlugin", "ideam_spatial", 1, {"IdeamGeometry", "IdeamSplines"}, {}, "res://addons/ideam_tiles/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamImages", "Ideam Images", "IdeamImagesPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_images/plugin.cfg"));
     manifest->register_entry(make_entry("IdeamAnimation", "Ideam Animation", "IdeamAnimationPlugin", "ideam_spatial", 1, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamDesign", "Ideam Design", "IdeamDesignPlugin", "ideam_spatial", 1, {"IdeamMesh", "IdeamGeometry", "IdeamSplines", "IdeamSurfaces"}));
-    manifest->register_entry(make_entry("IdeamCharacters", "Ideam Characters", "IdeamCharactersPlugin", "ideam_spatial", 1, {"IdeamDesign", "IdeamAnimation", "IdeamSplines", "IdeamSurfaces"}));
+    manifest->register_entry(make_entry("IdeamDesign", "Ideam Design", "IdeamDesignPlugin", "ideam_spatial", 1, {"IdeamMesh", "IdeamGeometry", "IdeamSplines", "IdeamSurfaces"}, {}, "res://addons/ideam_design/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamCharacters", "Ideam Characters", "IdeamCharactersPlugin", "ideam_spatial", 1, {"IdeamDesign", "IdeamAnimation", "IdeamSplines", "IdeamSurfaces"}, {}, "res://addons/ideam_characters/plugin.cfg"));
 
     // Tier 2 — ideam_presentation
-    manifest->register_entry(make_entry("IdeamMaterials", "Ideam Materials", "IdeamMaterialsPlugin", "ideam_presentation", 2, {}, {"IdeamImages"}));
-    manifest->register_entry(make_entry("IdeamLighting", "Ideam Lighting", "IdeamLightingPlugin", "ideam_presentation", 2));
-    manifest->register_entry(make_entry("IdeamCinematography", "Ideam Cinematography", "IdeamCinematographyPlugin", "ideam_presentation", 2, {}, {"IdeamSplines"}));
-    manifest->register_entry(make_entry("IdeamVFX", "Ideam VFX", "IdeamVFXPlugin", "ideam_presentation", 2, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamAudio", "Ideam Audio", "IdeamAudioPlugin", "ideam_presentation", 2, {}, {"IdeamMesh"}));
+    manifest->register_entry(make_entry("IdeamMaterials", "Ideam Materials", "IdeamMaterialsPlugin", "ideam_presentation", 2, {}, {"IdeamImages"}, "res://addons/ideam_materials/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamLighting", "Ideam Lighting", "IdeamLightingPlugin", "ideam_presentation", 2, {}, {}, "res://addons/ideam_lighting/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamCinematography", "Ideam Cinematography", "IdeamCinematographyPlugin", "ideam_presentation", 2, {}, {"IdeamSplines"}, "res://addons/ideam_cinematography/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamVFX", "Ideam VFX", "IdeamVfxPlugin", "ideam_presentation", 2, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_vfx/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamAudio", "Ideam Audio", "IdeamAudioPlugin", "ideam_presentation", 2, {}, {"IdeamMesh"}, "res://addons/ideam_audio/plugin.cfg"));
 
     // Tier 2 — ideam_runtime_sim
     manifest->register_entry(make_entry("IdeamPhysics", "Ideam Physics", "IdeamPhysicsPlugin", "ideam_runtime_sim", 2, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamGames", "Ideam Games", "IdeamGamesPlugin", "ideam_runtime_sim", 2, {"IdeamPhysics"}));
+    manifest->register_entry(make_entry("IdeamGames", "Ideam Games", "IdeamGamesPlugin", "ideam_runtime_sim", 2, {"IdeamPhysics"}, {}, "res://addons/ideam_games/plugin.cfg"));
     manifest->register_entry(make_entry("IdeamNavigation", "Ideam Navigation", "IdeamNavigationPlugin", "ideam_runtime_sim", 2, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamNetworking", "Ideam Networking", "IdeamNetworkingPlugin", "ideam_runtime_sim", 2, {"IdeamMemory"}));
+    manifest->register_entry(make_entry("IdeamNetworking", "Ideam Networking", "IdeamNetworkingPlugin", "ideam_runtime_sim", 2, {"IdeamMemory"}, {}, "res://addons/ideam_networking/plugin.cfg"));
 
     // Tier 2 — ideam_worldgen
-    manifest->register_entry(make_entry("IdeamProceduralGeneration", "Ideam Procedural Generation", "IdeamProceduralGenerationPlugin", "ideam_worldgen", 2, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamWaveFunctionCollapse", "Ideam Wave Function Collapse", "IdeamWaveFunctionCollapsePlugin", "ideam_worldgen", 2, {"IdeamProceduralGeneration"}));
-    manifest->register_entry(make_entry("IdeamGeomorphology", "Ideam Geomorphology", "IdeamGeomorphologyPlugin", "ideam_worldgen", 2, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamClimatology", "Ideam Climatology", "IdeamClimatologyPlugin", "ideam_worldgen", 2, {"IdeamGeomorphology"}));
-    manifest->register_entry(make_entry("IdeamEcology", "Ideam Ecology", "IdeamEcologyPlugin", "ideam_worldgen", 2, {"IdeamGeomorphology", "IdeamClimatology"}));
-    manifest->register_entry(make_entry("IdeamCymatics", "Ideam Cymatics", "IdeamCymaticsPlugin", "ideam_worldgen", 2, {}, {"IdeamAudio"}));
-    manifest->register_entry(make_entry("IdeamQuantumDarwinism", "Ideam Quantum Darwinism", "IdeamQuantumDarwinismPlugin", "ideam_worldgen", 2, {"IdeamProceduralGeneration", "IdeamWaveFunctionCollapse"}));
-    manifest->register_entry(make_entry("IdeamWorldStreaming", "Ideam World Streaming", "IdeamWorldStreamingPlugin", "ideam_worldgen", 2, {"IdeamMemory", "IdeamTasks"}));
+    manifest->register_entry(make_entry("IdeamProceduralGeneration", "Ideam Procedural Generation", "IdeamProceduralGenerationPlugin", "ideam_worldgen", 2, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_procedural_generation/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamWaveFunctionCollapse", "Ideam Wave Function Collapse", "IdeamWaveFunctionCollapsePlugin", "ideam_worldgen", 2, {"IdeamProceduralGeneration"}, {}, "res://addons/ideam_wave_function_collapse/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamGeomorphology", "Ideam Geomorphology", "IdeamGeomorphologyPlugin", "ideam_worldgen", 2, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_geomorphology/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamClimatology", "Ideam Climatology", "IdeamClimatologyPlugin", "ideam_worldgen", 2, {"IdeamGeomorphology"}, {}, "res://addons/ideam_climatology/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamEcology", "Ideam Ecology", "IdeamEcologyPlugin", "ideam_worldgen", 2, {"IdeamGeomorphology", "IdeamClimatology"}, {}, "res://addons/ideam_ecology/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamCymatics", "Ideam Cymatics", "IdeamCymaticsPlugin", "ideam_worldgen", 2, {}, {"IdeamAudio"}, "res://addons/ideam_cymatics/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamQuantumDarwinism", "Ideam Quantum Darwinism", "IdeamQuantumDarwinismPlugin", "ideam_worldgen", 2, {"IdeamProceduralGeneration", "IdeamWaveFunctionCollapse"}, {}, "res://addons/ideam_quantum_darwinism/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamWorldStreaming", "Ideam World Streaming", "IdeamWorldStreamingPlugin", "ideam_worldgen", 2, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_world_streaming/plugin.cfg"));
 
     // Tier 3 — ideam_narrative_ai
-    manifest->register_entry(make_entry("IdeamLinguistics", "Ideam Linguistics", "IdeamLinguisticsPlugin", "ideam_narrative_ai", 3, {"IdeamMemory"}));
-    manifest->register_entry(make_entry("IdeamMinds", "Ideam Minds", "IdeamMindsPlugin", "ideam_narrative_ai", 3, {"IdeamMemory", "IdeamTasks"}));
-    manifest->register_entry(make_entry("IdeamNarratives", "Ideam Narratives", "IdeamNarrativesPlugin", "ideam_narrative_ai", 3, {"IdeamLinguistics", "IdeamGames"}));
-    manifest->register_entry(make_entry("IdeamCommunications", "Ideam Communications", "IdeamCommunicationsPlugin", "ideam_narrative_ai", 3, {"IdeamLinguistics", "IdeamMinds", "IdeamGames"}, {"IdeamSplines"}));
+    manifest->register_entry(make_entry("IdeamLinguistics", "Ideam Linguistics", "IdeamLinguisticsPlugin", "ideam_narrative_ai", 3, {"IdeamMemory"}, {}, "res://addons/ideam_linguistics/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamMinds", "Ideam Minds", "IdeamMindsPlugin", "ideam_narrative_ai", 3, {"IdeamMemory", "IdeamTasks"}, {}, "res://addons/ideam_minds/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamNarratives", "Ideam Narratives", "IdeamNarrativesPlugin", "ideam_narrative_ai", 3, {"IdeamLinguistics", "IdeamGames"}, {}, "res://addons/ideam_narratives/plugin.cfg"));
+    manifest->register_entry(make_entry("IdeamCommunications", "Ideam Communications", "IdeamCommunicationsPlugin", "ideam_narrative_ai", 3, {"IdeamLinguistics", "IdeamMinds", "IdeamGames"}, {"IdeamSplines"}, "res://addons/ideam_communications/plugin.cfg"));
 
     return manifest;
 }

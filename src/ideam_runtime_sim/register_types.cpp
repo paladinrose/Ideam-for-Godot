@@ -45,6 +45,7 @@ void uninitialize_ideam_runtime_sim_module(godot::ModuleInitializationLevel p_le
 #endif
 }
 
+#ifndef IDEAM_UNIFIED_BUILD
 extern "C" {
 GDExtensionBool GDE_EXPORT ideam_runtime_sim_library_init(
         GDExtensionInterfaceGetProcAddress p_get_proc_address,
@@ -59,3 +60,4 @@ GDExtensionBool GDE_EXPORT ideam_runtime_sim_library_init(
     return init_obj.init();
 }
 }
+#endif

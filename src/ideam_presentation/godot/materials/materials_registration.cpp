@@ -13,7 +13,6 @@
 #include "godot/materials/editor/materials_inspector.h"
 #include "godot/materials/ideam_materials_plugin.h"
 #include "godot/materials/ui/materializer_workspace.h"
-#include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif
 
 #include <godot_cpp/core/class_db.hpp>
@@ -57,7 +56,6 @@ void register_materials_types(godot::ModuleInitializationLevel p_level) {
         GDREGISTER_CLASS(MaterializerWorkspace);
         GDREGISTER_CLASS(MaterialsInspector);
         GDREGISTER_CLASS(IdeamMaterialsPlugin);
-        godot::EditorPlugins::add_by_type<IdeamMaterialsPlugin>();
     }
 #endif
 }
@@ -70,7 +68,6 @@ void unregister_materials_types(godot::ModuleInitializationLevel p_level) {
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        godot::EditorPlugins::remove_by_type<IdeamMaterialsPlugin>();
     }
 #endif
 }

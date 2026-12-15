@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *DESIGN_TASK_DOMAIN_NAME   = "IdeamDesign";
-inline constexpr const char *DESIGN_TASK_MANIFEST_PATH = "res://addons/ideam_spatial/resources/design_task_manifest.tres";
+inline constexpr const char *DESIGN_TASK_MANIFEST_PATH = "res://addons/ideam/resources/design_task_manifest.tres";
 inline constexpr int DESIGN_TASK_MANIFEST_VERSION      = 1;
 
 /**

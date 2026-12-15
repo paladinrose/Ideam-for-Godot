@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *LIGHTING_TASK_DOMAIN_NAME   = "IdeamLighting";
-inline constexpr const char *LIGHTING_TASK_MANIFEST_PATH = "res://addons/ideam_presentation/resources/lighting_task_manifest.tres";
+inline constexpr const char *LIGHTING_TASK_MANIFEST_PATH = "res://addons/ideam/resources/lighting_task_manifest.tres";
 inline constexpr int LIGHTING_TASK_MANIFEST_VERSION      = 1;
 
 enum class LightingTransformLogicId : uint32_t {

@@ -32,7 +32,7 @@ private:
     static IdeamProceduralGenerationPlugin *singleton;
 
     static constexpr std::string_view PROCGEN_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_procedural_generation_settings.res";
+        "res://addons/ideam/resources/project_procedural_generation_settings.res";
 
     godot::Ref<ProceduralGeneratorInspectorBase> inspector_plugin_;
 

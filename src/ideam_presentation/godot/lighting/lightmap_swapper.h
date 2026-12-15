@@ -49,7 +49,7 @@ public:
 
 private:
     static constexpr const char *BLEND_SHADER_PATH =
-        "res://addons/ideam_presentation/shaders/lighting/lightmap_blend.glsl";
+        "res://addons/ideam/shaders/lighting/lightmap_blend.glsl";
 
     godot::NodePath lightmap_gi_path_;
     godot::NodePath world_environment_path_;

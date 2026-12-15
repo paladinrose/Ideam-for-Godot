@@ -43,7 +43,7 @@ private:
     static IdeamSurfacesPlugin *singleton;
 
     static constexpr std::string_view SURFACES_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_surfaces_settings.res";
+        "res://addons/ideam/resources/project_surfaces_settings.res";
     static constexpr const char *TOOLS_MENU_COMPOSER_ITEM = "Ideam/Surfaces Composer";
 
     godot::Ref<SurfacesInspector> surfaces_inspector_;

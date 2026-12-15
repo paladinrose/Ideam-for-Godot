@@ -27,7 +27,7 @@ class IDEAM_WORLDGEN_API IdeamCymaticsPlugin : public IdeamEditorPlugin {
 
 private:
     static constexpr std::string_view CYMATICS_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_cymatics_settings.res";
+        "res://addons/ideam/resources/project_cymatics_settings.res";
 
     godot::Ref<CymaticsEditorInspectorPlugin> inspector_plugin_;
     godot::Ref<MusicZoneGizmo> music_zone_gizmo_;

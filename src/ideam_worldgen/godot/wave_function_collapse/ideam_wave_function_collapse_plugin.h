@@ -32,7 +32,7 @@ private:
     static IdeamWaveFunctionCollapsePlugin *singleton;
 
     static constexpr std::string_view WFC_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_wave_function_collapse_settings.res";
+        "res://addons/ideam/resources/project_wave_function_collapse_settings.res";
 
     godot::Ref<WFCRuleTensorInspector> wfc_rule_tensor_inspector_;
 

@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 		_status_accum = 0.0
 		if _dock != null:
 			if _logger != null:
-				_dock.set_error_count(_logger.get_error_count())
+				_dock.set_error_count(_logger.get_error_count(), _logger.get_total_error_count())
 			var playing := EditorInterface.is_playing_scene()
 			_dock.set_runtime_status(playing, _runtime_port, false)
 

@@ -25,7 +25,6 @@
 #ifdef TOOLS_ENABLED
 #include "godot/narratives/editor/narratives_inspector.h"
 #include "godot/narratives/ideam_narratives_plugin.h"
-#include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif
 
 #include <godot_cpp/core/class_db.hpp>
@@ -71,7 +70,6 @@ void register_narratives_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         GDREGISTER_CLASS(NarrativesInspector);
         GDREGISTER_CLASS(IdeamNarrativesPlugin);
-        godot::EditorPlugins::add_by_type<IdeamNarrativesPlugin>();
     }
 #endif
 }
@@ -83,7 +81,6 @@ void unregister_narratives_types(godot::ModuleInitializationLevel p_level) {
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        godot::EditorPlugins::remove_by_type<IdeamNarrativesPlugin>();
     }
 #endif
 }

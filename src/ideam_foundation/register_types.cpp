@@ -46,6 +46,7 @@ void uninitialize_ideam_foundation_module(godot::ModuleInitializationLevel p_lev
     ideam::godot_ext::unregister_utilities_types(p_level);
 }
 
+#ifndef IDEAM_UNIFIED_BUILD
 extern "C" {
 GDExtensionBool GDE_EXPORT ideam_foundation_library_init(
         GDExtensionInterfaceGetProcAddress p_get_proc_address,
@@ -60,3 +61,4 @@ GDExtensionBool GDE_EXPORT ideam_foundation_library_init(
     return init_obj.init();
 }
 }
+#endif

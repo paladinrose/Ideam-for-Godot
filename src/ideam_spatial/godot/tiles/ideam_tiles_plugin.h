@@ -46,7 +46,7 @@ private:
     static IdeamTilesPlugin *singleton;
 
     static constexpr std::string_view TILES_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_tiles_settings.res";
+        "res://addons/ideam/resources/project_tiles_settings.res";
 
     godot::Ref<WallpaperTilingResourceInspector> wallpaper_tiling_inspector_;
     godot::Ref<CompositeTilingResourceInspector> composite_tiling_inspector_;

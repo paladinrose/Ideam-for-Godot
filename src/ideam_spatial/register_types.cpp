@@ -38,6 +38,7 @@ void uninitialize_ideam_spatial_module(godot::ModuleInitializationLevel p_level)
     ideam::godot_ext::unregister_mesh_types(p_level);
 }
 
+#ifndef IDEAM_UNIFIED_BUILD
 extern "C" {
 GDExtensionBool GDE_EXPORT ideam_spatial_library_init(
         GDExtensionInterfaceGetProcAddress p_get_proc_address,
@@ -52,3 +53,4 @@ GDExtensionBool GDE_EXPORT ideam_spatial_library_init(
     return init_obj.init();
 }
 }
+#endif

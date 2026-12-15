@@ -46,7 +46,7 @@ void DesignComposer::_ready() {
     ensure_sidebar_tab("Recipes");
     ensure_sidebar_tab("Themes & Styles");
 
-    configure_theme_registry("res://addons/ideam_spatial/resources/design_composer_theme_registry.tres");
+    configure_theme_registry("res://addons/ideam/resources/design_composer_theme_registry.tres");
 
 #ifdef TOOLS_ENABLED
     if (tool_context_.is_valid()) {

@@ -31,7 +31,7 @@ private:
     static IdeamWorldStreamingPlugin *singleton;
 
     static constexpr std::string_view WORLD_STREAMING_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_world_streaming_settings.res";
+        "res://addons/ideam/resources/project_world_streaming_settings.res";
 
     godot::Ref<WorldStreamingInspector> inspector_plugin_;
     godot::Ref<WorldStreamingGizmo> streaming_gizmo_;

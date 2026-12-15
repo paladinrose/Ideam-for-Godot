@@ -35,7 +35,7 @@ private:
     static IdeamCinematographyPlugin *singleton;
 
     static constexpr std::string_view CINEMATOGRAPHY_SETTINGS_PATH =
-        "res://addons/ideam_presentation/resources/project_cinematography_settings.res";
+        "res://addons/ideam/resources/project_cinematography_settings.res";
     static constexpr const char *CINEMATOGRAPHY_COORDINATOR_SERVICE = "ideam.cinematography.coordinator";
 
     godot::Ref<CinematographyInspector> cinematography_inspector_;

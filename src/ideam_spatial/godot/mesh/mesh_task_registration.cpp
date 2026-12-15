@@ -41,7 +41,7 @@ using namespace ideam::core;
 
 constexpr const char *MESH_DOMAIN_NAME   = "IdeamMesh";
 constexpr const char *MESH_MENU_PREFIX   = "Mesh";
-constexpr const char *MESH_MANIFEST_PATH = "res://addons/ideam_spatial/resources/mesh_task_manifest.tres";
+constexpr const char *MESH_MANIFEST_PATH = "res://addons/ideam/resources/mesh_task_manifest.tres";
 constexpr int MESH_MANIFEST_VERSION      = 1;
 
 void generate_mesh_transform_ui(godot::Dictionary &r_out) {

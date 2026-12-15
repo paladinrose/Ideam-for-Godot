@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dkfal0p1g3db0"
+path="res://.godot/imported/light_cluster_cull.glsl-bfb9d932e950ec5d8904f619288b812d.res"
+
+[deps]
+
+source_file="res://addons/ideam/shaders/lighting/light_cluster_cull.glsl"
+dest_files=["res://.godot/imported/light_cluster_cull.glsl-bfb9d932e950ec5d8904f619288b812d.res"]
+
+[params]
+

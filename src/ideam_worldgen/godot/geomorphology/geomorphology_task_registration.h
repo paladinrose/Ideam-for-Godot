@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *GEOMORPHOLOGY_TASK_DOMAIN_NAME   = "IdeamGeomorphology";
-inline constexpr const char *GEOMORPHOLOGY_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/geomorphology_task_manifest.tres";
+inline constexpr const char *GEOMORPHOLOGY_TASK_MANIFEST_PATH = "res://addons/ideam/resources/geomorphology_task_manifest.tres";
 inline constexpr int GEOMORPHOLOGY_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Stable logic IDs for `IdeamGeomorphology` Metadata tasks. */

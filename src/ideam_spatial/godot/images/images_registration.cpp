@@ -12,7 +12,6 @@
 #ifdef TOOLS_ENABLED
 #include "godot/images/editor/images_inspector.h"
 #include "godot/images/ideam_images_plugin.h"
-#include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif
 
 #include <godot_cpp/core/class_db.hpp>
@@ -34,7 +33,6 @@ void register_images_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         GDREGISTER_CLASS(ImagesInspector);
         GDREGISTER_CLASS(IdeamImagesPlugin);
-        godot::EditorPlugins::add_by_type<IdeamImagesPlugin>();
     }
 #endif
 }
@@ -42,7 +40,6 @@ void register_images_types(godot::ModuleInitializationLevel p_level) {
 void unregister_images_types(godot::ModuleInitializationLevel p_level) {
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        godot::EditorPlugins::remove_by_type<IdeamImagesPlugin>();
     }
 #endif
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {

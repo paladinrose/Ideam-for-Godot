@@ -23,6 +23,7 @@ void uninitialize_ideam_narrative_ai_module(godot::ModuleInitializationLevel p_l
     ideam::godot_ext::unregister_linguistics_types(p_level);
 }
 
+#ifndef IDEAM_UNIFIED_BUILD
 extern "C" {
 GDExtensionBool GDE_EXPORT ideam_narrative_ai_library_init(
         GDExtensionInterfaceGetProcAddress p_get_proc_address,
@@ -37,3 +38,4 @@ GDExtensionBool GDE_EXPORT ideam_narrative_ai_library_init(
     return init_obj.init();
 }
 }
+#endif

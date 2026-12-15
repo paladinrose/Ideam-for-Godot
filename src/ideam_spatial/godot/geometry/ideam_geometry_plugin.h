@@ -38,7 +38,7 @@ private:
     static IdeamGeometryPlugin *singleton;
 
     static constexpr std::string_view GEOMETRY_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_geometry_settings.res";
+        "res://addons/ideam/resources/project_geometry_settings.res";
 
     godot::Ref<Polygon2DResourceInspector> polygon_2d_inspector;
     godot::Ref<VoronoiDiagram2DResourceInspector> voronoi_2d_inspector;

@@ -1,11 +1,11 @@
-"""Shared SCons build helper for Ideam for Godot multi-DLL packs.
+"""Shared SCons build helper for Ideam for Godot 6-pack unified GDExtension build.
 
 Enforces:
   1. Compiler-enforced pack DAG boundaries (only declared upstream packs in CPPPATH).
   2. Pure C++26 core/ isolation (strips godot-cpp include paths from non-bridge core/ units).
-  3. Scoped DLL symbol export macros (IDEAM_<PACK>_EXPORTS).
-  4. Per-pack GodotCPPDocData compilation (zero XML duplication across DLLs).
-  5. Staging directly into godot-project/addons/<pack>/lib/.
+  3. Per-pack GodotCPPDocData compilation with unique per-pack chunk names.
+  4. Single unified GDExtension library link into godot-project/addons/ideam/lib/ so Godot 4.7
+     registers all packs under one GDExtensionClassLibraryPtr and one godot-cpp instance.
 """
 
 from __future__ import annotations
@@ -34,39 +34,21 @@ def _strip_debug_flags(env) -> None:
                 env[flag_var] = [f for f in env[flag_var] if f not in ("/Zi", "/Z7")]
 
 
-def _select_link_artifact(env, built_nodes):
-    """Extract the linkable library node (.lib on MSVC, .so/.dylib/.a otherwise)."""
-    if hasattr(built_nodes, "__iter__") and not isinstance(built_nodes, (str, bytes)):
-        nodes = list(built_nodes)
-    else:
-        nodes = [built_nodes]
-
-    if env["platform"] == "windows" and env.get("is_msvc", False):
-        for node in nodes:
-            if str(node).lower().endswith(".lib"):
-                return node
-        raise RuntimeError(
-            "MSVC import library (.lib) was not produced in SharedLibrary outputs: "
-            f"{[str(n) for n in nodes]}"
-        )
-    return nodes[0]
-
-
 def build_ideam_pack(base_env, pack_name: str, built_packs: dict):
-    """Build a single Ideam GDExtension pack DLL/shared library."""
+    """Compile a single Ideam pack's object units under strict DAG include isolation."""
     spec = PACK_SPECS[pack_name]
     pack_src_dir = f"src/{pack_name}"
-    out_dir = f"#godot-project/addons/{pack_name}/lib/"
+
+    for dep in spec["deps"]:
+        if dep not in built_packs:
+            raise RuntimeError(
+                f"Pack '{pack_name}' depends on '{dep}', which has not been built yet."
+            )
 
     pack_env = base_env.Clone()
 
-    # Override godot-cpp's Windows default so MSVC emits & tracks the .lib import library
-    # required for downstream packs to link against this DLL.
-    if pack_env["platform"] == "windows":
-        pack_env["no_import_lib"] = False
-
-    # 1. Scoped DLL export define for THIS pack only
-    pack_env.Append(CPPDEFINES=[spec["exports_define"]])
+    # 1. Unified build + scoped pack define
+    pack_env.Append(CPPDEFINES=["IDEAM_UNIFIED_BUILD", spec["exports_define"]])
 
     # 2. Compiler-enforced DAG include paths:
     #    - Own pack root (allows #include "core/...", #include "godot/...", #include "export.h")
@@ -80,32 +62,13 @@ def build_ideam_pack(base_env, pack_name: str, built_packs: dict):
         cpp_paths.append(f"#src/{dep}")
     pack_env.Append(CPPPATH=cpp_paths)
 
-    # 3. Link against declared upstream packs
-    dep_artifacts = []
-    for dep in spec["deps"]:
-        if dep not in built_packs:
-            raise RuntimeError(
-                f"Pack '{pack_name}' depends on '{dep}', which has not been built yet."
-            )
-        link_artifact = _select_link_artifact(pack_env, built_packs[dep])
-        dep_artifacts.append(link_artifact)
-
-        # On Linux/macOS, add relative RPATH so sibling addon libs resolve cleanly
-        if pack_env["platform"] == "linux":
-            pack_env.Append(LINKFLAGS=[f"-Wl,-rpath,$ORIGIN/../../{dep}/lib"])
-        elif pack_env["platform"] == "macos":
-            pack_env.Append(LINKFLAGS=[f"-Wl,-rpath,@loader_path/../../{dep}/lib"])
-
-    if dep_artifacts:
-        pack_env.Append(LIBS=dep_artifacts)
-
-    # 4. Separate environment for pure C++26 core/ files (strips godot-cpp include paths)
+    # 3. Separate environment for pure C++26 core/ files (strips godot-cpp include paths)
     pure_core_env = pack_env.Clone()
     pure_core_env["CPPPATH"] = [
         p for p in pure_core_env.get("CPPPATH", []) if not _is_godot_cpp_path(p)
     ]
 
-    # 5. Discover source files within this pack
+    # 4. Discover and compile source files within this pack
     objects = []
     abs_pack_dir = base_env.Dir(f"#{pack_src_dir}").abspath
     bridges = spec.get("core_godot_bridges", [])
@@ -117,7 +80,7 @@ def build_ideam_pack(base_env, pack_name: str, built_packs: dict):
         for fname in sorted(files):
             if not fname.endswith(".cpp") or fname.endswith(".gen.cpp"):
                 continue
-            full_abs = os.path.join(root, file := fname)
+            full_abs = os.path.join(root, fname)
             rel_to_pack = os.path.relpath(full_abs, abs_pack_dir).replace("\\", "/")
             scons_path = f"#{pack_src_dir}/{rel_to_pack}"
 
@@ -130,7 +93,7 @@ def build_ideam_pack(base_env, pack_name: str, built_packs: dict):
         ext_norm = ext_rel.replace("\\", "/").lstrip("/")
         objects.append(pure_core_env.SharedObject(f"#{ext_norm}"))
 
-    # 6. Per-pack GDExtension In-Editor XML Documentation (Godot 4.3+)
+    # 5. Per-pack GDExtension In-Editor XML Documentation (Godot 4.3+)
     build_docs = pack_env.get("ideam_build_docs", True)
     if (
         build_docs
@@ -147,34 +110,49 @@ def build_ideam_pack(base_env, pack_name: str, built_packs: dict):
             chunk_size = 64
             for i in range(0, len(doc_xmls), chunk_size):
                 chunk = doc_xmls[i : i + chunk_size]
-                target_cpp = f"#{pack_src_dir}/gen/doc_data_{i // chunk_size:02d}.gen.cpp"
+                target_cpp = f"#{pack_src_dir}/gen/doc_data_{pack_name}_{i // chunk_size:02d}.gen.cpp"
                 doc_cpp = doc_env.GodotCPPDocData(target_cpp, source=chunk)
                 objects.append(doc_env.SharedObject(doc_cpp))
 
-    # 7. Emit SharedLibrary / Framework / StaticLibrary into addons/<pack>/lib/
-    if pack_env["platform"] == "macos":
-        lib_path = "{}{}.{}.{}.framework/{}.{}.{}".format(
-            out_dir,
-            pack_name,
-            pack_env["platform"],
-            pack_env["target"],
-            pack_name,
-            pack_env["platform"],
-            pack_env["target"],
-        )
-        library = pack_env.SharedLibrary(lib_path, source=objects)
-    elif pack_env["platform"] == "ios":
-        suffix = ".simulator.a" if pack_env.get("ios_simulator", False) else ".a"
-        lib_name = "{}.{}.{}{}".format(
-            pack_name, pack_env["platform"], pack_env["target"], suffix
-        )
-        library = pack_env.StaticLibrary(out_dir + lib_name, source=objects)
-    else:
-        library = pack_env.SharedLibrary(
-            "{}{}{}{}".format(
-                out_dir, pack_name, pack_env["suffix"], pack_env["SHLIBSUFFIX"]
-            ),
-            source=objects,
-        )
+    return objects
 
-    return library
+
+def link_unified_ideam_library(base_env, target_packs: list[str], built_packs: dict):
+    """Link all selected packs + master dispatcher into one unified Ideam GDExtension library."""
+    out_dir = "#godot-project/addons/ideam/lib/"
+    link_env = base_env.Clone()
+    pack_defines = ["IDEAM_UNIFIED_BUILD"] + [
+        f"IDEAM_PACK_{pack_name.upper()}" for pack_name in target_packs
+    ]
+    link_env.Append(CPPDEFINES=pack_defines)
+    link_env.Append(CPPPATH=["#src"])
+
+    master_obj = link_env.SharedObject("#src/register_types.cpp")
+    all_objects = [master_obj]
+    for pack_name in target_packs:
+        all_objects.extend(built_packs[pack_name])
+
+    if link_env["platform"] == "macos":
+        lib_path = "{out}ideam.{plat}.{tgt}.framework/ideam.{plat}.{tgt}".format(
+            out=out_dir,
+            plat=link_env["platform"],
+            tgt=link_env["target"],
+        )
+        return link_env.SharedLibrary(lib_path, source=all_objects)
+    if link_env["platform"] == "ios":
+        suffix = ".simulator.a" if link_env.get("ios_simulator", False) else ".a"
+        lib_name = "ideam.{plat}.{tgt}{suf}".format(
+            plat=link_env["platform"],
+            tgt=link_env["target"],
+            suf=suffix,
+        )
+        return link_env.StaticLibrary(out_dir + lib_name, source=all_objects)
+
+    return link_env.SharedLibrary(
+        "{out}ideam{suf}{ext}".format(
+            out=out_dir,
+            suf=link_env["suffix"],
+            ext=link_env["SHLIBSUFFIX"],
+        ),
+        source=all_objects,
+    )

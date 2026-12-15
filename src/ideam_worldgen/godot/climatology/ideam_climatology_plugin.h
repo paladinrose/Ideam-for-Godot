@@ -31,7 +31,7 @@ private:
     static IdeamClimatologyPlugin *singleton;
 
     static constexpr std::string_view CLIMATOLOGY_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_climatology_settings.res";
+        "res://addons/ideam/resources/project_climatology_settings.res";
 
     godot::Ref<ClimatologyInspector> inspector_plugin_;
     godot::Ref<ClimatologyWeatherGizmo> weather_gizmo_;

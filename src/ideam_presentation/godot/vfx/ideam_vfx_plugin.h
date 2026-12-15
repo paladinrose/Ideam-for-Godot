@@ -35,7 +35,7 @@ private:
     static IdeamVfxPlugin *singleton;
 
     static constexpr std::string_view VFX_SETTINGS_PATH =
-        "res://addons/ideam_presentation/resources/project_vfx_settings.res";
+        "res://addons/ideam/resources/project_vfx_settings.res";
     static constexpr const char *VFX_COORDINATOR_SERVICE = "ideam.vfx.coordinator";
 
     godot::Ref<VfxInspector> vfx_inspector_;

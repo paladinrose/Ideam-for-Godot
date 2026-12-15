@@ -35,7 +35,7 @@ private:
     static IdeamLightingPlugin *singleton;
 
     static constexpr std::string_view LIGHTING_SETTINGS_PATH =
-        "res://addons/ideam_presentation/resources/project_lighting_settings.res";
+        "res://addons/ideam/resources/project_lighting_settings.res";
     static constexpr const char *LIGHTING_COORDINATOR_SERVICE = "ideam.lighting.coordinator";
 
     godot::Ref<LightingInspector> lighting_inspector_;

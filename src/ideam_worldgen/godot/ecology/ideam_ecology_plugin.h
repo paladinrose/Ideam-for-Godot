@@ -31,7 +31,7 @@ private:
     static IdeamEcologyPlugin *singleton;
 
     static constexpr std::string_view ECOLOGY_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_ecology_settings.res";
+        "res://addons/ideam/resources/project_ecology_settings.res";
 
     godot::Ref<EcologyInspector> inspector_plugin_;
     godot::Ref<EcologyBiosphereGizmo> biosphere_gizmo_;

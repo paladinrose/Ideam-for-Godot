@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *WFC_TASK_DOMAIN_NAME   = "IdeamWaveFunctionCollapse";
-inline constexpr const char *WFC_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/wfc_task_manifest.tres";
+inline constexpr const char *WFC_TASK_MANIFEST_PATH = "res://addons/ideam/resources/wfc_task_manifest.tres";
 inline constexpr int WFC_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Stable logic IDs for `IdeamWaveFunctionCollapse` Metadata tasks. */

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "ideam-godot-bridge": {
+    "igb": {
       "command": "python",
       "args": [
         "D:/Game Dev/Projects/GDExtensions/Ideam for Godot/.agents/plugins/ideam-godot-bridge/scripts/godot_bridge_mcp.py"

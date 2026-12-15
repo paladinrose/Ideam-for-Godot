@@ -91,7 +91,7 @@ void ProjectWorkspace::_ensure_project_ui() {
     set_workspace_id(StringName(WORKSPACE_ID));
     ensure_sidebar_tab("Blueprints");
     ensure_sidebar_tab("Modules");
-    configure_theme_registry("res://addons/ideam_foundation/resources/project_workspace_theme_registry.tres");
+    configure_theme_registry("res://addons/ideam/resources/project_workspace_theme_registry.tres");
 
     if (tool_context_.is_valid()) {
         tool_context_->set_update_commit_policy(UPDATE_EXPLICIT_TRIGGER);

@@ -16,7 +16,9 @@
  *   ideam_foundation exclusively owns master arena allocations.
  */
 
-#if defined(_WIN32) || defined(__CYGWIN__)
+#if defined(IDEAM_UNIFIED_BUILD)
+#define IDEAM_PRESENTATION_API
+#elif defined(_WIN32) || defined(__CYGWIN__)
 #if defined(IDEAM_PRESENTATION_EXPORTS)
 #define IDEAM_PRESENTATION_API __declspec(dllexport)
 #else

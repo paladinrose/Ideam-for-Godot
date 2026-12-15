@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *QUANTUM_DARWINISM_TASK_DOMAIN_NAME   = "IdeamQuantumDarwinism";
-inline constexpr const char *QUANTUM_DARWINISM_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/quantum_darwinism_task_manifest.tres";
+inline constexpr const char *QUANTUM_DARWINISM_TASK_MANIFEST_PATH = "res://addons/ideam/resources/quantum_darwinism_task_manifest.tres";
 inline constexpr int QUANTUM_DARWINISM_TASK_MANIFEST_VERSION      = 1;
 
 /** @brief Stable logic IDs for `IdeamQuantumDarwinism` Metadata tasks. */

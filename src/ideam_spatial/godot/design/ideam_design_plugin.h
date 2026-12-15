@@ -35,7 +35,7 @@ class IDEAM_SPATIAL_API IdeamDesignPlugin : public IdeamEditorPlugin {
 private:
     static IdeamDesignPlugin *singleton;
     static constexpr std::string_view DESIGN_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_design_settings.res";
+        "res://addons/ideam/resources/project_design_settings.res";
     static constexpr const char *TOOLS_MENU_COMPOSER_ITEM = "Ideam/Design Composer";
 
     godot::Ref<DesignInspector> inspector_plugin_;

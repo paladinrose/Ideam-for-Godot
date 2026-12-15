@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *CLIMATOLOGY_TASK_DOMAIN_NAME   = "IdeamClimatology";
-inline constexpr const char *CLIMATOLOGY_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/climatology_task_manifest.tres";
+inline constexpr const char *CLIMATOLOGY_TASK_MANIFEST_PATH = "res://addons/ideam/resources/climatology_task_manifest.tres";
 inline constexpr int CLIMATOLOGY_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Stable logic IDs for `IdeamClimatology` Metadata tasks. */

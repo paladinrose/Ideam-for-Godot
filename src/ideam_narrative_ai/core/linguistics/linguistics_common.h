@@ -37,7 +37,7 @@ namespace ideam::core {
 // ============================================================================
 
 inline constexpr const char *LINGUISTICS_TASK_DOMAIN_NAME   = "IdeamLinguistics";
-inline constexpr const char *LINGUISTICS_TASK_MANIFEST_PATH = "res://addons/ideam_narrative_ai/linguistics/linguistics_task_manifest.tres";
+inline constexpr const char *LINGUISTICS_TASK_MANIFEST_PATH = "res://addons/ideam/resources/linguistics_task_manifest.tres";
 inline constexpr int LINGUISTICS_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Stable Metadata task logic IDs for `IdeamLinguistics`. */

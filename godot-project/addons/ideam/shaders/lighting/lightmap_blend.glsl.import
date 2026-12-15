@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dfigfo2ogn8au"
+path="res://.godot/imported/lightmap_blend.glsl-39ddb86ee0a56381ced457d6519cfa3c.res"
+
+[deps]
+
+source_file="res://addons/ideam/shaders/lighting/lightmap_blend.glsl"
+dest_files=["res://.godot/imported/lightmap_blend.glsl-39ddb86ee0a56381ced457d6519cfa3c.res"]
+
+[params]
+

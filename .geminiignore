@@ -26,6 +26,8 @@
 !godot-project/
 !godot-project/project.godot
 !godot-project/addons/
+!godot-project/addons/ideam/
+!godot-project/addons/ideam/*.gdextension
 !godot-project/addons/ideam_*/
 !godot-project/addons/ideam_*/*.gdextension
 !godot-project/addons/ideam_agent_bridge/

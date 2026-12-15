@@ -37,7 +37,7 @@ private:
     static IdeamLinguisticsPlugin *singleton;
 
     static constexpr std::string_view LINGUISTICS_SETTINGS_PATH =
-        "res://addons/ideam_narrative_ai/resources/project_linguistics_settings.res";
+        "res://addons/ideam/resources/project_linguistics_settings.res";
 
     godot::Ref<LinguisticsInspector> linguistics_inspector_;
     mutable godot::Ref<LanguageAssetResource> default_language_asset_;

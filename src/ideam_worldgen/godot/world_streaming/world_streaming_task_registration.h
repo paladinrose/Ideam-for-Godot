@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *WORLD_STREAMING_TASK_DOMAIN_NAME   = "IdeamWorldStreaming";
-inline constexpr const char *WORLD_STREAMING_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/world_streaming_task_manifest.tres";
+inline constexpr const char *WORLD_STREAMING_TASK_MANIFEST_PATH = "res://addons/ideam/resources/world_streaming_task_manifest.tres";
 inline constexpr int WORLD_STREAMING_TASK_MANIFEST_VERSION      = 1;
 
 /** @brief Stable logic IDs for `IdeamWorldStreaming` Metadata tasks. */

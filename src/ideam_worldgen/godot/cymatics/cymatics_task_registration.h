@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *CYMATICS_TASK_DOMAIN_NAME   = "IdeamCymatics";
-inline constexpr const char *CYMATICS_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/cymatics_task_manifest.tres";
+inline constexpr const char *CYMATICS_TASK_MANIFEST_PATH = "res://addons/ideam/resources/cymatics_task_manifest.tres";
 inline constexpr int CYMATICS_TASK_MANIFEST_VERSION      = 1;
 
 /** @brief Stable logic IDs for `IdeamCymatics` Metadata tasks. */

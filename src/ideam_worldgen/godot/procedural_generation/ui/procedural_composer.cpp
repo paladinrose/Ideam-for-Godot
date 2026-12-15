@@ -47,7 +47,7 @@ void ProceduralComposer::_ready() {
     ensure_sidebar_tab("WFC");
     ensure_sidebar_tab("Quantum Darwinism");
 
-    configure_theme_registry("res://addons/ideam_worldgen/resources/procedural_composer_theme_registry.tres");
+    configure_theme_registry("res://addons/ideam/resources/procedural_composer_theme_registry.tres");
 
     if (tool_context_.is_valid()) {
         tool_context_->set_update_commit_policy(UPDATE_EXPLICIT_TRIGGER);

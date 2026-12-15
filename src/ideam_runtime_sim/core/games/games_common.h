@@ -24,7 +24,7 @@ namespace ideam::core {
 // ============================================================================
 
 inline constexpr const char *GAMES_TASK_DOMAIN_NAME   = "IdeamGames";
-inline constexpr const char *GAMES_TASK_MANIFEST_PATH = "res://addons/ideam_runtime_sim/games/games_task_manifest.tres";
+inline constexpr const char *GAMES_TASK_MANIFEST_PATH = "res://addons/ideam/resources/games_task_manifest.tres";
 inline constexpr int GAMES_TASK_MANIFEST_VERSION      = 2;
 
 /**

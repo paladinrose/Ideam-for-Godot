@@ -18,7 +18,7 @@ namespace ideam::core {
 // ============================================================================
 
 inline constexpr const char *NARRATIVES_TASK_DOMAIN_NAME   = "IdeamNarratives";
-inline constexpr const char *NARRATIVES_TASK_MANIFEST_PATH = "res://addons/ideam_narrative_ai/narratives/narratives_task_manifest.tres";
+inline constexpr const char *NARRATIVES_TASK_MANIFEST_PATH = "res://addons/ideam/resources/narratives_task_manifest.tres";
 inline constexpr int NARRATIVES_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Compile-time logic IDs for `IdeamNarratives` Metadata tasks. */

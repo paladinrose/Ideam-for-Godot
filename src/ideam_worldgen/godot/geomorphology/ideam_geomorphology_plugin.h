@@ -31,7 +31,7 @@ private:
     static IdeamGeomorphologyPlugin *singleton;
 
     static constexpr std::string_view GEOMORPHOLOGY_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_geomorphology_settings.res";
+        "res://addons/ideam/resources/project_geomorphology_settings.res";
 
     godot::Ref<GeomorphologyInspector> inspector_plugin_;
     godot::Ref<GeomorphologyTerrainGizmo> terrain_gizmo_;

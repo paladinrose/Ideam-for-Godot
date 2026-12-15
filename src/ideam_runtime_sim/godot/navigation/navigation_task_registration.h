@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *NAVIGATION_TASK_DOMAIN_NAME   = "IdeamNavigation";
-inline constexpr const char *NAVIGATION_TASK_MANIFEST_PATH = "res://addons/ideam_runtime_sim/resources/navigation_task_manifest.tres";
+inline constexpr const char *NAVIGATION_TASK_MANIFEST_PATH = "res://addons/ideam/resources/navigation_task_manifest.tres";
 inline constexpr int NAVIGATION_TASK_MANIFEST_VERSION      = 1;
 
 /**

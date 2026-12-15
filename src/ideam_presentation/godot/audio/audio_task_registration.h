@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *AUDIO_TASK_DOMAIN_NAME   = "IdeamAudio";
-inline constexpr const char *AUDIO_TASK_MANIFEST_PATH = "res://addons/ideam_presentation/resources/audio_task_manifest.tres";
+inline constexpr const char *AUDIO_TASK_MANIFEST_PATH = "res://addons/ideam/resources/audio_task_manifest.tres";
 inline constexpr int AUDIO_TASK_MANIFEST_VERSION      = 1;
 
 enum class AudioTransformLogicId : uint32_t {

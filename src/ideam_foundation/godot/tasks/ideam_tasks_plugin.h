@@ -31,7 +31,7 @@ private:
     static IdeamTasksPlugin* singleton;
 
     static constexpr std::string_view TASKS_SETTINGS_PATH =
-            "res://addons/ideam_foundation/resources/project_tasks_settings.res";
+            "res://addons/ideam/resources/project_tasks_settings.res";
 
     godot::Ref<godot::EditorInspectorPlugin> task_inspector;
     bool manifest_valid = false;

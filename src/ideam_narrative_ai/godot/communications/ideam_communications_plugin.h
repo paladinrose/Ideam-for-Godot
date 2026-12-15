@@ -39,7 +39,7 @@ private:
     static IdeamCommunicationsPlugin *singleton;
 
     static constexpr std::string_view COMMUNICATIONS_SETTINGS_PATH =
-        "res://addons/ideam_narrative_ai/resources/project_communications_settings.res";
+        "res://addons/ideam/resources/project_communications_settings.res";
 
     godot::Ref<CommunicationsInspector> communications_inspector_;
 

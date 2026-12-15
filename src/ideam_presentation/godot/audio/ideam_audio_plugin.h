@@ -36,7 +36,7 @@ private:
     static IdeamAudioPlugin *singleton;
 
     static constexpr std::string_view AUDIO_SETTINGS_PATH =
-        "res://addons/ideam_presentation/resources/project_audio_settings.res";
+        "res://addons/ideam/resources/project_audio_settings.res";
     static constexpr const char *AUDIO_COORDINATOR_SERVICE = "ideam.audio.coordinator";
 
     godot::Ref<AudioInspector> audio_inspector_;

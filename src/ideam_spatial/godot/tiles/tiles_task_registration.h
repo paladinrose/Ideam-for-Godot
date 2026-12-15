@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *TILES_TASK_DOMAIN_NAME   = "IdeamTiles";
-inline constexpr const char *TILES_TASK_MANIFEST_PATH = "res://addons/ideam_spatial/resources/tiles_task_manifest.tres";
+inline constexpr const char *TILES_TASK_MANIFEST_PATH = "res://addons/ideam/resources/tiles_task_manifest.tres";
 inline constexpr int TILES_TASK_MANIFEST_VERSION      = 1;
 
 /**

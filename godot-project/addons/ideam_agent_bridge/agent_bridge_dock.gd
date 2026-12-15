@@ -125,9 +125,12 @@ func set_runtime_status(playing: bool, port: int, reachable: bool) -> void:
 			_runtime_status_label.text = "Runtime Hook: Idle (:%d)" % port
 
 
-func set_error_count(count: int) -> void:
+func set_error_count(unique_count: int, total_count: int = -1) -> void:
 	if _error_count_label:
-		_error_count_label.text = "Errors: %d" % count
+		if total_count > unique_count:
+			_error_count_label.text = "Errors: %d (%d total)" % [unique_count, total_count]
+		else:
+			_error_count_label.text = "Errors: %d" % unique_count
 
 
 func set_allow_actions(allowed: bool) -> void:

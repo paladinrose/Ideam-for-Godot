@@ -21,7 +21,7 @@ namespace ideam::core {
 // ============================================================================
 
 inline constexpr const char *MINDS_TASK_DOMAIN_NAME   = "IdeamMinds";
-inline constexpr const char *MINDS_TASK_MANIFEST_PATH = "res://addons/ideam_narrative_ai/resources/minds_task_manifest.tres";
+inline constexpr const char *MINDS_TASK_MANIFEST_PATH = "res://addons/ideam/resources/minds_task_manifest.tres";
 inline constexpr int MINDS_TASK_MANIFEST_VERSION      = 2;
 
 enum class MindsMetadataLogicID : uint32_t {

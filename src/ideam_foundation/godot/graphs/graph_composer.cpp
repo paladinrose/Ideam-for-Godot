@@ -52,7 +52,7 @@ void GraphComposer::_ensure_ui() {
     save_btn->connect("pressed", Callable(this, "_on_save_pressed"));
     theme_selector_ui->connect("theme_applied", Callable(this, "_on_theme_applied"));
 
-    theme_selector_ui->setup("res://addons/ideam_foundation/resources/graph_composer_theme_registry.tres");
+    theme_selector_ui->setup("res://addons/ideam/resources/graph_composer_theme_registry.tres");
     theme_selector_ui->select_theme(0);
 
     active_sessions.reserve(8);

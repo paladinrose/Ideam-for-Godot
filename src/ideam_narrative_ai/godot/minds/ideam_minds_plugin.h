@@ -33,7 +33,7 @@ private:
     static IdeamMindsPlugin *singleton;
 
     static constexpr std::string_view MINDS_SETTINGS_PATH =
-        "res://addons/ideam_narrative_ai/resources/project_minds_settings.res";
+        "res://addons/ideam/resources/project_minds_settings.res";
 
 public:
     IdeamMindsPlugin();

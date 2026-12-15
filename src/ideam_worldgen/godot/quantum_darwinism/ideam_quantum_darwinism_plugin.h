@@ -33,7 +33,7 @@ private:
     static IdeamQuantumDarwinismPlugin *singleton;
 
     static constexpr std::string_view QD_SETTINGS_PATH =
-        "res://addons/ideam_worldgen/resources/project_quantum_darwinism_settings.res";
+        "res://addons/ideam/resources/project_quantum_darwinism_settings.res";
 
     godot::Ref<QuantumDarwinismInspector> qd_inspector_;
 

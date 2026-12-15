@@ -30,7 +30,7 @@ private:
     static IdeamMemoryPlugin* singleton;
 
     static constexpr std::string_view MEMORY_SETTINGS_PATH =
-            "res://addons/ideam_foundation/resources/project_memory_settings.res";
+            "res://addons/ideam/resources/project_memory_settings.res";
 
     godot::Ref<godot::EditorInspectorPlugin> memory_graph_inspector;
     godot::Ref<godot::EditorInspectorPlugin> memory_manager_inspector;

@@ -762,7 +762,7 @@ void XREyeFXNode3D::_ensure_overlay_meshes() {
         smat.instantiate();
         if (godot::ResourceLoader *rl = godot::ResourceLoader::get_singleton()) {
             const char *shader_paths[] = {
-                "res://addons/ideam_runtime_sim/shaders/games/xr_eye_overlay.gdshader",
+                "res://addons/ideam/shaders/games/xr_eye_overlay.gdshader",
                 "res://old_gdscript_plugins/ideam_xr/shaders/xr_eye_overlay.gdshader"
             };
             for (const char *sp : shader_paths) {

@@ -8,29 +8,31 @@ const NOTES_FILE_RES := "res://.agent_tmp/user_notes.jsonl"
 const SNAPSHOT_FILE_RES := "res://.agent_tmp/user_snapshot.json"
 const MAX_LINE_BYTES := 1048576
 
+const UNIFIED_EXTENSION := "res://addons/ideam/ideam.gdextension"
+
 const PACK_ANCHORS := {
 	"ideam_foundation": {
-		"extension": "res://addons/ideam_foundation/ideam_foundation.gdextension",
+		"extension": UNIFIED_EXTENSION,
 		"anchor_class": "MemoryManagerResource",
 	},
 	"ideam_spatial": {
-		"extension": "res://addons/ideam_spatial/ideam_spatial.gdextension",
+		"extension": UNIFIED_EXTENSION,
 		"anchor_class": "AnimationRigBridge",
 	},
 	"ideam_presentation": {
-		"extension": "res://addons/ideam_presentation/ideam_presentation.gdextension",
+		"extension": UNIFIED_EXTENSION,
 		"anchor_class": "AudioStreamManager",
 	},
 	"ideam_runtime_sim": {
-		"extension": "res://addons/ideam_runtime_sim/ideam_runtime_sim.gdextension",
+		"extension": UNIFIED_EXTENSION,
 		"anchor_class": "PhysicsSimBridge",
 	},
 	"ideam_worldgen": {
-		"extension": "res://addons/ideam_worldgen/ideam_worldgen.gdextension",
+		"extension": UNIFIED_EXTENSION,
 		"anchor_class": "ClimatologyAtmosphereResource",
 	},
 	"ideam_narrative_ai": {
-		"extension": "res://addons/ideam_narrative_ai/ideam_narrative_ai.gdextension",
+		"extension": UNIFIED_EXTENSION,
 		"anchor_class": "AgentMindResource",
 	},
 }

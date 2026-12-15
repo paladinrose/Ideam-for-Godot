@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *ECOLOGY_TASK_DOMAIN_NAME   = "IdeamEcology";
-inline constexpr const char *ECOLOGY_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/ecology_task_manifest.tres";
+inline constexpr const char *ECOLOGY_TASK_MANIFEST_PATH = "res://addons/ideam/resources/ecology_task_manifest.tres";
 inline constexpr int ECOLOGY_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Stable logic IDs for `IdeamEcology` Metadata tasks. */

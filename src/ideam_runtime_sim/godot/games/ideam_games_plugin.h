@@ -48,8 +48,8 @@ private:
     godot::Object* _current_editor = nullptr; // Using Object* to avoid circular include issues
 
     // C++ Constants
-    const godot::String GAME_SETTINGS_PATH = "res://addons/ideam_runtime_sim/games/ideam_games_manifest.tres";
-    const godot::String GAME_AGENT_ACTION_TOOL_PATH = "res://addons/ideam_runtime_sim/games/scenes/ui/game_agent_action_tool.tscn";
+    const godot::String GAME_SETTINGS_PATH = "res://addons/ideam/resources/ideam_games_manifest.tres";
+    const godot::String GAME_AGENT_ACTION_TOOL_PATH = "res://addons/ideam_games/scenes/ui/game_agent_action_tool.tscn";
 
     // Helper functions
     void validate_game_script_templates();

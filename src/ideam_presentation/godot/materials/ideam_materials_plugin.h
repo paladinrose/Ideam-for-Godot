@@ -35,7 +35,7 @@ private:
     static IdeamMaterialsPlugin *singleton;
 
     static constexpr std::string_view MATERIALS_SETTINGS_PATH =
-        "res://addons/ideam_presentation/resources/project_materials_settings.res";
+        "res://addons/ideam/resources/project_materials_settings.res";
     static constexpr const char *TOOLS_MENU_WORKSPACE_ITEM    = "Ideam/Materializer Workspace";
     static constexpr const char *MATERIALIZER_INGEST_SERVICE  = "ideam.materials.materializer_ingest";
     static constexpr const char *MATERIALS_COORDINATOR_SERVICE = "ideam.materials.coordinator";

@@ -114,7 +114,7 @@ void MemoryProfiler::_ensure_ui() {
     add_child(control_bar);
 
     theme_selector_ui = memnew(ThemeSelector);
-    const String registry_path = "res://addons/ideam_foundation/resources/memory_profiler_theme_registry.tres";
+    const String registry_path = "res://addons/ideam/resources/memory_profiler_theme_registry.tres";
     theme_selector_ui->setup(registry_path);
     control_bar->add_child(theme_selector_ui);
 

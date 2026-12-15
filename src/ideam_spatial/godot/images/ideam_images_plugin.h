@@ -40,7 +40,7 @@ private:
     static IdeamImagesPlugin *singleton;
 
     static constexpr std::string_view IMAGES_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_images_settings.res";
+        "res://addons/ideam/resources/project_images_settings.res";
     static constexpr const char *TOOLS_MENU_WORKSPACE_ITEM   = "Ideam/Image Processor Workspace";
     static constexpr const char *IMAGES_PROCESSOR_SERVICE_ID = "ideam.images.processor";
 

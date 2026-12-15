@@ -10,7 +10,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *PROCGEN_TASK_DOMAIN_NAME   = "IdeamProceduralGeneration";
-inline constexpr const char *PROCGEN_TASK_MANIFEST_PATH = "res://addons/ideam_worldgen/resources/procedural_generation_task_manifest.tres";
+inline constexpr const char *PROCGEN_TASK_MANIFEST_PATH = "res://addons/ideam/resources/procedural_generation_task_manifest.tres";
 inline constexpr int PROCGEN_TASK_MANIFEST_VERSION      = 3;
 
 /** @brief Stable logic IDs for `IdeamProceduralGeneration` Metadata tasks. */

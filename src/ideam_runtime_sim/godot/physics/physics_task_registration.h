@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *PHYSICS_TASK_DOMAIN_NAME   = "IdeamPhysics";
-inline constexpr const char *PHYSICS_TASK_MANIFEST_PATH = "res://addons/ideam_runtime_sim/resources/physics_task_manifest.tres";
+inline constexpr const char *PHYSICS_TASK_MANIFEST_PATH = "res://addons/ideam/resources/physics_task_manifest.tres";
 inline constexpr int PHYSICS_TASK_MANIFEST_VERSION      = 1;
 
 /**

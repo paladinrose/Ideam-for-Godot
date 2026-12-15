@@ -13,7 +13,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *VFX_TASK_DOMAIN_NAME   = "IdeamVFX";
-inline constexpr const char *VFX_TASK_MANIFEST_PATH = "res://addons/ideam_presentation/resources/vfx_task_manifest.tres";
+inline constexpr const char *VFX_TASK_MANIFEST_PATH = "res://addons/ideam/resources/vfx_task_manifest.tres";
 inline constexpr int VFX_TASK_MANIFEST_VERSION      = 1;
 
 enum class VfxTransformLogicId : uint32_t {

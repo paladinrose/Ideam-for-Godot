@@ -13,7 +13,6 @@
 #ifdef TOOLS_ENABLED
 #include "godot/vfx/editor/vfx_inspector.h"
 #include "godot/vfx/ideam_vfx_plugin.h"
-#include <godot_cpp/classes/editor_plugin_registration.hpp>
 #endif
 
 #include <godot_cpp/core/class_db.hpp>
@@ -109,7 +108,6 @@ void register_vfx_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
         GDREGISTER_CLASS(VfxInspector);
         GDREGISTER_CLASS(IdeamVfxPlugin);
-        godot::EditorPlugins::add_by_type<IdeamVfxPlugin>();
     }
 #endif
 }
@@ -122,7 +120,6 @@ void unregister_vfx_types(godot::ModuleInitializationLevel p_level) {
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
-        godot::EditorPlugins::remove_by_type<IdeamVfxPlugin>();
     }
 #endif
 }

@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Ideam for Godot"
+run/main_scene="uid://bd5l628576qx7"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -25,7 +26,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ideam_agent_bridge/plugin.cfg", "res://addons/ideam_graphs/plugin.cfg", "res://addons/ideam_memory/plugin.cfg", "res://addons/ideam_project_tools/plugin.cfg", "res://addons/ideam_tasks/plugin.cfg", "res://addons/ideam_tutorials/plugin.cfg", "res://addons/ideam_vr/plugin.cfg")
+enabled=PackedStringArray("res://addons/ideam_agent_bridge/plugin.cfg", "res://addons/ideam_audio/plugin.cfg", "res://addons/ideam_characters/plugin.cfg", "res://addons/ideam_cinematography/plugin.cfg", "res://addons/ideam_climatology/plugin.cfg", "res://addons/ideam_communications/plugin.cfg", "res://addons/ideam_cymatics/plugin.cfg", "res://addons/ideam_design/plugin.cfg", "res://addons/ideam_ecology/plugin.cfg", "res://addons/ideam_games/plugin.cfg", "res://addons/ideam_geometry/plugin.cfg", "res://addons/ideam_geomorphology/plugin.cfg", "res://addons/ideam_graphs/plugin.cfg", "res://addons/ideam_images/plugin.cfg", "res://addons/ideam_lighting/plugin.cfg", "res://addons/ideam_linguistics/plugin.cfg", "res://addons/ideam_materials/plugin.cfg", "res://addons/ideam_memory/plugin.cfg", "res://addons/ideam_minds/plugin.cfg", "res://addons/ideam_narratives/plugin.cfg", "res://addons/ideam_networking/plugin.cfg", "res://addons/ideam_procedural_generation/plugin.cfg", "res://addons/ideam_project_tools/plugin.cfg", "res://addons/ideam_quantum_darwinism/plugin.cfg", "res://addons/ideam_splines/plugin.cfg", "res://addons/ideam_surfaces/plugin.cfg", "res://addons/ideam_tasks/plugin.cfg", "res://addons/ideam_tiles/plugin.cfg", "res://addons/ideam_tutorials/plugin.cfg", "res://addons/ideam_vfx/plugin.cfg", "res://addons/ideam_vr/plugin.cfg", "res://addons/ideam_wave_function_collapse/plugin.cfg", "res://addons/ideam_world_streaming/plugin.cfg")
 
 [physics]
 

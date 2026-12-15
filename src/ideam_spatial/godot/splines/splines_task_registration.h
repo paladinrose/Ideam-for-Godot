@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *SPLINES_TASK_DOMAIN_NAME   = "IdeamSplines";
-inline constexpr const char *SPLINES_TASK_MANIFEST_PATH = "res://addons/ideam_spatial/resources/splines_task_manifest.tres";
+inline constexpr const char *SPLINES_TASK_MANIFEST_PATH = "res://addons/ideam/resources/splines_task_manifest.tres";
 inline constexpr int SPLINES_TASK_MANIFEST_VERSION      = 1;
 
 /**

@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *NETWORKING_TASK_DOMAIN_NAME   = "IdeamNetworking";
-inline constexpr const char *NETWORKING_TASK_MANIFEST_PATH = "res://addons/ideam_runtime_sim/resources/networking_task_manifest.tres";
+inline constexpr const char *NETWORKING_TASK_MANIFEST_PATH = "res://addons/ideam/resources/networking_task_manifest.tres";
 inline constexpr int NETWORKING_TASK_MANIFEST_VERSION      = 1;
 
 enum class NetworkingTransformLogicId : uint32_t {

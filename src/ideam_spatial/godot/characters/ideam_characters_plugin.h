@@ -50,7 +50,7 @@ private:
     static IdeamCharactersPlugin *singleton;
 
     static constexpr std::string_view CHARACTERS_SETTINGS_PATH =
-        "res://addons/ideam_spatial/resources/project_characters_settings.res";
+        "res://addons/ideam/resources/project_characters_settings.res";
     static constexpr const char *CHARACTERS_WORKFLOW_SERVICE_ID = "ideam.characters.workflow";
     static constexpr const char *TOOLS_MENU_MODELER_ITEM      = "Ideam/Character Modeler";
 

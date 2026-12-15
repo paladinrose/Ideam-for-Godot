@@ -14,7 +14,7 @@
 namespace ideam::godot_ext {
 
 inline constexpr const char *CINEMATOGRAPHY_TASK_DOMAIN_NAME   = "IdeamCinematography";
-inline constexpr const char *CINEMATOGRAPHY_TASK_MANIFEST_PATH = "res://addons/ideam_presentation/resources/cinematography_task_manifest.tres";
+inline constexpr const char *CINEMATOGRAPHY_TASK_MANIFEST_PATH = "res://addons/ideam/resources/cinematography_task_manifest.tres";
 inline constexpr int CINEMATOGRAPHY_TASK_MANIFEST_VERSION      = 1;
 
 enum class CinematographyTransformLogicId : uint32_t {

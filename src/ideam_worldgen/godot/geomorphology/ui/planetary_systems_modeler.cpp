@@ -47,7 +47,7 @@ void PlanetarySystemsModeler::_ready() {
     ensure_sidebar_tab("Climatology");
     ensure_sidebar_tab("Ecology");
 
-    configure_theme_registry("res://addons/ideam_worldgen/resources/planetary_modeler_theme_registry.tres");
+    configure_theme_registry("res://addons/ideam/resources/planetary_modeler_theme_registry.tres");
 
     // Planetary simulations are heavy Tier 2/3 operations -> default to Explicit Trigger
     if (tool_context_.is_valid()) {

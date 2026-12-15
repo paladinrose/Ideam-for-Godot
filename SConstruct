@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, os.path.abspath("."))
 
 from scripts.pack_manifest import resolve_pack_closure
+from scripts.scons_pack_helpers import link_unified_ideam_library
 
 # Inherit the base environment from godot-cpp v10+, explicitly targeting Godot 4.7
 env = SConscript("godot-cpp/SConstruct", {"api_version": "4.7"})
@@ -154,18 +155,21 @@ if build_compiledb:
         env.Tool("compilation_db")
     env["COMPILATIONDB_PATH_FILTER"] = ""
 
-# --- TOPOLOGICAL MULTI-PACK BUILD ---
+# --- TOPOLOGICAL MULTI-PACK BUILD -> UNIFIED GDEXTENSION LIBRARY ---
 built_packs = {}
 all_targets = []
 
 for pack_name in target_packs:
-    pack_lib = SConscript(
+    pack_objs = SConscript(
         f"src/{pack_name}/SConscript",
         exports={"env": env, "built_packs": built_packs},
     )
-    built_packs[pack_name] = pack_lib
-    all_targets.append(pack_lib)
-    Alias(pack_name, pack_lib)
+    built_packs[pack_name] = pack_objs
+    Alias(pack_name, pack_objs)
+
+unified_lib = link_unified_ideam_library(env, target_packs, built_packs)
+all_targets.append(unified_lib)
+Alias("ideam", unified_lib)
 
 if build_compiledb:
     db_node = env.File("#compile_commands.json")

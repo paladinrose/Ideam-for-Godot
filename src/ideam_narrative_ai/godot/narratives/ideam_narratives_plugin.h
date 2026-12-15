@@ -35,7 +35,7 @@ private:
     static IdeamNarrativesPlugin *singleton;
 
     static constexpr std::string_view NARRATIVES_SETTINGS_PATH =
-        "res://addons/ideam_narrative_ai/resources/project_narratives_settings.res";
+        "res://addons/ideam/resources/project_narratives_settings.res";
     static constexpr const char *TOOLS_MENU_COMPOSER_ITEM = "Ideam/Narratives Composer";
 
     godot::Ref<NarrativesInspector> narratives_inspector_;

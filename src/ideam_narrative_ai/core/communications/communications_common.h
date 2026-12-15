@@ -26,7 +26,7 @@ namespace ideam::core {
 // ============================================================================
 
 inline constexpr const char *COMMUNICATIONS_TASK_DOMAIN_NAME   = "IdeamCommunications";
-inline constexpr const char *COMMUNICATIONS_TASK_MANIFEST_PATH = "res://addons/ideam_narrative_ai/resources/communications_task_manifest.tres";
+inline constexpr const char *COMMUNICATIONS_TASK_MANIFEST_PATH = "res://addons/ideam/resources/communications_task_manifest.tres";
 inline constexpr int COMMUNICATIONS_TASK_MANIFEST_VERSION      = 2;
 
 /** @brief Stable Metadata task logic IDs for `IdeamCommunications`. */

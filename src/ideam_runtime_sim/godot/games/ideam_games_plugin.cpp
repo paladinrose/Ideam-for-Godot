@@ -231,7 +231,7 @@ void IdeamGamesPlugin::close_agent_action_tool() {
 }
 
 void IdeamGamesPlugin::validate_game_script_templates() {
-    const godot::String base_res = "res://addons/ideam_runtime_sim/games/resources/";
+    const godot::String base_res = "res://addons/ideam/resources/";
     register_script_template("Game", "default_template", base_res + godot::String("default_game_template.txt"));
     register_script_template("GameAgent", "default_template", base_res + godot::String("default_game_agent_template.txt"));
     register_script_template("GameHub", "default_template", base_res + godot::String("default_game_hub_template.txt"));

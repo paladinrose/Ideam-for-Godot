@@ -96,7 +96,7 @@ void CharacterModeler::_ready() {
     ensure_sidebar_tab("Apparel");
 
     _ensure_workspace_resources();
-    configure_theme_registry("res://addons/ideam_spatial/resources/character_modeler_theme_registry.tres");
+    configure_theme_registry("res://addons/ideam/resources/character_modeler_theme_registry.tres");
 
     if (tool_context_.is_valid()) {
         tool_context_->set_undo_redo(characters::detail::resolve_characters_undo_redo());
