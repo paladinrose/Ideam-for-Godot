@@ -5,6 +5,7 @@
 #include "godot/geometry/geometry_resource.h"
 #include "godot/tools/domain/domain_tool_interface.h"
 #include "godot/tools/tool_registry.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/editor_file_system.hpp>
 #include <godot_cpp/classes/editor_interface.hpp>
@@ -253,6 +254,7 @@ void MaterializerWorkspace::_open_dir_dialog(BrowseTarget p_target, const godot:
     browse_target_ = p_target;
     if (!dir_dialog_) {
         dir_dialog_ = memnew(godot::FileDialog);
+        tool_ui::configure_non_modal_window(dir_dialog_);
         dir_dialog_->set_file_mode(godot::FileDialog::FILE_MODE_OPEN_DIR);
         dir_dialog_->set_access(godot::FileDialog::ACCESS_RESOURCES);
         add_child(dir_dialog_);
@@ -450,8 +452,7 @@ MaterializerWorkspace *MaterializerWorkspace::get_or_create_shared_workspace(god
         : nullptr;
 
     if (existing_inst && existing_win) {
-        existing_win->popup_centered();
-        existing_win->grab_focus();
+        tool_ui::focus_or_popup_window(existing_win);
         return existing_inst;
     }
 

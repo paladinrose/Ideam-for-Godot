@@ -79,6 +79,13 @@
 				Appends a symbolic symbol ([Prop]) to [member symbols] and emits [signal symbol_added].
 			</description>
 		</method>
+		<method name="apply_default_metadata_to_roster">
+			<return type="void" />
+			<param index="0" name="overwrite" type="bool" default="false" />
+			<description>
+				Propagates this narrative's default [member Narreme.metadata] table to roster narremes whose metadata is unassigned (or all roster narremes when [param overwrite] is [code]true[/code]).
+			</description>
+		</method>
 		<method name="begin_narrative">
 			<return type="void" />
 			<description>

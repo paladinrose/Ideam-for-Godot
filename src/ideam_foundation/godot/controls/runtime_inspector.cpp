@@ -1,6 +1,6 @@
 #include "godot/controls/runtime_inspector.h"
 
-#include "godot/controls/runtime_resource_picker.h"
+#include "godot/controls/ideam_asset_picker.h"
 
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/check_box.hpp>
@@ -26,10 +26,6 @@
 #include <godot_cpp/variant/vector3i.hpp>
 #include <godot_cpp/variant/vector4.hpp>
 #include <godot_cpp/variant/vector4i.hpp>
-
-#ifdef TOOLS_ENABLED
-#include <godot_cpp/classes/editor_file_dialog.hpp>
-#endif
 
 #include <cmath>
 #include <cstdint>
@@ -61,7 +57,7 @@ void RuntimeInspector::_bind_methods() {
 
     // Resource picker handlers
     ClassDB::bind_method(D_METHOD("_on_resource_picker_pressed", "prop_name", "hint_string", "button"), &RuntimeInspector::_on_resource_picker_pressed);
-    ClassDB::bind_method(D_METHOD("_on_resource_file_selected", "path", "prop_name", "hint_string", "button"), &RuntimeInspector::_on_resource_file_selected);
+    ClassDB::bind_method(D_METHOD("_on_asset_selected", "result", "hint_string", "button", "picker"), &RuntimeInspector::_on_asset_selected);
 }
 
 Variant RuntimeInspector::_get_cached_or_fallback(const StringName &p_prop_name, const Variant &p_fallback) const {
@@ -255,9 +251,26 @@ Control *RuntimeInspector::_create_bool_edit(const Dictionary &p_prop, const Var
 }
 
 Control *RuntimeInspector::_create_spinbox(const Dictionary &p_prop, const Variant &p_value, bool p_is_float) {
-    HBoxContainer *container = memnew(HBoxContainer);
     const StringName prop_name = p_prop["name"];
     const String hint_str = p_prop.has("hint_string") ? String(p_prop["hint_string"]) : "";
+    const int64_t usage = p_prop.has("usage") ? static_cast<int64_t>(p_prop["usage"]) : 0;
+
+    if (!p_is_float && p_value.get_type() == Variant::INT) {
+        const int64_t raw_int = static_cast<int64_t>(p_value);
+        if (raw_int > 999999999999LL || raw_int < -999999999999LL) {
+            LineEdit *hex_edit = memnew(LineEdit);
+            hex_edit->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+            hex_edit->set_text("0x" + String::num_uint64(static_cast<uint64_t>(raw_int), 16));
+            if ((usage & PROPERTY_USAGE_READ_ONLY) != 0) {
+                hex_edit->set_editable(false);
+            } else {
+                hex_edit->connect("text_submitted", Callable(this, "_on_hex_text_submitted").bind(prop_name));
+            }
+            return hex_edit;
+        }
+    }
+
+    HBoxContainer *container = memnew(HBoxContainer);
 
     SpinBox *spinbox = memnew(SpinBox);
     spinbox->set_h_size_flags(Control::SIZE_EXPAND_FILL);
@@ -625,8 +638,21 @@ void RuntimeInspector::_on_spinbox_value_changed(double p_value, const StringNam
 }
 
 void RuntimeInspector::_on_hex_text_submitted(const String &p_text, const StringName &p_prop_name) {
-    const String clean_text = p_text.trim_prefix("0x");
-    const uint64_t val = static_cast<uint64_t>(clean_text.hex_to_int());
+    const String trimmed = p_text.strip_edges();
+    uint64_t val = 0u;
+    if (trimmed.begins_with("0x") || trimmed.begins_with("0X")) {
+        const String clean_text = trimmed.substr(2);
+        if (!clean_text.is_valid_hex_number(false)) {
+            return;
+        }
+        val = static_cast<uint64_t>(clean_text.hex_to_int());
+    } else if (trimmed.is_valid_int()) {
+        val = static_cast<uint64_t>(trimmed.to_int());
+    } else if (trimmed.is_valid_hex_number(false)) {
+        val = static_cast<uint64_t>(trimmed.hex_to_int());
+    } else {
+        return;
+    }
     _emit_property_changed(p_prop_name, static_cast<int64_t>(val));
 }
 
@@ -719,21 +745,16 @@ void RuntimeInspector::_on_packed_color_changed(const Color &p_color, const Stri
 }
 
 void RuntimeInspector::_on_resource_picker_pressed(const StringName &p_prop_name, const String &p_hint_string, Button *p_button) {
-#ifdef TOOLS_ENABLED
-    if (Engine::get_singleton()->is_editor_hint()) {
-        _show_editor_resource_dialog(p_prop_name, p_hint_string, p_button);
-        return;
-    }
-#endif
-    _show_runtime_resource_dialog(p_prop_name, p_hint_string, p_button);
+    _show_asset_picker(p_prop_name, p_hint_string, p_button);
 }
 
-void RuntimeInspector::_show_runtime_resource_dialog(const StringName &p_prop_name, const String &p_hint_string, Button *p_button) {
-    RuntimeResourcePicker *picker = memnew(RuntimeResourcePicker);
-    picker->set_target_property(p_prop_name, p_hint_string);
+void RuntimeInspector::_show_asset_picker(const StringName &p_prop_name, const String &p_hint_string, Button *p_button) {
+    IdeamAssetPicker *picker = memnew(IdeamAssetPicker);
+    picker->configure_for_resource_type(StringName(p_hint_string), p_prop_name);
+    picker->set_enabled_sources(IdeamAssetPicker::SOURCE_ALL);
+    picker->set_selection_mode(IdeamAssetPicker::SELECT_SINGLE_ASSET);
 
-    // Connect the picker signal straight into the inspector assignment funnel
-    picker->connect("resource_selected", Callable(this, "_on_resource_file_selected").bind(p_hint_string, p_button));
+    picker->connect("asset_selected", Callable(this, "_on_asset_selected").bind(p_hint_string, p_button, picker));
     picker->connect("close_requested", Callable(picker, "queue_free"));
     picker->connect("canceled", Callable(picker, "queue_free"));
 
@@ -741,64 +762,61 @@ void RuntimeInspector::_show_runtime_resource_dialog(const StringName &p_prop_na
     picker->open_picker();
 }
 
-void RuntimeInspector::_show_editor_resource_dialog(const StringName &p_prop_name, const String &p_hint_string, Button *p_button) {
-#ifdef TOOLS_ENABLED
-    EditorFileDialog *dialog = memnew(EditorFileDialog);
-    dialog->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_FILE);
-    dialog->set_access(EditorFileDialog::ACCESS_RESOURCES);
-
-    // Apply filters based on schema type
-    if (p_hint_string == "Image") {
-        dialog->add_filter("*.png, *.jpg, *.jpeg, *.webp, *.svg, *.hdr, *.exr, *.tga, *.bmp", "Images");
-        dialog->add_filter("*.tres, *.res", "Resource Files");
-    } else if (!p_hint_string.is_empty()) {
-        dialog->add_filter("*.tres, *.res", vformat("%s Files", p_hint_string));
-    }
-    dialog->add_filter("*.*", "All Files");
-
-    dialog->connect("file_selected", Callable(this, "_on_resource_file_selected").bind(p_prop_name, p_hint_string, p_button));
-
-    // Auto-free dialog upon closure
-    dialog->connect("close_requested", Callable(dialog, "queue_free"));
-    dialog->connect("canceled", Callable(dialog, "queue_free"));
-
-    add_child(dialog);
-    dialog->popup_file_dialog();
-#else
-    _show_runtime_resource_dialog(p_prop_name, p_hint_string, p_button);
-#endif
-}
-
-void RuntimeInspector::_on_resource_file_selected(const String &p_path, const StringName &p_prop_name, const String &p_hint_string, Button *p_button) {
+void RuntimeInspector::_on_asset_selected(const Dictionary &p_result, const String &p_hint_string, Button *p_button, Object *p_picker) {
+    const StringName prop_name = p_result.get("context_tag", StringName());
+    const String path = p_result.get("path", String());
     Variant loaded_val;
 
-    if (p_hint_string == "Image") {
-        Ref<Image> img = Image::load_from_file(p_path);
-        if (img.is_valid() && !img->is_empty()) {
-            loaded_val = img;
+    const Variant direct_res = p_result.get("resource", Variant());
+    if (direct_res.get_type() == Variant::OBJECT && direct_res.operator Object *() != nullptr) {
+        if (p_hint_string == "Image") {
+            if (auto *tex = Object::cast_to<Texture2D>(direct_res.operator Object *())) {
+                loaded_val = tex->get_image();
+            } else {
+                loaded_val = direct_res;
+            }
         } else {
-            Ref<Resource> res = ResourceLoader::get_singleton()->load(p_path);
-            if (res.is_valid()) {
-                Ref<Texture2D> tex = Object::cast_to<Texture2D>(res.ptr());
-                if (tex.is_valid()) {
-                    loaded_val = tex->get_image();
-                } else {
-                    loaded_val = res;
+            loaded_val = direct_res;
+        }
+    } else if (!path.is_empty()) {
+        if (p_hint_string == "Image") {
+            Ref<Image> img = Image::load_from_file(path);
+            if (img.is_valid() && !img->is_empty()) {
+                loaded_val = img;
+            } else {
+                Ref<Resource> res = ResourceLoader::get_singleton()->load(path);
+                if (res.is_valid()) {
+                    Ref<Texture2D> tex = Object::cast_to<Texture2D>(res.ptr());
+                    if (tex.is_valid()) {
+                        loaded_val = tex->get_image();
+                    } else {
+                        loaded_val = res;
+                    }
                 }
             }
+        } else {
+            loaded_val = ResourceLoader::get_singleton()->load(path);
         }
-    } else {
-        loaded_val = ResourceLoader::get_singleton()->load(p_path);
     }
 
     if (loaded_val.get_type() != Variant::NIL && loaded_val.operator Object *() != nullptr) {
         if (p_button) {
-            p_button->set_text(p_path.get_file());
-            p_button->set_tooltip_text(p_path);
+            String display_label = path.is_empty() ? String() : path.get_file();
+            if (display_label.is_empty()) {
+                if (auto *res = Object::cast_to<Resource>(loaded_val.operator Object *())) {
+                    display_label = res->get_name().is_empty() ? res->get_class() : res->get_name();
+                }
+            }
+            p_button->set_text(display_label);
+            p_button->set_tooltip_text(path.is_empty() ? display_label : path);
         }
-        _emit_property_changed(p_prop_name, loaded_val);
+        _emit_property_changed(prop_name, loaded_val);
     } else {
-        UtilityFunctions::printerr(vformat("[RuntimeInspector] Failed to load resource from: %s", p_path));
+        UtilityFunctions::printerr(vformat("[RuntimeInspector] Failed to load resource from: %s", path));
+    }
+
+    if (auto *picker_node = Object::cast_to<Node>(p_picker)) {
+        picker_node->queue_free();
     }
 }
 
@@ -934,7 +952,7 @@ void RuntimeInspector::inspect_object(Object *p_target, const Ref<IdeamUndoRedo>
         }
 
         const String name = p.has("name") ? String(p["name"]) : String();
-        if (name.is_empty() || name == "script" || name.begins_with("_")) {
+        if (name.is_empty() || name == "script" || name.begins_with("_") || name.begins_with("metadata/_")) {
             continue;
         }
 

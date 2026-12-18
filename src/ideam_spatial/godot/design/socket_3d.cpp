@@ -265,8 +265,12 @@ godot::Joint3D *Socket3D::_spawn_physics_joint(Socket3D *p_other) {
 
     if (!joint) return nullptr;
     add_child(joint);
-    if (is_inside_tree() && get_tree() && get_tree()->get_edited_scene_root()) {
-        joint->set_owner(get_tree()->get_edited_scene_root());
+    if (is_inside_tree() && get_tree()) {
+        if (godot::Node *edited_root = get_tree()->get_edited_scene_root()) {
+            if (edited_root->is_ancestor_of(joint)) {
+                joint->set_owner(edited_root);
+            }
+        }
     }
 
     if (godot::PhysicsBody3D *body_a = find_enclosing_physics_body(get_parent())) {

@@ -68,11 +68,23 @@
 				Moves this character out of any previous location and into [param newLocation], updating bidirectional membership and undo history.
 			</description>
 		</method>
+		<method name="get_current_location" qualifiers="const">
+			<return type="Location" />
+			<description>
+				Resolves and returns the [Location] currently occupied by this character via [member current_location], or [code]null[/code] if unset.
+			</description>
+		</method>
 		<method name="get_goal_id" qualifiers="const">
 			<return type="int" />
 			<param index="0" name="goal" type="Plot" />
 			<description>
 				Returns the array index of [param goal] in [member goals], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_goals" qualifiers="const">
+			<return type="Plot[]" />
+			<description>
+				Resolves all [IdeamResourceLink] entries in [member goals] and returns the active [Plot] instances.
 			</description>
 		</method>
 		<method name="get_possession_id" qualifiers="const">
@@ -164,11 +176,25 @@
 				Removes the goal at index [param goal_ID] from [member goals].
 			</description>
 		</method>
+		<method name="set_current_location">
+			<return type="void" />
+			<param index="0" name="current_location" type="Location" />
+			<description>
+				Binds [member current_location] to [param current_location] via a cycle-safe [IdeamResourceLink].
+			</description>
+		</method>
 		<method name="set_goal">
 			<return type="void" />
 			<param index="0" name="goal" type="Plot" />
 			<description>
 				Adds [param goal] to [member goals] if not already tracked and emits [signal new_goal_set].
+			</description>
+		</method>
+		<method name="set_goals">
+			<return type="void" />
+			<param index="0" name="goals" type="Plot[]" />
+			<description>
+				Replaces [member goals] with cycle-safe [IdeamResourceLink] entries pointing to [param goals].
 			</description>
 		</method>
 		<method name="set_possessions">
@@ -187,11 +213,11 @@
 		</method>
 	</methods>
 	<members>
-		<member name="current_location" type="Location" setter="set_current_location" getter="get_current_location">
-			Current [Location] occupied by this character.
+		<member name="current_location" type="IdeamResourceLink" setter="set_current_location_link" getter="get_current_location_link">
+			Cycle-safe link to the current [Location] occupied by this character, or [code]null[/code] if unset.
 		</member>
-		<member name="goals" type="Plot[]" setter="set_goals" getter="get_goals" default="[]">
-			List of [Plot] objectives pursued by this character.
+		<member name="goals" type="IdeamResourceLink[]" setter="set_goal_links" getter="get_goal_links" default="[]">
+			List of cycle-safe [IdeamResourceLink] entries pointing to [Plot] objectives pursued by this character.
 		</member>
 		<member name="possessions" type="IdeamResourceLink[]" setter="set_possession_links" getter="get_possession_links" default="[]">
 			List of cycle-safe [IdeamResourceLink] entries pointing to [Prop] items currently held by this character.

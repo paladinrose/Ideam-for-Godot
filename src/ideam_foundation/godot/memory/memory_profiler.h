@@ -19,6 +19,7 @@
 #include "godot/memory/memory_grant_view.h"
 #include "godot/memory/memory_manager_resource.h"
 #include "godot/memory/memory_ribbon.h"
+#include "godot/tools/tool_workspace.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
 #include <godot_cpp/classes/button.hpp>
@@ -26,7 +27,6 @@
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/editor_undo_redo_manager.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
-#include <godot_cpp/classes/h_split_container.hpp>
 #include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/classes/item_list.hpp>
 #include <godot_cpp/classes/label.hpp>
@@ -51,13 +51,13 @@ namespace ideam::godot_ext {
 /**
  * @brief Interactive memory arena profiler combining `MemoryRibbon`, sidebar rosters, layout views, and grant inspectors.
  */
-class IDEAM_FOUNDATION_API MemoryProfiler : public godot::VBoxContainer {
-    GDCLASS(MemoryProfiler, godot::VBoxContainer)
+class IDEAM_FOUNDATION_API MemoryProfiler : public ToolWorkspace {
+    GDCLASS(MemoryProfiler, ToolWorkspace)
 
 private:
     static uint64_t shared_window_id_;
 
-    bool ui_initialized_ = false;
+    bool profiler_ui_initialized_ = false;
     godot::Ref<MemoryManagerResource> active_resource;
     godot::Ref<IdeamUndoRedo> undo_redo;
 
@@ -65,26 +65,17 @@ private:
     int context_menu_target_buffer_id = -1;
     godot::Vector<godot::StringName> context_menu_subscribers;
 
-    // Row 1: Control Bar
-    godot::HBoxContainer* control_bar = nullptr;
-    ThemeSelector* theme_selector_ui = nullptr;
-    godot::Button* save_btn = nullptr;
+    // Row 1 Custom Command Bar Telemetry (hosted in ToolWorkspace::custom_actions_box_)
     CircularGauge* fragmentation_gauge = nullptr;
     godot::Label* telemetry_summary_label = nullptr;
     godot::Button* compact_btn = nullptr;
-    godot::Button* help_btn = nullptr;
 
-    // Row 2: Ribbon
+    // Row 2: Ribbon Split above ToolWorkspace::workspace_split_
     MemoryRibbon* memory_ribbon = nullptr;
     godot::VSplitContainer* ribbon_workspace_split = nullptr;
     godot::PanelContainer* ribbon_container = nullptr;
 
-    // Row 3: Main Workspace
-    godot::HSplitContainer* workspace_split = nullptr;
-    godot::HSplitContainer* workspace_inner_split = nullptr;
-
-    // Column A: Sidebar Tabs
-    godot::TabContainer* sidebar_tabs = nullptr;
+    // Column A: Sidebar Tab Lists (hosted in ToolWorkspace::sidebar_tabs_)
     godot::ItemList* memory_buffer_list = nullptr;
     godot::PackedInt32Array selected_buffer_ids;
     int last_clicked_buffer_index = -1;
@@ -95,17 +86,14 @@ private:
     godot::ItemList* memory_grant_list = nullptr;
     int hovered_grant_index = -1;
 
-    // Column B: Primary Visualization
-    godot::ScrollContainer* center_scroll = nullptr;
-    godot::PanelContainer* view_container = nullptr;
+    // Column B: Primary Visualization (hosted in ToolWorkspace::center_host_)
     MemoryBufferView* memory_buffer_view = nullptr;
     ManagedBufferView* managed_buffer_view = nullptr;
     MemoryGrantView* memory_grant_view = nullptr;
 
-    // Column C: Pseudo-Inspector
-    godot::PanelContainer* inspector_panel = nullptr;
+    // Column C: Scrollable Pseudo-Inspector (hosted in ToolWorkspace::inspector_vbox_)
+    godot::ScrollContainer* inspector_scroll_ = nullptr;
     godot::VBoxContainer* inspector_content = nullptr;
-    godot::Label* inspector_title = nullptr;
     MemoryBufferSelectionView* current_selection_view = nullptr;
 
     godot::ConfirmationDialog* delete_confirm_dialog = nullptr;
@@ -118,6 +106,8 @@ private:
 protected:
     static void _bind_methods();
     static godot::Window* create_profiler_window();
+
+    void _populate_command_bar(godot::HBoxContainer* p_custom_actions) override;
 
 public:
     /** @brief Context-menu command identifiers for buffer authoring and selection filters. */
@@ -152,7 +142,7 @@ public:
         ACTION_SELECT_SUBSCRIBER_BASE = 1000
     };
 
-    MemoryProfiler() = default;
+    MemoryProfiler();
     ~MemoryProfiler() override = default;
 
     /** @brief Lazily builds the profiler UI when entering the scene tree. */
@@ -164,9 +154,10 @@ public:
     /** @brief Returns the profiler's `IdeamUndoRedo` stack. */
     [[nodiscard]] godot::Ref<IdeamUndoRedo> get_undo_redo() const { return undo_redo; }
 
-    void _on_save_pressed();
+    bool save_active_asset() override;
+    void _on_save_pressed() override;
     void _on_compact_pressed();
-    void _on_help_pressed();
+    void _on_help_pressed() override;
     /** @brief Refreshes fragmentation gauge and scale/rebase summary labels from `active_resource`. */
     void refresh_telemetry();
     void _show_context_menu(const godot::Vector2& p_global_pos, int p_buffer_id);
@@ -203,7 +194,6 @@ public:
     void _on_grant_list_mouse_exited();
 
     void _on_ribbon_inspection_requested(int p_block_type, int p_index, bool p_shift_pressed = false, bool p_ctrl_pressed = false);
-    void _on_theme_applied(const godot::Ref<godot::Theme>& p_theme, int p_index);
     void _on_part_selection_inspection_requested(int p_part_index);
     void _on_resource_changed();
 

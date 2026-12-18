@@ -44,6 +44,7 @@ void TutorialChecklistDock::_bind_methods() {
 }
 
 TutorialChecklistDock::TutorialChecklistDock() {
+    set_anchors_and_offsets_preset(PRESET_FULL_RECT);
     set_h_size_flags(SIZE_EXPAND_FILL);
     set_v_size_flags(SIZE_EXPAND_FILL);
     set_custom_minimum_size(Vector2(280.0f, 240.0f));

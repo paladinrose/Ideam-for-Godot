@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<class name="MemoryProfiler" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+<class name="MemoryProfiler" inherits="ToolWorkspace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
 		Tier 2 DOD Memory Profiler workspace visualizing arenas, buffer schemas, managed pools, and grants.
 	</brief_description>
@@ -40,12 +40,6 @@
 			<param index="0" name="buffer_ids" type="PackedInt32Array" />
 			<description>
 				Emitted when buffer deletion is requested outside the Godot editor so runtime hosts can handle [param buffer_ids] safely.
-			</description>
-		</signal>
-		<signal name="runtime_save_requested">
-			<param index="0" name="resource" type="MemoryManagerResource" />
-			<description>
-				Emitted when saving [param resource] is triggered outside the Godot editor.
 			</description>
 		</signal>
 	</signals>

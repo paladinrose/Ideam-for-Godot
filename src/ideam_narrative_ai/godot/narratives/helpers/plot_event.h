@@ -8,6 +8,7 @@
 #include "export.h"
 
 #include "godot/narratives/narremes/incident.h"
+#include "godot/utilities/ideam_resource_link.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
 #include <godot_cpp/classes/resource.hpp>
@@ -36,7 +37,7 @@ protected:
 private:
     godot::Ref<IdeamUndoRedo> undo_redo_;
     godot::String title;
-    godot::Ref<Incident> incident;
+    godot::Ref<IdeamResourceLink> incident_link;
     IncidentRequirement requirement = INCIDENT_REQ_HAS_NOT_HAPPENED;
 
     bool _is_ready = false;
@@ -65,6 +66,9 @@ public:
 
     void set_title(const godot::String &p_title);
     [[nodiscard]] godot::String get_title() const;
+
+    void set_incident_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_incident_link() const;
 
     void set_incident(const godot::Ref<Incident> &p_incident);
     [[nodiscard]] godot::Ref<Incident> get_incident() const;

@@ -258,9 +258,39 @@ uint32_t DataOrientedNarrative::_register_narreme_resource(
 
     const std::string name_utf8 = p_res->get_official_name().utf8().get_data();
     const uint32_t name_token   = narrative_dod_->intern_name_token(name_utf8);
-    if (!name_utf8.empty()) {
-        const std::string_view trait_sv(name_utf8);
-        narrative_dod_->compute_trait_bitmask_128(std::span<const std::string_view>(&trait_sv, 1), row.trait_bitmask_lo, row.trait_bitmask_hi);
+
+    auto collect_entry_tokens = [](
+        const godot::PackedInt32Array &p_ids,
+        const godot::Ref<NarrativeMetadataResource> &p_meta,
+        bool p_is_group
+    ) -> std::vector<std::string> {
+        std::vector<std::string> out;
+        out.reserve(static_cast<size_t>(p_ids.size()));
+        const char *fallback_prefix = p_is_group ? "group#" : "trait#";
+        for (int64_t i = 0; i < p_ids.size(); ++i) {
+            const int32_t id = p_ids[i];
+            if (p_meta.is_valid()) {
+                const godot::String title = p_is_group ? p_meta->get_group_title(id) : p_meta->get_trait_title(id);
+                const godot::String clean = title.strip_edges().to_lower();
+                if (!clean.is_empty()) {
+                    out.emplace_back(clean.utf8().get_data());
+                    continue;
+                }
+            }
+            out.emplace_back(std::string(fallback_prefix) + std::to_string(id));
+        }
+        return out;
+    };
+
+    const godot::Ref<NarrativeMetadataResource> narreme_meta = p_res->get_metadata();
+    const std::vector<std::string> trait_tokens = collect_entry_tokens(p_res->get_traits(), narreme_meta, false);
+    if (!trait_tokens.empty()) {
+        std::vector<std::string_view> trait_views;
+        trait_views.reserve(trait_tokens.size());
+        for (const std::string &tok : trait_tokens) {
+            trait_views.emplace_back(tok);
+        }
+        narrative_dod_->compute_trait_bitmask_128(trait_views, row.trait_bitmask_lo, row.trait_bitmask_hi);
     }
 
     const uint32_t slot = narrative_dod_->allocate_narreme(row);
@@ -292,7 +322,11 @@ uint32_t DataOrientedNarrative::_register_narreme_resource(
     } else if (p_narreme_type == core::NARREME_TYPE_PLOT) {
         if (godot::Ref<Plot> plot = p_res; plot.is_valid()) {
             core::PlotProgressionRowPOD plot_row{};
-            plot_row.status          = static_cast<int8_t>(plot->get_status());
+            plot_row.status = static_cast<int8_t>(plot->get_status());
+            const std::vector<std::string> group_tokens = collect_entry_tokens(plot->get_narrative_groups(), narreme_meta, true);
+            for (const std::string &gtok : group_tokens) {
+                plot_row.group_mask |= narrative_dod_->get_or_register_group_bitmask(gtok);
+            }
             const uint32_t plot_slot = narrative_dod_->allocate_plot(plot_row);
             if (plot_slot != core::INVALID_ID) {
                 object_id_to_plot_slot_[obj_id]  = plot_slot;

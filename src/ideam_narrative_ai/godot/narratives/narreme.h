@@ -9,13 +9,14 @@
 
 #include "godot/games/gameplay/gameplay_condition.h"
 #include "godot/linguistics/sememe_resource.h"
+#include "godot/narratives/narrative_metadata_resource.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
 #include <godot_cpp/classes/resource.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/packed_string_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/string_name.hpp>
-#include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/vector4.hpp>
 
 #include <cstdint>
@@ -36,8 +37,9 @@ protected:
     bool _is_ready             = false;
 
     godot::String official_name;
-    godot::TypedArray<godot::String> traits;
-    godot::TypedArray<godot::String> narrative_groups;
+    godot::Ref<NarrativeMetadataResource> metadata_;
+    godot::PackedInt32Array traits;
+    godot::PackedInt32Array narrative_groups;
     godot::Vector4 affinity = godot::Vector4(0.0f, 0.0f, 0.0f, 0.0f);
     godot::Ref<SemanticTagSetResource> semantic_tags_;
     godot::StringName help_topic_id_;
@@ -84,11 +86,44 @@ public:
     void set_official_name(const godot::String &p_name);
     [[nodiscard]] godot::String get_official_name() const { return official_name; }
 
-    void set_traits(const godot::TypedArray<godot::String> &p_traits);
-    [[nodiscard]] godot::TypedArray<godot::String> get_traits() const { return traits; }
+    virtual void set_metadata(const godot::Ref<NarrativeMetadataResource> &p_metadata);
+    [[nodiscard]] godot::Ref<NarrativeMetadataResource> get_metadata() const { return metadata_; }
 
-    void set_narrative_groups(const godot::TypedArray<godot::String> &p_groups);
-    [[nodiscard]] godot::TypedArray<godot::String> get_narrative_groups() const { return narrative_groups; }
+    void set_traits(const godot::PackedInt32Array &p_traits);
+    [[nodiscard]] godot::PackedInt32Array get_traits() const { return traits; }
+
+    void set_narrative_groups(const godot::PackedInt32Array &p_groups);
+    [[nodiscard]] godot::PackedInt32Array get_narrative_groups() const { return narrative_groups; }
+
+    // Traits convenience API (integer ID & title-based)
+    bool add_trait_id(int32_t p_trait_id);
+    bool remove_trait_id(int32_t p_trait_id);
+    [[nodiscard]] bool has_trait_id(int32_t p_trait_id) const;
+    int32_t add_trait_by_name(const godot::String &p_title);
+    bool remove_trait_by_name(const godot::String &p_title);
+    [[nodiscard]] bool has_trait_by_name(const godot::String &p_title) const;
+    [[nodiscard]] godot::PackedStringArray get_trait_names() const;
+
+    // Narrative Groups convenience API (integer ID & title-based)
+    bool add_narrative_group_id(int32_t p_group_id);
+    bool remove_narrative_group_id(int32_t p_group_id);
+    [[nodiscard]] bool has_narrative_group_id(int32_t p_group_id) const;
+    int32_t add_narrative_group_by_name(const godot::String &p_title);
+    bool remove_narrative_group_by_name(const godot::String &p_title);
+    [[nodiscard]] bool has_narrative_group_by_name(const godot::String &p_title) const;
+    [[nodiscard]] godot::PackedStringArray get_narrative_group_names() const;
+
+    // Fast-path & cross-table comparison API
+    [[nodiscard]] bool matches_trait_from(
+        int32_t p_other_trait_id,
+        const godot::Ref<NarrativeMetadataResource> &p_other_metadata
+    ) const;
+    [[nodiscard]] bool matches_narrative_group_from(
+        int32_t p_other_group_id,
+        const godot::Ref<NarrativeMetadataResource> &p_other_metadata
+    ) const;
+    [[nodiscard]] int32_t count_shared_traits(Narreme *p_other) const;
+    [[nodiscard]] int32_t count_shared_narrative_groups(Narreme *p_other) const;
 
     void set_affinity(const godot::Vector4 &p_affinity);
     [[nodiscard]] godot::Vector4 get_affinity() const { return affinity; }

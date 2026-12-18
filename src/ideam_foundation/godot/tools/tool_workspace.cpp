@@ -153,7 +153,7 @@ void ToolWorkspace::_ensure_ui() {
     }
     ui_initialized_ = true;
 
-    set_anchors_preset(PRESET_FULL_RECT);
+    set_anchors_and_offsets_preset(PRESET_FULL_RECT);
     set_h_size_flags(SIZE_EXPAND_FILL);
     set_v_size_flags(SIZE_EXPAND_FILL);
     set_process_input(true);
@@ -242,6 +242,7 @@ void ToolWorkspace::_ensure_ui() {
 
     sidebar_tabs_ = memnew(TabContainer);
     sidebar_tabs_->set_custom_minimum_size(Vector2(210.0f, 0.0f));
+    sidebar_tabs_->set_h_size_flags(SIZE_FILL);
     sidebar_tabs_->set_v_size_flags(SIZE_EXPAND_FILL);
     workspace_split_->add_child(sidebar_tabs_);
 
@@ -253,7 +254,9 @@ void ToolWorkspace::_ensure_ui() {
     center_scroll_ = memnew(ScrollContainer);
     center_scroll_->set_h_size_flags(SIZE_EXPAND_FILL);
     center_scroll_->set_v_size_flags(SIZE_EXPAND_FILL);
-    center_scroll_->set_custom_minimum_size(Vector2(320.0f, 0.0f));
+    center_scroll_->set_custom_minimum_size(Vector2(320.0f, 300.0f));
+    center_scroll_->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+    center_scroll_->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
     workspace_inner_split_->add_child(center_scroll_);
 
     center_host_ = memnew(PanelContainer);
@@ -273,6 +276,7 @@ void ToolWorkspace::_ensure_ui() {
             workspace_inner_split_,
             "",
             Vector2(260.0f, 0.0f));
+    inspector_panel_->set_h_size_flags(SIZE_FILL);
 
     inspector_vbox_ = memnew(VBoxContainer);
     inspector_vbox_->set_h_size_flags(SIZE_EXPAND_FILL);
@@ -298,9 +302,11 @@ void ToolWorkspace::_ensure_ui() {
         update_policy_btn_->select(static_cast<int>(tool_context_->get_update_commit_policy()));
     }
 
-    const auto tabs = ToolRegistry::get_singleton().get_sidebar_tabs_for_workspace(workspace_id_);
-    for (const auto &tab : tabs) {
-        ensure_sidebar_tab(tab);
+    if (auto_populate_registry_tabs_) {
+        const auto tabs = ToolRegistry::get_singleton().get_sidebar_tabs_for_workspace(workspace_id_);
+        for (const auto &tab : tabs) {
+            ensure_sidebar_tab(tab);
+        }
     }
 }
 
@@ -396,9 +402,11 @@ void ToolWorkspace::set_workspace_id(const StringName &p_id) {
     if (ui_initialized_) {
         _stamp_ui_selectors();
     }
-    const auto tabs = ToolRegistry::get_singleton().get_sidebar_tabs_for_workspace(workspace_id_);
-    for (const auto &tab : tabs) {
-        ensure_sidebar_tab(tab);
+    if (auto_populate_registry_tabs_) {
+        const auto tabs = ToolRegistry::get_singleton().get_sidebar_tabs_for_workspace(workspace_id_);
+        for (const auto &tab : tabs) {
+            ensure_sidebar_tab(tab);
+        }
     }
 }
 
@@ -472,6 +480,36 @@ void ToolWorkspace::set_tool_context(const Ref<ToolContext> &p_context) {
         update_policy_btn_->select(static_cast<int>(tool_context_->get_update_commit_policy()));
     }
     _rebuild_sidebar_lists();
+}
+
+VSplitContainer *ToolWorkspace::wrap_workspace_with_top_split(Control *p_top_panel) {
+    _ensure_ui();
+    if (!p_top_panel || !workspace_split_) {
+        return nullptr;
+    }
+
+    auto *vsplit = memnew(VSplitContainer);
+    vsplit->set_h_size_flags(SIZE_EXPAND_FILL);
+    vsplit->set_v_size_flags(SIZE_EXPAND_FILL);
+
+    const int ws_idx = workspace_split_->get_index();
+    if (Node *parent = workspace_split_->get_parent()) {
+        parent->remove_child(workspace_split_);
+    }
+    add_child(vsplit);
+    if (ws_idx >= 0 && ws_idx < get_child_count()) {
+        move_child(vsplit, ws_idx);
+    }
+
+    p_top_panel->set_h_size_flags(SIZE_EXPAND_FILL);
+    p_top_panel->set_v_size_flags(SIZE_FILL);
+    vsplit->add_child(p_top_panel);
+
+    workspace_split_->set_h_size_flags(SIZE_EXPAND_FILL);
+    workspace_split_->set_v_size_flags(SIZE_EXPAND_FILL);
+    vsplit->add_child(workspace_split_);
+
+    return vsplit;
 }
 
 void ToolWorkspace::set_chrome_visibility(

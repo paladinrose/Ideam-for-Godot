@@ -115,6 +115,7 @@ Window* IdeamGraphsPlugin::get_shared_composer_window() {
         win->set_transient(false);
         win->set_transient_to_focused(false);
         win->set_exclusive(false);
+        win->set_wrap_controls(false);
         win->connect("close_requested", Callable(singleton, "_on_composer_window_closed"));
 
         if (Engine::get_singleton()->is_editor_hint()) {

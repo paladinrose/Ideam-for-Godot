@@ -8,8 +8,8 @@
 #include "godot/controls/3d/ui_atlas_subviewport.h"
 #include "godot/controls/circular_gauge.h"
 #include "godot/controls/heatmap_grid.h"
+#include "godot/controls/ideam_asset_picker.h"
 #include "godot/controls/runtime_inspector.h"
-#include "godot/controls/runtime_resource_picker.h"
 #include "godot/controls/selection_list.h"
 #include "godot/controls/style_3d_resource.h"
 #include "godot/controls/theme_registry.h"
@@ -23,7 +23,7 @@ void register_controls_types(godot::ModuleInitializationLevel p_level) {
         GDREGISTER_CLASS(CircularGauge);
         GDREGISTER_CLASS(HeatmapGrid);
         GDREGISTER_CLASS(SelectionList);
-        GDREGISTER_CLASS(RuntimeResourcePicker);
+        GDREGISTER_CLASS(IdeamAssetPicker);
         GDREGISTER_CLASS(RuntimeInspector);
         GDREGISTER_CLASS(ThemeRegistry);
         GDREGISTER_CLASS(ThemeSelector);

@@ -1,5 +1,6 @@
 #include "godot/geomorphology/ui/planetary_systems_modeler.h"
 
+#include "godot/tools/tool_ui_helpers.h"
 #include "godot/worldgen_undo_helper.h"
 
 #ifdef TOOLS_ENABLED
@@ -104,8 +105,7 @@ PlanetarySystemsModeler *PlanetarySystemsModeler::get_or_create_shared_modeler(C
         : nullptr;
 
     if (existing_inst && existing_win) {
-        existing_win->popup_centered();
-        existing_win->grab_focus();
+        tool_ui::focus_or_popup_window(existing_win);
         return existing_inst;
     }
 

@@ -4,7 +4,7 @@
 		Trans-environment property inspector for DOD task schemas and live Godot Objects.
 	</brief_description>
 	<description>
-		[RuntimeInspector] dynamically generates editable Godot UI rows for both DOD logic property schemas (via C++ [code]build_inspector()[/code]) and reflected [Object] property lists (via [method inspect_object]). It supports scalars, enums, bitfields, vectors, colors, packed hex colors, nested structs, arrays of structs, and resource pickers (dispatching to [EditorFileDialog] in editor builds or [RuntimeResourcePicker] at runtime), optionally recording live mutations through [IdeamUndoRedo].
+		[RuntimeInspector] dynamically generates editable Godot UI rows for both DOD logic property schemas (via C++ [code]build_inspector()[/code]) and reflected [Object] property lists (via [method inspect_object]). It supports scalars, enums, bitfields, vectors, colors, packed hex colors, nested structs, arrays of structs, and resource pickers (via the unified [IdeamAssetPicker] across editor and runtime builds), optionally recording live mutations through [IdeamUndoRedo].
 	</description>
 	<tutorials>
 	</tutorials>

@@ -6,6 +6,7 @@
 #include "godot/narratives/helpers/narrative_condition.h"
 #include "godot/narratives/helpers/plot_event.h"
 #include "godot/narratives/helpers/relationship.h"
+#include "godot/narratives/narrative_metadata_resource.h"
 #include "godot/narratives/narrative_task_host.h"
 #include "godot/narratives/narratives_task_registration.h"
 #include "godot/narratives/narreme.h"
@@ -34,6 +35,7 @@ namespace ideam::godot_ext {
 void register_narratives_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
         // Core Narreme & Condition Bases
+        GDREGISTER_CLASS(NarrativeMetadataResource);
         GDREGISTER_CLASS(Narreme);
         GDREGISTER_CLASS(Incident_Condition);
 
@@ -68,6 +70,7 @@ void register_narratives_types(godot::ModuleInitializationLevel p_level) {
 
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
+        GDREGISTER_CLASS(NarremeTagListEditorProperty);
         GDREGISTER_CLASS(NarrativesInspector);
         GDREGISTER_CLASS(IdeamNarrativesPlugin);
     }

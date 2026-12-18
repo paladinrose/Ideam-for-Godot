@@ -14,7 +14,7 @@
 			<param index="0" name="resource" type="Resource" />
 			<param index="1" name="expected_class" type="StringName" default="&amp;&quot;&quot;" />
 			<description>
-				Binds this link to [param resource] without retaining a strong reference, registering its [code]ideam_stable_id[/code] metadata and recording its UID/path when saved on disk.
+				Binds this link to [param resource] without retaining a strong reference, registering its [code]_ideam_stable_id[/code] metadata and recording its UID/path when saved on disk.
 			</description>
 		</method>
 		<method name="clear_link">
@@ -75,7 +75,7 @@
 			<param index="0" name="resource" type="Resource" />
 			<param index="1" name="preferred_id" type="int" default="0" />
 			<description>
-				Registers [param resource] in [code]IdeamResourceRegistry[/code] via its [code]ideam_stable_id[/code] metadata and returns the assigned ID.
+				Registers [param resource] in [code]IdeamResourceRegistry[/code] via its [code]_ideam_stable_id[/code] metadata and returns the assigned ID.
 			</description>
 		</method>
 		<method name="resolve" qualifiers="const">
@@ -105,7 +105,10 @@
 			Godot [code]uid://[/code] string for rename-safe disk asset links.
 		</member>
 		<member name="stable_id" type="int" setter="set_stable_id" getter="get_stable_id" default="0">
-			Non-zero 64-bit stable identifier synced with the target's [code]ideam_stable_id[/code] metadata for runtime and JSON resolution.
+			Non-zero 64-bit stable identifier synced with the target's [code]_ideam_stable_id[/code] metadata for runtime and JSON resolution.
+		</member>
+		<member name="stable_id_hex" type="String" setter="" getter="get_stable_id_hex" default="&quot;&quot;">
+			Read-only hexadecimal representation of [member stable_id] for inspector display without integer-precision warnings.
 		</member>
 	</members>
 </class>

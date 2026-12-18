@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarremeTagListEditorProperty" inherits="EditorProperty" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Custom [EditorProperty] rendering [member Narreme.traits] and [member Narreme.narrative_groups] by human-readable titles.
+	</brief_description>
+	<description>
+		Displays, adds, creates, and removes integer ID tags in [Narreme] trait and narrative group lists using the titles defined in the narreme's assigned [NarrativeMetadataResource].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

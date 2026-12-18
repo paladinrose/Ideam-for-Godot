@@ -9,10 +9,11 @@
 
 #include "godot/narratives/narreme.h"
 #include "godot/narratives/narremes/character.h"
-#include "godot/narratives/narremes/location.h"
 #include "godot/utilities/ideam_resource_link.h"
 
 namespace ideam::godot_ext {
+
+class Location;
 
 /**
  * @brief Physical item or symbolic object owned by a `Character` or placed at a `Location`.
@@ -25,7 +26,7 @@ protected:
 
 private:
     godot::Ref<IdeamResourceLink> possessor_link;
-    godot::Ref<Location> current_location;
+    godot::Ref<IdeamResourceLink> current_location_link;
 
     void _apply_possessor_direct(const godot::Ref<Character> &p_new_possessor, bool p_as_lost = false);
     void _apply_location_direct(const godot::Ref<Location> &p_new_location);
@@ -41,6 +42,9 @@ public:
 
     void set_possessor(const godot::Ref<Character> &p_possessor);
     [[nodiscard]] godot::Ref<Character> get_possessor() const;
+
+    void set_current_location_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_current_location_link() const;
 
     void set_current_location(const godot::Ref<Location> &p_location);
     [[nodiscard]] godot::Ref<Location> get_current_location() const;

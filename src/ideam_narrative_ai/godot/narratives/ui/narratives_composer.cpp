@@ -6,6 +6,7 @@
 #include "godot/narratives/ui/plot_outliner.h"
 #include "godot/narratives/ui/relationship_map.h"
 #include "godot/tools/domain/domain_tool_interface.h"
+#include "godot/tools/tool_ui_helpers.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
 #ifdef TOOLS_ENABLED
@@ -175,27 +176,24 @@ void NarrativesComposer::_on_subtool_open_narreme_requested(const Ref<Narreme> &
 }
 
 NarrativesComposer *NarrativesComposer::get_or_create_shared_composer(Control *p_owner) {
+    if (p_owner) {
+        for (int i = 0; i < p_owner->get_child_count(); ++i) {
+            if (auto *existing = Object::cast_to<NarrativesComposer>(p_owner->get_child(i))) {
+                return existing;
+            }
+        }
+        auto *embedded = memnew(NarrativesComposer);
+        p_owner->add_child(embedded);
+        return embedded;
+    }
+
     if (shared_instance_ && shared_window_) {
-        shared_window_->popup_centered();
-        shared_window_->grab_focus();
+        tool_ui::focus_or_popup_window(shared_window_);
         return shared_instance_;
     }
 
     shared_instance_ = memnew(NarrativesComposer);
     shared_window_   = create_workspace_window(shared_instance_, "Ideam Narratives Composer", Vector2i(1180, 740));
-
-    Node *host_parent = p_owner;
-#ifdef TOOLS_ENABLED
-    if (!host_parent && Engine::get_singleton()->is_editor_hint()) {
-        if (auto *ei = EditorInterface::get_singleton()) {
-            host_parent = ei->get_base_control();
-        }
-    }
-#endif
-    if (host_parent) {
-        host_parent->add_child(shared_window_);
-    }
-    shared_window_->popup_centered();
     return shared_instance_;
 }
 

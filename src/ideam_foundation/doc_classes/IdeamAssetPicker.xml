@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="IdeamAssetPicker" inherits="ConfirmationDialog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified trans-environment (Editor + Runtime) modal picker for typed Godot resources, raw asset files, mounted packs, live instances, and directories.
+	</brief_description>
+	<description>
+		[IdeamAssetPicker] provides a single configurable [ConfirmationDialog] used identically in both the Godot Editor and exported runtime builds. It adapts its indexing backend automatically (reading [EditorFileSystem] in-editor and falling back to [DirAccess] plus [method ResourceLoader.get_resource_type] header scanning at runtime), supports Quick-Load and Folder Browser views, optional preview tiers, single/multi-asset or directory selection, mounted [code].pck[/code]/[code].zip[/code] packs, live [IdeamResourceRegistry] instances, and delegated external OS file selection.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="configure_for_resource_type">
+			<return type="void" />
+			<param index="0" name="resource_class" type="StringName" />
+			<param index="1" name="context_tag" type="StringName" default="&amp;&quot;&quot;" />
+			<description>
+				Configures class and extension filters plus preview defaults for selecting resources of type [param resource_class] (for example [code]"Character"[/code], [code]"Prop"[/code], or [code]"Texture2D"[/code]).
+			</description>
+		</method>
+		<method name="mount_resource_pack">
+			<return type="bool" />
+			<param index="0" name="pack_path" type="String" />
+			<description>
+				Mounts a Godot [code].pck[/code] or [code].zip[/code] resource pack via [method ProjectSettings.load_resource_pack], indexes newly exposed paths, and returns [code]true[/code] on success.
+			</description>
+		</method>
+		<method name="open_picker">
+			<return type="void" />
+			<description>
+				Refreshes enabled sidebar sources, indexes the initial source, updates filters and view layout, and opens the dialog centered.
+			</description>
+		</method>
+		<method name="refresh_sources">
+			<return type="void" />
+			<description>
+				Re-scans the active source and repopulates the displayed asset list or folder browser.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="allow_subclasses" type="bool" setter="set_allow_subclasses" getter="get_allow_subclasses" default="true">
+			When [code]true[/code], subclasses of entries in [member allowed_resource_classes] are accepted using [ClassDB].
+		</member>
+		<member name="allowed_extensions" type="PackedStringArray" setter="set_allowed_extensions" getter="get_allowed_extensions" default="PackedStringArray()">
+			Lowercase file extensions (without leading dots or wildcards) matched independently of [member allowed_resource_classes].
+		</member>
+		<member name="allowed_resource_classes" type="PackedStringArray" setter="set_allowed_resource_classes" getter="get_allowed_resource_classes" default="PackedStringArray()">
+			Resource class names used to filter [code].tres[/code]/[code].res[/code] files and live instances without force-loading them.
+		</member>
+		<member name="context_tag" type="StringName" setter="set_context_tag" getter="get_context_tag" default="&amp;&quot;&quot;">
+			Optional caller identifier echoed in emitted selection result dictionaries.
+		</member>
+		<member name="default_source" type="int" setter="set_default_source" getter="get_default_source" enum="IdeamAssetPicker.SourceKind" default="0">
+			Initial source selected when [method open_picker] runs (falling back to the first enabled source).
+		</member>
+		<member name="enabled_sources" type="int" setter="set_enabled_sources" getter="get_enabled_sources" is_bitfield="true" enum="IdeamAssetPicker.SourceFlag" default="31">
+			Bitmask of sources shown in the picker's left sidebar.
+		</member>
+		<member name="max_preview_image_bytes" type="int" setter="set_max_preview_image_bytes" getter="get_max_preview_image_bytes" default="2097152">
+			Maximum image file size (in bytes) decoded for cheap image thumbnails in [constant PREVIEW_CHEAP_THUMBNAILS] mode.
+		</member>
+		<member name="preview_mode" type="int" setter="set_preview_mode" getter="get_preview_mode" enum="IdeamAssetPicker.PreviewMode" default="1">
+			Controls how much preview work the footer performs when inspecting candidates.
+		</member>
+		<member name="root_directory" type="String" setter="set_root_directory" getter="get_root_directory" default="&quot;res://&quot;">
+			Root directory prefix scoped when scanning project or user data sources.
+		</member>
+		<member name="selection_mode" type="int" setter="set_selection_mode" getter="get_selection_mode" enum="IdeamAssetPicker.SelectionMode" default="0">
+			Configures single-asset, multi-asset, or directory selection behavior.
+		</member>
+		<member name="view_style" type="int" setter="set_view_style" getter="get_view_style" enum="IdeamAssetPicker.ViewStyle" default="0">
+			Controls whether the right pane uses Quick-Load style, Folder Browser style, or chooses automatically per source.
+		</member>
+	</members>
+	<signals>
+		<signal name="asset_selected">
+			<param index="0" name="result" type="Dictionary" />
+			<description>
+				Emitted when selection is confirmed, carrying the primary selection dictionary with keys [code]source[/code], [code]path[/code], [code]resource_class[/code], [code]stable_id[/code], [code]resource[/code], [code]is_directory[/code], and [code]context_tag[/code].
+			</description>
+		</signal>
+		<signal name="assets_selected">
+			<param index="0" name="results" type="Array" />
+			<description>
+				Emitted alongside [signal asset_selected] with an [Array] of all confirmed selection dictionaries (supporting multi-select).
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SELECT_SINGLE_ASSET" value="0" enum="SelectionMode">
+			Allows selecting a single file or live resource.
+		</constant>
+		<constant name="SELECT_MULTI_ASSET" value="1" enum="SelectionMode">
+			Allows selecting multiple files or live resources.
+		</constant>
+		<constant name="SELECT_DIRECTORY" value="2" enum="SelectionMode">
+			Selects a directory in the folder browser (or via the external directory dialog).
+		</constant>
+		<constant name="SOURCE_PROJECT_RES" value="1" enum="SourceFlag" is_bitfield="true">
+			Enables the project [code]res://[/code] source.
+		</constant>
+		<constant name="SOURCE_MOUNTED_PACKS" value="2" enum="SourceFlag" is_bitfield="true">
+			Enables mounted [code].pck[/code]/[code].zip[/code] packs and the mount button.
+		</constant>
+		<constant name="SOURCE_LIVE_INSTANCES" value="4" enum="SourceFlag" is_bitfield="true">
+			Enables live in-memory resources tracked by [IdeamResourceRegistry].
+		</constant>
+		<constant name="SOURCE_USER_DATA" value="8" enum="SourceFlag" is_bitfield="true">
+			Enables the [code]user://[/code] data directory source.
+		</constant>
+		<constant name="SOURCE_EXTERNAL_OS" value="16" enum="SourceFlag" is_bitfield="true">
+			Enables delegated native OS file/directory selection via [FileDialog].
+		</constant>
+		<constant name="SOURCE_ALL_VIRTUAL" value="15" enum="SourceFlag" is_bitfield="true">
+			Enables all virtual/runtime-safe sources without external OS browsing.
+		</constant>
+		<constant name="SOURCE_ALL" value="31" enum="SourceFlag" is_bitfield="true">
+			Enables every source including external OS browsing.
+		</constant>
+		<constant name="SOURCE_KIND_PROJECT_RES" value="0" enum="SourceKind">
+			Project [code]res://[/code] source identifier.
+		</constant>
+		<constant name="SOURCE_KIND_MOUNTED_PACK" value="1" enum="SourceKind">
+			Mounted [code].pck[/code]/[code].zip[/code] pack source identifier.
+		</constant>
+		<constant name="SOURCE_KIND_LIVE_INSTANCE" value="2" enum="SourceKind">
+			Live [IdeamResourceRegistry] instance source identifier.
+		</constant>
+		<constant name="SOURCE_KIND_USER_DATA" value="3" enum="SourceKind">
+			User data [code]user://[/code] source identifier.
+		</constant>
+		<constant name="SOURCE_KIND_EXTERNAL_OS" value="4" enum="SourceKind">
+			External OS filesystem source identifier.
+		</constant>
+		<constant name="PREVIEW_NONE" value="0" enum="PreviewMode">
+			Hides the preview footer completely.
+		</constant>
+		<constant name="PREVIEW_METADATA_ONLY" value="1" enum="PreviewMode">
+			Shows lightweight metadata (name, path, detected class, file size) without decoding images or loading resources.
+		</constant>
+		<constant name="PREVIEW_CHEAP_THUMBNAILS" value="2" enum="PreviewMode">
+			Additionally decodes small image files up to [member max_preview_image_bytes] without invoking [ResourceLoader].
+		</constant>
+		<constant name="PREVIEW_FULL_RESOURCE" value="3" enum="PreviewMode">
+			Loads [code]res://[/code] or live resources on selection to preview [Texture2D] thumbnails and resource names.
+		</constant>
+		<constant name="VIEW_AUTO" value="0" enum="ViewStyle">
+			Uses Quick-Load style for indexed sources and Folder Browser style for [code]user://[/code] or directory selection, with a toggle button.
+		</constant>
+		<constant name="VIEW_QUICK_LOAD" value="1" enum="ViewStyle">
+			Forces flat searchable Quick-Load style (except directory mode).
+		</constant>
+		<constant name="VIEW_FILE_BROWSER" value="2" enum="ViewStyle">
+			Forces folder tree plus file browser style (except live instances).
+		</constant>
+	</constants>
+</class>

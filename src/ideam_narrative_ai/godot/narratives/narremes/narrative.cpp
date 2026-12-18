@@ -8,6 +8,7 @@
 #include "godot/narratives/narremes/location.h"
 #include "godot/narratives/narremes/plot.h"
 #include "godot/narratives/narremes/prop.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -16,6 +17,46 @@
 namespace ideam::godot_ext {
 
 namespace {
+
+template <typename T>
+void register_roster_items(
+    const godot::TypedArray<T> &p_arr,
+    const godot::Ref<NarrativeMetadataResource> &p_default_metadata = godot::Ref<NarrativeMetadataResource>()
+) {
+    for (int i = 0; i < p_arr.size(); ++i) {
+        const godot::Ref<T> item = p_arr[i];
+        if (item.is_valid()) {
+            IdeamResourceRegistry::register_resource(item);
+            if (p_default_metadata.is_valid() && item->get_metadata().is_null()) {
+                item->set_metadata(p_default_metadata);
+            }
+        }
+    }
+}
+
+template <typename T>
+void propagate_metadata_to_item(
+    const godot::Ref<T> &p_item,
+    const godot::Ref<NarrativeMetadataResource> &p_metadata,
+    bool p_overwrite = false
+) {
+    if (p_metadata.is_null() || p_item.is_null()) return;
+    if (p_overwrite || p_item->get_metadata().is_null()) {
+        p_item->set_metadata(p_metadata);
+    }
+}
+
+template <typename T>
+void apply_metadata_to_roster_items(
+    const godot::TypedArray<T> &p_arr,
+    const godot::Ref<NarrativeMetadataResource> &p_metadata,
+    bool p_overwrite = false
+) {
+    if (p_metadata.is_null()) return;
+    for (int i = 0; i < p_arr.size(); ++i) {
+        propagate_metadata_to_item(godot::Ref<T>(p_arr[i]), p_metadata, p_overwrite);
+    }
+}
 
 template <typename T>
 godot::TypedArray<godot::String> gather_names_impl(const godot::TypedArray<T> &p_arr) {
@@ -229,6 +270,7 @@ void Narrative::_bind_methods() {
     ClassDB::bind_method(D_METHOD("fill_story", "story_ID", "plot_ID", "replace_type"), &Narrative::fill_story);
     ClassDB::bind_method(D_METHOD("vacate_story", "story_ID"), &Narrative::vacate_story);
 
+    ClassDB::bind_method(D_METHOD("apply_default_metadata_to_roster", "overwrite"), &Narrative::apply_default_metadata_to_roster, DEFVAL(false));
     ClassDB::bind_method(D_METHOD("_apply_roster_snapshot", "snapshot"), &Narrative::_apply_roster_snapshot);
 
     BIND_ENUM_CONSTANT(FIT_BASIC);
@@ -287,45 +329,78 @@ Narrative::~Narrative() = default;
 
 void Narrative::initialize() {
     Narreme::initialize();
+    const godot::Ref<NarrativeMetadataResource> default_meta = get_metadata();
+    register_roster_items(characters, default_meta);
+    register_roster_items(roles, default_meta);
+    register_roster_items(props, default_meta);
+    register_roster_items(symbols, default_meta);
+    register_roster_items(locations, default_meta);
+    register_roster_items(places, default_meta);
+    register_roster_items(incidents, default_meta);
+    register_roster_items(moments, default_meta);
+    register_roster_items(plots, default_meta);
+    register_roster_items(stories, default_meta);
     setup_narrative();
     if (begin_narrative_on_ready && !godot::Engine::get_singleton()->is_editor_hint()) {
         begin_narrative();
     }
 }
 
+void Narrative::set_metadata(const godot::Ref<NarrativeMetadataResource> &p_metadata) {
+    Narreme::set_metadata(p_metadata);
+    if (p_metadata.is_valid()) {
+        apply_default_metadata_to_roster(false);
+    }
+}
+
+void Narrative::apply_default_metadata_to_roster(bool p_overwrite) {
+    const godot::Ref<NarrativeMetadataResource> default_meta = get_metadata();
+    if (default_meta.is_null()) return;
+    apply_metadata_to_roster_items(characters, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(roles, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(props, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(symbols, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(locations, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(places, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(incidents, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(moments, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(plots, default_meta, p_overwrite);
+    apply_metadata_to_roster_items(stories, default_meta, p_overwrite);
+}
+
 void Narrative::set_begin_narrative_on_ready(bool p_val) { begin_narrative_on_ready = p_val; }
 bool Narrative::get_begin_narrative_on_ready() const { return begin_narrative_on_ready; }
-void Narrative::set_characters(const godot::TypedArray<Character> &p_arr) { characters = p_arr; }
+void Narrative::set_characters(const godot::TypedArray<Character> &p_arr) { characters = p_arr; register_roster_items(characters, get_metadata()); }
 godot::TypedArray<Character> Narrative::get_characters() const { return characters; }
-void Narrative::set_roles(const godot::TypedArray<Character> &p_arr) { roles = p_arr; }
+void Narrative::set_roles(const godot::TypedArray<Character> &p_arr) { roles = p_arr; register_roster_items(roles, get_metadata()); }
 godot::TypedArray<Character> Narrative::get_roles() const { return roles; }
 void Narrative::set_role_assignments(const godot::TypedArray<int> &p_arr) { role_assignments = p_arr; }
 godot::TypedArray<int> Narrative::get_role_assignments() const { return role_assignments; }
 
-void Narrative::set_props(const godot::TypedArray<Prop> &p_arr) { props = p_arr; }
+void Narrative::set_props(const godot::TypedArray<Prop> &p_arr) { props = p_arr; register_roster_items(props, get_metadata()); }
 godot::TypedArray<Prop> Narrative::get_props() const { return props; }
-void Narrative::set_symbols(const godot::TypedArray<Prop> &p_arr) { symbols = p_arr; }
+void Narrative::set_symbols(const godot::TypedArray<Prop> &p_arr) { symbols = p_arr; register_roster_items(symbols, get_metadata()); }
 godot::TypedArray<Prop> Narrative::get_symbols() const { return symbols; }
 void Narrative::set_symbol_assignments(const godot::TypedArray<int> &p_arr) { symbol_assignments = p_arr; }
 godot::TypedArray<int> Narrative::get_symbol_assignments() const { return symbol_assignments; }
 
-void Narrative::set_locations(const godot::TypedArray<Location> &p_arr) { locations = p_arr; }
+void Narrative::set_locations(const godot::TypedArray<Location> &p_arr) { locations = p_arr; register_roster_items(locations, get_metadata()); }
 godot::TypedArray<Location> Narrative::get_locations() const { return locations; }
-void Narrative::set_places(const godot::TypedArray<Location> &p_arr) { places = p_arr; }
+void Narrative::set_places(const godot::TypedArray<Location> &p_arr) { places = p_arr; register_roster_items(places, get_metadata()); }
 godot::TypedArray<Location> Narrative::get_places() const { return places; }
 void Narrative::set_place_assignments(const godot::TypedArray<int> &p_arr) { place_assignments = p_arr; }
 godot::TypedArray<int> Narrative::get_place_assignments() const { return place_assignments; }
 
-void Narrative::set_incidents(const godot::TypedArray<Incident> &p_arr) { incidents = p_arr; }
+void Narrative::set_incidents(const godot::TypedArray<Incident> &p_arr) { incidents = p_arr; register_roster_items(incidents, get_metadata()); }
 godot::TypedArray<Incident> Narrative::get_incidents() const { return incidents; }
-void Narrative::set_moments(const godot::TypedArray<Incident> &p_arr) { moments = p_arr; }
+void Narrative::set_moments(const godot::TypedArray<Incident> &p_arr) { moments = p_arr; register_roster_items(moments, get_metadata()); }
 godot::TypedArray<Incident> Narrative::get_moments() const { return moments; }
 void Narrative::set_moment_assignments(const godot::TypedArray<int> &p_arr) { moment_assignments = p_arr; }
 godot::TypedArray<int> Narrative::get_moment_assignments() const { return moment_assignments; }
 
-void Narrative::set_plots(const godot::TypedArray<Plot> &p_arr) { plots = p_arr; }
+void Narrative::set_plots(const godot::TypedArray<Plot> &p_arr) { plots = p_arr; register_roster_items(plots, get_metadata()); }
 godot::TypedArray<Plot> Narrative::get_plots() const { return plots; }
-void Narrative::set_stories(const godot::TypedArray<Plot> &p_arr) { stories = p_arr; }
+void Narrative::set_stories(const godot::TypedArray<Plot> &p_arr) { stories = p_arr; register_roster_items(stories, get_metadata()); }
 godot::TypedArray<Plot> Narrative::get_stories() const { return stories; }
 void Narrative::set_story_assignments(const godot::TypedArray<int> &p_arr) { story_assignments = p_arr; }
 godot::TypedArray<int> Narrative::get_story_assignments() const { return story_assignments; }
@@ -515,6 +590,8 @@ int Narrative::get_role_id(const godot::Ref<Character> &r) const { return get_it
 bool Narrative::has_role(const godot::Ref<Character> &r) const { return get_role_id(r) >= 0; }
 
 int Narrative::add_character(const godot::Ref<Character> &p_char) {
+    IdeamResourceRegistry::register_resource(p_char);
+    propagate_metadata_to_item(p_char, get_metadata());
     int id = get_character_id(p_char);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -547,6 +624,8 @@ bool Narrative::remove_character_at(int p_id) {
 }
 
 int Narrative::add_role(const godot::Ref<Character> &p_role) {
+    IdeamResourceRegistry::register_resource(p_role);
+    propagate_metadata_to_item(p_role, get_metadata());
     int id = get_role_id(p_role);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -761,6 +840,8 @@ int Narrative::get_symbol_id(const godot::Ref<Prop> &s) const { return get_item_
 bool Narrative::has_symbol(const godot::Ref<Prop> &s) const { return get_symbol_id(s) >= 0; }
 
 int Narrative::add_prop(const godot::Ref<Prop> &p_prop) {
+    IdeamResourceRegistry::register_resource(p_prop);
+    propagate_metadata_to_item(p_prop, get_metadata());
     int id = get_prop_id(p_prop);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -793,6 +874,8 @@ bool Narrative::remove_prop_at(int p_id) {
 }
 
 int Narrative::add_symbol(const godot::Ref<Prop> &p_sym) {
+    IdeamResourceRegistry::register_resource(p_sym);
+    propagate_metadata_to_item(p_sym, get_metadata());
     int id = get_symbol_id(p_sym);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -920,6 +1003,8 @@ int Narrative::get_place_id(const godot::Ref<Location> &p) const { return get_it
 bool Narrative::has_place(const godot::Ref<Location> &p) const { return get_place_id(p) >= 0; }
 
 int Narrative::add_location(const godot::Ref<Location> &p_loc) {
+    IdeamResourceRegistry::register_resource(p_loc);
+    propagate_metadata_to_item(p_loc, get_metadata());
     int id = get_location_id(p_loc);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -952,6 +1037,8 @@ bool Narrative::remove_location_at(int p_id) {
 }
 
 int Narrative::add_place(const godot::Ref<Location> &p_place) {
+    IdeamResourceRegistry::register_resource(p_place);
+    propagate_metadata_to_item(p_place, get_metadata());
     int id = get_place_id(p_place);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -1076,6 +1163,8 @@ int Narrative::get_moment_id(const godot::Ref<Incident> &m) const { return get_i
 bool Narrative::has_moment(const godot::Ref<Incident> &m) const { return get_moment_id(m) >= 0; }
 
 int Narrative::add_incident(const godot::Ref<Incident> &p_inc) {
+    IdeamResourceRegistry::register_resource(p_inc);
+    propagate_metadata_to_item(p_inc, get_metadata());
     int id = get_incident_id(p_inc);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -1108,6 +1197,8 @@ bool Narrative::remove_incident_at(int p_id) {
 }
 
 int Narrative::add_moment(const godot::Ref<Incident> &p_mom) {
+    IdeamResourceRegistry::register_resource(p_mom);
+    propagate_metadata_to_item(p_mom, get_metadata());
     int id = get_moment_id(p_mom);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -1262,6 +1353,8 @@ int Narrative::get_story_id(const godot::Ref<Plot> &s) const { return get_item_i
 bool Narrative::has_story(const godot::Ref<Plot> &s) const { return get_story_id(s) >= 0; }
 
 int Narrative::add_plot(const godot::Ref<Plot> &p_plot) {
+    IdeamResourceRegistry::register_resource(p_plot);
+    propagate_metadata_to_item(p_plot, get_metadata());
     int id = get_plot_id(p_plot);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();
@@ -1294,6 +1387,8 @@ bool Narrative::remove_plot_at(int p_id) {
 }
 
 int Narrative::add_story(const godot::Ref<Plot> &p_story) {
+    IdeamResourceRegistry::register_resource(p_story);
+    propagate_metadata_to_item(p_story, get_metadata());
     int id = get_story_id(p_story);
     if (id < 0) {
         const godot::Dictionary before = _capture_roster_snapshot();

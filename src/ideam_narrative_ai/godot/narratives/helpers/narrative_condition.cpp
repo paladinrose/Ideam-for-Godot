@@ -1,6 +1,7 @@
 #include "godot/narratives/helpers/narrative_condition.h"
 
 #include "godot/narratives/narreme.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
@@ -10,13 +11,22 @@ namespace ideam::godot_ext {
 void Narrative_Condition::_bind_methods() {
     using namespace godot;
 
+    IdeamResourceRegistry::register_property_link_type("Narrative_Condition", "subject", "Narreme");
+    IdeamResourceRegistry::register_property_link_type("Narrative_Condition", "object", "Narreme");
+
+    ClassDB::bind_method(D_METHOD("set_subject_link", "subject"), &Narrative_Condition::set_subject_link);
+    ClassDB::bind_method(D_METHOD("get_subject_link"), &Narrative_Condition::get_subject_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "subject", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_subject_link", "get_subject_link");
+
     ClassDB::bind_method(D_METHOD("set_subject", "subject"), &Narrative_Condition::set_subject);
     ClassDB::bind_method(D_METHOD("get_subject"), &Narrative_Condition::get_subject);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "subject", PROPERTY_HINT_RESOURCE_TYPE, "Narreme"), "set_subject", "get_subject");
+
+    ClassDB::bind_method(D_METHOD("set_object_link", "object"), &Narrative_Condition::set_object_link);
+    ClassDB::bind_method(D_METHOD("get_object_link"), &Narrative_Condition::get_object_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "object", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_object_link", "get_object_link");
 
     ClassDB::bind_method(D_METHOD("set_object", "object"), &Narrative_Condition::set_object);
     ClassDB::bind_method(D_METHOD("get_object"), &Narrative_Condition::get_object);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "object", PROPERTY_HINT_RESOURCE_TYPE, "Narreme"), "set_object", "get_object");
 
     ClassDB::bind_method(D_METHOD("set_condition", "condition"), &Narrative_Condition::set_condition);
     ClassDB::bind_method(D_METHOD("get_condition"), &Narrative_Condition::get_condition);
@@ -75,9 +85,12 @@ void Narrative_Condition::set_undo_redo(const godot::Ref<IdeamUndoRedo> &p_undo_
     }
 }
 
-void Narrative_Condition::set_subject(const godot::Ref<Narreme> &p_subject) {
-    if (_subject == p_subject) return;
-    _subject = p_subject;
+void Narrative_Condition::set_subject_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (_subject_link == p_link) return;
+    _subject_link = p_link;
+    if (_subject_link.is_valid() && godot::String(_subject_link->get_expected_class()).is_empty()) {
+        _subject_link->set_expected_class("Narreme");
+    }
     sync_semantic_predicate_key();
     if (_is_ready) {
         emit_signal("subject_changed", this);
@@ -85,11 +98,32 @@ void Narrative_Condition::set_subject(const godot::Ref<Narreme> &p_subject) {
     emit_changed();
 }
 
-godot::Ref<Narreme> Narrative_Condition::get_subject() const { return _subject; }
+godot::Ref<IdeamResourceLink> Narrative_Condition::get_subject_link() const { return _subject_link; }
 
-void Narrative_Condition::set_object(const godot::Ref<Narreme> &p_object) {
-    if (_object == p_object) return;
-    _object = p_object;
+void Narrative_Condition::set_subject(const godot::Ref<Narreme> &p_subject) {
+    if (get_subject() == p_subject) return;
+    if (p_subject.is_valid()) {
+        _subject_link = IdeamResourceLink::from_resource(p_subject, "Narreme");
+    } else {
+        _subject_link.unref();
+    }
+    sync_semantic_predicate_key();
+    if (_is_ready) {
+        emit_signal("subject_changed", this);
+    }
+    emit_changed();
+}
+
+godot::Ref<Narreme> Narrative_Condition::get_subject() const {
+    return _subject_link.is_valid() ? _subject_link->resolve_as<Narreme>() : godot::Ref<Narreme>();
+}
+
+void Narrative_Condition::set_object_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (_object_link == p_link) return;
+    _object_link = p_link;
+    if (_object_link.is_valid() && godot::String(_object_link->get_expected_class()).is_empty()) {
+        _object_link->set_expected_class("Narreme");
+    }
     sync_semantic_predicate_key();
     if (_is_ready) {
         emit_signal("object_changed", this);
@@ -97,7 +131,25 @@ void Narrative_Condition::set_object(const godot::Ref<Narreme> &p_object) {
     emit_changed();
 }
 
-godot::Ref<Narreme> Narrative_Condition::get_object() const { return _object; }
+godot::Ref<IdeamResourceLink> Narrative_Condition::get_object_link() const { return _object_link; }
+
+void Narrative_Condition::set_object(const godot::Ref<Narreme> &p_object) {
+    if (get_object() == p_object) return;
+    if (p_object.is_valid()) {
+        _object_link = IdeamResourceLink::from_resource(p_object, "Narreme");
+    } else {
+        _object_link.unref();
+    }
+    sync_semantic_predicate_key();
+    if (_is_ready) {
+        emit_signal("object_changed", this);
+    }
+    emit_changed();
+}
+
+godot::Ref<Narreme> Narrative_Condition::get_object() const {
+    return _object_link.is_valid() ? _object_link->resolve_as<Narreme>() : godot::Ref<Narreme>();
+}
 
 void Narrative_Condition::set_condition(int p_condition) {
     if (_condition == p_condition) return;
@@ -128,8 +180,10 @@ bool Narrative_Condition::get_object_is_symbolic() const { return object_is_symb
 void Narrative_Condition::set_semantic_predicate_key(const godot::StringName &p_key) {
     if (semantic_predicate_key_ == p_key) return;
     semantic_predicate_key_ = p_key;
-    if (_subject.is_valid() && p_key != godot::StringName()) {
-        const int matched_id = _subject->find_condition_id_by_key(p_key, _object.ptr());
+    const godot::Ref<Narreme> subj = get_subject();
+    const godot::Ref<Narreme> obj = get_object();
+    if (subj.is_valid() && p_key != godot::StringName()) {
+        const int matched_id = subj->find_condition_id_by_key(p_key, obj.ptr());
         if (matched_id >= 0 && matched_id != _condition) {
             _condition = matched_id;
             if (_is_ready) {
@@ -150,21 +204,25 @@ void Narrative_Condition::set_semantic_frame(const godot::Ref<SemanticFrameResou
 }
 
 void Narrative_Condition::sync_semantic_predicate_key() {
-    if (!_subject.is_valid()) {
+    const godot::Ref<Narreme> subj = get_subject();
+    if (!subj.is_valid()) {
         return;
     }
-    const godot::Dictionary desc = _subject->describe_narrative_condition(_condition, _object.ptr());
+    const godot::Ref<Narreme> obj = get_object();
+    const godot::Dictionary desc = subj->describe_narrative_condition(_condition, obj.ptr());
     if (!desc.is_empty()) {
         semantic_predicate_key_ = godot::StringName(godot::String(desc.get("canonical_key", "")));
     }
 }
 
 bool Narrative_Condition::set_condition_by_key(const godot::StringName &p_canonical_key) {
-    if (!_subject.is_valid()) {
+    const godot::Ref<Narreme> subj = get_subject();
+    if (!subj.is_valid()) {
         semantic_predicate_key_ = p_canonical_key;
         return false;
     }
-    const int id = _subject->find_condition_id_by_key(p_canonical_key, _object.ptr());
+    const godot::Ref<Narreme> obj = get_object();
+    const int id = subj->find_condition_id_by_key(p_canonical_key, obj.ptr());
     if (id < 0) {
         return false;
     }
@@ -174,20 +232,23 @@ bool Narrative_Condition::set_condition_by_key(const godot::StringName &p_canoni
 }
 
 godot::Dictionary Narrative_Condition::get_semantic_descriptor() const {
-    if (!_subject.is_valid()) {
+    const godot::Ref<Narreme> subj = get_subject();
+    if (!subj.is_valid()) {
         return godot::Dictionary();
     }
-    return _subject->describe_narrative_condition(_condition, _object.ptr());
+    const godot::Ref<Narreme> obj = get_object();
+    return subj->describe_narrative_condition(_condition, obj.ptr());
 }
 
 godot::String Narrative_Condition::format_sentence() const {
-    if (!_subject.is_valid()) {
+    const godot::Ref<Narreme> subj = get_subject();
+    if (!subj.is_valid()) {
         return godot::String("[No Subject]");
     }
 
-    godot::String subj_name = _subject->get_official_name();
+    godot::String subj_name = subj->get_official_name();
     if (subj_name.is_empty()) {
-        subj_name = _subject->get_class_name_str();
+        subj_name = subj->get_class_name_str();
     }
 
     const godot::Dictionary desc = get_semantic_descriptor();
@@ -195,10 +256,11 @@ godot::String Narrative_Condition::format_sentence() const {
         ? godot::String("meets condition #") + godot::String::num_int64(_condition)
         : godot::String(desc.get("display_fragment", ""));
 
-    if (_object.is_valid()) {
-        godot::String obj_name = _object->get_official_name();
+    const godot::Ref<Narreme> obj = get_object();
+    if (obj.is_valid()) {
+        godot::String obj_name = obj->get_official_name();
         if (obj_name.is_empty()) {
-            obj_name = _object->get_class_name_str();
+            obj_name = obj->get_class_name_str();
         }
         return subj_name + godot::String(" ") + fragment + godot::String(" ") + obj_name;
     }
@@ -212,12 +274,20 @@ void Narrative_Condition::_apply_configuration_direct(
     bool p_subject_symbolic,
     bool p_object_symbolic
 ) {
-    const bool subj_diff = (_subject != p_subject);
-    const bool obj_diff  = (_object != p_object);
+    const bool subj_diff = (get_subject() != p_subject);
+    const bool obj_diff  = (get_object() != p_object);
     const bool cond_diff = (_condition != p_condition);
 
-    _subject            = p_subject;
-    _object             = p_object;
+    if (p_subject.is_valid()) {
+        _subject_link = IdeamResourceLink::from_resource(p_subject, "Narreme");
+    } else {
+        _subject_link.unref();
+    }
+    if (p_object.is_valid()) {
+        _object_link = IdeamResourceLink::from_resource(p_object, "Narreme");
+    } else {
+        _object_link.unref();
+    }
     _condition          = p_condition;
     subject_is_symbolic = p_subject_symbolic;
     object_is_symbolic  = p_object_symbolic;
@@ -239,15 +309,17 @@ void Narrative_Condition::commit_configuration(
     bool p_object_symbolic,
     const godot::String &p_action_name
 ) {
-    if (_subject == p_subject && _condition == p_condition && _object == p_object &&
+    const godot::Ref<Narreme> cur_subject = get_subject();
+    const godot::Ref<Narreme> cur_object  = get_object();
+    if (cur_subject == p_subject && _condition == p_condition && cur_object == p_object &&
         subject_is_symbolic == p_subject_symbolic && object_is_symbolic == p_object_symbolic) {
         return;
     }
 
     if (_can_record_undo()) {
-        const godot::Ref<Narreme> old_subject = _subject;
+        const godot::Ref<Narreme> old_subject = cur_subject;
         const int old_condition               = _condition;
-        const godot::Ref<Narreme> old_object  = _object;
+        const godot::Ref<Narreme> old_object  = cur_object;
         const bool old_subj_sym               = subject_is_symbolic;
         const bool old_obj_sym                = object_is_symbolic;
 
@@ -267,9 +339,11 @@ void Narrative_Condition::commit_configuration(
 }
 
 NarremeConditionStatus Narrative_Condition::evaluate_condition() {
-    if (!_subject.is_valid()) return NarremeConditionStatus::CANNOT_MEET;
+    const godot::Ref<Narreme> subj = get_subject();
+    if (!subj.is_valid()) return NarremeConditionStatus::CANNOT_MEET;
 
-    const NarremeConditionStatus new_status          = _subject->check_narrative_condition(_condition, _object.ptr());
+    const godot::Ref<Narreme> obj = get_object();
+    const NarremeConditionStatus new_status          = subj->check_narrative_condition(_condition, obj.ptr());
     const NarremeConditionStatus current_last_status = get_last_status();
 
     switch (new_status) {

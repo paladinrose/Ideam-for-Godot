@@ -2,6 +2,7 @@
 
 #include "godot/narratives/narremes/character.h"
 #include "godot/narratives/narremes/prop.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
@@ -18,17 +19,30 @@ namespace ideam::godot_ext {
 void Location::_bind_methods() {
     using namespace godot;
 
+    IdeamResourceRegistry::register_property_link_type("Location", "characters", "Character");
+    IdeamResourceRegistry::register_property_link_type("Location", "props", "Prop");
+    IdeamResourceRegistry::register_property_link_type("Location", "connected_locations", "Location");
+
+    ClassDB::bind_method(D_METHOD("set_character_links", "characters"), &Location::set_character_links);
+    ClassDB::bind_method(D_METHOD("get_character_links"), &Location::get_character_links);
+    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "characters", PROPERTY_HINT_ARRAY_TYPE, "IdeamResourceLink"), "set_character_links", "get_character_links");
+
     ClassDB::bind_method(D_METHOD("set_characters", "characters"), &Location::set_characters);
     ClassDB::bind_method(D_METHOD("get_characters"), &Location::get_characters);
-    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "characters", PROPERTY_HINT_ARRAY_TYPE, "Character"), "set_characters", "get_characters");
+
+    ClassDB::bind_method(D_METHOD("set_prop_links", "props"), &Location::set_prop_links);
+    ClassDB::bind_method(D_METHOD("get_prop_links"), &Location::get_prop_links);
+    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "props", PROPERTY_HINT_ARRAY_TYPE, "IdeamResourceLink"), "set_prop_links", "get_prop_links");
 
     ClassDB::bind_method(D_METHOD("set_props", "props"), &Location::set_props);
     ClassDB::bind_method(D_METHOD("get_props"), &Location::get_props);
-    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "props", PROPERTY_HINT_ARRAY_TYPE, "Prop"), "set_props", "get_props");
+
+    ClassDB::bind_method(D_METHOD("set_connected_location_links", "connected_locations"), &Location::set_connected_location_links);
+    ClassDB::bind_method(D_METHOD("get_connected_location_links"), &Location::get_connected_location_links);
+    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "connected_locations", PROPERTY_HINT_ARRAY_TYPE, "IdeamResourceLink"), "set_connected_location_links", "get_connected_location_links");
 
     ClassDB::bind_method(D_METHOD("set_connected_locations", "connected_locations"), &Location::set_connected_locations);
     ClassDB::bind_method(D_METHOD("get_connected_locations"), &Location::get_connected_locations);
-    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "connected_locations", PROPERTY_HINT_ARRAY_TYPE, "Location"), "set_connected_locations", "get_connected_locations");
 
     ClassDB::bind_method(D_METHOD("character_entrance", "character"), &Location::character_entrance);
     ClassDB::bind_method(D_METHOD("get_character_id", "character"), &Location::get_character_id);
@@ -70,65 +84,161 @@ void Location::initialize() {
     Narreme::initialize();
 }
 
-void Location::set_characters(const godot::TypedArray<Character> &p_characters) {
-    characters = p_characters;
+void Location::set_character_links(const godot::TypedArray<IdeamResourceLink> &p_links) {
+    character_links = p_links;
+    for (int i = 0; i < character_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = character_links[i];
+        if (link.is_valid() && godot::String(link->get_expected_class()).is_empty()) {
+            link->set_expected_class("Character");
+        }
+    }
     emit_changed();
 }
-godot::TypedArray<Character> Location::get_characters() const { return characters; }
+godot::TypedArray<IdeamResourceLink> Location::get_character_links() const { return character_links; }
+
+void Location::set_characters(const godot::TypedArray<Character> &p_characters) {
+    character_links.clear();
+    for (int i = 0; i < p_characters.size(); ++i) {
+        godot::Ref<Character> ch = p_characters[i];
+        if (ch.is_valid()) {
+            character_links.append(IdeamResourceLink::from_resource(ch, "Character"));
+        }
+    }
+    emit_changed();
+}
+godot::TypedArray<Character> Location::get_characters() const {
+    godot::TypedArray<Character> out;
+    for (int i = 0; i < character_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = character_links[i];
+        if (link.is_valid()) {
+            godot::Ref<Character> ch = link->resolve_as<Character>();
+            if (ch.is_valid()) {
+                out.append(ch);
+            }
+        }
+    }
+    return out;
+}
+
+void Location::set_prop_links(const godot::TypedArray<IdeamResourceLink> &p_links) {
+    prop_links = p_links;
+    for (int i = 0; i < prop_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = prop_links[i];
+        if (link.is_valid() && godot::String(link->get_expected_class()).is_empty()) {
+            link->set_expected_class("Prop");
+        }
+    }
+    emit_changed();
+}
+godot::TypedArray<IdeamResourceLink> Location::get_prop_links() const { return prop_links; }
 
 void Location::set_props(const godot::TypedArray<Prop> &p_props) {
-    props = p_props;
+    prop_links.clear();
+    for (int i = 0; i < p_props.size(); ++i) {
+        godot::Ref<Prop> prop = p_props[i];
+        if (prop.is_valid()) {
+            prop_links.append(IdeamResourceLink::from_resource(prop, "Prop"));
+        }
+    }
     emit_changed();
 }
-godot::TypedArray<Prop> Location::get_props() const { return props; }
+godot::TypedArray<Prop> Location::get_props() const {
+    godot::TypedArray<Prop> out;
+    for (int i = 0; i < prop_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = prop_links[i];
+        if (link.is_valid()) {
+            godot::Ref<Prop> prop = link->resolve_as<Prop>();
+            if (prop.is_valid()) {
+                out.append(prop);
+            }
+        }
+    }
+    return out;
+}
+
+void Location::set_connected_location_links(const godot::TypedArray<IdeamResourceLink> &p_links) {
+    connected_location_links = p_links;
+    for (int i = 0; i < connected_location_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = connected_location_links[i];
+        if (link.is_valid() && godot::String(link->get_expected_class()).is_empty()) {
+            link->set_expected_class("Location");
+        }
+    }
+    emit_changed();
+}
+godot::TypedArray<IdeamResourceLink> Location::get_connected_location_links() const { return connected_location_links; }
 
 void Location::set_connected_locations(const godot::TypedArray<Location> &p_locations) {
-    connected_locations = p_locations;
+    connected_location_links.clear();
+    for (int i = 0; i < p_locations.size(); ++i) {
+        godot::Ref<Location> loc = p_locations[i];
+        if (loc.is_valid()) {
+            connected_location_links.append(IdeamResourceLink::from_resource(loc, "Location"));
+        }
+    }
     emit_changed();
 }
-godot::TypedArray<Location> Location::get_connected_locations() const { return connected_locations; }
+godot::TypedArray<Location> Location::get_connected_locations() const {
+    godot::TypedArray<Location> out;
+    for (int i = 0; i < connected_location_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = connected_location_links[i];
+        if (link.is_valid()) {
+            godot::Ref<Location> loc = link->resolve_as<Location>();
+            if (loc.is_valid()) {
+                out.append(loc);
+            }
+        }
+    }
+    return out;
+}
 
 void Location::_insert_character_at_direct(int p_index, const godot::Ref<Character> &p_character) {
-    if (!p_character.is_valid() || characters.has(p_character)) return;
-    characters.insert(std::clamp(p_index, 0, static_cast<int>(characters.size())), p_character);
+    if (!p_character.is_valid() || has_character(p_character)) return;
+    const godot::Ref<IdeamResourceLink> link = IdeamResourceLink::from_resource(p_character, "Character");
+    character_links.insert(std::clamp(p_index, 0, static_cast<int>(character_links.size())), link);
     emit_signal("character_entered", p_character);
     emit_changed();
 }
 
 void Location::_remove_character_at_direct(int p_index) {
-    if (p_index < 0 || p_index >= characters.size()) return;
-    const godot::Ref<Character> removed = characters[p_index];
-    characters.remove_at(p_index);
+    if (p_index < 0 || p_index >= character_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = character_links[p_index];
+    const godot::Ref<Character> removed = link.is_valid() ? link->resolve_as<Character>() : godot::Ref<Character>();
+    character_links.remove_at(p_index);
     emit_signal("character_exited", removed);
     emit_changed();
 }
 
 void Location::_insert_prop_at_direct(int p_index, const godot::Ref<Prop> &p_prop) {
-    if (!p_prop.is_valid() || props.has(p_prop)) return;
-    props.insert(std::clamp(p_index, 0, static_cast<int>(props.size())), p_prop);
+    if (!p_prop.is_valid() || has_prop(p_prop)) return;
+    const godot::Ref<IdeamResourceLink> link = IdeamResourceLink::from_resource(p_prop, "Prop");
+    prop_links.insert(std::clamp(p_index, 0, static_cast<int>(prop_links.size())), link);
     emit_signal("prop_entered", p_prop);
     emit_changed();
 }
 
 void Location::_remove_prop_at_direct(int p_index) {
-    if (p_index < 0 || p_index >= props.size()) return;
-    const godot::Ref<Prop> removed = props[p_index];
-    props.remove_at(p_index);
+    if (p_index < 0 || p_index >= prop_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = prop_links[p_index];
+    const godot::Ref<Prop> removed = link.is_valid() ? link->resolve_as<Prop>() : godot::Ref<Prop>();
+    prop_links.remove_at(p_index);
     emit_signal("prop_exited", removed);
     emit_changed();
 }
 
 void Location::_insert_connected_location_at_direct(int p_index, const godot::Ref<Location> &p_target) {
-    if (!p_target.is_valid() || p_target.ptr() == this || connected_locations.has(p_target)) return;
-    connected_locations.insert(std::clamp(p_index, 0, static_cast<int>(connected_locations.size())), p_target);
+    if (!p_target.is_valid() || p_target.ptr() == this || is_connected_to(p_target)) return;
+    const godot::Ref<IdeamResourceLink> link = IdeamResourceLink::from_resource(p_target, "Location");
+    connected_location_links.insert(std::clamp(p_index, 0, static_cast<int>(connected_location_links.size())), link);
     emit_signal("location_connected", p_target);
     emit_changed();
 }
 
 void Location::_remove_connected_location_at_direct(int p_index) {
-    if (p_index < 0 || p_index >= connected_locations.size()) return;
-    const godot::Ref<Location> removed = connected_locations[p_index];
-    connected_locations.remove_at(p_index);
+    if (p_index < 0 || p_index >= connected_location_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = connected_location_links[p_index];
+    const godot::Ref<Location> removed = link.is_valid() ? link->resolve_as<Location>() : godot::Ref<Location>();
+    connected_location_links.remove_at(p_index);
     emit_signal("location_disconnected", removed);
     emit_changed();
 }
@@ -142,7 +252,7 @@ int Location::character_entrance(const godot::Ref<Character> &character) {
     if (!character.is_valid()) return -1;
     int character_ID = get_character_id(character);
     if (character_ID < 0) {
-        const int target_idx = static_cast<int>(characters.size());
+        const int target_idx = static_cast<int>(character_links.size());
         if (_can_record_undo()) {
             undo_redo_->create_action("Character Enter Location");
             undo_redo_->add_do_method(callable_mp(this, &Location::_insert_character_at_direct).bind(target_idx, character));
@@ -157,11 +267,18 @@ int Location::character_entrance(const godot::Ref<Character> &character) {
 }
 
 int Location::get_character_id(const godot::Ref<Character> &character) const {
-    return characters.find(character);
+    if (!character.is_valid()) return -1;
+    for (int i = 0; i < character_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = character_links[i];
+        if (link.is_valid() && link->matches_resource(character)) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 bool Location::has_character(const godot::Ref<Character> &character) const {
-    return characters.has(character);
+    return get_character_id(character) >= 0;
 }
 
 bool Location::character_exit(const godot::Ref<Character> &character) {
@@ -169,8 +286,9 @@ bool Location::character_exit(const godot::Ref<Character> &character) {
 }
 
 bool Location::character_exit_at(int character_ID) {
-    if (character_ID < 0 || character_ID >= characters.size()) return false;
-    const godot::Ref<Character> to_remove = characters[character_ID];
+    if (character_ID < 0 || character_ID >= character_links.size()) return false;
+    const godot::Ref<IdeamResourceLink> link = character_links[character_ID];
+    const godot::Ref<Character> to_remove = link.is_valid() ? link->resolve_as<Character>() : godot::Ref<Character>();
     if (_can_record_undo()) {
         undo_redo_->create_action("Character Exit Location");
         undo_redo_->add_do_method(callable_mp(this, &Location::_remove_character_at_direct).bind(character_ID));
@@ -186,7 +304,7 @@ int Location::prop_entrance(const godot::Ref<Prop> &prop) {
     if (!prop.is_valid()) return -1;
     int prop_ID = get_prop_id(prop);
     if (prop_ID < 0) {
-        const int target_idx = static_cast<int>(props.size());
+        const int target_idx = static_cast<int>(prop_links.size());
         if (_can_record_undo()) {
             undo_redo_->create_action("Prop Enter Location");
             undo_redo_->add_do_method(callable_mp(this, &Location::_insert_prop_at_direct).bind(target_idx, prop));
@@ -201,11 +319,18 @@ int Location::prop_entrance(const godot::Ref<Prop> &prop) {
 }
 
 int Location::get_prop_id(const godot::Ref<Prop> &prop) const {
-    return props.find(prop);
+    if (!prop.is_valid()) return -1;
+    for (int i = 0; i < prop_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = prop_links[i];
+        if (link.is_valid() && link->matches_resource(prop)) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 bool Location::has_prop(const godot::Ref<Prop> &prop) const {
-    return props.has(prop);
+    return get_prop_id(prop) >= 0;
 }
 
 bool Location::prop_exit(const godot::Ref<Prop> &prop) {
@@ -213,8 +338,9 @@ bool Location::prop_exit(const godot::Ref<Prop> &prop) {
 }
 
 bool Location::prop_exit_at(int prop_ID) {
-    if (prop_ID < 0 || prop_ID >= props.size()) return false;
-    const godot::Ref<Prop> to_remove = props[prop_ID];
+    if (prop_ID < 0 || prop_ID >= prop_links.size()) return false;
+    const godot::Ref<IdeamResourceLink> link = prop_links[prop_ID];
+    const godot::Ref<Prop> to_remove = link.is_valid() ? link->resolve_as<Prop>() : godot::Ref<Prop>();
     if (_can_record_undo()) {
         undo_redo_->create_action("Prop Exit Location");
         undo_redo_->add_do_method(callable_mp(this, &Location::_remove_prop_at_direct).bind(prop_ID));
@@ -233,8 +359,8 @@ int Location::connect_location(const godot::Ref<Location> &p_target, bool p_bidi
     const bool need_reverse = p_bidirectional && !p_target->is_connected_to(godot::Ref<Location>(this));
     if (!need_forward && !need_reverse) return get_connected_location_id(p_target);
 
-    const int fwd_idx = static_cast<int>(connected_locations.size());
-    const int rev_idx = static_cast<int>(p_target->connected_locations.size());
+    const int fwd_idx = static_cast<int>(connected_location_links.size());
+    const int rev_idx = static_cast<int>(p_target->connected_location_links.size());
     const godot::Ref<Location> self_ref(this);
 
     if (_can_record_undo()) {
@@ -283,8 +409,9 @@ bool Location::disconnect_location(const godot::Ref<Location> &p_target, bool p_
 }
 
 bool Location::disconnect_location_at(int p_connection_id) {
-    if (p_connection_id < 0 || p_connection_id >= connected_locations.size()) return false;
-    const godot::Ref<Location> target = connected_locations[p_connection_id];
+    if (p_connection_id < 0 || p_connection_id >= connected_location_links.size()) return false;
+    const godot::Ref<IdeamResourceLink> link = connected_location_links[p_connection_id];
+    const godot::Ref<Location> target = link.is_valid() ? link->resolve_as<Location>() : godot::Ref<Location>();
     if (_can_record_undo()) {
         undo_redo_->create_action("Disconnect Location");
         undo_redo_->add_do_method(callable_mp(this, &Location::_remove_connected_location_at_direct).bind(p_connection_id));
@@ -297,26 +424,33 @@ bool Location::disconnect_location_at(int p_connection_id) {
 }
 
 int Location::get_connected_location_id(const godot::Ref<Location> &p_target) const {
-    return connected_locations.find(p_target);
+    if (!p_target.is_valid()) return -1;
+    for (int i = 0; i < connected_location_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = connected_location_links[i];
+        if (link.is_valid() && link->matches_resource(p_target)) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 bool Location::is_connected_to(const godot::Ref<Location> &p_target) const {
-    return connected_locations.has(p_target);
+    return get_connected_location_id(p_target) >= 0;
 }
 
 bool Location::has_connections() const {
-    for (int i = 0; i < connected_locations.size(); ++i) {
-        const godot::Ref<Location> loc = connected_locations[i];
-        if (loc.is_valid()) return true;
+    for (int i = 0; i < connected_location_links.size(); ++i) {
+        const godot::Ref<IdeamResourceLink> link = connected_location_links[i];
+        if (link.is_valid() && link->resolve_as<Location>().is_valid()) return true;
     }
     return false;
 }
 
 int Location::get_connection_count() const {
     int count = 0;
-    for (int i = 0; i < connected_locations.size(); ++i) {
-        const godot::Ref<Location> loc = connected_locations[i];
-        if (loc.is_valid()) ++count;
+    for (int i = 0; i < connected_location_links.size(); ++i) {
+        const godot::Ref<IdeamResourceLink> link = connected_location_links[i];
+        if (link.is_valid() && link->resolve_as<Location>().is_valid()) ++count;
     }
     return count;
 }
@@ -337,6 +471,10 @@ godot::TypedArray<Location> Location::find_path_to(const godot::Ref<Location> &p
         int depth            = 0;
     };
 
+    std::vector<godot::Ref<Location>> kept_alive;
+    kept_alive.push_back(godot::Ref<Location>(const_cast<Location *>(start_ptr)));
+    kept_alive.push_back(p_target);
+
     std::queue<QueueEntry> frontier;
     std::unordered_set<uint64_t> visited;
     std::unordered_map<uint64_t, const Location *> parent_map;
@@ -352,7 +490,7 @@ godot::TypedArray<Location> Location::find_path_to(const godot::Ref<Location> &p
         frontier.pop();
         if (current.depth >= p_max_depth) continue;
 
-        const godot::TypedArray<Location> &neighbors = current.node->connected_locations;
+        const godot::TypedArray<Location> neighbors = current.node->get_connected_locations();
         for (int i = 0; i < neighbors.size(); ++i) {
             const godot::Ref<Location> neighbor = neighbors[i];
             if (!neighbor.is_valid()) continue;
@@ -360,6 +498,7 @@ godot::TypedArray<Location> Location::find_path_to(const godot::Ref<Location> &p
             const uint64_t neighbor_id   = neighbor_ptr->get_instance_id();
             if (!visited.insert(neighbor_id).second) continue;
 
+            kept_alive.push_back(neighbor);
             parent_map[neighbor_id] = current.node;
             if (neighbor_id == target_id) {
                 found = true;
@@ -404,6 +543,9 @@ godot::TypedArray<Location> Location::get_reachable_locations(int p_max_depth) c
         int depth            = 0;
     };
 
+    std::vector<godot::Ref<Location>> kept_alive;
+    kept_alive.push_back(godot::Ref<Location>(const_cast<Location *>(this)));
+
     std::queue<QueueEntry> frontier;
     std::unordered_set<uint64_t> visited;
     frontier.push({this, 0});
@@ -414,11 +556,12 @@ godot::TypedArray<Location> Location::get_reachable_locations(int p_max_depth) c
         frontier.pop();
         if (current.depth >= p_max_depth) continue;
 
-        const godot::TypedArray<Location> &neighbors = current.node->connected_locations;
+        const godot::TypedArray<Location> neighbors = current.node->get_connected_locations();
         for (int i = 0; i < neighbors.size(); ++i) {
             const godot::Ref<Location> neighbor = neighbors[i];
             if (!neighbor.is_valid()) continue;
             if (!visited.insert(neighbor->get_instance_id()).second) continue;
+            kept_alive.push_back(neighbor);
             reachable.append(neighbor);
             frontier.push({neighbor.ptr(), current.depth + 1});
         }
@@ -487,9 +630,9 @@ NarremeConditionStatus Location::check_narrative_condition(int p_condition_id, N
         }
     } else {
         switch (p_condition_id) {
-            case 0: return (characters.size() == 0 && props.size() == 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            case 1: return (characters.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            case 2: return (props.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 0: return (character_links.size() == 0 && prop_links.size() == 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 1: return (character_links.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 2: return (prop_links.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 3: return has_connections() ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 4: return (!has_connections()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         }

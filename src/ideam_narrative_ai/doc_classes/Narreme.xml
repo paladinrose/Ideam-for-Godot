@@ -9,12 +9,54 @@
 	<tutorials>
 	</tutorials>
 	<methods>
+		<method name="add_narrative_group_by_name">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Looks up or registers [param title] in [member metadata] and appends its group ID to [member narrative_groups]. Returns [code]-1[/code] if no metadata resource is assigned or [param title] is empty.
+			</description>
+		</method>
+		<method name="add_narrative_group_id">
+			<return type="bool" />
+			<param index="0" name="group_id" type="int" />
+			<description>
+				Appends [param group_id] to [member narrative_groups] if valid and not already present.
+			</description>
+		</method>
+		<method name="add_trait_by_name">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Looks up or registers [param title] in [member metadata] and appends its trait ID to [member traits]. Returns [code]-1[/code] if no metadata resource is assigned or [param title] is empty.
+			</description>
+		</method>
+		<method name="add_trait_id">
+			<return type="bool" />
+			<param index="0" name="trait_id" type="int" />
+			<description>
+				Appends [param trait_id] to [member traits] if valid and not already present.
+			</description>
+		</method>
 		<method name="check_narrative_condition">
 			<return type="int" />
 			<param index="0" name="condition_id" type="int" />
 			<param index="1" name="conditional_narreme" type="Narreme" default="null" />
 			<description>
 				Evaluates a unary or binary condition identified by [param condition_id] against this narreme and optional [param conditional_narreme], returning a [code]GameplayConditionStatus[/code] integer.
+			</description>
+		</method>
+		<method name="count_shared_narrative_groups" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="other" type="Narreme" />
+			<description>
+				Counts how many narrative groups from [param other] match this narreme (using fast integer-ID comparison on shared metadata or title-resolved fallback across differing tables).
+			</description>
+		</method>
+		<method name="count_shared_traits" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="other" type="Narreme" />
+			<description>
+				Counts how many traits from [param other] match this narreme (using fast integer-ID comparison on shared metadata or title-resolved fallback across differing tables).
 			</description>
 		</method>
 		<method name="describe_narrative_condition" qualifiers="const">
@@ -53,16 +95,100 @@
 				Returns human-readable condition display fragments available for this narreme and optional target [param narreme].
 			</description>
 		</method>
+		<method name="get_narrative_group_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Resolves [member narrative_groups] integer IDs to their display titles using [member metadata].
+			</description>
+		</method>
 		<method name="get_or_create_semantic_tags">
 			<return type="SemanticTagSetResource" />
 			<description>
 				Returns [member semantic_tags], lazily instantiating a new [SemanticTagSetResource] if unset.
 			</description>
 		</method>
+		<method name="get_trait_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Resolves [member traits] integer IDs to their display titles using [member metadata].
+			</description>
+		</method>
+		<method name="has_narrative_group_by_name" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Returns [code]true[/code] if this narreme has the narrative group matching [param title] in [member metadata].
+			</description>
+		</method>
+		<method name="has_narrative_group_id" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="group_id" type="int" />
+			<description>
+				Returns [code]true[/code] if [member narrative_groups] contains [param group_id].
+			</description>
+		</method>
+		<method name="has_trait_by_name" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Returns [code]true[/code] if this narreme has the trait matching [param title] in [member metadata].
+			</description>
+		</method>
+		<method name="has_trait_id" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="trait_id" type="int" />
+			<description>
+				Returns [code]true[/code] if [member traits] contains [param trait_id].
+			</description>
+		</method>
 		<method name="initialize">
 			<return type="void" />
 			<description>
 				Initializes the narreme once and emits [signal ready].
+			</description>
+		</method>
+		<method name="matches_narrative_group_from" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="other_group_id" type="int" />
+			<param index="1" name="other_metadata" type="NarrativeMetadataResource" />
+			<description>
+				Returns [code]true[/code] if this narreme has the narrative group identified by [param other_group_id] in [param other_metadata], comparing IDs directly when metadata tables match or falling back to normalized title lookup across distinct tables.
+			</description>
+		</method>
+		<method name="matches_trait_from" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="other_trait_id" type="int" />
+			<param index="1" name="other_metadata" type="NarrativeMetadataResource" />
+			<description>
+				Returns [code]true[/code] if this narreme has the trait identified by [param other_trait_id] in [param other_metadata], comparing IDs directly when metadata tables match or falling back to normalized title lookup across distinct tables.
+			</description>
+		</method>
+		<method name="remove_narrative_group_by_name">
+			<return type="bool" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Removes the narrative group matching [param title] in [member metadata] from [member narrative_groups].
+			</description>
+		</method>
+		<method name="remove_narrative_group_id">
+			<return type="bool" />
+			<param index="0" name="group_id" type="int" />
+			<description>
+				Removes [param group_id] from [member narrative_groups] if present.
+			</description>
+		</method>
+		<method name="remove_trait_by_name">
+			<return type="bool" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Removes the trait matching [param title] in [member metadata] from [member traits].
+			</description>
+		</method>
+		<method name="remove_trait_id">
+			<return type="bool" />
+			<param index="0" name="trait_id" type="int" />
+			<description>
+				Removes [param trait_id] from [member traits] if present.
 			</description>
 		</method>
 		<method name="score_similarity" qualifiers="const">
@@ -80,8 +206,11 @@
 		<member name="help_topic_id" type="StringName" setter="set_help_topic_id" getter="get_help_topic_id" default="&amp;&quot;&quot;">
 			Optional tutorial/help topic override used by [NarrativesInspector]; defaults to the subclass name when empty.
 		</member>
-		<member name="narrative_groups" type="String[]" setter="set_narrative_groups" getter="get_narrative_groups" default="[]">
-			Logical story group tags (factions, motifs, cast groups) assigned to this narreme.
+		<member name="metadata" type="NarrativeMetadataResource" setter="set_metadata" getter="get_metadata">
+			Shared lookup-table resource mapping integer [member traits] and [member narrative_groups] IDs to human-readable titles.
+		</member>
+		<member name="narrative_groups" type="PackedInt32Array" setter="set_narrative_groups" getter="get_narrative_groups" default="PackedInt32Array()">
+			Logical story group IDs (factions, motifs, cast groups) referencing [member metadata].
 		</member>
 		<member name="official_name" type="String" setter="set_official_name" getter="get_official_name" default="&quot;&quot;">
 			Primary authoring and display name identifying this narreme.
@@ -89,8 +218,8 @@
 		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
 			Optional hierarchical seme bitmask attachment used for cross-linguistic symbolic role fitting.
 		</member>
-		<member name="traits" type="String[]" setter="set_traits" getter="get_traits" default="[]">
-			Descriptive trait tokens characterizing this narreme for symbolic matching and rule filtering.
+		<member name="traits" type="PackedInt32Array" setter="set_traits" getter="get_traits" default="PackedInt32Array()">
+			Descriptive trait IDs referencing [member metadata] for symbolic matching and rule filtering.
 		</member>
 	</members>
 	<signals>

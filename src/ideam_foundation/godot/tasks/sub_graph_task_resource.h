@@ -2,6 +2,7 @@
 
 #include "export.h"
 
+#include "godot/utilities/ideam_resource_link.h"
 #include "task_resource.h"
 #include <godot_cpp/classes/resource.hpp>
 
@@ -21,9 +22,9 @@ class IDEAM_FOUNDATION_API SubGraphTaskResource : public TaskResource {
     GDCLASS(SubGraphTaskResource, TaskResource)
 
 private:
-    // Strong reference to the child graph payload. The Graph Compiler will recursively
-    // unpack this to instantiate the native TaskGraphDOD.
-    godot::Ref<TaskGraphResource> child_graph;
+    // Cycle-safe link to the child graph payload. The Graph Compiler will unpack this
+    // to instantiate the native TaskGraphDOD without creating Godot Resource serialization cycles.
+    godot::Ref<IdeamResourceLink> child_graph_link;
 
     // Authoring associative map: Parent Buffer ID (Key) -> Child Node ID (Value).
     // Avoids dynamic allocations at runtime by acting strictly as a compilation template.
@@ -37,8 +38,11 @@ public:
     ~SubGraphTaskResource() override;
 
     // --- Graph Aliasing Configuration ---
+    void set_child_graph_link(const godot::Ref<IdeamResourceLink>& p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_child_graph_link() const;
+
     void set_child_graph(const godot::Ref<TaskGraphResource>& p_graph);
-    godot::Ref<TaskGraphResource> get_child_graph() const;
+    [[nodiscard]] godot::Ref<TaskGraphResource> get_child_graph() const;
 
     void set_grant_mappings(const godot::Dictionary& p_mappings);
     godot::Dictionary get_grant_mappings() const;

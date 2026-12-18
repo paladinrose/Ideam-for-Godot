@@ -31,6 +31,7 @@
 #include <godot_cpp/classes/line_edit.hpp>
 #include <godot_cpp/classes/option_button.hpp>
 #include <godot_cpp/classes/panel_container.hpp>
+#include <godot_cpp/classes/scroll_container.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/classes/window.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
@@ -64,7 +65,8 @@ private:
     godot::HBoxContainer *handoff_bar_    = nullptr;
     godot::Dictionary handoff_assets_by_workspace_;
 
-    godot::VBoxContainer *spec_fields_box_ = nullptr;
+    godot::ScrollContainer *spec_fields_scroll_ = nullptr;
+    godot::VBoxContainer *spec_fields_box_      = nullptr;
     ClassPickerDialog *class_picker_       = nullptr;
     godot::LineEdit *class_picker_target_  = nullptr;
 

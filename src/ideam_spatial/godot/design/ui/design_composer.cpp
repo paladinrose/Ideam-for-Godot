@@ -2,6 +2,7 @@
 
 #include "godot/geometry/geometry_resource.h"
 #include "godot/tools/tool_registry.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #ifdef TOOLS_ENABLED
 #include <godot_cpp/classes/editor_undo_redo_manager.hpp>
@@ -80,8 +81,7 @@ DesignComposer *DesignComposer::get_or_create_shared_composer(Control *p_owner) 
         : nullptr;
 
     if (existing_inst && existing_win) {
-        existing_win->popup_centered();
-        existing_win->grab_focus();
+        tool_ui::focus_or_popup_window(existing_win);
         return existing_inst;
     }
 

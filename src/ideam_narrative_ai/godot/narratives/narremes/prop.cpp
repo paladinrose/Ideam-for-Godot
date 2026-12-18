@@ -21,9 +21,14 @@ void Prop::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_possessor", "possessor"), &Prop::set_possessor);
     ClassDB::bind_method(D_METHOD("get_possessor"), &Prop::get_possessor);
 
+    IdeamResourceRegistry::register_property_link_type("Prop", "current_location", "Location");
+
+    ClassDB::bind_method(D_METHOD("set_current_location_link", "current_location"), &Prop::set_current_location_link);
+    ClassDB::bind_method(D_METHOD("get_current_location_link"), &Prop::get_current_location_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "current_location", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_current_location_link", "get_current_location_link");
+
     ClassDB::bind_method(D_METHOD("set_current_location", "current_location"), &Prop::set_current_location);
     ClassDB::bind_method(D_METHOD("get_current_location"), &Prop::get_current_location);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "current_location", PROPERTY_HINT_RESOURCE_TYPE, "Location"), "set_current_location", "get_current_location");
 
     ClassDB::bind_method(D_METHOD("taken_by", "new_possessor"), &Prop::taken_by);
     ClassDB::bind_method(D_METHOD("released_by", "old_possessor"), &Prop::released_by);
@@ -69,11 +74,27 @@ godot::Ref<Character> Prop::get_possessor() const {
     return possessor_link.is_valid() ? possessor_link->resolve_as<Character>() : godot::Ref<Character>();
 }
 
-void Prop::set_current_location(const godot::Ref<Location> &p_location) {
-    current_location = p_location;
+void Prop::set_current_location_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (current_location_link == p_link) return;
+    current_location_link = p_link;
+    if (current_location_link.is_valid() && godot::String(current_location_link->get_expected_class()).is_empty()) {
+        current_location_link->set_expected_class("Location");
+    }
     emit_changed();
 }
-godot::Ref<Location> Prop::get_current_location() const { return current_location; }
+godot::Ref<IdeamResourceLink> Prop::get_current_location_link() const { return current_location_link; }
+
+void Prop::set_current_location(const godot::Ref<Location> &p_location) {
+    if (p_location.is_valid()) {
+        current_location_link = IdeamResourceLink::from_resource(p_location, "Location");
+    } else {
+        current_location_link.unref();
+    }
+    emit_changed();
+}
+godot::Ref<Location> Prop::get_current_location() const {
+    return current_location_link.is_valid() ? current_location_link->resolve_as<Location>() : godot::Ref<Location>();
+}
 
 void Prop::_apply_possessor_direct(const godot::Ref<Character> &p_new_possessor, bool p_as_lost) {
     const godot::Ref<Character> old_possessor = get_possessor();
@@ -92,15 +113,17 @@ void Prop::_apply_possessor_direct(const godot::Ref<Character> &p_new_possessor,
 }
 
 void Prop::_apply_location_direct(const godot::Ref<Location> &p_new_location) {
-    if (p_new_location == current_location) return;
-    if (current_location.is_valid()) {
-        const godot::Ref<Location> old_loc = current_location;
-        current_location.unref();
+    const godot::Ref<Location> old_loc = get_current_location();
+    if (p_new_location == old_loc) return;
+    if (old_loc.is_valid()) {
+        current_location_link.unref();
         emit_signal("location_exited", old_loc);
     }
     if (p_new_location.is_valid()) {
-        current_location = p_new_location;
-        emit_signal("location_entered", current_location);
+        current_location_link = IdeamResourceLink::from_resource(p_new_location, "Location");
+        emit_signal("location_entered", p_new_location);
+    } else {
+        current_location_link.unref();
     }
     emit_changed();
 }
@@ -160,9 +183,9 @@ void Prop::found_by(const godot::Ref<Character> &finder) {
 }
 
 void Prop::enter_location(const godot::Ref<Location> &new_location) {
-    if (new_location == current_location) return;
+    const godot::Ref<Location> old_location = get_current_location();
+    if (new_location == old_location) return;
     if (_can_record_undo()) {
-        const godot::Ref<Location> old_location = current_location;
         undo_redo_->create_action("Prop Enter Location");
         undo_redo_->add_do_method(callable_mp(this, &Prop::_apply_location_direct).bind(new_location));
         undo_redo_->add_undo_method(callable_mp(this, &Prop::_apply_location_direct).bind(old_location));
@@ -173,9 +196,9 @@ void Prop::enter_location(const godot::Ref<Location> &new_location) {
 }
 
 void Prop::leave_current_location() {
-    if (!current_location.is_valid()) return;
+    const godot::Ref<Location> old_location = get_current_location();
+    if (!old_location.is_valid()) return;
     if (_can_record_undo()) {
-        const godot::Ref<Location> old_location = current_location;
         undo_redo_->create_action("Prop Leave Location");
         undo_redo_->add_do_method(callable_mp(this, &Prop::_apply_location_direct).bind(godot::Ref<Location>()));
         undo_redo_->add_undo_method(callable_mp(this, &Prop::_apply_location_direct).bind(old_location));
@@ -228,23 +251,27 @@ NarremeConditionStatus Prop::check_narrative_condition(int p_condition_id, Narre
                         && possessor_link->matches_resource(godot::Ref<Character>(conditional_character));
                 return matches ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             }
-            if (p_condition_id == 1) return (conditional_character->get_current_location() == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            if (p_condition_id == 1) return (conditional_character->get_current_location() == get_current_location()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         } else if (class_name == "Prop") {
             Prop *conditional_prop = godot::Object::cast_to<Prop>(p_conditional_narreme);
             if (!conditional_prop) return NarremeConditionStatus::UNKNOWN;
             if (p_condition_id == 0) return (conditional_prop == this) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             if (p_condition_id == 1) return (conditional_prop->get_possessor() == get_possessor()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            if (p_condition_id == 2) return (conditional_prop->get_current_location() == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            if (p_condition_id == 2) return (conditional_prop->get_current_location() == get_current_location()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         } else if (class_name == "Location") {
             const godot::Ref<Location> conditional_location(godot::Object::cast_to<Location>(p_conditional_narreme));
             if (!conditional_location.is_valid()) return NarremeConditionStatus::UNKNOWN;
-            if (p_condition_id == 0) return (conditional_location == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            if (p_condition_id == 0) {
+                const bool matches = current_location_link.is_valid()
+                        && current_location_link->matches_resource(conditional_location);
+                return matches ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            }
         }
     } else {
         switch (p_condition_id) {
-            case 0: return (!get_possessor().is_valid() && !current_location.is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 0: return (!get_possessor().is_valid() && !get_current_location().is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 1: return (get_possessor().is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            case 2: return (current_location.is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 2: return (get_current_location().is_valid()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         }
     }
     return NarremeConditionStatus::UNKNOWN;

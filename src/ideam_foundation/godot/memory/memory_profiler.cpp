@@ -39,9 +39,7 @@ void MemoryProfiler::_bind_methods() {
     ClassDB::bind_method(D_METHOD("refresh_telemetry"), &MemoryProfiler::refresh_telemetry);
     ClassDB::bind_method(D_METHOD("get_undo_redo"), &MemoryProfiler::get_undo_redo);
 
-    ClassDB::bind_method(D_METHOD("_on_save_pressed"), &MemoryProfiler::_on_save_pressed);
     ClassDB::bind_method(D_METHOD("_on_compact_pressed"), &MemoryProfiler::_on_compact_pressed);
-    ClassDB::bind_method(D_METHOD("_on_help_pressed"), &MemoryProfiler::_on_help_pressed);
 
     ClassDB::bind_method(D_METHOD("_show_context_menu", "global_pos", "buffer_id"), &MemoryProfiler::_show_context_menu);
     ClassDB::bind_method(D_METHOD("_on_context_menu_id_pressed", "id"), &MemoryProfiler::_on_context_menu_id_pressed);
@@ -74,7 +72,6 @@ void MemoryProfiler::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_grant_list_mouse_exited"), &MemoryProfiler::_on_grant_list_mouse_exited);
 
     ClassDB::bind_method(D_METHOD("_on_ribbon_inspection_requested", "block_type", "index", "shift_pressed", "ctrl_pressed"), &MemoryProfiler::_on_ribbon_inspection_requested);
-    ClassDB::bind_method(D_METHOD("_on_theme_applied", "theme", "index"), &MemoryProfiler::_on_theme_applied);
     ClassDB::bind_method(D_METHOD("_on_part_selection_inspection_requested", "part_index"), &MemoryProfiler::_on_part_selection_inspection_requested);
     ClassDB::bind_method(D_METHOD("_on_resource_changed"), &MemoryProfiler::_on_resource_changed);
 
@@ -83,56 +80,27 @@ void MemoryProfiler::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_delete_confirmed"), &MemoryProfiler::_on_delete_confirmed);
 
     ADD_SIGNAL(MethodInfo("runtime_delete_requested", PropertyInfo(Variant::PACKED_INT32_ARRAY, "buffer_ids")));
-    ADD_SIGNAL(MethodInfo("runtime_save_requested", PropertyInfo(Variant::OBJECT, "resource", PROPERTY_HINT_RESOURCE_TYPE, "MemoryManagerResource")));
+}
+
+MemoryProfiler::MemoryProfiler() {
+    auto_populate_registry_tabs_ = false;
+    set_workspace_id(StringName("MemoryProfiler"));
+    set_help_topic_id(StringName("MemoryProfiler"));
 }
 
 void MemoryProfiler::_ready() {
+    ToolWorkspace::_ready();
     _ensure_ui();
 }
 
-void MemoryProfiler::_ensure_ui() {
-    if (ui_initialized_) {
+void MemoryProfiler::_populate_command_bar(HBoxContainer* p_custom_actions) {
+    if (!p_custom_actions || compact_btn) {
         return;
     }
-    ui_initialized_ = true;
-
-    if (undo_redo.is_null()) {
-        undo_redo.instantiate();
-    }
-
-    set_anchors_and_offsets_preset(PRESET_FULL_RECT);
-    set_h_size_flags(SIZE_EXPAND_FILL);
-    set_v_size_flags(SIZE_EXPAND_FILL);
-    set_process_input(true);
-
-    // Context Menu
-    context_menu = memnew(PopupMenu);
-    add_child(context_menu);
-    context_menu->connect("id_pressed", Callable(this, "_on_context_menu_id_pressed"));
-
-    // Row 1: Control Bar
-    control_bar = memnew(HBoxContainer);
-    add_child(control_bar);
-
-    theme_selector_ui = memnew(ThemeSelector);
-    const String registry_path = "res://addons/ideam/resources/memory_profiler_theme_registry.tres";
-    theme_selector_ui->setup(registry_path);
-    control_bar->add_child(theme_selector_ui);
-
-    save_btn = memnew(Button);
-    save_btn->set_text("Save");
-    control_bar->add_child(save_btn);
-
-    theme_selector_ui->connect("theme_applied", Callable(this, "_on_theme_applied"));
-    save_btn->connect("pressed", Callable(this, "_on_save_pressed"));
-
-    domain_tool::stamp_ui_selector(this, "memory.profiler.root");
-    domain_tool::attach_help_topic(this, "MemoryProfiler");
-    domain_tool::stamp_ui_selector(control_bar, "memory.profiler.control_bar");
 
     Control* spacer = memnew(Control);
     spacer->set_h_size_flags(SIZE_EXPAND_FILL);
-    control_bar->add_child(spacer);
+    p_custom_actions->add_child(spacer);
 
     fragmentation_gauge = memnew(CircularGauge);
     fragmentation_gauge->set_custom_minimum_size(Vector2(26.0f, 26.0f));
@@ -143,28 +111,61 @@ void MemoryProfiler::_ensure_ui() {
     fragmentation_gauge->set_draw_head_tail_markers(false);
     fragmentation_gauge->set_tooltip_text("Live Free-Block Fragmentation %");
     domain_tool::stamp_ui_selector(fragmentation_gauge, "memory.profiler.fragmentation_gauge");
-    control_bar->add_child(fragmentation_gauge);
+    p_custom_actions->add_child(fragmentation_gauge);
 
     telemetry_summary_label = memnew(Label);
     telemetry_summary_label->set_text("Frag: 0.0% | Rebases: 0 | Scale: 1.00x");
     domain_tool::stamp_ui_selector(telemetry_summary_label, "memory.profiler.telemetry");
-    control_bar->add_child(telemetry_summary_label);
+    p_custom_actions->add_child(telemetry_summary_label);
 
     compact_btn = memnew(Button);
     compact_btn->set_text("Compact");
     compact_btn->set_tooltip_text("Run an incremental free-block compaction step (up to 1 MB) without a global rebase.");
     compact_btn->connect("pressed", Callable(this, "_on_compact_pressed"));
     domain_tool::stamp_ui_selector(compact_btn, "memory.profiler.compact_btn");
-    control_bar->add_child(compact_btn);
+    p_custom_actions->add_child(compact_btn);
+}
 
-    help_btn = memnew(Button);
-    help_btn->set_text("?");
-    help_btn->set_tooltip_text("Open IdeamTutorials guide for Memory Profiler & Sub-Allocator");
-    help_btn->connect("pressed", Callable(this, "_on_help_pressed"));
-    domain_tool::stamp_ui_selector(help_btn, "memory.profiler.help_btn");
-    control_bar->add_child(help_btn);
+void MemoryProfiler::_ensure_ui() {
+    ToolWorkspace::_ensure_ui();
+    if (profiler_ui_initialized_) {
+        return;
+    }
+    profiler_ui_initialized_ = true;
+
+    if (undo_redo.is_null()) {
+        undo_redo.instantiate();
+    }
+
+    if (save_all_btn_) {
+        save_all_btn_->set_visible(false);
+    }
+    if (update_policy_btn_) {
+        update_policy_btn_->set_visible(false);
+    }
+    if (custom_actions_box_ && !command_bar_populated_) {
+        command_bar_populated_ = true;
+        _populate_command_bar(custom_actions_box_);
+    }
+    configure_theme_registry("res://addons/ideam/resources/memory_profiler_theme_registry.tres");
+
+    domain_tool::stamp_ui_selector(this, "memory.profiler.root");
+    domain_tool::attach_help_topic(this, "MemoryProfiler");
+    if (command_bar_) {
+        domain_tool::stamp_ui_selector(command_bar_, "memory.profiler.control_bar");
+    }
+    if (help_btn_) {
+        help_btn_->set_tooltip_text("Open IdeamTutorials guide for Memory Profiler & Sub-Allocator");
+        domain_tool::stamp_ui_selector(help_btn_, "memory.profiler.help_btn");
+    }
+
+    // Context Menu
+    context_menu = memnew(PopupMenu);
+    add_child(context_menu);
+    context_menu->connect("id_pressed", Callable(this, "_on_context_menu_id_pressed"));
 
     delete_confirm_dialog = memnew(ConfirmationDialog);
+    tool_ui::configure_non_modal_window(delete_confirm_dialog);
     delete_confirm_dialog->set_title("Confirm Buffer Deletion");
     delete_confirm_dialog->set_text(
         "WARNING! This will fully delete the selected buffer(s)! "
@@ -176,16 +177,11 @@ void MemoryProfiler::_ensure_ui() {
     add_child(delete_confirm_dialog);
     delete_confirm_dialog->connect("confirmed", Callable(this, "_on_delete_confirmed"));
 
-    // Row 2 & 3: Vertical Split
-    ribbon_workspace_split = memnew(VSplitContainer);
-    ribbon_workspace_split->set_h_size_flags(SIZE_EXPAND_FILL);
-    ribbon_workspace_split->set_v_size_flags(SIZE_EXPAND_FILL);
-    add_child(ribbon_workspace_split);
-
+    // Row 2: Ribbon inside a top VSplitContainer above ToolWorkspace::workspace_split_
     ribbon_container = memnew(PanelContainer);
     ribbon_container->set_h_size_flags(SIZE_EXPAND_FILL);
     ribbon_container->set_custom_minimum_size(Vector2(0.0f, 80.0f));
-    ribbon_workspace_split->add_child(ribbon_container);
+    ribbon_workspace_split = wrap_workspace_with_top_split(ribbon_container);
 
     memory_ribbon = memnew(MemoryRibbon);
     memory_ribbon->set_h_size_flags(SIZE_EXPAND_FILL);
@@ -205,19 +201,10 @@ void MemoryProfiler::_ensure_ui() {
     memory_ribbon->connect("drop_paste_requested", Callable(this, "_on_ribbon_drop_paste_requested"));
     memory_ribbon->connect("delete_requested", Callable(this, "_request_delete_selection"));
 
-    // Row 3: Main Workspace
-    workspace_split = memnew(HSplitContainer);
-    workspace_split->set_h_size_flags(SIZE_EXPAND_FILL);
-    workspace_split->set_v_size_flags(SIZE_EXPAND_FILL);
-    ribbon_workspace_split->add_child(workspace_split);
-
-    // Column A: Sidebar Tabs
-    sidebar_tabs = memnew(TabContainer);
-    sidebar_tabs->set_custom_minimum_size(Vector2(200.0f, 0.0f));
-    sidebar_tabs->set_h_size_flags(SIZE_SHRINK_BEGIN);
-    sidebar_tabs->set_v_size_flags(SIZE_EXPAND_FILL);
-    sidebar_tabs->set_focus_mode(FOCUS_ALL);
-    workspace_split->add_child(sidebar_tabs);
+    // Column A: Specialized Sidebar Tabs inside ToolWorkspace::sidebar_tabs_
+    if (sidebar_tabs_) {
+        sidebar_tabs_->set_focus_mode(FOCUS_ALL);
+    }
 
     memory_buffer_list = memnew(ItemList);
     memory_buffer_list->set_name("Buffers");
@@ -225,7 +212,7 @@ void MemoryProfiler::_ensure_ui() {
     memory_buffer_list->set_v_size_flags(SIZE_EXPAND_FILL);
     memory_buffer_list->set_select_mode(ItemList::SELECT_MULTI);
     memory_buffer_list->set_focus_mode(FOCUS_ALL);
-    sidebar_tabs->add_child(memory_buffer_list);
+    sidebar_tabs_->add_child(memory_buffer_list);
     memory_buffer_list->connect("item_selected", Callable(this, "_on_buffer_item_selected"));
     memory_buffer_list->connect("gui_input", Callable(this, "_on_buffer_list_gui_input"));
     memory_buffer_list->set_drag_forwarding(
@@ -239,7 +226,7 @@ void MemoryProfiler::_ensure_ui() {
     managed_buffer_list->set_h_size_flags(SIZE_EXPAND_FILL);
     managed_buffer_list->set_v_size_flags(SIZE_EXPAND_FILL);
     managed_buffer_list->set_focus_mode(FOCUS_ALL);
-    sidebar_tabs->add_child(managed_buffer_list);
+    sidebar_tabs_->add_child(managed_buffer_list);
     managed_buffer_list->connect("item_selected", Callable(this, "_on_managed_buffer_item_selected"));
     managed_buffer_list->set_drag_forwarding(
         Callable(this, "_on_managed_list_get_drag_data"),
@@ -252,75 +239,64 @@ void MemoryProfiler::_ensure_ui() {
     memory_grant_list->set_h_size_flags(SIZE_EXPAND_FILL);
     memory_grant_list->set_v_size_flags(SIZE_EXPAND_FILL);
     memory_grant_list->set_focus_mode(FOCUS_ALL);
-    sidebar_tabs->add_child(memory_grant_list);
+    sidebar_tabs_->add_child(memory_grant_list);
     memory_grant_list->connect("item_selected", Callable(this, "_on_grant_item_selected"));
     memory_grant_list->connect("gui_input", Callable(this, "_on_grant_list_gui_input"));
     memory_grant_list->connect("mouse_exited", Callable(this, "_on_grant_list_mouse_exited"));
 
-    // Inner Horizontal Split
-    workspace_inner_split = memnew(HSplitContainer);
-    workspace_inner_split->set_h_size_flags(SIZE_EXPAND_FILL);
-    workspace_inner_split->set_v_size_flags(SIZE_EXPAND_FILL);
-    workspace_split->add_child(workspace_inner_split);
-
-    // Column B: Primary Visualization View
-    center_scroll = memnew(ScrollContainer);
-    center_scroll->set_h_size_flags(SIZE_EXPAND_FILL);
-    center_scroll->set_v_size_flags(SIZE_EXPAND_FILL);
-    center_scroll->set_custom_minimum_size(Vector2(200.0f, 0.0f));
-    center_scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
-    center_scroll->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
-    center_scroll->set_focus_mode(FOCUS_ALL);
-    workspace_inner_split->add_child(center_scroll);
-
-    view_container = memnew(PanelContainer);
-    view_container->set_h_size_flags(SIZE_EXPAND_FILL);
-    view_container->set_v_size_flags(SIZE_EXPAND_FILL);
-    view_container->set_custom_minimum_size(Vector2(250.0f, 0.0f));
-    center_scroll->add_child(view_container);
+    // Column B: Primary Visualization inside ToolWorkspace::center_scroll_ / center_host_
+    if (center_scroll_) {
+        center_scroll_->set_focus_mode(FOCUS_ALL);
+    }
+    if (empty_state_label_) {
+        empty_state_label_->set_visible(false);
+    }
 
     memory_buffer_view = memnew(MemoryBufferView);
     memory_buffer_view->set_h_size_flags(SIZE_EXPAND_FILL);
     memory_buffer_view->set_v_size_flags(SIZE_EXPAND_FILL);
-    view_container->add_child(memory_buffer_view);
+    center_host_->add_child(memory_buffer_view);
 
     managed_buffer_view = memnew(ManagedBufferView);
     managed_buffer_view->set_visible(false);
     managed_buffer_view->set_h_size_flags(SIZE_EXPAND_FILL);
     managed_buffer_view->set_v_size_flags(SIZE_EXPAND_FILL);
-    view_container->add_child(managed_buffer_view);
+    center_host_->add_child(managed_buffer_view);
 
     memory_grant_view = memnew(MemoryGrantView);
     memory_grant_view->set_visible(false);
     memory_grant_view->set_h_size_flags(SIZE_EXPAND_FILL);
     memory_grant_view->set_v_size_flags(SIZE_EXPAND_FILL);
-    view_container->add_child(memory_grant_view);
+    center_host_->add_child(memory_grant_view);
     memory_grant_view->connect("part_selection_inspection_requested", Callable(this, "_on_part_selection_inspection_requested"));
 
-    // Column C: Pseudo-Inspector Panel
-    inspector_panel = memnew(PanelContainer);
-    inspector_panel->set_custom_minimum_size(Vector2(250.0f, 0.0f));
-    inspector_panel->set_h_size_flags(SIZE_SHRINK_END);
-    inspector_panel->set_v_size_flags(SIZE_EXPAND_FILL);
-    inspector_panel->set_focus_mode(FOCUS_ALL);
-    workspace_inner_split->add_child(inspector_panel);
+    // Column C: Scrollable Pseudo-Inspector inside ToolWorkspace::inspector_vbox_
+    if (inspector_panel_) {
+        inspector_panel_->set_focus_mode(FOCUS_ALL);
+    }
+    if (inspector_title_) {
+        inspector_title_->set_theme_type_variation("HeaderSmall");
+    }
+    if (runtime_inspector_) {
+        runtime_inspector_->set_visible(false);
+    }
+
+    inspector_scroll_ = memnew(ScrollContainer);
+    inspector_scroll_->set_h_size_flags(SIZE_EXPAND_FILL);
+    inspector_scroll_->set_v_size_flags(SIZE_EXPAND_FILL);
+    inspector_scroll_->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+    inspector_scroll_->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+    inspector_vbox_->add_child(inspector_scroll_);
 
     inspector_content = memnew(VBoxContainer);
     inspector_content->set_h_size_flags(SIZE_EXPAND_FILL);
     inspector_content->set_v_size_flags(SIZE_EXPAND_FILL);
-    inspector_panel->add_child(inspector_content);
-
-    inspector_title = memnew(Label);
-    inspector_title->set_theme_type_variation("HeaderSmall");
-    inspector_title->set_text("Inspector");
-    inspector_content->add_child(inspector_title);
+    inspector_scroll_->add_child(inspector_content);
 
     Label* placeholder = memnew(Label);
     placeholder->set_text("Select an item to view its telemetry snapshot.");
     placeholder->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
     inspector_content->add_child(placeholder);
-
-    theme_selector_ui->select_theme(0);
 }
 
 void MemoryProfiler::set_editor_undo_redo(EditorUndoRedoManager* p_manager) {
@@ -328,30 +304,31 @@ void MemoryProfiler::set_editor_undo_redo(EditorUndoRedoManager* p_manager) {
     if (undo_redo.is_valid()) {
         undo_redo->set_editor_undo_redo(p_manager);
     }
+    if (tool_context_.is_valid()) {
+        tool_context_->set_editor_undo_redo(p_manager);
+    }
 }
 
 void MemoryProfiler::_input(const Ref<InputEvent>& p_event) {
-    if (!ui_initialized_) {
+    if (!profiler_ui_initialized_) {
         return;
     }
 
     const Ref<InputEventKey> k = p_event;
-    if (!k.is_valid() || !k->is_pressed() || k->is_echo()) {
-        return;
-    }
-
-    Viewport* vp = get_viewport();
-    Control* focus_owner = vp ? vp->gui_get_focus_owner() : nullptr;
-    if (!focus_owner || (focus_owner != this && !is_ancestor_of(focus_owner))) {
-        return;
-    }
-
-    if (k->get_keycode() == Key::KEY_TAB && !k->is_command_or_control_pressed() && !k->is_alt_pressed()) {
-        _cycle_focus(k->is_shift_pressed());
-        if (vp) {
-            vp->set_input_as_handled();
+    if (k.is_valid() && k->is_pressed() && !k->is_echo() &&
+        k->get_keycode() == Key::KEY_TAB && !k->is_command_or_control_pressed() && !k->is_alt_pressed()) {
+        Viewport* vp = get_viewport();
+        Control* focus_owner = vp ? vp->gui_get_focus_owner() : nullptr;
+        if (focus_owner && (focus_owner == this || is_ancestor_of(focus_owner))) {
+            _cycle_focus(k->is_shift_pressed());
+            if (vp) {
+                vp->set_input_as_handled();
+            }
+            return;
         }
     }
+
+    ToolWorkspace::_input(p_event);
 }
 
 void MemoryProfiler::_cycle_focus(bool p_reverse) {
@@ -374,11 +351,11 @@ void MemoryProfiler::_cycle_focus(bool p_reverse) {
     if (current_focus) {
         if (current_focus == memory_ribbon || (memory_ribbon && memory_ribbon->is_ancestor_of(current_focus))) {
             current_region = REGION_RIBBON;
-        } else if (current_focus == sidebar_tabs || (sidebar_tabs && sidebar_tabs->is_ancestor_of(current_focus))) {
+        } else if (current_focus == sidebar_tabs_ || (sidebar_tabs_ && sidebar_tabs_->is_ancestor_of(current_focus))) {
             current_region = REGION_SIDEBAR;
-        } else if (current_focus == center_scroll || (center_scroll && center_scroll->is_ancestor_of(current_focus))) {
+        } else if (current_focus == center_scroll_ || (center_scroll_ && center_scroll_->is_ancestor_of(current_focus))) {
             current_region = REGION_CENTER;
-        } else if (current_focus == inspector_panel || (inspector_panel && inspector_panel->is_ancestor_of(current_focus))) {
+        } else if (current_focus == inspector_panel_ || (inspector_panel_ && inspector_panel_->is_ancestor_of(current_focus))) {
             current_region = REGION_INSPECTOR;
         }
     }
@@ -414,15 +391,15 @@ void MemoryProfiler::_cycle_focus(bool p_reverse) {
             break;
         }
         case REGION_SIDEBAR: {
-            const int tab = sidebar_tabs ? sidebar_tabs->get_current_tab() : 0;
+            const int tab = sidebar_tabs_ ? sidebar_tabs_->get_current_tab() : 0;
             if (tab == 0 && memory_buffer_list) {
                 memory_buffer_list->grab_focus();
             } else if (tab == 1 && managed_buffer_list) {
                 managed_buffer_list->grab_focus();
             } else if (tab == 2 && memory_grant_list) {
                 memory_grant_list->grab_focus();
-            } else if (sidebar_tabs) {
-                sidebar_tabs->grab_focus();
+            } else if (sidebar_tabs_) {
+                sidebar_tabs_->grab_focus();
             }
             break;
         }
@@ -433,34 +410,25 @@ void MemoryProfiler::_cycle_focus(bool p_reverse) {
                 managed_buffer_view->grab_focus();
             } else if (memory_grant_view && memory_grant_view->is_visible_in_tree()) {
                 memory_grant_view->grab_focus();
-            } else if (center_scroll) {
-                center_scroll->grab_focus();
+            } else if (center_scroll_) {
+                center_scroll_->grab_focus();
             }
             break;
         }
         case REGION_INSPECTOR: {
             if (current_selection_view && current_selection_view->is_visible_in_tree()) {
                 current_selection_view->grab_focus();
-            } else if (inspector_panel) {
-                inspector_panel->grab_focus();
+            } else if (inspector_panel_) {
+                inspector_panel_->grab_focus();
             }
             break;
         }
     }
 }
 
-void MemoryProfiler::_on_theme_applied(const Ref<Theme>& p_theme, int p_index) {
-    (void)p_index;
-    if (p_theme.is_valid()) {
-        set_theme(p_theme);
-    } else {
-        set_theme(Ref<Theme>());
-    }
-}
-
-void MemoryProfiler::_on_save_pressed() {
+bool MemoryProfiler::save_active_asset() {
     if (active_resource.is_null()) {
-        return;
+        return false;
     }
 
     if (Engine::get_singleton()->is_editor_hint()) {
@@ -468,18 +436,24 @@ void MemoryProfiler::_on_save_pressed() {
 
         if (res_path.is_empty() || res_path.contains("::")) {
             UtilityFunctions::printerr("MemoryProfiler: Cannot save. Resource doesn't have a valid standalone path.");
-            return;
+            return false;
         }
         active_resource->serialize_subresources_to_disk();
         const Error err = ResourceSaver::get_singleton()->save(active_resource, res_path);
         if (err == OK) {
             UtilityFunctions::print("MemoryProfiler: Successfully saved resource to ", res_path);
-        } else {
-            UtilityFunctions::printerr("MemoryProfiler: Failed to save resource. Error code: ", err);
+            return true;
         }
-    } else {
-        emit_signal("runtime_save_requested", active_resource);
+        UtilityFunctions::printerr("MemoryProfiler: Failed to save resource. Error code: ", err);
+        return false;
     }
+
+    emit_signal("runtime_save_requested", active_resource);
+    return true;
+}
+
+void MemoryProfiler::_on_save_pressed() {
+    save_active_asset();
 }
 
 void MemoryProfiler::_show_context_menu(const Vector2& p_global_pos, int p_buffer_id) {
@@ -657,7 +631,7 @@ void MemoryProfiler::_on_context_menu_id_pressed(int p_id) {
                 return;
             }
             case ACTION_SELECT_MANAGED_BUFFERS: {
-                sidebar_tabs->set_current_tab(1);
+                sidebar_tabs_->set_current_tab(1);
                 if (managed_buffer_list && managed_buffer_list->get_item_count() > 0) {
                     managed_buffer_list->select(0);
                     _on_managed_buffer_item_selected(0);
@@ -665,7 +639,7 @@ void MemoryProfiler::_on_context_menu_id_pressed(int p_id) {
                 return;
             }
             case ACTION_SELECT_GRANTS: {
-                sidebar_tabs->set_current_tab(2);
+                sidebar_tabs_->set_current_tab(2);
                 if (memory_grant_list && memory_grant_list->get_item_count() > 0) {
                     memory_grant_list->select(0);
                     _on_grant_item_selected(0);
@@ -694,10 +668,10 @@ void MemoryProfiler::_on_context_menu_id_pressed(int p_id) {
         }
 
         if (!matching_buffer_ids.is_empty()) {
-            sidebar_tabs->set_current_tab(0);
+            sidebar_tabs_->set_current_tab(0);
             _update_buffer_selection(matching_buffer_ids);
         } else {
-            sidebar_tabs->set_current_tab(1);
+            sidebar_tabs_->set_current_tab(1);
             if (active_resource.is_valid()) {
                 const TypedArray<ManagedBufferResource> managed = active_resource->get_managed_buffers();
                 for (int i = 0; i < managed.size(); ++i) {
@@ -965,15 +939,15 @@ void MemoryProfiler::_update_buffer_selection(const PackedInt32Array& p_selectio
                 TypedArray<MemoryBufferResource> view_array;
                 view_array.append(schema);
                 memory_buffer_view->open_buffers(view_array);
-                inspector_title->set_text(String("Inspecting: ") + schema->get_buffer_name());
+                inspector_title_->set_text(String("Inspecting: ") + schema->get_buffer_name());
             }
         }
     } else if (selected_buffer_ids.size() > 1) {
         memory_buffer_view->open_buffers(TypedArray<MemoryBufferResource>());
-        inspector_title->set_text(String("Multiple Buffers Selected (") + String::num_int64(selected_buffer_ids.size()) + ")");
+        inspector_title_->set_text(String("Multiple Buffers Selected (") + String::num_int64(selected_buffer_ids.size()) + ")");
     } else {
         memory_buffer_view->open_buffers(TypedArray<MemoryBufferResource>());
-        inspector_title->set_text("Inspector");
+        inspector_title_->set_text("Inspector");
     }
 }
 
@@ -1229,7 +1203,7 @@ void MemoryProfiler::_on_managed_buffer_item_selected(int p_index) {
             managed_buffer_view->open_resource(profile);
 
             const String p_name = profile->get_effective_buffer_name();
-            inspector_title->set_text(String("Inspecting: ") + (p_name.is_empty() ? "Unnamed Profile" : p_name));
+            inspector_title_->set_text(String("Inspecting: ") + (p_name.is_empty() ? "Unnamed Profile" : p_name));
         }
     }
 }
@@ -1253,7 +1227,7 @@ void MemoryProfiler::_on_grant_item_selected(int p_index) {
             const Ref<MemoryGrantInspector> inspector = active_resource->get_grant_inspector(p_index);
             memory_grant_view->populate_from_inspector(inspector);
 
-            inspector_title->set_text(String("Inspecting: ") + grant->get_grant_name());
+            inspector_title_->set_text(String("Inspecting: ") + grant->get_grant_name());
 
             const PackedInt32Array ids = grant->get_buffer_ids();
             memory_ribbon->highlight_grant_buffers(ids);
@@ -1292,7 +1266,7 @@ void MemoryProfiler::_on_grant_list_mouse_exited() {
 
 void MemoryProfiler::_on_ribbon_inspection_requested(int p_block_type, int p_index, bool p_shift_pressed, bool p_ctrl_pressed) {
     if (p_block_type == MemoryRibbon::BLOCK_BUFFER) {
-        sidebar_tabs->set_current_tab(0);
+        sidebar_tabs_->set_current_tab(0);
 
         PackedInt32Array new_selection;
 
@@ -1330,13 +1304,13 @@ void MemoryProfiler::_on_ribbon_inspection_requested(int p_block_type, int p_ind
         _update_buffer_selection(new_selection);
 
     } else if (p_block_type == MemoryRibbon::BLOCK_MANAGED) {
-        sidebar_tabs->set_current_tab(1);
+        sidebar_tabs_->set_current_tab(1);
         if (managed_buffer_list->get_item_count() > p_index && p_index >= 0) {
             managed_buffer_list->select(p_index);
             _on_managed_buffer_item_selected(p_index);
         }
     } else if (p_block_type == MemoryRibbon::BLOCK_TRANSIENT) {
-        inspector_title->set_text("Inspecting: Transient Capacity");
+        inspector_title_->set_text("Inspecting: Transient Capacity");
         memory_buffer_view->open_buffers(TypedArray<MemoryBufferResource>());
 
         memory_buffer_view->set_visible(false);
@@ -1355,17 +1329,11 @@ void MemoryProfiler::_on_part_selection_inspection_requested(int p_part_index) {
         return;
     }
 
-    for (int i = inspector_content->get_child_count() - 1; i >= 0; --i) {
-        Node* child = inspector_content->get_child(i);
-        if (child != inspector_title) {
-            inspector_content->remove_child(child);
-            child->queue_free();
-        }
-    }
+    tool_ui::clear_children(inspector_content);
 
     current_selection_view = memnew(MemoryBufferSelectionView);
     inspector_content->add_child(current_selection_view);
-    inspector_title->set_text(String("Inspecting: Grant Part ") + String::num_int64(p_part_index));
+    inspector_title_->set_text(String("Inspecting: Grant Part ") + String::num_int64(p_part_index));
 
     const int selected_grant_idx = selected_grants[0];
     const Ref<MemoryGrantInspector> grant_inspector = active_resource->get_grant_inspector(selected_grant_idx);
@@ -1547,34 +1515,12 @@ void MemoryProfiler::close_resource() {
 
 Window* MemoryProfiler::create_profiler_window() {
     auto* profiler = memnew(MemoryProfiler);
-    Window* profiler_window = tool_ui::create_floating_window(profiler, "Memory Profiler", Vector2i(1040, 680));
+    Window* profiler_window = ToolWorkspace::create_workspace_window(profiler, "Memory Profiler", Vector2i(1040, 680));
     if (profiler_window) {
         shared_window_id_ = profiler_window->get_instance_id();
     }
     return profiler_window;
 }
-
-namespace {
-MemoryProfiler* find_profiler_in_container(Node* p_parent) {
-    if (!p_parent) {
-        return nullptr;
-    }
-    for (int i = 0; i < p_parent->get_child_count(); ++i) {
-        Node* child = p_parent->get_child(i);
-        if (auto* p = Object::cast_to<MemoryProfiler>(child)) {
-            return p;
-        }
-        if (auto* scroll = Object::cast_to<ScrollContainer>(child)) {
-            for (int j = 0; j < scroll->get_child_count(); ++j) {
-                if (auto* p = Object::cast_to<MemoryProfiler>(scroll->get_child(j))) {
-                    return p;
-                }
-            }
-        }
-    }
-    return nullptr;
-}
-} // namespace
 
 void MemoryProfiler::profile_memory_manager(Ref<MemoryManagerResource> p_resource, Control* p_owner, EditorUndoRedoManager* p_undo_redo) {
     if (p_resource.is_null()) {
@@ -1584,12 +1530,7 @@ void MemoryProfiler::profile_memory_manager(Ref<MemoryManagerResource> p_resourc
     MemoryProfiler* target_profiler = nullptr;
 
     if (p_owner) {
-        for (int i = 0; i < p_owner->get_child_count(); ++i) {
-            target_profiler = Object::cast_to<MemoryProfiler>(p_owner->get_child(i));
-            if (target_profiler) {
-                break;
-            }
-        }
+        target_profiler = tool_ui::find_window_content<MemoryProfiler>(p_owner);
 
         if (!target_profiler) {
             target_profiler = memnew(MemoryProfiler);
@@ -1619,21 +1560,13 @@ void MemoryProfiler::profile_memory_manager(Ref<MemoryManagerResource> p_resourc
         }
 
         if (target_window) {
-            target_profiler = find_profiler_in_container(target_window);
+            target_profiler = tool_ui::find_window_content<MemoryProfiler>(target_window);
 
             if (!target_profiler) {
-                auto* scroll = memnew(ScrollContainer);
-                scroll->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
-                scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
-                scroll->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
                 target_profiler = memnew(MemoryProfiler);
-                target_profiler->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-                target_profiler->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-                scroll->add_child(target_profiler);
-                target_window->add_child(scroll);
+                tool_ui::mount_window_content_scrollable(target_window, target_profiler);
             }
-            target_window->popup_centered();
-            target_window->grab_focus();
+            tool_ui::focus_or_popup_window(target_window);
         }
     }
 
@@ -1649,12 +1582,7 @@ void MemoryProfiler::close_memory_profiler(Ref<MemoryManagerResource> p_resource
     MemoryProfiler* target_profiler = nullptr;
 
     if (p_owner) {
-        for (int i = 0; i < p_owner->get_child_count(); ++i) {
-            target_profiler = Object::cast_to<MemoryProfiler>(p_owner->get_child(i));
-            if (target_profiler) {
-                break;
-            }
-        }
+        target_profiler = tool_ui::find_window_content<MemoryProfiler>(p_owner);
     } else {
         Window* target_window = nullptr;
         if (shared_window_id_ != 0u) {
@@ -1674,7 +1602,7 @@ void MemoryProfiler::close_memory_profiler(Ref<MemoryManagerResource> p_resource
             }
         }
         if (target_window) {
-            target_profiler = find_profiler_in_container(target_window);
+            target_profiler = tool_ui::find_window_content<MemoryProfiler>(target_window);
         }
     }
 

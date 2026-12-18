@@ -9,6 +9,7 @@
 
 #include "godot/linguistics/sememe_resource.h"
 #include "godot/narratives/narreme.h"
+#include "godot/utilities/ideam_resource_link.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
 #include <godot_cpp/classes/resource.hpp>
@@ -28,7 +29,7 @@ protected:
 private:
     godot::Ref<IdeamUndoRedo> undo_redo_;
     godot::String title;
-    godot::Ref<Narreme> relation;
+    godot::Ref<IdeamResourceLink> relation_link;
     godot::Ref<SemanticTagSetResource> semantic_tags_;
 
     [[nodiscard]] bool _can_record_undo() const noexcept {
@@ -50,6 +51,9 @@ public:
 
     void set_title(const godot::String &p_title);
     [[nodiscard]] godot::String get_title() const;
+
+    void set_relation_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_relation_link() const;
 
     void set_relation(const godot::Ref<Narreme> &p_relation);
     [[nodiscard]] godot::Ref<Narreme> get_relation() const;

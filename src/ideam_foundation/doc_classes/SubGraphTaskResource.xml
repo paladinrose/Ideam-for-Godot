@@ -1,11 +1,34 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="SubGraphTaskResource" inherits="TaskResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
-		Sub Graph Task Resource class in IdeamTasks.
+		Authoring payload for nested sub-graph execution inside a [TaskGraphResource].
 	</brief_description>
 	<description>
-		Sub Graph Task Resource (TaskResource subclass) belonging to IdeamTasks (data-oriented task graphs, domain hosts, and parallel scheduling).
+		[SubGraphTaskResource] references a nested [TaskGraphResource] via a cycle-safe [IdeamResourceLink] ([member child_graph]) and maps parent buffer IDs to child graph node names for compilation into a runtime [code]SubGraphTask[/code].
 	</description>
 	<tutorials>
 	</tutorials>
+	<methods>
+		<method name="get_child_graph" qualifiers="const">
+			<return type="TaskGraphResource" />
+			<description>
+				Resolves and returns the linked child [TaskGraphResource], or [code]null[/code] if unset or unresolved.
+			</description>
+		</method>
+		<method name="set_child_graph">
+			<return type="void" />
+			<param index="0" name="graph" type="TaskGraphResource" />
+			<description>
+				Binds [member child_graph] to [param graph] via a cycle-safe [IdeamResourceLink].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="child_graph" type="IdeamResourceLink" setter="set_child_graph_link" getter="get_child_graph_link">
+			Cycle-safe [IdeamResourceLink] targeting the nested [TaskGraphResource].
+		</member>
+		<member name="grant_mappings" type="Dictionary" setter="set_grant_mappings" getter="get_grant_mappings" default="{}">
+			Maps parent buffer IDs to target child node names during sub-graph compilation.
+		</member>
+	</members>
 </class>

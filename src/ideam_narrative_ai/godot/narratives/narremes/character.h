@@ -8,13 +8,13 @@
 #include "export.h"
 
 #include "godot/narratives/narreme.h"
-#include "godot/narratives/narremes/location.h"
 #include "godot/utilities/ideam_resource_link.h"
 
 #include <godot_cpp/variant/typed_array.hpp>
 
 namespace ideam::godot_ext {
 
+class Location;
 class Plot;
 class Prop;
 class Relationship;
@@ -29,10 +29,10 @@ protected:
     static void _bind_methods();
 
 private:
-    godot::Ref<Location> current_location;
+    godot::Ref<IdeamResourceLink> current_location_link;
     godot::TypedArray<IdeamResourceLink> possession_links;
     godot::TypedArray<Relationship> relationships;
-    godot::TypedArray<Plot> goals;
+    godot::TypedArray<IdeamResourceLink> goal_links;
 
     void _apply_location_direct(const godot::Ref<Location> &p_new_location);
     void _insert_possession_at_direct(int p_index, const godot::Ref<Prop> &p_prop);
@@ -50,6 +50,9 @@ public:
 
     void initialize() override;
 
+    void set_current_location_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_current_location_link() const;
+
     void set_current_location(const godot::Ref<Location> &p_location);
     [[nodiscard]] godot::Ref<Location> get_current_location() const;
 
@@ -61,6 +64,9 @@ public:
 
     void set_relationships(const godot::TypedArray<Relationship> &p_relationships);
     [[nodiscard]] godot::TypedArray<Relationship> get_relationships() const;
+
+    void set_goal_links(const godot::TypedArray<IdeamResourceLink> &p_links);
+    [[nodiscard]] godot::TypedArray<IdeamResourceLink> get_goal_links() const;
 
     void set_goals(const godot::TypedArray<Plot> &p_goals);
     [[nodiscard]] godot::TypedArray<Plot> get_goals() const;

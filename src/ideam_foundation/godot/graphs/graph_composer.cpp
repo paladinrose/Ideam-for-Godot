@@ -2,6 +2,7 @@
 
 #include "godot/graphs/graph_composer.h"
 #include "godot/graphs/ideam_graphs_plugin.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/resource_saver.hpp>
@@ -34,6 +35,7 @@ void GraphComposer::_ensure_ui() {
     set_v_size_flags(SIZE_EXPAND_FILL);
 
     header_bar = memnew(HBoxContainer);
+    header_bar->set_h_size_flags(SIZE_EXPAND_FILL);
     add_child(header_bar);
 
     theme_selector_ui = memnew(ThemeSelector);
@@ -46,6 +48,7 @@ void GraphComposer::_ensure_ui() {
     tab_container = memnew(TabContainer);
     tab_container->set_h_size_flags(SIZE_EXPAND_FILL);
     tab_container->set_v_size_flags(SIZE_EXPAND_FILL);
+    tab_container->set_custom_minimum_size(Vector2(360.0f, 240.0f));
     add_child(tab_container);
 
     tab_container->connect("tab_changed", Callable(this, "_on_tab_changed"));
@@ -198,23 +201,10 @@ void GraphComposer::close_graph(IdeamGraphEdit* p_graph_edit) {
 }
 
 Window* GraphComposer::create_runtime_composer_window() {
-    Window* runtime_window = memnew(Window);
-    runtime_window->set_title("Runtime Graph Composer");
-    runtime_window->set_min_size(Vector2i(420, 280));
-    runtime_window->set_size(Vector2i(1040, 680));
-    runtime_window->set_transient(false);
-    runtime_window->set_transient_to_focused(false);
-    runtime_window->connect("close_requested", Callable(runtime_window, "queue_free"));
-
-    if (SceneTree* tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop())) {
-        if (tree->get_root()) {
-            tree->get_root()->add_child(runtime_window);
-        }
-    } else {
-        UtilityFunctions::printerr("GraphComposer: Cannot attach runtime window, no SceneTree root found.");
-    }
-
-    return runtime_window;
+    return tool_ui::create_floating_window(
+            memnew(GraphComposer),
+            "Runtime Graph Composer",
+            Vector2i(1040, 680));
 }
 
 void GraphComposer::edit_ideam_graph(IdeamGraphEdit* p_graph_edit, Control* p_owner) {
@@ -225,12 +215,7 @@ void GraphComposer::edit_ideam_graph(IdeamGraphEdit* p_graph_edit, Control* p_ow
     GraphComposer* target_composer = nullptr;
 
     if (p_owner) {
-        for (int i = 0; i < p_owner->get_child_count(); ++i) {
-            target_composer = Object::cast_to<GraphComposer>(p_owner->get_child(i));
-            if (target_composer) {
-                break;
-            }
-        }
+        target_composer = tool_ui::find_window_content<GraphComposer>(p_owner);
         if (!target_composer) {
             target_composer = memnew(GraphComposer);
             p_owner->add_child(target_composer);
@@ -256,18 +241,12 @@ void GraphComposer::edit_ideam_graph(IdeamGraphEdit* p_graph_edit, Control* p_ow
         }
 
         if (target_window) {
-            for (int i = 0; i < target_window->get_child_count(); ++i) {
-                target_composer = Object::cast_to<GraphComposer>(target_window->get_child(i));
-                if (target_composer) {
-                    break;
-                }
-            }
+            target_composer = tool_ui::find_window_content<GraphComposer>(target_window);
             if (!target_composer) {
                 target_composer = memnew(GraphComposer);
-                target_window->add_child(target_composer);
+                tool_ui::mount_window_content_scrollable(target_window, target_composer);
             }
-            target_window->popup_centered();
-            target_window->grab_focus();
+            tool_ui::focus_or_popup_window(target_window);
         }
     }
 
@@ -286,12 +265,7 @@ void GraphComposer::close_ideam_graph(IdeamGraphEdit* p_graph_edit, Control* p_o
     GraphComposer* target_composer = nullptr;
 
     if (p_owner) {
-        for (int i = 0; i < p_owner->get_child_count(); ++i) {
-            target_composer = Object::cast_to<GraphComposer>(p_owner->get_child(i));
-            if (target_composer) {
-                break;
-            }
-        }
+        target_composer = tool_ui::find_window_content<GraphComposer>(p_owner);
     } else {
         Window* target_window = nullptr;
         if (Engine::get_singleton()->is_editor_hint()) {
@@ -310,12 +284,7 @@ void GraphComposer::close_ideam_graph(IdeamGraphEdit* p_graph_edit, Control* p_o
         }
 
         if (target_window) {
-            for (int i = 0; i < target_window->get_child_count(); ++i) {
-                target_composer = Object::cast_to<GraphComposer>(target_window->get_child(i));
-                if (target_composer) {
-                    break;
-                }
-            }
+            target_composer = tool_ui::find_window_content<GraphComposer>(target_window);
         }
     }
 

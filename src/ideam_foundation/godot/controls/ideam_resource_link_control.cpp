@@ -1,5 +1,6 @@
 #include "godot/controls/ideam_resource_link_control.h"
 
+#include "godot/controls/ideam_asset_picker.h"
 #include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/classes/engine.hpp>
@@ -28,15 +29,6 @@ const Color ACCENT_EMPTY(0.44f, 0.50f, 0.59f, 1.0f);
 const Color ACCENT_DISK(0.31f, 0.82f, 0.77f, 1.0f);
 const Color ACCENT_RUNTIME(0.96f, 0.68f, 0.33f, 1.0f);
 const Color ACCENT_BROKEN(0.99f, 0.51f, 0.51f, 1.0f);
-
-void configure_non_transient_dialog(Window *p_win) {
-    if (!p_win) {
-        return;
-    }
-    p_win->set_exclusive(false);
-    p_win->set_transient(false);
-    p_win->set_transient_to_focused(false);
-}
 
 bool is_resource_file_path(const String &p_path) {
     const String lower = p_path.to_lower();
@@ -94,10 +86,7 @@ void IdeamResourceLinkControl::_bind_methods() {
             &IdeamResourceLinkControl::_on_forwarded_drop);
     ClassDB::bind_method(D_METHOD("_on_browse_pressed"), &IdeamResourceLinkControl::_on_browse_pressed);
     ClassDB::bind_method(D_METHOD("_on_clear_pressed"), &IdeamResourceLinkControl::_on_clear_pressed);
-    ClassDB::bind_method(D_METHOD("_on_file_selected", "path"), &IdeamResourceLinkControl::_on_file_selected);
-    ClassDB::bind_method(D_METHOD("_on_runtime_picker_confirmed"), &IdeamResourceLinkControl::_on_runtime_picker_confirmed);
-    ClassDB::bind_method(D_METHOD("_on_runtime_item_activated", "index"), &IdeamResourceLinkControl::_on_runtime_item_activated);
-    ClassDB::bind_method(D_METHOD("_on_runtime_browse_file_pressed"), &IdeamResourceLinkControl::_on_runtime_browse_file_pressed);
+    ClassDB::bind_method(D_METHOD("_on_asset_selected", "result"), &IdeamResourceLinkControl::_on_asset_selected);
 }
 
 IdeamResourceLinkControl::~IdeamResourceLinkControl() {
@@ -114,20 +103,13 @@ void IdeamResourceLinkControl::_exit_tree() {
 }
 
 void IdeamResourceLinkControl::_cleanup_dialogs() {
-    auto free_by_id = [](uint64_t &p_id) {
-        if (p_id == 0u) {
-            return;
-        }
-        if (auto *win = Object::cast_to<Window>(ObjectDB::get_instance(ObjectID(p_id)))) {
+    if (asset_picker_id_ != 0u) {
+        if (auto *win = Object::cast_to<Window>(ObjectDB::get_instance(ObjectID(asset_picker_id_)))) {
             win->hide();
             win->queue_free();
         }
-        p_id = 0u;
-    };
-    free_by_id(editor_file_dialog_id_);
-    free_by_id(runtime_picker_dialog_id_);
-    free_by_id(runtime_file_dialog_id_);
-    runtime_item_list_ = nullptr;
+        asset_picker_id_ = 0u;
+    }
 }
 
 void IdeamResourceLinkControl::_ensure_ui() {
@@ -401,154 +383,62 @@ void IdeamResourceLinkControl::_apply_picked_resource(const Ref<Resource> &p_res
 }
 
 void IdeamResourceLinkControl::_open_picker() {
-#ifdef TOOLS_ENABLED
-    if (Engine::get_singleton()->is_editor_hint()) {
-        auto *dlg = editor_file_dialog_id_ != 0u
-                ? Object::cast_to<EditorFileDialog>(ObjectDB::get_instance(ObjectID(editor_file_dialog_id_)))
-                : nullptr;
-        if (!dlg) {
-            dlg = memnew(EditorFileDialog);
-            dlg->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_FILE);
-            dlg->set_access(EditorFileDialog::ACCESS_RESOURCES);
-            dlg->add_filter("*.tres, *.res", "Godot Resources");
-            configure_non_transient_dialog(dlg);
-            dlg->connect("file_selected", Callable(this, "_on_file_selected"));
-            if (SceneTree *tree = get_tree()) {
-                if (Window *root = tree->get_root()) {
-                    root->add_child(dlg);
-                }
-            }
-            editor_file_dialog_id_ = dlg->get_instance_id();
-        }
-        const String expected_str = String(expected_class_).is_empty() ? String("Resource") : String(expected_class_);
-        dlg->set_title(String("Select ") + expected_str + String(" Resource"));
-        dlg->popup_centered_ratio(0.55f);
-        return;
-    }
-#endif
-    _open_runtime_picker();
-}
-
-void IdeamResourceLinkControl::_open_runtime_picker() {
-    auto *dlg = runtime_picker_dialog_id_ != 0u
-            ? Object::cast_to<ConfirmationDialog>(ObjectDB::get_instance(ObjectID(runtime_picker_dialog_id_)))
+    auto *picker = asset_picker_id_ != 0u
+            ? Object::cast_to<IdeamAssetPicker>(ObjectDB::get_instance(ObjectID(asset_picker_id_)))
             : nullptr;
-
-    if (!dlg) {
-        dlg = memnew(ConfirmationDialog);
-        dlg->set_min_size(Vector2i(420, 320));
-        dlg->set_size(Vector2i(460, 360));
-        dlg->set_ok_button_text("Select");
-        dlg->set_cancel_button_text("Cancel");
-        configure_non_transient_dialog(dlg);
-
-        auto *vbox = memnew(VBoxContainer);
-        vbox->set_h_size_flags(SIZE_EXPAND_FILL);
-        vbox->set_v_size_flags(SIZE_EXPAND_FILL);
-        dlg->add_child(vbox);
-
-        runtime_item_list_ = memnew(ItemList);
-        runtime_item_list_->set_h_size_flags(SIZE_EXPAND_FILL);
-        runtime_item_list_->set_v_size_flags(SIZE_EXPAND_FILL);
-        runtime_item_list_->set_custom_minimum_size(Vector2(380.0f, 200.0f));
-        runtime_item_list_->connect("item_activated", Callable(this, "_on_runtime_item_activated"));
-        vbox->add_child(runtime_item_list_);
-
-        auto *load_file_btn = memnew(Button);
-        load_file_btn->set_text("Load From File (user:// / res://)...");
-        load_file_btn->connect("pressed", Callable(this, "_on_runtime_browse_file_pressed"));
-        vbox->add_child(load_file_btn);
-
-        dlg->connect("confirmed", Callable(this, "_on_runtime_picker_confirmed"));
-
+    if (!picker) {
+        picker = memnew(IdeamAssetPicker);
+        picker->connect("asset_selected", Callable(this, "_on_asset_selected"));
         if (SceneTree *tree = get_tree()) {
             if (Window *root = tree->get_root()) {
-                root->add_child(dlg);
+                root->add_child(picker);
             }
         }
-        runtime_picker_dialog_id_ = dlg->get_instance_id();
+        asset_picker_id_ = picker->get_instance_id();
     }
 
-    const String expected_str = String(expected_class_).is_empty() ? String("Resource") : String(expected_class_);
-    dlg->set_title(String("Select Live ") + expected_str);
+    const StringName target_cls = String(expected_class_).is_empty() ? StringName("Resource") : expected_class_;
+    picker->configure_for_resource_type(target_cls);
+    picker->set_selection_mode(IdeamAssetPicker::SELECT_SINGLE_ASSET);
+    picker->set_preview_mode(IdeamAssetPicker::PREVIEW_METADATA_ONLY);
+    picker->set_enabled_sources(IdeamAssetPicker::SOURCE_ALL_VIRTUAL);
 
-    if (runtime_item_list_) {
-        runtime_item_list_->clear();
-        const TypedArray<Resource> live = IdeamResourceRegistry::list_live_resources(expected_class_);
-        for (int i = 0; i < live.size(); ++i) {
-            Ref<Resource> res = live[i];
-            if (res.is_null()) {
-                continue;
-            }
-            const uint64_t sid = IdeamResourceRegistry::register_resource(res);
-            const String label = extract_preview_name(res) +
-                    String("  [#0x") + String::num_int64(static_cast<int64_t>(sid), 16) + String("]");
-            const int idx = runtime_item_list_->add_item(label);
-            runtime_item_list_->set_item_metadata(idx, static_cast<int64_t>(sid));
-        }
+    IdeamAssetPicker::SourceKind def_src = IdeamAssetPicker::SOURCE_KIND_PROJECT_RES;
+    if (!Engine::get_singleton()->is_editor_hint() &&
+            IdeamResourceRegistry::list_live_resources(target_cls).size() > 0) {
+        def_src = IdeamAssetPicker::SOURCE_KIND_LIVE_INSTANCE;
     }
-
-    dlg->popup_centered();
+    picker->set_default_source(def_src);
+    picker->open_picker();
 }
 
-void IdeamResourceLinkControl::_open_runtime_file_dialog() {
-    auto *dlg = runtime_file_dialog_id_ != 0u
-            ? Object::cast_to<FileDialog>(ObjectDB::get_instance(ObjectID(runtime_file_dialog_id_)))
-            : nullptr;
-    if (!dlg) {
-        dlg = memnew(FileDialog);
-        dlg->set_file_mode(FileDialog::FILE_MODE_OPEN_FILE);
-        dlg->set_access(FileDialog::ACCESS_USERDATA);
-        dlg->add_filter("*.tres, *.res", "Godot Resources");
-        configure_non_transient_dialog(dlg);
-        dlg->connect("file_selected", Callable(this, "_on_file_selected"));
-        if (SceneTree *tree = get_tree()) {
-            if (Window *root = tree->get_root()) {
-                root->add_child(dlg);
+void IdeamResourceLinkControl::_on_asset_selected(const Dictionary &p_result) {
+    if (p_result.has("resource")) {
+        const Variant res_var = p_result["resource"];
+        if (res_var.get_type() == Variant::OBJECT) {
+            if (auto *res = Object::cast_to<Resource>(res_var.operator Object *())) {
+                _apply_picked_resource(Ref<Resource>(res));
+                return;
             }
         }
-        runtime_file_dialog_id_ = dlg->get_instance_id();
     }
-    const String expected_str = String(expected_class_).is_empty() ? String("Resource") : String(expected_class_);
-    dlg->set_title(String("Load ") + expected_str + String(" File"));
-    dlg->popup_centered_ratio(0.55f);
-}
 
-void IdeamResourceLinkControl::_on_runtime_browse_file_pressed() {
-    _open_runtime_file_dialog();
-}
-
-void IdeamResourceLinkControl::_on_runtime_item_activated(int p_index) {
-    if (!runtime_item_list_ || p_index < 0 || p_index >= runtime_item_list_->get_item_count()) {
-        return;
-    }
-    const int64_t sid = runtime_item_list_->get_item_metadata(p_index);
-    const Ref<Resource> res = IdeamResourceRegistry::find_by_id(static_cast<uint64_t>(sid));
-    if (res.is_valid()) {
-        _apply_picked_resource(res);
-        if (auto *dlg = Object::cast_to<ConfirmationDialog>(ObjectDB::get_instance(ObjectID(runtime_picker_dialog_id_)))) {
-            dlg->hide();
+    const int64_t sid = p_result.get("stable_id", 0);
+    if (sid != 0) {
+        const Ref<Resource> live_res = IdeamResourceRegistry::find_by_id(static_cast<uint64_t>(sid));
+        if (live_res.is_valid()) {
+            _apply_picked_resource(live_res);
+            return;
         }
     }
-}
 
-void IdeamResourceLinkControl::_on_runtime_picker_confirmed() {
-    if (!runtime_item_list_) {
-        return;
-    }
-    const PackedInt32Array sel = runtime_item_list_->get_selected_items();
-    if (!sel.is_empty()) {
-        _on_runtime_item_activated(sel[0]);
-    }
-}
-
-void IdeamResourceLinkControl::_on_file_selected(const String &p_path) {
-    if (p_path.is_empty()) {
+    const String path = p_result.get("path", String());
+    if (path.is_empty()) {
         return;
     }
     if (ResourceLoader *loader = ResourceLoader::get_singleton()) {
-        if (loader->exists(p_path)) {
-            const Ref<Resource> res = loader->load(p_path);
+        if (loader->exists(path)) {
+            const Ref<Resource> res = loader->load(path);
             if (res.is_valid()) {
                 _apply_picked_resource(res);
             }

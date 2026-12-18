@@ -14,6 +14,8 @@
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <algorithm>
+#include <cstdint>
+#include <unordered_set>
 #include <vector>
 
 namespace ideam::godot_ext {
@@ -258,6 +260,21 @@ void TaskGraphResource::compile_to_task_graph(
     core::TaskGraphDOD& r_target_graph,
     godot::HashMap<godot::StringName, core::NodeID>& r_ui_to_dod_map) const 
 {
+    thread_local std::unordered_set<uint64_t> active_compile_graphs;
+    const uint64_t self_id = static_cast<uint64_t>(get_instance_id());
+    if (!active_compile_graphs.insert(self_id).second) {
+        godot::UtilityFunctions::printerr(
+                "TaskGraph Compiler: Cyclic SubGraphTaskResource reference detected for TaskGraphResource '",
+                get_name(),
+                "'. Skipping recursive compilation.");
+        return;
+    }
+    struct ScopedCompileErase {
+        std::unordered_set<uint64_t> &set_ref;
+        uint64_t id;
+        ~ScopedCompileErase() { set_ref.erase(id); }
+    } compile_guard{ active_compile_graphs, self_id };
+
     core::TaskGraphDOD* task_graph = &r_target_graph;
     core::MemoryManagerDOD* p_manager = task_graph->get_memory_manager();
     

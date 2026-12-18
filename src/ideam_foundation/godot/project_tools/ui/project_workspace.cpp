@@ -112,11 +112,23 @@ void ProjectWorkspace::_ensure_project_ui() {
     handoff_bar_->set_h_size_flags(SIZE_EXPAND_FILL);
     handoff_panel_->add_child(handoff_bar_);
 
+    if (runtime_inspector_) {
+        runtime_inspector_->set_visible(false);
+    }
+
     if (inspector_vbox_) {
+        spec_fields_scroll_ = memnew(ScrollContainer);
+        spec_fields_scroll_->set_h_size_flags(SIZE_EXPAND_FILL);
+        spec_fields_scroll_->set_v_size_flags(SIZE_EXPAND_FILL);
+        spec_fields_scroll_->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+        spec_fields_scroll_->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+        inspector_vbox_->add_child(spec_fields_scroll_);
+        inspector_vbox_->move_child(spec_fields_scroll_, 1);
+
         spec_fields_box_ = memnew(VBoxContainer);
         spec_fields_box_->set_h_size_flags(SIZE_EXPAND_FILL);
-        inspector_vbox_->add_child(spec_fields_box_);
-        inspector_vbox_->move_child(spec_fields_box_, 1);
+        spec_fields_box_->set_v_size_flags(SIZE_EXPAND_FILL);
+        spec_fields_scroll_->add_child(spec_fields_box_);
     }
 
     class_picker_ = memnew(ClassPickerDialog);

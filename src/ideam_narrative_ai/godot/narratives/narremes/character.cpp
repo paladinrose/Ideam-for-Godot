@@ -18,9 +18,14 @@ namespace ideam::godot_ext {
 void Character::_bind_methods() {
     using namespace godot;
 
+    IdeamResourceRegistry::register_property_link_type("Character", "current_location", "Location");
+
+    ClassDB::bind_method(D_METHOD("set_current_location_link", "current_location"), &Character::set_current_location_link);
+    ClassDB::bind_method(D_METHOD("get_current_location_link"), &Character::get_current_location_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "current_location", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_current_location_link", "get_current_location_link");
+
     ClassDB::bind_method(D_METHOD("set_current_location", "current_location"), &Character::set_current_location);
     ClassDB::bind_method(D_METHOD("get_current_location"), &Character::get_current_location);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "current_location", PROPERTY_HINT_RESOURCE_TYPE, "Location"), "set_current_location", "get_current_location");
 
     IdeamResourceRegistry::register_property_link_type("Character", "possessions", "Prop");
 
@@ -35,9 +40,14 @@ void Character::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_relationships"), &Character::get_relationships);
     ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "relationships", PROPERTY_HINT_ARRAY_TYPE, "Relationship"), "set_relationships", "get_relationships");
 
+    IdeamResourceRegistry::register_property_link_type("Character", "goals", "Plot");
+
+    ClassDB::bind_method(D_METHOD("set_goal_links", "goals"), &Character::set_goal_links);
+    ClassDB::bind_method(D_METHOD("get_goal_links"), &Character::get_goal_links);
+    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "goals", PROPERTY_HINT_ARRAY_TYPE, "IdeamResourceLink"), "set_goal_links", "get_goal_links");
+
     ClassDB::bind_method(D_METHOD("set_goals", "goals"), &Character::set_goals);
     ClassDB::bind_method(D_METHOD("get_goals"), &Character::get_goals);
-    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "goals", PROPERTY_HINT_ARRAY_TYPE, "Plot"), "set_goals", "get_goals");
 
     ClassDB::bind_method(D_METHOD("enter_location", "newLocation"), &Character::enter_location);
     ClassDB::bind_method(D_METHOD("leave_current_location"), &Character::leave_current_location);
@@ -88,11 +98,27 @@ void Character::initialize() {
     Narreme::initialize();
 }
 
-void Character::set_current_location(const godot::Ref<Location> &p_location) {
-    current_location = p_location;
+void Character::set_current_location_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (current_location_link == p_link) return;
+    current_location_link = p_link;
+    if (current_location_link.is_valid() && godot::String(current_location_link->get_expected_class()).is_empty()) {
+        current_location_link->set_expected_class("Location");
+    }
     emit_changed();
 }
-godot::Ref<Location> Character::get_current_location() const { return current_location; }
+godot::Ref<IdeamResourceLink> Character::get_current_location_link() const { return current_location_link; }
+
+void Character::set_current_location(const godot::Ref<Location> &p_location) {
+    if (p_location.is_valid()) {
+        current_location_link = IdeamResourceLink::from_resource(p_location, "Location");
+    } else {
+        current_location_link.unref();
+    }
+    emit_changed();
+}
+godot::Ref<Location> Character::get_current_location() const {
+    return current_location_link.is_valid() ? current_location_link->resolve_as<Location>() : godot::Ref<Location>();
+}
 
 void Character::set_possession_links(const godot::TypedArray<IdeamResourceLink> &p_links) {
     possession_links = p_links;
@@ -136,22 +162,54 @@ void Character::set_relationships(const godot::TypedArray<Relationship> &p_relat
 }
 godot::TypedArray<Relationship> Character::get_relationships() const { return relationships; }
 
-void Character::set_goals(const godot::TypedArray<Plot> &p_goals) {
-    goals = p_goals;
+void Character::set_goal_links(const godot::TypedArray<IdeamResourceLink> &p_links) {
+    goal_links = p_links;
+    for (int i = 0; i < goal_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = goal_links[i];
+        if (link.is_valid() && godot::String(link->get_expected_class()).is_empty()) {
+            link->set_expected_class("Plot");
+        }
+    }
     emit_changed();
 }
-godot::TypedArray<Plot> Character::get_goals() const { return goals; }
+godot::TypedArray<IdeamResourceLink> Character::get_goal_links() const { return goal_links; }
+
+void Character::set_goals(const godot::TypedArray<Plot> &p_goals) {
+    goal_links.clear();
+    for (int i = 0; i < p_goals.size(); ++i) {
+        godot::Ref<Plot> goal = p_goals[i];
+        if (goal.is_valid()) {
+            goal_links.append(IdeamResourceLink::from_resource(goal, "Plot"));
+        }
+    }
+    emit_changed();
+}
+godot::TypedArray<Plot> Character::get_goals() const {
+    godot::TypedArray<Plot> out;
+    for (int i = 0; i < goal_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = goal_links[i];
+        if (link.is_valid()) {
+            godot::Ref<Plot> goal = link->resolve_as<Plot>();
+            if (goal.is_valid()) {
+                out.append(goal);
+            }
+        }
+    }
+    return out;
+}
 
 void Character::_apply_location_direct(const godot::Ref<Location> &p_new_location) {
-    if (p_new_location == current_location) return;
-    if (current_location.is_valid()) {
-        const godot::Ref<Location> exited = current_location;
-        current_location.unref();
+    const godot::Ref<Location> exited = get_current_location();
+    if (p_new_location == exited) return;
+    if (exited.is_valid()) {
+        current_location_link.unref();
         emit_signal("location_exited", exited);
     }
     if (p_new_location.is_valid()) {
-        current_location = p_new_location;
-        emit_signal("location_entered", current_location);
+        current_location_link = IdeamResourceLink::from_resource(p_new_location, "Location");
+        emit_signal("location_entered", p_new_location);
+    } else {
+        current_location_link.unref();
     }
     emit_changed();
 }
@@ -174,16 +232,18 @@ void Character::_remove_possession_at_direct(int p_index) {
 }
 
 void Character::_insert_goal_at_direct(int p_index, const godot::Ref<Plot> &p_goal) {
-    if (!p_goal.is_valid() || goals.has(p_goal)) return;
-    goals.insert(std::clamp(p_index, 0, static_cast<int>(goals.size())), p_goal);
+    if (!p_goal.is_valid() || has_goal(p_goal)) return;
+    const godot::Ref<IdeamResourceLink> link = IdeamResourceLink::from_resource(p_goal, "Plot");
+    goal_links.insert(std::clamp(p_index, 0, static_cast<int>(goal_links.size())), link);
     emit_signal("new_goal_set", p_goal);
     emit_changed();
 }
 
 void Character::_remove_goal_at_direct(int p_index) {
-    if (p_index < 0 || p_index >= goals.size()) return;
-    const godot::Ref<Plot> removed = goals[p_index];
-    goals.remove_at(p_index);
+    if (p_index < 0 || p_index >= goal_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = goal_links[p_index];
+    const godot::Ref<Plot> removed = link.is_valid() ? link->resolve_as<Plot>() : godot::Ref<Plot>();
+    goal_links.remove_at(p_index);
     emit_signal("goal_removed", removed);
     emit_changed();
 }
@@ -229,9 +289,9 @@ void Character::_set_relationship_title_direct(int p_id, const godot::String &p_
 }
 
 void Character::enter_location(const godot::Ref<Location> &p_new_location) {
-    if (p_new_location == current_location) return;
+    const godot::Ref<Location> old_location = get_current_location();
+    if (p_new_location == old_location) return;
     if (_can_record_undo()) {
-        const godot::Ref<Location> old_location = current_location;
         undo_redo_->create_action("Character Enter Location");
         undo_redo_->add_do_method(callable_mp(this, &Character::_apply_location_direct).bind(p_new_location));
         undo_redo_->add_undo_method(callable_mp(this, &Character::_apply_location_direct).bind(old_location));
@@ -242,9 +302,9 @@ void Character::enter_location(const godot::Ref<Location> &p_new_location) {
 }
 
 void Character::leave_current_location() {
-    if (!current_location.is_valid()) return;
+    const godot::Ref<Location> old_location = get_current_location();
+    if (!old_location.is_valid()) return;
     if (_can_record_undo()) {
-        const godot::Ref<Location> old_location = current_location;
         undo_redo_->create_action("Character Leave Location");
         undo_redo_->add_do_method(callable_mp(this, &Character::_apply_location_direct).bind(godot::Ref<Location>()));
         undo_redo_->add_undo_method(callable_mp(this, &Character::_apply_location_direct).bind(old_location));
@@ -313,7 +373,7 @@ int Character::set_goal(const godot::Ref<Plot> &p_goal) {
     if (!p_goal.is_valid()) return -1;
     int goal_id = get_goal_id(p_goal);
     if (goal_id < 0) {
-        const int target_idx = static_cast<int>(goals.size());
+        const int target_idx = static_cast<int>(goal_links.size());
         if (_can_record_undo()) {
             undo_redo_->create_action("Add Character Goal");
             undo_redo_->add_do_method(callable_mp(this, &Character::_insert_goal_at_direct).bind(target_idx, p_goal));
@@ -328,11 +388,20 @@ int Character::set_goal(const godot::Ref<Plot> &p_goal) {
 }
 
 int Character::get_goal_id(const godot::Ref<Plot> &p_goal) const {
-    return goals.find(p_goal);
+    if (!p_goal.is_valid()) {
+        return -1;
+    }
+    for (int i = 0; i < goal_links.size(); ++i) {
+        godot::Ref<IdeamResourceLink> link = goal_links[i];
+        if (link.is_valid() && link->matches_resource(p_goal)) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 bool Character::has_goal(const godot::Ref<Plot> &p_goal) const {
-    return goals.has(p_goal);
+    return get_goal_id(p_goal) >= 0;
 }
 
 void Character::remove_goal(const godot::Ref<Plot> &p_goal) {
@@ -340,8 +409,9 @@ void Character::remove_goal(const godot::Ref<Plot> &p_goal) {
 }
 
 void Character::remove_goal_at(int p_goal_id) {
-    if (p_goal_id < 0 || p_goal_id >= goals.size()) return;
-    const godot::Ref<Plot> goal = goals[p_goal_id];
+    if (p_goal_id < 0 || p_goal_id >= goal_links.size()) return;
+    const godot::Ref<IdeamResourceLink> link = goal_links[p_goal_id];
+    const godot::Ref<Plot> goal = link.is_valid() ? link->resolve_as<Plot>() : godot::Ref<Plot>();
     if (_can_record_undo()) {
         undo_redo_->create_action("Remove Character Goal");
         undo_redo_->add_do_method(callable_mp(this, &Character::_remove_goal_at_direct).bind(p_goal_id));
@@ -357,8 +427,9 @@ int Character::check_goal_status(const godot::Ref<Plot> &p_goal) {
 }
 
 int Character::check_goal_status_at(int p_goal_id) {
-    if (p_goal_id < 0 || p_goal_id >= goals.size()) return static_cast<int>(PLOT_CANNOT_COMPLETE);
-    godot::Ref<Plot> goal = goals[p_goal_id];
+    if (p_goal_id < 0 || p_goal_id >= goal_links.size()) return static_cast<int>(PLOT_CANNOT_COMPLETE);
+    const godot::Ref<IdeamResourceLink> link = goal_links[p_goal_id];
+    godot::Ref<Plot> goal = link.is_valid() ? link->resolve_as<Plot>() : godot::Ref<Plot>();
     if (!goal.is_valid()) return static_cast<int>(PLOT_CANNOT_COMPLETE);
 
     PlotStatus status = goal->get_status();
@@ -380,11 +451,23 @@ int Character::check_goal_status_at(int p_goal_id) {
 }
 
 void Character::goal_success(int p_goal_id) {
-    if (p_goal_id >= 0 && p_goal_id < goals.size()) emit_signal("goal_achieved", goals[p_goal_id]);
+    if (p_goal_id >= 0 && p_goal_id < goal_links.size()) {
+        const godot::Ref<IdeamResourceLink> link = goal_links[p_goal_id];
+        const godot::Ref<Plot> resolved = link.is_valid() ? link->resolve_as<Plot>() : godot::Ref<Plot>();
+        if (resolved.is_valid()) {
+            emit_signal("goal_achieved", resolved);
+        }
+    }
 }
 
 void Character::goal_fail(int p_goal_id) {
-    if (p_goal_id >= 0 && p_goal_id < goals.size()) emit_signal("goal_failed", goals[p_goal_id]);
+    if (p_goal_id >= 0 && p_goal_id < goal_links.size()) {
+        const godot::Ref<IdeamResourceLink> link = goal_links[p_goal_id];
+        const godot::Ref<Plot> resolved = link.is_valid() ? link->resolve_as<Plot>() : godot::Ref<Plot>();
+        if (resolved.is_valid()) {
+            emit_signal("goal_failed", resolved);
+        }
+    }
 }
 
 int Character::begin_relationship(const godot::Ref<Narreme> &p_relation, const godot::String &p_title) {
@@ -536,12 +619,13 @@ NarremeConditionStatus Character::check_narrative_condition(int p_condition_id, 
             if (!conditional_character) return NarremeConditionStatus::UNKNOWN;
             switch (p_condition_id) {
                 case 0: return (conditional_character == this) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-                case 1: return (conditional_character->get_current_location() == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+                case 1: return (conditional_character->get_current_location() == get_current_location()) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
                 case 2: {
+                    const godot::TypedArray<Plot> my_goals = get_goals();
                     const godot::TypedArray<Plot> other_goals = conditional_character->get_goals();
-                    for (int i = 0; i < goals.size(); i++) {
+                    for (int i = 0; i < my_goals.size(); i++) {
                         for (int j = 0; j < other_goals.size(); j++) {
-                            if (goals[i] == other_goals[j]) return NarremeConditionStatus::MET;
+                            if (my_goals[i] == other_goals[j]) return NarremeConditionStatus::MET;
                         }
                     }
                     return NarremeConditionStatus::NOT_MET;
@@ -556,7 +640,11 @@ NarremeConditionStatus Character::check_narrative_condition(int p_condition_id, 
         } else if (class_name == "Location") {
             const godot::Ref<Location> conditional_location(godot::Object::cast_to<Location>(p_conditional_narreme));
             if (!conditional_location.is_valid()) return NarremeConditionStatus::UNKNOWN;
-            if (p_condition_id == 0) return (conditional_location == current_location) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            if (p_condition_id == 0) {
+                const bool matches = current_location_link.is_valid()
+                        && current_location_link->matches_resource(conditional_location);
+                return matches ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            }
             if (p_condition_id == 1) return (get_relation_ids(p_conditional_narreme).size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         } else if (class_name == "Incident") {
             if (p_condition_id == 0) return (get_relation_ids(p_conditional_narreme).size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
@@ -570,10 +658,10 @@ NarremeConditionStatus Character::check_narrative_condition(int p_condition_id, 
         }
     } else {
         switch (p_condition_id) {
-            case 0: return current_location.is_valid() ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 0: return get_current_location().is_valid() ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 1: return (possession_links.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
             case 2: return (relationships.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
-            case 3: return (goals.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
+            case 3: return (goal_links.size() > 0) ? NarremeConditionStatus::MET : NarremeConditionStatus::NOT_MET;
         }
     }
     return NarremeConditionStatus::UNKNOWN;

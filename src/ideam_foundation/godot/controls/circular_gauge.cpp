@@ -342,10 +342,10 @@ void CircularGauge::_draw_gauge_segment(float p_start_rad, float p_end_rad, floa
         return;
     }
 
-    // A full 360-degree annular band creates a self-touching slit polygon whose
-    // ear-clipping triangulation fails in Godot. Split into two simple 180-degree halves.
+    // A full 360-degree annular band or pie slice creates a self-touching slit polygon whose
+    // ear-clipping triangulation fails in Godot. Split both into two simple 180-degree halves.
     const float angle_range = p_end_rad - p_start_rad;
-    if (draw_as_band && std::abs(angle_range) >= static_cast<float>(Math::TAU) - 0.001f) {
+    if (std::abs(angle_range) >= static_cast<float>(Math::TAU) - 0.001f) {
         const float mid_rad = p_start_rad + (angle_range * 0.5f);
         _draw_gauge_segment(p_start_rad, mid_rad, p_outer_radius, p_inner_radius, p_color);
         _draw_gauge_segment(mid_rad, p_end_rad, p_outer_radius, p_inner_radius, p_color);

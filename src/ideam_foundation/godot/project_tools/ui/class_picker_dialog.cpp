@@ -3,6 +3,7 @@
 #include "godot/project_tools/ui/class_picker_dialog.h"
 
 #include "godot/tools/tool_registry.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/class_db_singleton.hpp>
 #include <godot_cpp/classes/control.hpp>
@@ -51,6 +52,7 @@ void ClassPickerDialog::_ensure_ui() {
 
     set_title("Select Class");
     set_min_size(Vector2i(460, 520));
+    tool_ui::configure_non_modal_window(this);
 
     root_vbox_ = memnew(VBoxContainer);
     root_vbox_->set_h_size_flags(Control::SIZE_EXPAND_FILL);

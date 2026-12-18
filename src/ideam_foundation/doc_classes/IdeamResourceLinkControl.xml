@@ -4,7 +4,7 @@
 		Dual-environment UI card widget for dragging, dropping, picking, and displaying an [IdeamResourceLink].
 	</brief_description>
 	<description>
-		Renders a visually distinct badge showing both the friendly target name and its underlying UID/runtime ID, supporting typed drag-and-drop plus Editor file selection and Runtime live-registry picking.
+		Renders a visually distinct badge showing both the friendly target name and its underlying UID/runtime ID, supporting typed drag-and-drop plus unified Editor and Runtime picking via [IdeamAssetPicker].
 	</description>
 	<tutorials>
 	</tutorials>

@@ -1,5 +1,6 @@
 #include "godot/procedural_generation/ui/procedural_composer.h"
 
+#include "godot/tools/tool_ui_helpers.h"
 #include "godot/worldgen_undo_helper.h"
 
 #ifdef TOOLS_ENABLED
@@ -96,8 +97,7 @@ ProceduralComposer *ProceduralComposer::get_or_create_shared_composer(Control *p
         : nullptr;
 
     if (existing_inst && existing_win) {
-        existing_win->popup_centered();
-        existing_win->grab_focus();
+        tool_ui::focus_or_popup_window(existing_win);
         return existing_inst;
     }
 

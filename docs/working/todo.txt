@@ -1,0 +1,1 @@
+Go through all resources and identify circular resource references, which Godot does not allow. Replace the references with an IdeamResourceLink as we have with Narratives' Character and Plot classes.

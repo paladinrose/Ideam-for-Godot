@@ -37,6 +37,7 @@
 #include <godot_cpp/classes/scroll_container.hpp>
 #include <godot_cpp/classes/tab_container.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
+#include <godot_cpp/classes/v_split_container.hpp>
 #include <godot_cpp/classes/window.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -88,10 +89,11 @@ protected:
     godot::String theme_registry_path_;
     godot::Ref<ToolContext> tool_context_;
 
-    bool ui_initialized_            = false;
-    bool command_bar_populated_     = false;
-    bool theme_registry_loaded_     = false;
-    bool auto_inspect_active_asset_ = false;
+    bool ui_initialized_              = false;
+    bool command_bar_populated_       = false;
+    bool theme_registry_loaded_       = false;
+    bool auto_inspect_active_asset_   = false;
+    bool auto_populate_registry_tabs_ = true;
 
     // Row 1: Command Bar
     godot::HBoxContainer *command_bar_        = nullptr;
@@ -140,6 +142,8 @@ protected:
     void _rebuild_sidebar_lists();
     void _show_asset_in_center(OpenAssetEntry &p_entry);
     void _clear_center_view();
+    /** @brief Wraps `workspace_split_` inside a `VSplitContainer` beneath `p_top_panel` while keeping the workspace greedy. */
+    godot::VSplitContainer *wrap_workspace_with_top_split(godot::Control *p_top_panel);
     [[nodiscard]] godot::String _resolve_asset_display_name(const godot::Ref<godot::Resource> &p_asset) const;
     [[nodiscard]] godot::String _resolve_sidebar_tab_for_asset(
             const godot::Ref<godot::Resource> &p_asset,
@@ -276,7 +280,7 @@ public:
      */
     bool save_asset(const godot::Ref<godot::Resource> &p_asset);
     /** @brief Saves the currently active asset. */
-    bool save_active_asset();
+    virtual bool save_active_asset();
     /** @brief Saves all open assets and returns the count successfully saved/dispatched. */
     int save_all_assets();
 
@@ -286,9 +290,9 @@ public:
     void _on_update_policy_selected(int p_index);
     void _on_context_update_policy_changed(int p_policy);
     void _on_context_asset_dirty_changed(const godot::Ref<godot::Resource> &p_asset, bool p_dirty);
-    void _on_save_pressed();
+    virtual void _on_save_pressed();
     void _on_save_all_pressed();
-    void _on_help_pressed();
+    virtual void _on_help_pressed();
     void _on_sidebar_item_selected(int p_index, const godot::String &p_tab_name);
     void _on_sidebar_gui_input(const godot::Ref<godot::InputEvent> &p_event, const godot::String &p_tab_name);
     void _on_sidebar_context_action(int p_action_id);

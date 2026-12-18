@@ -68,11 +68,23 @@
 				Returns the index of [param character] in [member characters], or [code]-1[/code] if absent.
 			</description>
 		</method>
+		<method name="get_characters" qualifiers="const">
+			<return type="Character[]" />
+			<description>
+				Resolves all [IdeamResourceLink] entries in [member characters] and returns the active [Character] instances.
+			</description>
+		</method>
 		<method name="get_connected_location_id" qualifiers="const">
 			<return type="int" />
 			<param index="0" name="target" type="Location" />
 			<description>
 				Returns the index of [param target] in [member connected_locations], or [code]-1[/code] if not connected.
+			</description>
+		</method>
+		<method name="get_connected_locations" qualifiers="const">
+			<return type="Location[]" />
+			<description>
+				Resolves all [IdeamResourceLink] entries in [member connected_locations] and returns the active neighbor [Location] instances.
 			</description>
 		</method>
 		<method name="get_connection_count" qualifiers="const">
@@ -94,6 +106,12 @@
 			<param index="0" name="prop" type="Prop" />
 			<description>
 				Returns the index of [param prop] in [member props], or [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_props" qualifiers="const">
+			<return type="Prop[]" />
+			<description>
+				Resolves all [IdeamResourceLink] entries in [member props] and returns the active [Prop] instances.
 			</description>
 		</method>
 		<method name="get_reachable_locations" qualifiers="const">
@@ -159,16 +177,37 @@
 				Removes the prop at index [param prop_ID] from [member props].
 			</description>
 		</method>
+		<method name="set_characters">
+			<return type="void" />
+			<param index="0" name="characters" type="Character[]" />
+			<description>
+				Replaces [member characters] with cycle-safe [IdeamResourceLink] entries pointing to [param characters].
+			</description>
+		</method>
+		<method name="set_connected_locations">
+			<return type="void" />
+			<param index="0" name="connected_locations" type="Location[]" />
+			<description>
+				Replaces [member connected_locations] with cycle-safe [IdeamResourceLink] entries pointing to [param connected_locations].
+			</description>
+		</method>
+		<method name="set_props">
+			<return type="void" />
+			<param index="0" name="props" type="Prop[]" />
+			<description>
+				Replaces [member props] with cycle-safe [IdeamResourceLink] entries pointing to [param props].
+			</description>
+		</method>
 	</methods>
 	<members>
-		<member name="characters" type="Character[]" setter="set_characters" getter="get_characters" default="[]">
-			Characters currently occupying this location.
+		<member name="characters" type="IdeamResourceLink[]" setter="set_character_links" getter="get_character_links" default="[]">
+			Cycle-safe [IdeamResourceLink] entries pointing to [Character] instances currently occupying this location.
 		</member>
-		<member name="connected_locations" type="Location[]" setter="set_connected_locations" getter="get_connected_locations" default="[]">
-			Directed neighbor [Location] edges reachable in one step from this location.
+		<member name="connected_locations" type="IdeamResourceLink[]" setter="set_connected_location_links" getter="get_connected_location_links" default="[]">
+			Cycle-safe [IdeamResourceLink] entries pointing to directed neighbor [Location] edges reachable in one step from this location.
 		</member>
-		<member name="props" type="Prop[]" setter="set_props" getter="get_props" default="[]">
-			Props currently placed at this location.
+		<member name="props" type="IdeamResourceLink[]" setter="set_prop_links" getter="get_prop_links" default="[]">
+			Cycle-safe [IdeamResourceLink] entries pointing to [Prop] instances currently placed at this location.
 		</member>
 	</members>
 	<signals>

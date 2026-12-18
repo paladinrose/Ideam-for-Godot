@@ -6,8 +6,7 @@
  *
  * Builds editable controls from `get_ui_properties()` schema arrays or `Object::get_property_list()`,
  * supports nested struct/array paths, routes mutations through `IdeamUndoRedo` when provided, and
- * dispatches resource selection between `EditorFileDialog` (`#ifdef TOOLS_ENABLED`) and
- * `RuntimeResourcePicker`.
+ * dispatches resource selection through the unified trans-environment `IdeamAssetPicker`.
  *
  * @note Thread-safety: Scene-tree Control; must be mutated on the Godot main thread.
  */
@@ -84,11 +83,10 @@ protected:
 
     // Resource picker handlers
     void _on_resource_picker_pressed(const godot::StringName &p_prop_name, const godot::String &p_hint_string, godot::Button *p_button);
-    void _on_resource_file_selected(const godot::String &p_path, const godot::StringName &p_prop_name, const godot::String &p_hint_string, godot::Button *p_button);
+    void _on_asset_selected(const godot::Dictionary &p_result, const godot::String &p_hint_string, godot::Button *p_button, godot::Object *p_picker);
 
-    // Editor vs Runtime modal dispatchers
-    void _show_editor_resource_dialog(const godot::StringName &p_prop_name, const godot::String &p_hint_string, godot::Button *p_button);
-    void _show_runtime_resource_dialog(const godot::StringName &p_prop_name, const godot::String &p_hint_string, godot::Button *p_button);
+    // Unified Editor/Runtime modal dispatcher
+    void _show_asset_picker(const godot::StringName &p_prop_name, const godot::String &p_hint_string, godot::Button *p_button);
 
     // The universal exit funnel, capable of resolving deep struct paths
     void _emit_property_changed(const godot::StringName &p_prop_name, const godot::Variant &p_value);

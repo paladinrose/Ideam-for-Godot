@@ -4,6 +4,7 @@
 #include "godot/characters/ui/body_plan_authoring_control.h"
 #include "godot/characters/ui/character_generator_control.h"
 #include "godot/tools/domain/domain_tool_interface.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/h_split_container.hpp>
@@ -66,6 +67,11 @@ CharacterModeler::CharacterModeler() {
 }
 
 CharacterModeler::~CharacterModeler() {
+    if (viewport_3d_host_ && !viewport_3d_host_->get_parent() && !viewport_3d_host_->is_inside_tree()) {
+        memdelete(viewport_3d_host_);
+        viewport_3d_host_ = nullptr;
+        preview_node_     = nullptr;
+    }
     gizmo_scaffold_.unref();
     gizmo_topology_.unref();
     gizmo_feature_.unref();
@@ -154,6 +160,9 @@ void CharacterModeler::_setup_spatial_studio() {
         domain_tool::stamp_ui_selector(workflow_status_lbl_, "characters.modeler.workflow_status");
         ribbon_row->add_child(workflow_status_lbl_);
 
+        if (dirty_banner_box_) {
+            dirty_banner_box_->set_visible(false);
+        }
         ribbon_slot_->set_visible(true);
     }
 
@@ -508,8 +517,7 @@ CharacterModeler *CharacterModeler::get_or_create_shared_modeler(Control *p_owne
         : nullptr;
 
     if (existing_inst && existing_win) {
-        existing_win->popup_centered();
-        existing_win->grab_focus();
+        tool_ui::focus_or_popup_window(existing_win);
         return existing_inst;
     }
 
@@ -521,27 +529,6 @@ CharacterModeler *CharacterModeler::get_or_create_shared_modeler(Control *p_owne
     );
     shared_instance_id_ = inst ? inst->get_instance_id() : 0ULL;
     shared_window_id_   = win ? win->get_instance_id() : 0ULL;
-
-    Node *host_parent = nullptr;
-#ifdef TOOLS_ENABLED
-    if (Engine::get_singleton()->is_editor_hint()) {
-        if (auto *ei = EditorInterface::get_singleton()) {
-            host_parent = ei->get_base_control();
-        }
-    }
-#endif
-    // Runtime Context 4 fallback: attach floating modeler window to SceneTree root
-    if (!host_parent) {
-        if (auto *tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop())) {
-            host_parent = tree->get_root();
-        }
-    }
-    if (host_parent && win && !win->get_parent()) {
-        host_parent->add_child(win);
-    }
-    if (win) {
-        win->popup_centered();
-    }
     return inst;
 }
 

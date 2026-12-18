@@ -17,7 +17,9 @@
 #include "godot/tools/tool_context.h"
 
 #include <godot_cpp/classes/control.hpp>
+#include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/object.hpp>
+#include <godot_cpp/classes/scroll_container.hpp>
 #include <godot_cpp/classes/window.hpp>
 #include <godot_cpp/core/memory.hpp>
 #include <godot_cpp/variant/callable.hpp>
@@ -135,6 +137,55 @@ struct InspectorHeaderSpec {
 IDEAM_FOUNDATION_API godot::HBoxContainer *create_inspector_header_bar(
         godot::Node *p_parent,
         const InspectorHeaderSpec &p_spec);
+
+/**
+ * @brief Wraps `p_content` inside a full-rect auto-scrolling `godot::ScrollContainer` mounted into `p_window`.
+ * @param p_window Target window receiving the scroll container (no-op when `nullptr`).
+ * @param p_content Child control expanded inside the scroll container (no-op when `nullptr`).
+ * @return Newly created `godot::ScrollContainer`, or `nullptr` if either argument is null.
+ */
+IDEAM_FOUNDATION_API godot::ScrollContainer *mount_window_content_scrollable(
+        godot::Window *p_window,
+        godot::Control *p_content);
+
+/**
+ * @brief Finds a mounted `ControlT` directly under `p_parent` or inside its direct `ScrollContainer` wrapper.
+ * @tparam ControlT Control subclass to locate.
+ * @param p_parent Window or container node to inspect.
+ * @return Matching `ControlT*`, or `nullptr` if not found.
+ */
+template <typename ControlT>
+inline ControlT *find_window_content(godot::Node *p_parent) {
+    if (!p_parent) {
+        return nullptr;
+    }
+    for (int i = 0; i < p_parent->get_child_count(); ++i) {
+        godot::Node *child = p_parent->get_child(i);
+        if (auto *direct = godot::Object::cast_to<ControlT>(child)) {
+            return direct;
+        }
+        if (auto *scroll = godot::Object::cast_to<godot::ScrollContainer>(child)) {
+            for (int j = 0; j < scroll->get_child_count(); ++j) {
+                if (auto *nested = godot::Object::cast_to<ControlT>(scroll->get_child(j))) {
+                    return nested;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
+/**
+ * @brief Clears exclusive/transient flags on `p_window` so popup/dialog windows never clash with Godot editor modals.
+ * @param p_window Target window or dialog (`ConfirmationDialog`, `FileDialog`, `AcceptDialog`, etc.).
+ */
+IDEAM_FOUNDATION_API void configure_non_modal_window(godot::Window *p_window);
+
+/**
+ * @brief Brings an already-visible `godot::Window` to front without re-triggering popup transition errors, or centers & shows it if hidden.
+ * @param p_window Target window.
+ */
+IDEAM_FOUNDATION_API void focus_or_popup_window(godot::Window *p_window);
 
 /**
  * @brief Hosts `p_content` inside a non-transient floating `godot::Window` attached to the active `SceneTree` root.

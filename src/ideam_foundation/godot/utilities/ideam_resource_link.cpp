@@ -44,7 +44,10 @@ void IdeamResourceLink::_bind_methods() {
 
     ClassDB::bind_method(D_METHOD("set_stable_id", "id"), &IdeamResourceLink::set_stable_id);
     ClassDB::bind_method(D_METHOD("get_stable_id"), &IdeamResourceLink::get_stable_id);
-    ADD_PROPERTY(PropertyInfo(Variant::INT, "stable_id"), "set_stable_id", "get_stable_id");
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "stable_id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_stable_id", "get_stable_id");
+
+    ClassDB::bind_method(D_METHOD("get_stable_id_hex"), &IdeamResourceLink::get_stable_id_hex);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "stable_id_hex", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY), "", "get_stable_id_hex");
 
     ClassDB::bind_method(D_METHOD("set_fallback_path", "path"), &IdeamResourceLink::set_fallback_path);
     ClassDB::bind_method(D_METHOD("get_fallback_path"), &IdeamResourceLink::get_fallback_path);
@@ -108,6 +111,10 @@ void IdeamResourceLink::set_stable_id(int64_t p_id) {
     stable_id = normalized;
     cached_object_id_ = 0u;
     emit_changed();
+}
+
+String IdeamResourceLink::get_stable_id_hex() const {
+    return IdeamResourceRegistry::format_stable_id_hex(stable_id);
 }
 
 void IdeamResourceLink::set_fallback_path(const String &p_path) {
@@ -250,13 +257,10 @@ bool IdeamResourceLink::matches_resource(const Ref<Resource> &p_resource) const 
         return true;
     }
 
-    if (stable_id != 0u && p_resource->has_meta(IdeamResourceRegistry::STABLE_ID_META_KEY)) {
-        const Variant meta_val = p_resource->get_meta(IdeamResourceRegistry::STABLE_ID_META_KEY);
-        if (meta_val.get_type() == Variant::INT) {
-            const uint64_t res_id = static_cast<uint64_t>(static_cast<int64_t>(meta_val)) & 0x001FFFFFFFFFFFFFULL;
-            if (res_id == stable_id) {
-                return true;
-            }
+    if (stable_id != 0u) {
+        const uint64_t res_id = IdeamResourceRegistry::read_stable_id_meta(p_resource.ptr());
+        if (res_id != 0u && res_id == stable_id) {
+            return true;
         }
     }
 

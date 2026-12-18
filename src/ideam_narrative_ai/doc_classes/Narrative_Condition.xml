@@ -27,10 +27,22 @@
 				Renders the configured subject, predicate display fragment, and optional object into a readable preview sentence.
 			</description>
 		</method>
+		<method name="get_object" qualifiers="const">
+			<return type="Narreme" />
+			<description>
+				Resolves and returns the target [Narreme] bound to [member object], or [code]null[/code] if unset.
+			</description>
+		</method>
 		<method name="get_semantic_descriptor" qualifiers="const">
 			<return type="Dictionary" />
 			<description>
 				Returns the semantic descriptor dictionary for the active subject, condition ID, and optional object.
+			</description>
+		</method>
+		<method name="get_subject" qualifiers="const">
+			<return type="Narreme" />
+			<description>
+				Resolves and returns the primary [Narreme] bound to [member subject], or [code]null[/code] if unset.
 			</description>
 		</method>
 		<method name="set_condition_by_key">
@@ -38,6 +50,20 @@
 			<param index="0" name="canonical_key" type="StringName" />
 			<description>
 				Looks up a predicate ID on [member subject] matching [param canonical_key] and applies it if valid.
+			</description>
+		</method>
+		<method name="set_object">
+			<return type="void" />
+			<param index="0" name="object" type="Narreme" />
+			<description>
+				Binds [member object] to [param object] via a cycle-safe [IdeamResourceLink].
+			</description>
+		</method>
+		<method name="set_subject">
+			<return type="void" />
+			<param index="0" name="subject" type="Narreme" />
+			<description>
+				Binds [member subject] to [param subject] via a cycle-safe [IdeamResourceLink].
 			</description>
 		</method>
 		<method name="sync_semantic_predicate_key">
@@ -51,8 +77,8 @@
 		<member name="condition" type="int" setter="set_condition" getter="get_condition" default="0">
 			Index of the narrative condition predicate supported by [member subject].
 		</member>
-		<member name="object" type="Narreme" setter="set_object" getter="get_object">
-			Optional target [Narreme] for binary conditions (for example a [Location], [Character], or [Prop]).
+		<member name="object" type="IdeamResourceLink" setter="set_object_link" getter="get_object_link">
+			Cycle-safe link to the optional target [Narreme] for binary conditions (for example a [Location], [Character], or [Prop]).
 		</member>
 		<member name="object_is_symbolic" type="bool" setter="set_object_is_symbolic" getter="get_object_is_symbolic" default="false">
 			When [code]true[/code], treats [member object] as a symbolic slot eligible for runtime substitution via [Narrative].
@@ -63,8 +89,8 @@
 		<member name="semantic_predicate_key" type="StringName" setter="set_semantic_predicate_key" getter="get_semantic_predicate_key" default="&amp;&quot;&quot;">
 			Canonical predicate identifier cached from [member subject] for symbolic portability across subtypes.
 		</member>
-		<member name="subject" type="Narreme" setter="set_subject" getter="get_subject">
-			Primary [Narreme] inspected when evaluating this condition.
+		<member name="subject" type="IdeamResourceLink" setter="set_subject_link" getter="get_subject_link">
+			Cycle-safe link to the primary [Narreme] inspected when evaluating this condition.
 		</member>
 		<member name="subject_is_symbolic" type="bool" setter="set_subject_is_symbolic" getter="get_subject_is_symbolic" default="false">
 			When [code]true[/code], treats [member subject] as a symbolic slot eligible for runtime substitution via [Narrative].

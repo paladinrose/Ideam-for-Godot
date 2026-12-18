@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="NarrativeMetadataResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Reusable lookup-table resource mapping monotonic integer IDs to string titles for [Narreme] traits and narrative groups.
+	</brief_description>
+	<description>
+		[NarrativeMetadataResource] stores centralized, serialized ID-to-title lookup tables for traits ([member traits_table]) and narrative groups ([member groups_table]). Monotonically allocated IDs are never recycled when removed, preventing broken references across shared [Narreme] assets while holding zero back-references to narremes.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_group">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Registers a narrative group title and returns its integer ID (reusing an existing ID on case-insensitive normalized match), or [code]-1[/code] if empty.
+			</description>
+		</method>
+		<method name="add_trait">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Registers a trait title and returns its integer ID (reusing an existing ID on case-insensitive normalized match), or [code]-1[/code] if empty.
+			</description>
+		</method>
+		<method name="find_group_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Looks up the integer ID for a narrative group title using case-insensitive trimmed matching, or returns [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="find_trait_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Looks up the integer ID for a trait title using case-insensitive trimmed matching, or returns [code]-1[/code] if absent.
+			</description>
+		</method>
+		<method name="get_all_group_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns all registered narrative group IDs sorted ascending.
+			</description>
+		</method>
+		<method name="get_all_group_titles" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns all registered narrative group titles ordered by ascending ID.
+			</description>
+		</method>
+		<method name="get_all_trait_ids" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<description>
+				Returns all registered trait IDs sorted ascending.
+			</description>
+		</method>
+		<method name="get_all_trait_titles" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns all registered trait titles ordered by ascending ID.
+			</description>
+		</method>
+		<method name="get_group_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of narrative groups in [member groups_table].
+			</description>
+		</method>
+		<method name="get_group_title" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns the narrative group title mapped to [param id], or an empty string if unmapped.
+			</description>
+		</method>
+		<method name="get_or_add_group">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Returns the existing group ID for [param title] or adds a new entry and returns its ID.
+			</description>
+		</method>
+		<method name="get_or_add_trait">
+			<return type="int" />
+			<param index="0" name="title" type="String" />
+			<description>
+				Returns the existing trait ID for [param title] or adds a new entry and returns its ID.
+			</description>
+		</method>
+		<method name="get_trait_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of traits in [member traits_table].
+			</description>
+		</method>
+		<method name="get_trait_title" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns the trait title mapped to [param id], or an empty string if unmapped.
+			</description>
+		</method>
+		<method name="get_undo_redo" qualifiers="const">
+			<return type="IdeamUndoRedo" />
+			<description>
+				Returns the optional [IdeamUndoRedo] history tracker attached by editor inspectors.
+			</description>
+		</method>
+		<method name="has_group_id" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns [code]true[/code] if [param id] exists in [member groups_table].
+			</description>
+		</method>
+		<method name="has_trait_id" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Returns [code]true[/code] if [param id] exists in [member traits_table].
+			</description>
+		</method>
+		<method name="remove_group">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the narrative group entry at [param id] without recycling its numeric ID.
+			</description>
+		</method>
+		<method name="remove_trait">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<description>
+				Removes the trait entry at [param id] without recycling its numeric ID.
+			</description>
+		</method>
+		<method name="rename_group">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="new_title" type="String" />
+			<description>
+				Renames narrative group [param id] to [param new_title] if non-empty and non-colliding.
+			</description>
+		</method>
+		<method name="rename_trait">
+			<return type="bool" />
+			<param index="0" name="id" type="int" />
+			<param index="1" name="new_title" type="String" />
+			<description>
+				Renames trait [param id] to [param new_title] if non-empty and non-colliding.
+			</description>
+		</method>
+		<method name="set_undo_redo">
+			<return type="void" />
+			<param index="0" name="undo_redo" type="IdeamUndoRedo" />
+			<description>
+				Assigns an optional [IdeamUndoRedo] history tracker.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="groups_table" type="Dictionary" setter="set_groups_table" getter="get_groups_table" default="{}">
+			Mapping of integer group IDs ([code]int[/code]) to group display titles ([String]).
+		</member>
+		<member name="next_group_id" type="int" setter="set_next_group_id" getter="get_next_group_id" default="0">
+			Monotonic next-available ID counter for narrative group allocation.
+		</member>
+		<member name="next_trait_id" type="int" setter="set_next_trait_id" getter="get_next_trait_id" default="0">
+			Monotonic next-available ID counter for trait allocation.
+		</member>
+		<member name="traits_table" type="Dictionary" setter="set_traits_table" getter="get_traits_table" default="{}">
+			Mapping of integer trait IDs ([code]int[/code]) to trait display titles ([String]).
+		</member>
+	</members>
+</class>

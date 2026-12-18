@@ -1,6 +1,7 @@
 #include "godot/narratives/helpers/relationship.h"
 
 #include "godot/narratives/narreme.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
@@ -22,9 +23,14 @@ void Relationship::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_title"), &Relationship::get_title);
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "title"), "set_title", "get_title");
 
+    IdeamResourceRegistry::register_property_link_type("Relationship", "relation", "Narreme");
+
+    ClassDB::bind_method(D_METHOD("set_relation_link", "relation"), &Relationship::set_relation_link);
+    ClassDB::bind_method(D_METHOD("get_relation_link"), &Relationship::get_relation_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "relation", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_relation_link", "get_relation_link");
+
     ClassDB::bind_method(D_METHOD("set_relation", "relation"), &Relationship::set_relation);
     ClassDB::bind_method(D_METHOD("get_relation"), &Relationship::get_relation);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "relation", PROPERTY_HINT_RESOURCE_TYPE, "Narreme"), "set_relation", "get_relation");
 
     ClassDB::bind_method(D_METHOD("set_semantic_tags", "semantic_tags"), &Relationship::set_semantic_tags);
     ClassDB::bind_method(D_METHOD("get_semantic_tags"), &Relationship::get_semantic_tags);
@@ -63,14 +69,31 @@ godot::String Relationship::get_title() const {
     return title;
 }
 
+void Relationship::set_relation_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (relation_link == p_link) return;
+    relation_link = p_link;
+    if (relation_link.is_valid() && godot::String(relation_link->get_expected_class()).is_empty()) {
+        relation_link->set_expected_class("Narreme");
+    }
+    emit_changed();
+}
+
+godot::Ref<IdeamResourceLink> Relationship::get_relation_link() const {
+    return relation_link;
+}
+
 void Relationship::set_relation(const godot::Ref<Narreme> &p_relation) {
-    if (relation == p_relation) return;
-    relation = p_relation;
+    if (get_relation() == p_relation) return;
+    if (p_relation.is_valid()) {
+        relation_link = IdeamResourceLink::from_resource(p_relation, "Narreme");
+    } else {
+        relation_link.unref();
+    }
     emit_changed();
 }
 
 godot::Ref<Narreme> Relationship::get_relation() const {
-    return relation;
+    return relation_link.is_valid() ? relation_link->resolve_as<Narreme>() : godot::Ref<Narreme>();
 }
 
 void Relationship::set_semantic_tags(const godot::Ref<SemanticTagSetResource> &p_tags) {
@@ -98,8 +121,12 @@ void Relationship::_apply_edit_direct(
     const godot::Ref<Narreme> &p_relation,
     const godot::Ref<SemanticTagSetResource> &p_tags
 ) {
-    title          = p_title;
-    relation       = p_relation;
+    title = p_title;
+    if (p_relation.is_valid()) {
+        relation_link = IdeamResourceLink::from_resource(p_relation, "Narreme");
+    } else {
+        relation_link.unref();
+    }
     semantic_tags_ = p_tags;
     if (semantic_tags_.is_valid() && undo_redo_.is_valid()) {
         semantic_tags_->set_undo_redo(undo_redo_);
@@ -114,13 +141,14 @@ void Relationship::commit_edit(
     const godot::String &p_action_name
 ) {
     const godot::Ref<SemanticTagSetResource> target_tags = p_tags.is_valid() ? p_tags : semantic_tags_;
-    if (title == p_title && relation == p_relation && semantic_tags_ == target_tags) {
+    const godot::Ref<Narreme> cur_relation = get_relation();
+    if (title == p_title && cur_relation == p_relation && semantic_tags_ == target_tags) {
         return;
     }
 
     if (_can_record_undo()) {
         const godot::String old_title                     = title;
-        const godot::Ref<Narreme> old_relation            = relation;
+        const godot::Ref<Narreme> old_relation            = cur_relation;
         const godot::Ref<SemanticTagSetResource> old_tags = semantic_tags_;
 
         undo_redo_->create_action(p_action_name.is_empty() ? godot::String("Edit Relationship") : p_action_name);

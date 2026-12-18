@@ -1,4 +1,5 @@
 #include "godot/controls/theme_selector.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/file_dialog.hpp>
@@ -45,6 +46,7 @@ void ThemeSelector::_ensure_ui() {
     add_child(load_btn_);
 
     file_dialog_ = memnew(godot::FileDialog);
+    tool_ui::configure_non_modal_window(file_dialog_);
     file_dialog_->set_file_mode(godot::FileDialog::FILE_MODE_OPEN_FILE);
     file_dialog_->set_access(godot::FileDialog::ACCESS_RESOURCES);
 

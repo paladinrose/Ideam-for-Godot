@@ -8,6 +8,7 @@
 #include "export.h"
 
 #include "godot/narratives/narreme.h"
+#include "godot/utilities/ideam_resource_link.h"
 
 #include <godot_cpp/variant/typed_array.hpp>
 
@@ -26,9 +27,9 @@ protected:
     static void _bind_methods();
 
 private:
-    godot::TypedArray<Character> characters;
-    godot::TypedArray<Prop> props;
-    godot::TypedArray<Location> connected_locations;
+    godot::TypedArray<IdeamResourceLink> character_links;
+    godot::TypedArray<IdeamResourceLink> prop_links;
+    godot::TypedArray<IdeamResourceLink> connected_location_links;
 
     void _insert_character_at_direct(int p_index, const godot::Ref<Character> &p_character);
     void _remove_character_at_direct(int p_index);
@@ -44,11 +45,20 @@ public:
 
     void initialize() override;
 
+    void set_character_links(const godot::TypedArray<IdeamResourceLink> &p_links);
+    [[nodiscard]] godot::TypedArray<IdeamResourceLink> get_character_links() const;
+
     void set_characters(const godot::TypedArray<Character> &p_characters);
     [[nodiscard]] godot::TypedArray<Character> get_characters() const;
 
+    void set_prop_links(const godot::TypedArray<IdeamResourceLink> &p_links);
+    [[nodiscard]] godot::TypedArray<IdeamResourceLink> get_prop_links() const;
+
     void set_props(const godot::TypedArray<Prop> &p_props);
     [[nodiscard]] godot::TypedArray<Prop> get_props() const;
+
+    void set_connected_location_links(const godot::TypedArray<IdeamResourceLink> &p_links);
+    [[nodiscard]] godot::TypedArray<IdeamResourceLink> get_connected_location_links() const;
 
     void set_connected_locations(const godot::TypedArray<Location> &p_locations);
     [[nodiscard]] godot::TypedArray<Location> get_connected_locations() const;

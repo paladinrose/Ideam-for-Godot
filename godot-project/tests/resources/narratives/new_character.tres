@@ -9,4 +9,4 @@ display_name = "new_prop"
 
 [resource]
 possessions = Array[IdeamResourceLink]([SubResource("IdeamResourceLink_pr3vc")])
-metadata/ideam_stable_id = 4734444952832057
+metadata/_ideam_stable_id = "0x10d1f3dd9f4839"

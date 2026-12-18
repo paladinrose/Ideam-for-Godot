@@ -152,6 +152,45 @@ godot::HBoxContainer *create_inspector_header_bar(
     return bar;
 }
 
+godot::ScrollContainer *mount_window_content_scrollable(
+        godot::Window *p_window,
+        godot::Control *p_content) {
+    if (!p_window || !p_content) {
+        return nullptr;
+    }
+    auto *scroll = memnew(godot::ScrollContainer);
+    scroll->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
+    scroll->set_horizontal_scroll_mode(godot::ScrollContainer::SCROLL_MODE_AUTO);
+    scroll->set_vertical_scroll_mode(godot::ScrollContainer::SCROLL_MODE_AUTO);
+    p_content->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+    p_content->set_v_size_flags(godot::Control::SIZE_EXPAND_FILL);
+    scroll->add_child(p_content);
+    p_window->add_child(scroll);
+    return scroll;
+}
+
+void configure_non_modal_window(godot::Window *p_window) {
+    if (!p_window) {
+        return;
+    }
+    p_window->set_exclusive(false);
+    p_window->set_transient(false);
+    p_window->set_transient_to_focused(false);
+}
+
+void focus_or_popup_window(godot::Window *p_window) {
+    if (!p_window) {
+        return;
+    }
+    if (p_window->is_visible()) {
+        p_window->show();
+        p_window->grab_focus();
+    } else {
+        p_window->popup_centered();
+        p_window->grab_focus();
+    }
+}
+
 godot::Window *create_floating_window(
         godot::Control *p_content,
         const godot::String &p_title,
@@ -163,19 +202,12 @@ godot::Window *create_floating_window(
             std::min(p_min_size.y, 280));
     win->set_min_size(compact_floor);
     win->set_size(p_min_size);
-    win->set_transient(false);
-    win->set_transient_to_focused(false);
+    configure_non_modal_window(win);
+    win->set_wrap_controls(false);
     win->connect("close_requested", godot::Callable(win, "queue_free"));
 
     if (p_content) {
-        auto *scroll = memnew(godot::ScrollContainer);
-        scroll->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
-        scroll->set_horizontal_scroll_mode(godot::ScrollContainer::SCROLL_MODE_AUTO);
-        scroll->set_vertical_scroll_mode(godot::ScrollContainer::SCROLL_MODE_AUTO);
-        p_content->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
-        p_content->set_v_size_flags(godot::Control::SIZE_EXPAND_FILL);
-        scroll->add_child(p_content);
-        win->add_child(scroll);
+        mount_window_content_scrollable(win, p_content);
     }
 
     if (auto *tree = godot::Object::cast_to<godot::SceneTree>(godot::Engine::get_singleton()->get_main_loop())) {

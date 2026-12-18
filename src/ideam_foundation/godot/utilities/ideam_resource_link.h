@@ -51,6 +51,7 @@ public:
 
     void set_stable_id(int64_t p_id);
     [[nodiscard]] int64_t get_stable_id() const { return static_cast<int64_t>(stable_id); }
+    [[nodiscard]] godot::String get_stable_id_hex() const;
 
     void set_fallback_path(const godot::String &p_path);
     [[nodiscard]] godot::String get_fallback_path() const { return fallback_path; }

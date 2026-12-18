@@ -50,6 +50,48 @@ std::string make_property_key(const StringName &p_owner_class, const StringName 
 
 } // namespace
 
+String IdeamResourceRegistry::format_stable_id_hex(uint64_t p_stable_id) {
+    const uint64_t masked = p_stable_id & 0x001FFFFFFFFFFFFFULL;
+    if (masked == 0u) {
+        return String();
+    }
+    return String("0x") + String::num_uint64(masked, 16);
+}
+
+uint64_t IdeamResourceRegistry::parse_stable_id_variant(const Variant &p_value) {
+    if (p_value.get_type() == Variant::INT) {
+        return static_cast<uint64_t>(static_cast<int64_t>(p_value)) & 0x001FFFFFFFFFFFFFULL;
+    }
+    if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
+        const String s = String(p_value).strip_edges();
+        if (s.begins_with("0x") || s.begins_with("0X")) {
+            const String hex_part = s.substr(2);
+            if (hex_part.is_valid_hex_number(false)) {
+                return static_cast<uint64_t>(hex_part.hex_to_int()) & 0x001FFFFFFFFFFFFFULL;
+            }
+        } else if (s.is_valid_int()) {
+            return static_cast<uint64_t>(s.to_int()) & 0x001FFFFFFFFFFFFFULL;
+        }
+    }
+    return 0u;
+}
+
+uint64_t IdeamResourceRegistry::read_stable_id_meta(const Resource *p_resource) {
+    if (!p_resource) {
+        return 0u;
+    }
+    if (p_resource->has_meta(STABLE_ID_META_KEY)) {
+        const uint64_t parsed = parse_stable_id_variant(p_resource->get_meta(STABLE_ID_META_KEY));
+        if (parsed != 0u) {
+            return parsed;
+        }
+    }
+    if (p_resource->has_meta(LEGACY_STABLE_ID_META_KEY)) {
+        return parse_stable_id_variant(p_resource->get_meta(LEGACY_STABLE_ID_META_KEY));
+    }
+    return 0u;
+}
+
 uint64_t IdeamResourceRegistry::ensure_stable_id(Resource *p_resource, uint64_t p_preferred_id) {
     if (!p_resource) {
         return 0u;
@@ -58,11 +100,8 @@ uint64_t IdeamResourceRegistry::ensure_stable_id(Resource *p_resource, uint64_t 
     auto &state = registry_state();
     uint64_t stable_id = p_preferred_id & 0x001FFFFFFFFFFFFFULL;
 
-    if (stable_id == 0u && p_resource->has_meta(STABLE_ID_META_KEY)) {
-        const Variant existing = p_resource->get_meta(STABLE_ID_META_KEY);
-        if (existing.get_type() == Variant::INT) {
-            stable_id = static_cast<uint64_t>(static_cast<int64_t>(existing)) & 0x001FFFFFFFFFFFFFULL;
-        }
+    if (stable_id == 0u) {
+        stable_id = read_stable_id_meta(p_resource);
     }
 
     if (stable_id == 0u) {
@@ -90,9 +129,13 @@ uint64_t IdeamResourceRegistry::ensure_stable_id(Resource *p_resource, uint64_t 
         }
     }
 
+    const String hex_str = format_stable_id_hex(stable_id);
     if (!p_resource->has_meta(STABLE_ID_META_KEY)
-            || static_cast<uint64_t>(static_cast<int64_t>(p_resource->get_meta(STABLE_ID_META_KEY))) != stable_id) {
-        p_resource->set_meta(STABLE_ID_META_KEY, static_cast<int64_t>(stable_id));
+            || p_resource->get_meta(STABLE_ID_META_KEY) != Variant(hex_str)) {
+        p_resource->set_meta(STABLE_ID_META_KEY, hex_str);
+    }
+    if (p_resource->has_meta(LEGACY_STABLE_ID_META_KEY)) {
+        p_resource->remove_meta(LEGACY_STABLE_ID_META_KEY);
     }
 
     {

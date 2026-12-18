@@ -9,4 +9,4 @@ display_name = "new_character"
 
 [resource]
 possessor = SubResource("IdeamResourceLink_xr64l")
-metadata/ideam_stable_id = 5754514045099349
+metadata/_ideam_stable_id = "0x1471b335835d55"

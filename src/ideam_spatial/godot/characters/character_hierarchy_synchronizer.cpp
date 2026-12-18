@@ -60,7 +60,10 @@ void CharacterHierarchySynchronizer::_assign_scene_owner(godot::Node *p_owner_ro
     if (godot::Engine::get_singleton()->is_editor_hint() && p_owner_root->is_inside_tree()) {
         if (godot::SceneTree *tree = p_owner_root->get_tree()) {
             if (godot::Node *edited_root = tree->get_edited_scene_root()) {
-                p_child->set_owner(edited_root);
+                if ((edited_root == p_owner_root || edited_root->is_ancestor_of(p_owner_root)) &&
+                    edited_root->is_ancestor_of(p_child)) {
+                    p_child->set_owner(edited_root);
+                }
             }
         }
     }

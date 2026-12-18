@@ -25,10 +25,23 @@
 				Returns [member semantic_tags], creating a new [SemanticTagSetResource] if none is assigned.
 			</description>
 		</method>
+		<method name="get_relation" qualifiers="const">
+			<return type="Narreme" />
+			<description>
+				Resolves and returns the target [Narreme] linked by [member relation], or [code]null[/code] if unset.
+			</description>
+		</method>
+		<method name="set_relation">
+			<return type="void" />
+			<param index="0" name="relation" type="Narreme" />
+			<description>
+				Binds [member relation] to [param relation] via a cycle-safe [IdeamResourceLink].
+			</description>
+		</method>
 	</methods>
 	<members>
-		<member name="relation" type="Narreme" setter="set_relation" getter="get_relation">
-			Target [Narreme] linked by this directed relationship edge.
+		<member name="relation" type="IdeamResourceLink" setter="set_relation_link" getter="get_relation_link">
+			Cycle-safe link to the target [Narreme] referenced by this directed relationship edge.
 		</member>
 		<member name="semantic_tags" type="SemanticTagSetResource" setter="set_semantic_tags" getter="get_semantic_tags">
 			Optional semantic seme tags characterizing this relationship.

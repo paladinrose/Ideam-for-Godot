@@ -4,6 +4,7 @@
 
 #include "godot/tools/tool_descriptor.h"
 #include "godot/tools/tool_registry.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
@@ -132,20 +133,21 @@ void IdeamTutorialsPlugin::_exit_tree() {
 void IdeamTutorialsPlugin::_ensure_dock_window() {
     _ensure_services();
     if (dock_window_ && dock_window_->is_inside_tree()) {
-        dock_window_->popup_centered();
+        tool_ui::focus_or_popup_window(dock_window_);
         return;
     }
 
     dock_window_ = memnew(Window);
     dock_window_->set_title("Ideam Tutorials");
-    dock_window_->set_min_size(Vector2i(360, 520));
+    dock_window_->set_min_size(Vector2i(320, 260));
     dock_window_->set_size(Vector2i(380, 560));
-    dock_window_->set_transient(false);
+    tool_ui::configure_non_modal_window(dock_window_);
+    dock_window_->set_wrap_controls(false);
     dock_window_->connect("close_requested", Callable(this, "_on_dock_window_closed"));
 
     checklist_dock_ = memnew(TutorialChecklistDock);
     checklist_dock_->connect("spotlight_step_requested", Callable(this, "_on_spotlight_step_requested"));
-    dock_window_->add_child(checklist_dock_);
+    tool_ui::mount_window_content_scrollable(dock_window_, checklist_dock_);
 
     if (tool_dispatcher_.is_valid()) {
         tool_dispatcher_->set_checklist_dock(checklist_dock_);

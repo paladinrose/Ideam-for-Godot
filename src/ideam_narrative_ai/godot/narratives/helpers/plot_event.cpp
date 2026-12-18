@@ -1,6 +1,7 @@
 #include "godot/narratives/helpers/plot_event.h"
 
 #include "godot/narratives/narremes/incident.h"
+#include "godot/utilities/ideam_resource_registry.h"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable_method_pointer.hpp>
@@ -23,9 +24,14 @@ void Plot_Event::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_title"), &Plot_Event::get_title);
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "title"), "set_title", "get_title");
 
+    IdeamResourceRegistry::register_property_link_type("Plot_Event", "incident", "Incident");
+
+    ClassDB::bind_method(D_METHOD("set_incident_link", "incident"), &Plot_Event::set_incident_link);
+    ClassDB::bind_method(D_METHOD("get_incident_link"), &Plot_Event::get_incident_link);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "incident", PROPERTY_HINT_RESOURCE_TYPE, "IdeamResourceLink"), "set_incident_link", "get_incident_link");
+
     ClassDB::bind_method(D_METHOD("set_incident", "incident"), &Plot_Event::set_incident);
     ClassDB::bind_method(D_METHOD("get_incident"), &Plot_Event::get_incident);
-    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "incident", PROPERTY_HINT_RESOURCE_TYPE, "Incident"), "set_incident", "get_incident");
 
     ClassDB::bind_method(D_METHOD("set_requirement", "requirement"), &Plot_Event::set_requirement);
     ClassDB::bind_method(D_METHOD("get_requirement"), &Plot_Event::get_requirement);
@@ -73,19 +79,42 @@ void Plot_Event::set_title(const godot::String &p_title) {
 }
 godot::String Plot_Event::get_title() const { return title; }
 
-void Plot_Event::set_incident(const godot::Ref<Incident> &p_incident) {
-    if (incident == p_incident) return;
+void Plot_Event::set_incident_link(const godot::Ref<IdeamResourceLink> &p_link) {
+    if (incident_link == p_link) return;
     if (_is_ready) {
         _disconnect_from_incident();
     }
-    incident = p_incident;
+    incident_link = p_link;
+    if (incident_link.is_valid() && godot::String(incident_link->get_expected_class()).is_empty()) {
+        incident_link->set_expected_class("Incident");
+    }
     if (_is_ready) {
         _connect_to_incident();
         emit_signal("incident_changed", this);
     }
     emit_changed();
 }
-godot::Ref<Incident> Plot_Event::get_incident() const { return incident; }
+godot::Ref<IdeamResourceLink> Plot_Event::get_incident_link() const { return incident_link; }
+
+void Plot_Event::set_incident(const godot::Ref<Incident> &p_incident) {
+    if (get_incident() == p_incident) return;
+    if (_is_ready) {
+        _disconnect_from_incident();
+    }
+    if (p_incident.is_valid()) {
+        incident_link = IdeamResourceLink::from_resource(p_incident, "Incident");
+    } else {
+        incident_link.unref();
+    }
+    if (_is_ready) {
+        _connect_to_incident();
+        emit_signal("incident_changed", this);
+    }
+    emit_changed();
+}
+godot::Ref<Incident> Plot_Event::get_incident() const {
+    return incident_link.is_valid() ? incident_link->resolve_as<Incident>() : godot::Ref<Incident>();
+}
 
 void Plot_Event::set_requirement(IncidentRequirement p_requirement) {
     if (requirement == p_requirement) return;
@@ -100,13 +129,17 @@ void Plot_Event::_apply_edit_direct(
     const godot::Ref<Incident> &p_incident,
     int p_requirement
 ) {
-    const bool inc_changed = (incident != p_incident);
+    const bool inc_changed = (get_incident() != p_incident);
     const bool req_changed = (static_cast<int>(requirement) != p_requirement);
     if (_is_ready && inc_changed) {
         _disconnect_from_incident();
     }
-    title       = p_title;
-    incident    = p_incident;
+    title = p_title;
+    if (p_incident.is_valid()) {
+        incident_link = IdeamResourceLink::from_resource(p_incident, "Incident");
+    } else {
+        incident_link.unref();
+    }
     requirement = static_cast<IncidentRequirement>(p_requirement);
     if (_is_ready && inc_changed) {
         _connect_to_incident();
@@ -124,12 +157,13 @@ void Plot_Event::commit_edit(
     IncidentRequirement p_requirement,
     const godot::String &p_action_name
 ) {
-    if (title == p_title && incident == p_incident && requirement == p_requirement) {
+    const godot::Ref<Incident> cur_inc = get_incident();
+    if (title == p_title && cur_inc == p_incident && requirement == p_requirement) {
         return;
     }
     if (_can_record_undo()) {
         const godot::String old_title      = title;
-        const godot::Ref<Incident> old_inc = incident;
+        const godot::Ref<Incident> old_inc = cur_inc;
         const int old_req                  = static_cast<int>(requirement);
         const int new_req                  = static_cast<int>(p_requirement);
 
@@ -143,12 +177,13 @@ void Plot_Event::commit_edit(
 }
 
 bool Plot_Event::check_requirement() {
-    if (!incident.is_valid()) {
+    const godot::Ref<Incident> inc = get_incident();
+    if (!inc.is_valid()) {
         godot::UtilityFunctions::print("No Incident, no way!");
         return false;
     }
 
-    const IncidentStatus inc_status = incident->get_status();
+    const IncidentStatus inc_status = inc->get_status();
 
     switch (requirement) {
         case INCIDENT_REQ_HAS_NOT_HAPPENED:
@@ -179,26 +214,28 @@ bool Plot_Event::check_requirement() {
 }
 
 void Plot_Event::_connect_to_incident() {
-    if (!incident.is_valid()) return;
+    const godot::Ref<Incident> inc = get_incident();
+    if (!inc.is_valid()) return;
 
-    if (!incident->is_connected("cannot_happen", godot::Callable(this, "_cannot_happen"))) {
-        incident->connect("cannot_happen", godot::Callable(this, "_cannot_happen"));
+    if (!inc->is_connected("cannot_happen", godot::Callable(this, "_cannot_happen"))) {
+        inc->connect("cannot_happen", godot::Callable(this, "_cannot_happen"));
     }
 
-    if (!incident->is_connected("happened", godot::Callable(this, "_happened"))) {
-        incident->connect("happened", godot::Callable(this, "_happened"));
+    if (!inc->is_connected("happened", godot::Callable(this, "_happened"))) {
+        inc->connect("happened", godot::Callable(this, "_happened"));
     }
 }
 
 void Plot_Event::_disconnect_from_incident() {
-    if (!incident.is_valid()) return;
+    const godot::Ref<Incident> inc = get_incident();
+    if (!inc.is_valid()) return;
 
-    if (incident->is_connected("cannot_happen", godot::Callable(this, "_cannot_happen"))) {
-        incident->disconnect("cannot_happen", godot::Callable(this, "_cannot_happen"));
+    if (inc->is_connected("cannot_happen", godot::Callable(this, "_cannot_happen"))) {
+        inc->disconnect("cannot_happen", godot::Callable(this, "_cannot_happen"));
     }
 
-    if (incident->is_connected("happened", godot::Callable(this, "_happened"))) {
-        incident->disconnect("happened", godot::Callable(this, "_happened"));
+    if (inc->is_connected("happened", godot::Callable(this, "_happened"))) {
+        inc->disconnect("happened", godot::Callable(this, "_happened"));
     }
 }
 

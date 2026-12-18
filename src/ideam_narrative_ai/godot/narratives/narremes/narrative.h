@@ -104,6 +104,8 @@ public:
     ~Narrative() override;
 
     void initialize() override;
+    void set_metadata(const godot::Ref<NarrativeMetadataResource> &p_metadata) override;
+    void apply_default_metadata_to_roster(bool p_overwrite = false);
 
     void set_begin_narrative_on_ready(bool p_val);
     [[nodiscard]] bool get_begin_narrative_on_ready() const;

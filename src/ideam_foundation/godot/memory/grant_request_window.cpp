@@ -1,6 +1,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "godot/memory/grant_request_window.h"
+#include "godot/tools/tool_ui_helpers.h"
 
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
@@ -31,6 +32,7 @@ void GrantRequestWindow::_ensure_ui() {
     set_title("Configure Memory Grant Requirements");
     set_initial_position(WINDOW_INITIAL_POSITION_CENTER_MAIN_WINDOW_SCREEN);
     set_min_size(Vector2i(450, 400));
+    tool_ui::configure_non_modal_window(this);
 
     set_ok_button_text("Request Grant");
     add_cancel_button("Cancel");

@@ -6,6 +6,7 @@
 #include <godot_cpp/classes/editor_selection.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
+#include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/scroll_container.hpp>
 #include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
@@ -28,6 +29,7 @@
 #include "godot/games/games_task_registration.h"
 #include "godot/games/games_undo_helper.h"
 #include "godot/project_tools/ideam_project_contribution_registry.h"
+#include "godot/tools/tool_ui_helpers.h"
 #include "godot/tools/tool_registry.h"
 
 namespace ideam::godot_ext {
@@ -197,26 +199,30 @@ void IdeamGamesPlugin::open_agent_action_tool() {
     }
 
     agent_action_tool_window = memnew(godot::Window);
-    godot::Vector2 min_size = get_editor_interface()->get_editor_main_screen()->get_viewport()->get_visible_rect().size / 2.0;
+    godot::Vector2i initial_size(get_editor_interface()->get_editor_main_screen()->get_viewport()->get_visible_rect().size / 2.0);
+    agent_action_tool_window->set_min_size(godot::Vector2i(420, 280));
+    agent_action_tool_window->set_size(initial_size);
+    tool_ui::configure_non_modal_window(agent_action_tool_window);
+    agent_action_tool_window->set_wrap_controls(false);
 
     agent_action_tool_window->connect("close_requested", godot::Callable(this, "close_agent_action_tool"));
-    agent_action_tool_window->popup_exclusive_centered(top, min_size);
-
-    godot::ScrollContainer* scroll = memnew(godot::ScrollContainer);
-    scroll->set_custom_minimum_size(min_size);
-    scroll->set_horizontal_scroll_mode(godot::ScrollContainer::SCROLL_MODE_DISABLED);
-    agent_action_tool_window->add_child(scroll);
+    if (godot::SceneTree* tree = get_tree(); tree && tree->get_root()) {
+        tree->get_root()->add_child(agent_action_tool_window);
+    } else if (top) {
+        top->add_child(agent_action_tool_window);
+    }
 
     // Load the tool scene
     godot::Ref<godot::PackedScene> tool_scene = godot::ResourceLoader::get_singleton()->load(GAME_AGENT_ACTION_TOOL_PATH);
     if (tool_scene.is_valid()) {
         agent_action_tool = godot::Object::cast_to<godot::Control>(tool_scene->instantiate());
         if (agent_action_tool) {
-            scroll->add_child(agent_action_tool);
+            tool_ui::mount_window_content_scrollable(agent_action_tool_window, agent_action_tool);
             // Dynamic call to handle GDScript integration safely
             agent_action_tool->call("open_tool", _current_agent, _current_editor);
         }
     }
+    agent_action_tool_window->popup_centered(initial_size);
 }
 
 void IdeamGamesPlugin::close_agent_action_tool() {

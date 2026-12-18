@@ -10,6 +10,7 @@
 #include "godot/linguistics/sememe_resource.h"
 #include "godot/narratives/helpers/incident_condition.h"
 #include "godot/narratives/narreme.h"
+#include "godot/utilities/ideam_resource_link.h"
 
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -27,9 +28,9 @@ protected:
     static void _bind_methods();
 
 private:
-    godot::Ref<Narreme> _subject;
+    godot::Ref<IdeamResourceLink> _subject_link;
     int _condition = 0;
-    godot::Ref<Narreme> _object;
+    godot::Ref<IdeamResourceLink> _object_link;
     bool subject_is_symbolic = false;
     bool object_is_symbolic  = false;
     godot::StringName semantic_predicate_key_;
@@ -50,8 +51,14 @@ public:
     void initialize() override;
     void set_undo_redo(const godot::Ref<IdeamUndoRedo> &p_undo_redo) override;
 
+    void set_subject_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_subject_link() const;
+
     void set_subject(const godot::Ref<Narreme> &p_subject);
     [[nodiscard]] godot::Ref<Narreme> get_subject() const;
+
+    void set_object_link(const godot::Ref<IdeamResourceLink> &p_link);
+    [[nodiscard]] godot::Ref<IdeamResourceLink> get_object_link() const;
 
     void set_object(const godot::Ref<Narreme> &p_object);
     [[nodiscard]] godot::Ref<Narreme> get_object() const;

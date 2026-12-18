@@ -12,23 +12,17 @@
 #include "godot/utilities/ideam_resource_link.h"
 
 #include <godot_cpp/classes/button.hpp>
-#include <godot_cpp/classes/confirmation_dialog.hpp>
-#include <godot_cpp/classes/file_dialog.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
-#include <godot_cpp/classes/item_list.hpp>
 #include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/panel_container.hpp>
 #include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/classes/style_box_flat.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/string_name.hpp>
 #include <godot_cpp/variant/variant.hpp>
 #include <godot_cpp/variant/vector2.hpp>
-
-#ifdef TOOLS_ENABLED
-#include <godot_cpp/classes/editor_file_dialog.hpp>
-#endif
 
 #include <cstdint>
 
@@ -52,16 +46,11 @@ private:
     godot::Button *clear_button_         = nullptr;
     godot::Ref<godot::StyleBoxFlat> card_style_;
 
-    uint64_t editor_file_dialog_id_      = 0u;
-    uint64_t runtime_picker_dialog_id_   = 0u;
-    uint64_t runtime_file_dialog_id_     = 0u;
-    godot::ItemList *runtime_item_list_  = nullptr;
+    uint64_t asset_picker_id_ = 0u;
 
     void _ensure_ui();
     void _refresh_display();
     void _open_picker();
-    void _open_runtime_picker();
-    void _open_runtime_file_dialog();
     void _apply_picked_resource(const godot::Ref<godot::Resource> &p_res);
     godot::Ref<godot::Resource> _extract_drop_resource(const godot::Variant &p_data) const;
 
@@ -69,10 +58,7 @@ private:
     void _on_forwarded_drop(const godot::Vector2 &p_at_position, const godot::Variant &p_data);
     void _on_browse_pressed();
     void _on_clear_pressed();
-    void _on_file_selected(const godot::String &p_path);
-    void _on_runtime_picker_confirmed();
-    void _on_runtime_item_activated(int p_index);
-    void _on_runtime_browse_file_pressed();
+    void _on_asset_selected(const godot::Dictionary &p_result);
     void _cleanup_dialogs();
 
 protected:

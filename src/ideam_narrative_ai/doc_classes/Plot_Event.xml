@@ -25,16 +25,29 @@
 				Updates [member title], [member incident], and [member requirement] in a single undoable transaction when [IdeamUndoRedo] is present.
 			</description>
 		</method>
+		<method name="get_incident" qualifiers="const">
+			<return type="Incident" />
+			<description>
+				Resolves and returns the [Incident] linked by [member incident], or [code]null[/code] if unset.
+			</description>
+		</method>
 		<method name="initialize">
 			<return type="void" />
 			<description>
 				Connects status listeners to [member incident] and marks the plot event ready.
 			</description>
 		</method>
+		<method name="set_incident">
+			<return type="void" />
+			<param index="0" name="incident" type="Incident" />
+			<description>
+				Binds [member incident] to [param incident] via a cycle-safe [IdeamResourceLink].
+			</description>
+		</method>
 	</methods>
 	<members>
-		<member name="incident" type="Incident" setter="set_incident" getter="get_incident">
-			Target [Incident] monitored by this plot event entry.
+		<member name="incident" type="IdeamResourceLink" setter="set_incident_link" getter="get_incident_link">
+			Cycle-safe link to the target [Incident] monitored by this plot event entry.
 		</member>
 		<member name="requirement" type="int" setter="set_requirement" getter="get_requirement" enum="Plot_Event.IncidentRequirement" default="1">
 			Outcome lane specifying how [member incident] contributes to the owning [Plot]'s status.
