@@ -9,6 +9,19 @@
 	<tutorials>
 	</tutorials>
 	<methods>
+		<method name="evaluate_hero_light_wave" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="energies" type="PackedFloat32Array" />
+			<param index="2" name="ranges" type="PackedFloat32Array" />
+			<param index="3" name="group_masks" type="PackedInt32Array" />
+			<param index="4" name="viewer_pos" type="Vector3" />
+			<param index="5" name="max_distance" type="float" default="100.0" />
+			<param index="6" name="min_importance" type="float" default="0.05" />
+			<description>
+				Runs [code]LightImportanceCullQueryLogic[/code] and [code]LightStd430PackTransformLogic[/code] honoring Tier 0 [code]HERO_LIGHT_PRIORITY[/code] bits in [param group_masks], returning [code]{selected_indices, hero_packed_count, packed_ssbo_bytes}[/code].
+			</description>
+		</method>
 		<method name="get_gpu_light_ssbo_rid" qualifiers="const">
 			<return type="RID" />
 			<description>

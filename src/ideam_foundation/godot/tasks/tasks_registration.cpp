@@ -2,6 +2,7 @@
 
 #include "core/tasks/registration/ideam_task_registry.h"
 #include "core/tasks/registration/task_manifest.h"
+#include "godot/tasks/compute_task_registration.h"
 #include "godot/tasks/entry_fill_task_resource.h"
 #include "godot/tasks/metadata_task_resource.h"
 #include "godot/tasks/query_task_resource.h"
@@ -37,6 +38,7 @@ void register_tasks_types(godot::ModuleInitializationLevel p_level) {
         GDREGISTER_CLASS(TransformTaskResource);
         GDREGISTER_CLASS(TaskGraphResource);
         GDREGISTER_CLASS(TaskGraphHost);
+        register_compute_task_domain();
     }
 #ifdef TOOLS_ENABLED
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
@@ -55,6 +57,7 @@ void register_tasks_types(godot::ModuleInitializationLevel p_level) {
 
 void unregister_tasks_types(godot::ModuleInitializationLevel p_level) {
     if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
+        unregister_compute_task_domain();
         ideam::core::IdeamTaskRegistry::cleanup();
     }
 }

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ElasticCycleResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interruptible 4-phase cyclic state machine ([code]Ambient -&gt; Hook -&gt; ElasticBeat -&gt; Recover[/code]) with cooldown and escape-hatch hooks.
+	</brief_description>
+	<description>
+		[ElasticCycleResource] models repeatable streetmosphere, prop, and reactive loop behaviors that gracefully survive interruptions without breaking state. Incoming stimuli gated by [member interrupt_sensitivity] and [member cooldown_duration] transition the cycle through [constant PHASE_HOOK] and [constant PHASE_ELASTIC_BEAT] before recovering cleanly to [constant PHASE_AMBIENT]. Supports max-interrupt escalation, context escape-hatch tags, and an optional predicate [Callable].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_cooldown_remaining" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns remaining post-recovery cooldown seconds rejecting non-forced interrupts.
+			</description>
+		</method>
+		<method name="get_current_phase" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active phase constant ([constant PHASE_AMBIENT] through [constant PHASE_RECOVER]).
+			</description>
+		</method>
+		<method name="get_cycle_generation" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns how many full interruption-and-recovery cycles have completed since reset.
+			</description>
+		</method>
+		<method name="get_escape_hatch_predicate" qualifiers="const">
+			<return type="Callable" />
+			<description>
+				Returns the optional escape-hatch predicate [Callable].
+			</description>
+		</method>
+		<method name="get_interrupt_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of accepted interrupts accumulated during the current active cycle.
+			</description>
+		</method>
+		<method name="get_phase_elapsed" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns elapsed time in seconds within the current phase.
+			</description>
+		</method>
+		<method name="get_previous_phase" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the previous phase constant before the most recent transition.
+			</description>
+		</method>
+		<method name="is_in_cooldown" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] while post-recovery cooldown is active.
+			</description>
+		</method>
+		<method name="reset_state">
+			<return type="void" />
+			<description>
+				Resets runtime timers, counters, and phase state back to [constant PHASE_AMBIENT].
+			</description>
+		</method>
+		<method name="set_escape_hatch_predicate">
+			<return type="void" />
+			<param index="0" name="predicate" type="Callable" />
+			<description>
+				Registers a [Callable] taking a context [Dictionary] and returning [code]true[/code] when the cycle should immediately escape into [constant PHASE_RECOVER].
+			</description>
+		</method>
+		<method name="step">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<param index="1" name="context" type="Dictionary" default="{}" />
+			<description>
+				Advances the state machine by [param delta] seconds, evaluating [member escape_hatch_tags] and the predicate callback against [param context]. Returns the resulting phase constant.
+			</description>
+		</method>
+		<method name="trigger_escape_hatch">
+			<return type="bool" />
+			<param index="0" name="reason" type="StringName" default="&amp;&quot;manual_escape&quot;" />
+			<description>
+				Immediately diverts an active [constant PHASE_HOOK] or [constant PHASE_ELASTIC_BEAT] cycle into [constant PHASE_RECOVER]. Returns [code]true[/code] if triggered.
+			</description>
+		</method>
+		<method name="try_interrupt">
+			<return type="bool" />
+			<param index="0" name="intensity" type="float" />
+			<param index="1" name="stimulus_tag" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="2" name="force" type="bool" default="false" />
+			<description>
+				Attempts to interrupt the cycle with strength [param intensity]. Non-forced interrupts obey sensitivity threshold, cooldown, and phase permissions; reaching [member max_interrupts_before_escape] trips recovery.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="allow_beat_reinterrupt" type="bool" setter="set_allow_beat_reinterrupt" getter="get_allow_beat_reinterrupt" default="true">
+			When [code]true[/code], new stimuli arriving during [constant PHASE_ELASTIC_BEAT] refresh the beat timer and increment the interrupt counter.
+		</member>
+		<member name="allow_recover_interrupt" type="bool" setter="set_allow_recover_interrupt" getter="get_allow_recover_interrupt" default="false">
+			When [code]true[/code], non-forced stimuli can break out of [constant PHASE_RECOVER] back into [constant PHASE_HOOK].
+		</member>
+		<member name="beat_max_duration" type="float" setter="set_beat_max_duration" getter="get_beat_max_duration" default="4.0">
+			Maximum duration in seconds of [constant PHASE_ELASTIC_BEAT] before transitioning to [constant PHASE_RECOVER]. Values [code]&lt;= 0[/code] require manual escape.
+		</member>
+		<member name="beat_min_duration" type="float" setter="set_beat_min_duration" getter="get_beat_min_duration" default="1.0">
+			Minimum duration floor in seconds for [constant PHASE_ELASTIC_BEAT].
+		</member>
+		<member name="cooldown_duration" type="float" setter="set_cooldown_duration" getter="get_cooldown_duration" default="1.0">
+			Post-recovery immunity duration in seconds rejecting non-forced interrupts after returning to [constant PHASE_AMBIENT].
+		</member>
+		<member name="cycle_name" type="String" setter="set_cycle_name" getter="get_cycle_name" default="&quot;Default Elastic Cycle&quot;">
+			Human-readable label for this elastic cycle resource.
+		</member>
+		<member name="escape_hatch_tags" type="PackedStringArray" setter="set_escape_hatch_tags" getter="get_escape_hatch_tags" default="PackedStringArray()">
+			Context dictionary keys whose truthy presence in [method step] automatically trips the escape hatch into [constant PHASE_RECOVER].
+		</member>
+		<member name="hook_duration" type="float" setter="set_hook_duration" getter="get_hook_duration" default="0.75">
+			Seconds spent in [constant PHASE_HOOK] before entering [constant PHASE_ELASTIC_BEAT].
+		</member>
+		<member name="interrupt_sensitivity" type="float" setter="set_interrupt_sensitivity" getter="get_interrupt_sensitivity" default="0.5">
+			Sensitivity in [code][0.0, 1.0][/code]. Non-forced interrupts must meet threshold [code]1.0 - interrupt_sensitivity[/code] (and [code]0.0[/code] rejects all non-forced stimuli).
+		</member>
+		<member name="max_interrupts_before_escape" type="int" setter="set_max_interrupts_before_escape" getter="get_max_interrupts_before_escape" default="3">
+			Maximum accepted interrupts before escalating automatically to [constant PHASE_RECOVER]. [code]0[/code] disables the limit.
+		</member>
+		<member name="recover_duration" type="float" setter="set_recover_duration" getter="get_recover_duration" default="1.25">
+			Seconds spent in [constant PHASE_RECOVER] before resetting back to [constant PHASE_AMBIENT].
+		</member>
+	</members>
+	<signals>
+		<signal name="cycle_recovered">
+			<param index="0" name="cycle_generation" type="int" />
+			<description>
+				Emitted when the cycle completes [constant PHASE_RECOVER] and returns to [constant PHASE_AMBIENT].
+			</description>
+		</signal>
+		<signal name="escape_hatch_triggered">
+			<param index="0" name="reason" type="StringName" />
+			<description>
+				Emitted when an escape condition, manual call, or max-interrupt escalation diverts an active cycle into [constant PHASE_RECOVER].
+			</description>
+		</signal>
+		<signal name="interrupted">
+			<param index="0" name="intensity" type="float" />
+			<param index="1" name="interrupt_count" type="int" />
+			<param index="2" name="stimulus_tag" type="StringName" />
+			<description>
+				Emitted whenever an interruption is accepted.
+			</description>
+		</signal>
+		<signal name="phase_changed">
+			<param index="0" name="from_phase" type="int" />
+			<param index="1" name="to_phase" type="int" />
+			<description>
+				Emitted whenever the active phase transitions from [param from_phase] to [param to_phase].
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="PHASE_AMBIENT" value="0">
+			Idle or attract loop awaiting disruption.
+		</constant>
+		<constant name="PHASE_HOOK" value="1">
+			Immediate acknowledgment beat triggered by an interruption.
+		</constant>
+		<constant name="PHASE_ELASTIC_BEAT" value="2">
+			Core improvisation or reaction beat.
+		</constant>
+		<constant name="PHASE_RECOVER" value="3">
+			Graceful recovery/escape phase returning to [constant PHASE_AMBIENT].
+		</constant>
+	</constants>
+</class>

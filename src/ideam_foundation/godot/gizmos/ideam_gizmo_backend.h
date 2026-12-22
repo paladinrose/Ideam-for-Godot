@@ -240,6 +240,7 @@ private:
     godot::Ref<ToolContext> tool_context_;
     godot::Ref<IdeamGizmoStyleResolver> style_resolver_;
     IdeamViewportGizmoBackend *backend_ = nullptr;
+    uint64_t backend_id_                = 0u;
     std::vector<godot::Ref<IdeamGizmo>> gizmos_;
 
     uint64_t target_node_id_ = 0u;
@@ -261,6 +262,7 @@ private:
     godot::BitField<godot::KeyModifierMask> modifiers_ = 0;
 
     void _ensure_backend();
+    [[nodiscard]] IdeamViewportGizmoBackend *_resolve_backend() const;
     [[nodiscard]] godot::Node3D *_resolve_target() const;
     [[nodiscard]] godot::Camera3D *_resolve_camera() const;
     void _on_gizmo_redraw_requested();

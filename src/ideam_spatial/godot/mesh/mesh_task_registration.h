@@ -62,7 +62,8 @@ enum class MeshTransformLogicId : uint32_t {
     QUADRIC_MESH_DECIMATE      = 21,
     TANGENT_RECALC             = 22,
     VORONOI_MESH_FRACTURE      = 23,
-    COUNT                      = 24
+    IMPOSTOR_ANGLE_PACK        = 24,
+    COUNT                      = 25
 };
 
 /**

@@ -8,6 +8,7 @@
 #include "core/memory/memory_grant_pod.h"
 #include "core/memory/views/single_element_view.h"
 #include "core/memory/views/strategies.h"
+#include "core/primitives/render_tier_contract.h"
 #include "core/tasks/i_native_task.h"
 #include "core/tasks/transform_logic/transform_logic_traits.h"
 
@@ -220,10 +221,15 @@ struct alignas(64) LightStd430PackTransformLogic {
                 const uint32_t cl_key = (pos_part->selection.partition_ids && i < pos_part->selection.capacity)
                     ? static_cast<uint32_t>(pos_part->selection.partition_ids[i] & 0xFFFFFFFFULL)
                     : 0u;
-                rec.meta_flags[0] = (static_cast<uint32_t>(default_light_kind) & 0xFFu) | (light_instance_flags::ENABLED << 8);
+                const bool is_hero = pos_part->selection.group_masks &&
+                    i < pos_part->selection.capacity &&
+                    ((pos_part->selection.group_masks[i] & render_tier_flags::HERO_LIGHT_PRIORITY) != 0u);
+                rec.meta_flags[0] = (static_cast<uint32_t>(default_light_kind) & 0xFFu) |
+                    (light_instance_flags::ENABLED << 8) |
+                    (is_hero ? (light_instance_flags::HERO_PRIORITY << 8) : 0u);
                 rec.meta_flags[1] = 0u;
                 rec.meta_flags[2] = cl_key;
-                rec.meta_flags[3] = std::bit_cast<uint32_t>(1.0f);
+                rec.meta_flags[3] = std::bit_cast<uint32_t>(is_hero ? 4.0f : 1.0f);
 
                 dst[packed++] = rec;
             }

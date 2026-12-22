@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PagedVectorTileCache" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		On-demand 2D vector tile atlas cache backed by MemoryManagerDOD PAGED buffers.
+	</brief_description>
+	<description>
+		[PagedVectorTileCache] serves as the SVT stepping stone for near-field Tier 2 vector fabrics, wallpaper motifs, and surface marks. It manages virtual page residency, pinning, dirty tracking, and LRU eviction via [code]MemoryManagerDOD[/code] [code]PAGED[/code] buffers, supports live [PaletteBudgetResource] recoloring and [WallpaperTilingResource] domain folding, derives PBR normals/roughness via [code]IdeamImages[/code], and uploads atlases via [code]RDTexture2DRDBridgeTransformLogic[/code] (falling back to [ImageTexture] when headless).
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="configure_atlas">
+			<return type="bool" />
+			<param index="0" name="tile_size_px" type="int" default="64" />
+			<param index="1" name="atlas_cols" type="int" default="4" />
+			<param index="2" name="atlas_rows" type="int" default="4" />
+			<param index="3" name="max_resident_pages" type="int" default="8" />
+			<description>
+				Initializes the atlas dimensions and backs virtual tiles with a bounded [code]MemoryManagerDOD[/code] [code]PAGED[/code] buffer pool.
+			</description>
+		</method>
+		<method name="evict_lru_to_budget">
+			<return type="int" />
+			<param index="0" name="target_resident" type="int" />
+			<description>
+				Evicts unpinned least-recently-used pages until resident count is at or below [param target_resident]. Returns the number of evicted tiles.
+			</description>
+		</method>
+		<method name="evict_tile">
+			<return type="bool" />
+			<param index="0" name="tile_id" type="int" />
+			<param index="1" name="allow_dirty" type="bool" default="false" />
+			<description>
+				Evicts the physical page backing [param tile_id]. Fails if pinned or dirty (unless [param allow_dirty] is [code]true[/code]).
+			</description>
+		</method>
+		<method name="get_albedo_atlas_texture" qualifiers="const">
+			<return type="Texture2D" />
+			<description>
+				Returns the albedo atlas [Texture2D] ([Texture2DRD] or [ImageTexture] fallback).
+			</description>
+		</method>
+		<method name="get_cache_stats" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns residency, pin, dirty, commit, and eviction counters from the underlying [code]PAGED[/code] buffer.
+			</description>
+		</method>
+		<method name="get_normal_atlas_texture" qualifiers="const">
+			<return type="Texture2D" />
+			<description>
+				Returns the derived tangent-space normal atlas [Texture2D].
+			</description>
+		</method>
+		<method name="get_roughness_atlas_texture" qualifiers="const">
+			<return type="Texture2D" />
+			<description>
+				Returns the derived roughness atlas [Texture2D].
+			</description>
+		</method>
+		<method name="get_tile_uv_rect" qualifiers="const">
+			<return type="Rect2" />
+			<param index="0" name="tile_id" type="int" />
+			<description>
+				Returns the normalized UV rectangle of [param tile_id] inside the atlas textures.
+			</description>
+		</method>
+		<method name="recolor_all_with_palette">
+			<return type="int" />
+			<param index="0" name="palette" type="PaletteBudgetResource" />
+			<param index="1" name="force_bypass" type="bool" default="false" />
+			<description>
+				Re-binds and clamps all registered vector graphics against [param palette], marking resident pages dirty for re-rasterization.
+			</description>
+		</method>
+		<method name="register_tile">
+			<return type="bool" />
+			<param index="0" name="tile_id" type="int" />
+			<param index="1" name="graphic" type="VectorGraphicResource" />
+			<param index="2" name="uv_rect" type="Rect2" default="Rect2(0, 0, 1, 1)" />
+			<param index="3" name="tiling" type="WallpaperTilingResource" default="null" />
+			<param index="4" name="derive_pbr" type="bool" default="true" />
+			<param index="5" name="bump_strength" type="float" default="2.0" />
+			<param index="6" name="base_roughness" type="float" default="0.55" />
+			<description>
+				Registers a [VectorGraphicResource] tile slot with optional [WallpaperTilingResource] domain folding and derived PBR normal/roughness generation.
+			</description>
+		</method>
+		<method name="release_gpu_resources">
+			<return type="void" />
+			<description>
+				Frees all owned [RenderingDevice] atlas textures cleanly.
+			</description>
+		</method>
+		<method name="request_tile">
+			<return type="bool" />
+			<param index="0" name="tile_id" type="int" />
+			<param index="1" name="pin" type="bool" default="false" />
+			<description>
+				Commits a physical page for [param tile_id] (evicting unpinned LRU pages if needed), marks it dirty, and optionally pins it.
+			</description>
+		</method>
+		<method name="step_dirty_rasterize">
+			<return type="int" />
+			<param index="0" name="max_tiles_per_frame" type="int" default="4" />
+			<description>
+				Rasterizes up to [param max_tiles_per_frame] dirty resident tiles (including derived PBR normals/roughness) and uploads atlas textures.
+			</description>
+		</method>
+		<method name="submit_visibility_feedback">
+			<return type="int" />
+			<param index="0" name="tile_ids" type="PackedInt32Array" />
+			<description>
+				SVT visibility-feedback stepping-stone hook: touches LRU timestamps and commits requested tiles, evicting unpinned LRU tiles if at budget.
+			</description>
+		</method>
+		<method name="unpin_tile">
+			<return type="bool" />
+			<param index="0" name="tile_id" type="int" />
+			<description>
+				Decrements the pin count on [param tile_id]'s backing page.
+			</description>
+		</method>
+	</methods>
+</class>

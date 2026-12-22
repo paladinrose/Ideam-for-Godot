@@ -614,9 +614,21 @@ IdeamGizmoSession::~IdeamGizmoSession() {
             g->disconnect("redraw_requested", redraw_cb);
         }
     }
-    if (backend_ && backend_->is_connected("redraw_requested", redraw_cb)) {
-        backend_->disconnect("redraw_requested", redraw_cb);
+    if (IdeamViewportGizmoBackend *live_backend = _resolve_backend()) {
+        if (live_backend->is_connected("redraw_requested", redraw_cb)) {
+            live_backend->disconnect("redraw_requested", redraw_cb);
+        }
     }
+    backend_    = nullptr;
+    backend_id_ = 0u;
+}
+
+IdeamViewportGizmoBackend *IdeamGizmoSession::_resolve_backend() const {
+    if (backend_id_ == 0u) {
+        return nullptr;
+    }
+    return godot::Object::cast_to<IdeamViewportGizmoBackend>(
+            godot::ObjectDB::get_instance(backend_id_));
 }
 
 void IdeamGizmoSession::_ensure_backend() {
@@ -626,8 +638,10 @@ void IdeamGizmoSession::_ensure_backend() {
             style_resolver_->set_tool_context(tool_context_);
         }
     }
+    backend_ = _resolve_backend();
     if (!backend_) {
-        backend_ = memnew(IdeamViewportGizmoBackend);
+        backend_    = memnew(IdeamViewportGizmoBackend);
+        backend_id_ = backend_->get_instance_id();
         backend_->set_name("IdeamViewportGizmoBackend");
         backend_->set_style_resolver(style_resolver_);
         backend_->set_depth_test_override(
@@ -661,9 +675,20 @@ void IdeamGizmoSession::_notification(int p_what) {
             hovered_handle_        = -1;
             has_last_target_xform_ = false;
             redraw_dirty_          = false;
-            if (backend_) {
-                backend_->begin_frame();
+            if (IdeamViewportGizmoBackend *live_backend = _resolve_backend()) {
+                live_backend->begin_frame();
             }
+            break;
+        }
+        case NOTIFICATION_PREDELETE: {
+            const godot::Callable redraw_cb(this, "_on_gizmo_redraw_requested");
+            if (IdeamViewportGizmoBackend *live_backend = _resolve_backend()) {
+                if (live_backend->is_connected("redraw_requested", redraw_cb)) {
+                    live_backend->disconnect("redraw_requested", redraw_cb);
+                }
+            }
+            backend_    = nullptr;
+            backend_id_ = 0u;
             break;
         }
         case NOTIFICATION_PROCESS: {
@@ -771,8 +796,8 @@ void IdeamGizmoSession::set_active_tool_mode(const godot::StringName &p_mode) {
 void IdeamGizmoSession::set_diegetic_depth_test(bool p_enabled) {
     diegetic_depth_test_ = p_enabled;
     _ensure_backend();
-    if (backend_) {
-        backend_->set_depth_test_override(p_enabled, p_enabled ? DEPTH_TEST_DIEGETIC_WORLD : DEPTH_TEST_OVERLAY);
+    if (IdeamViewportGizmoBackend *live_backend = _resolve_backend()) {
+        live_backend->set_depth_test_override(p_enabled, p_enabled ? DEPTH_TEST_DIEGETIC_WORLD : DEPTH_TEST_OVERLAY);
     }
     request_redraw();
 }
@@ -784,7 +809,7 @@ godot::Ref<IdeamGizmoStyleResolver> IdeamGizmoSession::get_style_resolver() {
 
 IdeamViewportGizmoBackend *IdeamGizmoSession::get_backend() {
     _ensure_backend();
-    return backend_;
+    return _resolve_backend();
 }
 
 void IdeamGizmoSession::add_gizmo(const godot::Ref<IdeamGizmo> &p_gizmo) {
@@ -834,8 +859,8 @@ void IdeamGizmoSession::clear_gizmos() {
     hovered_gizmo_         = -1;
     hovered_handle_        = -1;
     has_last_target_xform_ = false;
-    if (backend_) {
-        backend_->begin_frame();
+    if (IdeamViewportGizmoBackend *live_backend = _resolve_backend()) {
+        live_backend->begin_frame();
     }
     redraw_dirty_ = false;
 }
@@ -847,10 +872,11 @@ void IdeamGizmoSession::request_redraw() {
 void IdeamGizmoSession::rebuild_gizmos_now() {
     _ensure_backend();
     redraw_dirty_ = false;
-    if (!backend_) {
+    IdeamViewportGizmoBackend *live_backend = _resolve_backend();
+    if (!live_backend) {
         return;
     }
-    backend_->begin_frame();
+    live_backend->begin_frame();
 
     if (!is_inside_tree() || !is_visible_in_tree()) {
         has_last_target_xform_ = false;
@@ -891,7 +917,7 @@ void IdeamGizmoSession::rebuild_gizmos_now() {
 
         IdeamGizmoDrawList draw_list;
         g->build_draw_list(target, draw_list, view);
-        backend_->append_draw_list(i, target_xform, draw_list);
+        live_backend->append_draw_list(i, target_xform, draw_list);
     }
 }
 
@@ -971,12 +997,13 @@ bool IdeamGizmoSession::_commit_drag(godot::Node3D *p_target, bool p_cancel, boo
 }
 
 bool IdeamGizmoSession::_update_hover(const GizmoRay &p_ray, real_t p_pick_radius_scale) {
-    if (!backend_) {
+    IdeamViewportGizmoBackend *live_backend = _resolve_backend();
+    if (!live_backend) {
         return false;
     }
     int32_t hit_gizmo  = -1;
     int32_t hit_handle = -1;
-    const bool hit     = backend_->pick_handle(p_ray, hit_gizmo, hit_handle, p_pick_radius_scale);
+    const bool hit     = live_backend->pick_handle(p_ray, hit_gizmo, hit_handle, p_pick_radius_scale);
     const int32_t next_g = hit ? hit_gizmo : -1;
     const int32_t next_h = hit ? hit_handle : -1;
     if (next_g != hovered_gizmo_ || next_h != hovered_handle_) {
@@ -1041,7 +1068,8 @@ bool IdeamGizmoSession::handle_input_event(const godot::Ref<godot::InputEvent> &
         return false;
     }
 
-    if (!target || !cam || !backend_) {
+    IdeamViewportGizmoBackend *live_backend = _resolve_backend();
+    if (!target || !cam || !live_backend) {
         return false;
     }
 
@@ -1052,7 +1080,7 @@ bool IdeamGizmoSession::handle_input_event(const godot::Ref<godot::InputEvent> &
             if (mb->is_pressed()) {
                 int32_t hit_gizmo  = -1;
                 int32_t hit_handle = -1;
-                if (backend_->pick_handle(ray, hit_gizmo, hit_handle)) {
+                if (live_backend->pick_handle(ray, hit_gizmo, hit_handle)) {
                     return _begin_drag(target, hit_gizmo, hit_handle, ray, true, mb->get_position());
                 }
             } else if (is_dragging_) {
@@ -1085,7 +1113,8 @@ bool IdeamGizmoSession::handle_spatial_ray(
         bool p_trigger_just_released) {
     _ensure_backend();
     godot::Node3D *target = _resolve_target();
-    if (!target || !backend_) {
+    IdeamViewportGizmoBackend *live_backend = _resolve_backend();
+    if (!target || !live_backend) {
         return false;
     }
 
@@ -1094,7 +1123,7 @@ bool IdeamGizmoSession::handle_spatial_ray(
     if (p_trigger_just_pressed) {
         int32_t hit_gizmo  = -1;
         int32_t hit_handle = -1;
-        if (backend_->pick_handle(ray, hit_gizmo, hit_handle, static_cast<real_t>(2.0))) {
+        if (live_backend->pick_handle(ray, hit_gizmo, hit_handle, static_cast<real_t>(2.0))) {
             return _begin_drag(target, hit_gizmo, hit_handle, ray, false, godot::Vector2());
         }
         return false;

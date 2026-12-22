@@ -44,6 +44,17 @@
 				Enforces 3D AABB boundary limits between [param bounds_min] and [param bounds_max] across [param positions] and optional [param velocities] using [param mode] ([constant BOUNDARY_CLAMP], [constant BOUNDARY_WRAP], or [constant BOUNDARY_BOUNCE]) and velocity reflection factor [param bounce_dampening]. Returns a [Dictionary] containing updated [code]positions[/code] and [code]velocities[/code] ([PackedVector3Array]).
 			</description>
 		</method>
+		<method name="evaluate_sdf_rebake_budget" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="group_masks" type="PackedInt32Array" />
+			<param index="2" name="viewer_pos" type="Vector3" />
+			<param index="3" name="max_rebakes_per_frame" type="int" default="2" />
+			<param index="4" name="clear_flag_on_admit" type="bool" default="true" />
+			<description>
+				Runs [code]SDFColliderRebakeBudgetQueryLogic[/code] over entities carrying [code]NEEDS_PHYSICS_REBAKE[/code] in [param group_masks], admitting at most [param max_rebakes_per_frame] closest/highest-priority indices so live SDF carving does not hitch VR frame times.
+			</description>
+		</method>
 		<method name="hash_spatial_island_cell" qualifiers="static">
 			<return type="int" />
 			<param index="0" name="position" type="Vector3" />

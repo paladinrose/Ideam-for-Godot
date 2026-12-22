@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ParametricModifierSchema" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Hybrid schema and validated dictionary handshake for named boolean flags and bounded scalar/integer dials.
+	</brief_description>
+	<description>
+		[ParametricModifierSchema] declares project-wide or local modifier parameters (boolean flags, continuous or stepped floats, and discrete integers) and validates/coerces arbitrary override [Dictionary] payloads against those definitions. Used to drive tone sliders, cultural tells, and response-catalog dial vectors across domains.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="build_default_dictionary" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Builds a new [Dictionary] containing every defined field initialized to its default value.
+			</description>
+		</method>
+		<method name="clear_schema">
+			<return type="void" />
+			<description>
+				Removes all field definitions and clears [member active_values].
+			</description>
+		</method>
+		<method name="define_bool_flag">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="default_value" type="bool" default="false" />
+			<param index="2" name="scope" type="int" default="0" />
+			<param index="3" name="description" type="String" default="&quot;&quot;" />
+			<description>
+				Defines or updates a named boolean flag field.
+			</description>
+		</method>
+		<method name="define_int_dial">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="min_value" type="int" default="0" />
+			<param index="2" name="default_value" type="int" default="0" />
+			<param index="3" name="max_value" type="int" default="10" />
+			<param index="4" name="scope" type="int" default="0" />
+			<param index="5" name="description" type="String" default="&quot;&quot;" />
+			<description>
+				Defines or updates a named bounded integer dial field.
+			</description>
+		</method>
+		<method name="define_scalar_dial">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="min_value" type="float" default="0.0" />
+			<param index="2" name="default_value" type="float" default="0.5" />
+			<param index="3" name="max_value" type="float" default="1.0" />
+			<param index="4" name="step" type="float" default="0.0" />
+			<param index="5" name="scope" type="int" default="0" />
+			<param index="6" name="description" type="String" default="&quot;&quot;" />
+			<description>
+				Defines or updates a named bounded floating-point scalar dial field with optional step snapping.
+			</description>
+		</method>
+		<method name="get_bool_value" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Reads a boolean flag from [member active_values], falling back to the field default.
+			</description>
+		</method>
+		<method name="get_field_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of fields defined in this schema.
+			</description>
+		</method>
+		<method name="get_field_definition" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Returns a copy of the field definition [Dictionary] for [param name], or an empty [Dictionary] if missing.
+			</description>
+		</method>
+		<method name="get_field_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns ordered names of all defined fields.
+			</description>
+		</method>
+		<method name="get_normalized_dial_vector" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<param index="0" name="values" type="Dictionary" default="{}" />
+			<description>
+				Returns ordered field values normalized into [code][0.0, 1.0][/code]. Uses [member active_values] when [param values] is empty.
+			</description>
+		</method>
+		<method name="get_scalar_value" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Reads a scalar or integer dial from [member active_values], falling back to the field default.
+			</description>
+		</method>
+		<method name="has_field" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Returns [code]true[/code] if [param name] is defined in this schema.
+			</description>
+		</method>
+		<method name="merge_overrides" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="base_values" type="Dictionary" />
+			<param index="1" name="local_overrides" type="Dictionary" />
+			<description>
+				Layers [param local_overrides] over [param base_values] and returns a validated, clamped [Dictionary].
+			</description>
+		</method>
+		<method name="remove_field">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Removes the field named [param name] and returns [code]true[/code] if found.
+			</description>
+		</method>
+		<method name="set_bool_value">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="value" type="bool" />
+			<description>
+				Writes a sanitized boolean value into [member active_values].
+			</description>
+		</method>
+		<method name="set_scalar_value">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="value" type="float" />
+			<description>
+				Writes a clamped and step-snapped scalar/integer value into [member active_values].
+			</description>
+		</method>
+		<method name="validate_and_coerce" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="overrides" type="Dictionary" />
+			<description>
+				Returns a full schema-matched [Dictionary] with all values from [param overrides] coerced, snapped, and clamped to field bounds.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_values" type="Dictionary" setter="set_active_values" getter="get_active_values" default="{}">
+			Active sanitized dictionary of modifier values keyed by field name.
+		</member>
+		<member name="default_scope" type="int" setter="set_default_scope" getter="get_default_scope" default="0">
+			Default resolution scope applied to fields without an explicit override ([constant SCOPE_PROJECT_GLOBAL] or [constant SCOPE_LOCAL_OVERRIDE]).
+		</member>
+		<member name="fields" type="Array" setter="set_fields" getter="get_fields" default="[]">
+			Ordered array of field definition dictionaries containing [code]name[/code], [code]kind[/code], [code]min[/code], [code]default[/code], [code]max[/code], [code]step[/code], [code]scope[/code], and [code]description[/code].
+		</member>
+		<member name="schema_name" type="String" setter="set_schema_name" getter="get_schema_name" default="&quot;Default Modifier Schema&quot;">
+			Human-readable label for this modifier schema.
+		</member>
+	</members>
+	<constants>
+		<constant name="FIELD_BOOL" value="0">
+			Boolean flag field kind.
+		</constant>
+		<constant name="FIELD_SCALAR" value="1">
+			Continuous or stepped floating-point dial field kind.
+		</constant>
+		<constant name="FIELD_INT" value="2">
+			Discrete bounded integer dial field kind.
+		</constant>
+		<constant name="SCOPE_PROJECT_GLOBAL" value="0">
+			Project-wide baseline modifier scope.
+		</constant>
+		<constant name="SCOPE_LOCAL_OVERRIDE" value="1">
+			Local scene, cluster, or entity override scope.
+		</constant>
+	</constants>
+</class>

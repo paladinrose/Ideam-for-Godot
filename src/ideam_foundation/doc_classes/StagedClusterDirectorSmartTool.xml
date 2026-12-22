@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="StagedClusterDirectorSmartTool" inherits="SmartToolBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3 Smart Tool controller ticking [ElasticCycleResource] and querying [ResponseCatalogResource].
+	</brief_description>
+	<description>
+		[StagedClusterDirectorSmartTool] resolves layered [SmartToolProfile] preferences ([code]required_ack_mode[/code], [code]min_register[/code], [code]max_register[/code]) to advance an [ElasticCycleResource] and optionally select a dial-modulated response from a [ResponseCatalogResource]. Kept intentionally lean so it can evolve during dogfooding.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="tick_and_respond" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="cycle" type="ElasticCycleResource" />
+			<param index="1" name="catalog" type="ResponseCatalogResource" />
+			<param index="2" name="delta" type="float" />
+			<param index="3" name="stimulus_intensity" type="float" default="0.0" />
+			<param index="4" name="stimulus_category" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="5" name="archetype" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="6" name="dial_overrides" type="Dictionary" default="{}" />
+			<param index="7" name="seed" type="int" default="0" />
+			<param index="8" name="context_dict" type="Dictionary" default="{}" />
+			<param index="9" name="tool_context" type="ToolContext" default="null" />
+			<description>
+				Optionally interrupts and steps [param cycle], returning a [Dictionary] with [code]phase[/code], [code]interrupted[/code], and [code]response[/code].
+			</description>
+		</method>
+	</methods>
+</class>

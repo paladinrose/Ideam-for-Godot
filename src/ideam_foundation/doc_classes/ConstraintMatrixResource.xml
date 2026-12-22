@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ConstraintMatrixResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		N-axis categorical intersection grid mapping cells to tag gates and bounded parameter envelopes.
+	</brief_description>
+	<description>
+		[ConstraintMatrixResource] models an arbitrary N-axis categorical lookup table (for example, [code]Tier x LifeStage[/code] or [code]Biome x District x Era[/code]). Each cell can specify required, admitted, and rejected tag gates along with bounded [code](min, default, max)[/code] parameter envelopes stored as [Vector3].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="clamp_parameter" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="param_name" type="StringName" />
+			<param index="2" name="value" type="float" />
+			<description>
+				Clamps [param value] to the envelope configured for [param param_name] in the cell at [param coordinates]. Returns [param value] unmodified if no envelope is defined.
+			</description>
+		</method>
+		<method name="clear_matrix">
+			<return type="void" />
+			<description>
+				Removes all axis definitions and cell rules.
+			</description>
+		</method>
+		<method name="define_axis">
+			<return type="void" />
+			<param index="0" name="axis_name" type="StringName" />
+			<param index="1" name="values" type="PackedStringArray" />
+			<description>
+				Adds or replaces a named axis with its ordered list of valid categorical values.
+			</description>
+		</method>
+		<method name="evaluate_tags" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="candidate_tags" type="PackedStringArray" />
+			<description>
+				Evaluates [param candidate_tags] against the tag admission and rejection gates for the cell at [param coordinates]. Undefined cells return [code]true[/code].
+			</description>
+		</method>
+		<method name="get_axis_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of configured axes.
+			</description>
+		</method>
+		<method name="get_axis_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the ordered list of axis names.
+			</description>
+		</method>
+		<method name="get_axis_values" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="axis_name" type="StringName" />
+			<description>
+				Returns the categorical value list for [param axis_name].
+			</description>
+		</method>
+		<method name="get_cell_data" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<description>
+				Returns a deep copy of the rule [Dictionary] stored for [param coordinates], or an empty [Dictionary] if undefined.
+			</description>
+		</method>
+		<method name="get_parameter_envelope" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="param_name" type="StringName" />
+			<description>
+				Returns [code]Vector3(min, default, max)[/code] for [param param_name] at [param coordinates], or [code]Vector3(0, 0, 1)[/code] if undefined.
+			</description>
+		</method>
+		<method name="has_cell" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<description>
+				Returns [code]true[/code] if explicit rules exist for [param coordinates].
+			</description>
+		</method>
+		<method name="has_parameter_envelope" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="param_name" type="StringName" />
+			<description>
+				Returns [code]true[/code] if a parameter envelope named [param param_name] is defined at [param coordinates].
+			</description>
+		</method>
+		<method name="make_cell_key" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<description>
+				Joins [param coordinates] into the canonical pipe-delimited dictionary key ([code]v0|v1|...[/code]).
+			</description>
+		</method>
+		<method name="remove_axis">
+			<return type="bool" />
+			<param index="0" name="axis_name" type="StringName" />
+			<description>
+				Removes the axis matching [param axis_name] and returns [code]true[/code] if found.
+			</description>
+		</method>
+		<method name="sample_parameter" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="param_name" type="StringName" />
+			<param index="2" name="seed" type="int" />
+			<description>
+				Draws a deterministic float uniformly within the envelope bounds for [param param_name] at [param coordinates].
+			</description>
+		</method>
+		<method name="set_cell_parameter_envelope">
+			<return type="void" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="param_name" type="StringName" />
+			<param index="2" name="min_value" type="float" />
+			<param index="3" name="default_value" type="float" />
+			<param index="4" name="max_value" type="float" />
+			<description>
+				Sets a bounded [code](min, default, max)[/code] scalar envelope on the cell at [param coordinates].
+			</description>
+		</method>
+		<method name="set_cell_tag_gates">
+			<return type="void" />
+			<param index="0" name="coordinates" type="PackedStringArray" />
+			<param index="1" name="required_tags" type="PackedStringArray" />
+			<param index="2" name="admitted_tags" type="PackedStringArray" />
+			<param index="3" name="rejected_tags" type="PackedStringArray" />
+			<param index="4" name="strict_admitted" type="bool" default="false" />
+			<description>
+				Configures required, admitted, and rejected tag gates for the cell at [param coordinates]. When [param strict_admitted] is [code]true[/code], every candidate tag must appear in [param admitted_tags].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="axes" type="Array" setter="set_axes" getter="get_axes" default="[]">
+			Array of axis definition dictionaries ([code]{ "name": StringName, "values": PackedStringArray }[/code]).
+		</member>
+		<member name="cells" type="Dictionary" setter="set_cells" getter="get_cells" default="{}">
+			Dictionary mapping canonical pipe-delimited cell keys to tag-gate and envelope rule dictionaries.
+		</member>
+		<member name="matrix_name" type="String" setter="set_matrix_name" getter="get_matrix_name" default="&quot;Default Constraint Matrix&quot;">
+			Human-readable label for this constraint matrix.
+		</member>
+	</members>
+</class>

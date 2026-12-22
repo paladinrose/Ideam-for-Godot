@@ -159,6 +159,7 @@ void FormScaffoldResource::_bind_methods() {
     ClassDB::bind_method(D_METHOD("setup_loomis_serpentine", "skull_length_m", "segments"), &FormScaffoldResource::setup_loomis_serpentine, DEFVAL(0.14), DEFVAL(10));
 
     ClassDB::bind_method(D_METHOD("_on_dependency_changed"), &FormScaffoldResource::_on_dependency_changed);
+    ClassDB::bind_method(D_METHOD("_on_node_cage_changed", "node_id"), &FormScaffoldResource::_on_node_cage_changed);
 }
 
 FormScaffoldResource::FormScaffoldResource() {

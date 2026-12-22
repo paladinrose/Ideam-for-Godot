@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFGpuBridge" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		GPU bridge syncing SDF and vector IR streams to RenderingDevice SSBOs, Texture2DRD/3DRD, and ShaderMaterials.
+	</brief_description>
+	<description>
+		[SDFGpuBridge] wires [code]RDStorageBufferSyncTransformLogic[/code] and [code]RDTexture2DRDBridgeTransformLogic[/code] to push [SDFFieldResource] and [VectorGraphicResource] data into Vulkan/Godot 4.7 storage buffers and [Texture2DRD]/[Texture3DRD] atlases, with automatic [ImageTexture] fallback when running headless.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_sdf_to_shader_material">
+			<return type="bool" />
+			<param index="0" name="material" type="ShaderMaterial" />
+			<param index="1" name="field" type="SDFFieldResource" />
+			<param index="2" name="weathering" type="SurfaceAccumulationProfile" default="null" />
+			<param index="3" name="palette" type="PaletteBudgetResource" default="null" />
+			<param index="4" name="focus_tier" type="int" default="0" />
+			<description>
+				Uploads instruction and payload textures and binds all [code]ideam_sdf_raymarch_pbr.gdshader[/code] uniforms, including optional [SurfaceAccumulationProfile] weathering and [PaletteBudgetResource] clamp envelopes.
+			</description>
+		</method>
+		<method name="bind_theme_3d_to_shader_material">
+			<return type="bool" />
+			<param index="0" name="material" type="ShaderMaterial" />
+			<param index="1" name="theme" type="Theme3DResource" />
+			<param index="2" name="palette" type="PaletteBudgetResource" default="null" />
+			<param index="3" name="focus_tier" type="int" default="0" />
+			<description>
+				Resolves 8 semantic material slots from [Theme3DResource] / [Style3DResource] cascades (optionally clamped by [PaletteBudgetResource]) into [code]ideam_sdf_raymarch_pbr.gdshader[/code] uniforms for smooth-union fillet blending.
+			</description>
+		</method>
+		<method name="compact_dirty_delta_batch" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="fields" type="SDFFieldResource[]" />
+			<param index="1" name="group_masks" type="PackedInt32Array" />
+			<description>
+				Runs [code]SDFDeltaCompactTransformLogic[/code] to compact CSG delta instructions for entities flagged with [code]DIRTY_SDF_DELTA[/code], clearing dirty bits and returning [code]{compacted_bytes, compacted_op_count, updated_group_masks}[/code].
+			</description>
+		</method>
+		<method name="get_instruction_ssbo_rid" qualifiers="const">
+			<return type="RID" />
+			<description>
+				Returns the owned [RenderingDevice] instruction SSBO [RID].
+			</description>
+		</method>
+		<method name="get_last_synced_revision" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the last resource revision synchronized by this bridge.
+			</description>
+		</method>
+		<method name="get_payload_ssbo_rid" qualifiers="const">
+			<return type="RID" />
+			<description>
+				Returns the owned [RenderingDevice] payload SSBO [RID].
+			</description>
+		</method>
+		<method name="get_vector_ssbo_rid" qualifiers="const">
+			<return type="RID" />
+			<description>
+				Returns the owned [RenderingDevice] 2D vector SSBO [RID].
+			</description>
+		</method>
+		<method name="is_rendering_device_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when a live [RenderingDevice] is active (false in headless mode).
+			</description>
+		</method>
+		<method name="release_gpu_resources">
+			<return type="void" />
+			<description>
+				Frees all owned [RenderingDevice] buffers and textures cleanly.
+			</description>
+		</method>
+		<method name="sync_sdf_field_ssbo">
+			<return type="bool" />
+			<param index="0" name="field" type="SDFFieldResource" />
+			<description>
+				Uploads [param field]'s packed instruction and payload bytes to SSBOs via [code]RDStorageBufferSyncTransformLogic[/code].
+			</description>
+		</method>
+		<method name="sync_sdf_instruction_texture_2d">
+			<return type="Texture2D" />
+			<param index="0" name="field" type="SDFFieldResource" />
+			<description>
+				Synchronizes [param field] instruction texels into a [Texture2DRD] (or [ImageTexture] fallback when headless).
+			</description>
+		</method>
+		<method name="sync_sdf_payload_texture_2d">
+			<return type="Texture2D" />
+			<param index="0" name="field" type="SDFFieldResource" />
+			<description>
+				Synchronizes [param field] payload vec4 texels into a [Texture2DRD] (or [ImageTexture] fallback when headless).
+			</description>
+		</method>
+		<method name="sync_sdf_volume_texture_3d">
+			<return type="Texture3D" />
+			<param index="0" name="field" type="SDFFieldResource" />
+			<param index="1" name="resolution" type="Vector3i" default="Vector3i(16, 16, 16)" />
+			<param index="2" name="bounds" type="AABB" default="AABB(-1, -1, -1, 2, 2, 2)" />
+			<description>
+				Bakes and uploads a 3D [code]R32_SFLOAT[/code] distance volume into a [Texture3DRD]. Returns [code]null[/code] if no [RenderingDevice] is available.
+			</description>
+		</method>
+		<method name="sync_vector_graphic_ssbo">
+			<return type="bool" />
+			<param index="0" name="graphic" type="VectorGraphicResource" />
+			<description>
+				Uploads [param graphic]'s packed 64-byte ops to an SSBO via [code]RDStorageBufferSyncTransformLogic[/code].
+			</description>
+		</method>
+		<method name="sync_vector_graphic_texture_2d">
+			<return type="Texture2D" />
+			<param index="0" name="graphic" type="VectorGraphicResource" />
+			<param index="1" name="resolution" type="Vector2i" default="Vector2i(128, 128)" />
+			<description>
+				Rasterizes [param graphic] to RGBA32F and uploads via [code]RDTexture2DRDBridgeTransformLogic[/code] into a [Texture2DRD] (or [ImageTexture] fallback when headless).
+			</description>
+		</method>
+	</methods>
+</class>

@@ -39,7 +39,8 @@ enum class PhysicsTransformLogicId : uint32_t {
 enum class PhysicsQueryLogicId : uint32_t {
     PHYSICS_BROADPHASE_OVERLAP        = 0,
     PHYSICS_KINETIC_ENERGY_AND_SLEEP  = 1,
-    COUNT                             = 2
+    SDF_COLLIDER_REBAKE_BUDGET        = 2,
+    COUNT                             = 3
 };
 
 /**

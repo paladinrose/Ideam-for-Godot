@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PrimitiveBudgetInspectorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Lean Tier 1 Domain Tool control for inspecting [BudgetDistributionResource] and [PaletteBudgetResource].
+	</brief_description>
+	<description>
+		[PrimitiveBudgetInspectorControl] provides a compact editor/runtime view over [BudgetDistributionResource] and [PaletteBudgetResource], exposing normalized category percentages, swatch clamping previews, and a quick 70/20/10 preset button.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_summary_text" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the currently displayed summary text.
+			</description>
+		</method>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Rebuilds summary text from [member target_resource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="target_resource" type="Resource" setter="set_target_resource" getter="get_target_resource">
+			Bound [BudgetDistributionResource] or [PaletteBudgetResource].
+		</member>
+	</members>
+	<signals>
+		<signal name="asset_modified">
+			<param index="0" name="resource" type="Resource" />
+			<description>
+				Emitted when the control applies a preset or modifies [member target_resource].
+			</description>
+		</signal>
+	</signals>
+</class>

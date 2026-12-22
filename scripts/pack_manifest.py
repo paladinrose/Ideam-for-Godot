@@ -30,10 +30,12 @@ PACK_SPECS = {
             "tasks",
             "compute",
             "utilities",
+            "primitives",
             "streaming",
         ],
         "godot_domains": [
             "memory",
+            "primitives",
             "graphs",
             "tasks",
             "ui",

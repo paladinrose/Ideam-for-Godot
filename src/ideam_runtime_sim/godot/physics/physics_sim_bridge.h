@@ -152,6 +152,18 @@ public:
         const godot::Vector3 &p_position,
         float p_cell_size = 16.0f
     );
+
+    /**
+     * @brief Runs `SDFColliderRebakeBudgetQueryLogic` to gate `NEEDS_PHYSICS_REBAKE` entities
+     *        within a per-frame VR budget, returning `{admitted_indices, updated_group_masks}`.
+     */
+    [[nodiscard]] static godot::Dictionary evaluate_sdf_rebake_budget(
+        const godot::PackedVector3Array &p_positions,
+        const godot::PackedInt32Array &p_group_masks,
+        const godot::Vector3 &p_viewer_pos,
+        int p_max_rebakes_per_frame = 2,
+        bool p_clear_flag_on_admit = true
+    );
 };
 
 } // namespace ideam::godot_ext

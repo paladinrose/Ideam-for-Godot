@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="OctahedralImpostorAtlas" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Baked octahedral impostor albedo and normal/depth atlas for MultiMesh HLOD tier 0 rendering.
+	</brief_description>
+	<description>
+		[OctahedralImpostorAtlas] orthographically bakes an [SDFFieldResource] across a grid of octahedral view directions into paired albedo and normal/depth atlases. It also executes [code]ImpostorAnglePackTransformLogic[/code] to populate MultiMesh [code]INSTANCE_CUSTOM[/code] angle UVs for far-field VR impostor batches.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_from_sdf_field">
+			<return type="bool" />
+			<param index="0" name="field" type="SDFFieldResource" />
+			<param index="1" name="grid_dim" type="int" default="8" />
+			<param index="2" name="tile_size_px" type="int" default="32" />
+			<param index="3" name="hemisphere_only" type="bool" default="true" />
+			<description>
+				Bakes [param field] into paired RGBA32F albedo and normal/depth atlas images and textures.
+			</description>
+		</method>
+		<method name="create_shader_material" qualifiers="const">
+			<return type="ShaderMaterial" />
+			<description>
+				Creates a [ShaderMaterial] bound to [code]ideam_octahedral_impostor.gdshader[/code] and this atlas's baked textures.
+			</description>
+		</method>
+		<method name="decode_uv_direction" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="uv" type="Vector2" />
+			<description>
+				Decodes a normalized octahedral atlas UV back into a unit 3D direction vector.
+			</description>
+		</method>
+		<method name="encode_direction_uv" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="direction" type="Vector3" />
+			<description>
+				Encodes a 3D view direction into normalized octahedral atlas UV coordinates.
+			</description>
+		</method>
+		<method name="get_albedo_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Returns the baked RGBA32F albedo atlas [Image].
+			</description>
+		</method>
+		<method name="get_albedo_texture" qualifiers="const">
+			<return type="ImageTexture" />
+			<description>
+				Returns the baked albedo atlas [ImageTexture].
+			</description>
+		</method>
+		<method name="get_bounding_radius" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the orthographic bounding radius used during baking.
+			</description>
+		</method>
+		<method name="get_grid_dim" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of octahedral view cells along each atlas axis.
+			</description>
+		</method>
+		<method name="get_normal_depth_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Returns the baked RGBA32F normal/depth atlas [Image].
+			</description>
+		</method>
+		<method name="get_normal_depth_texture" qualifiers="const">
+			<return type="ImageTexture" />
+			<description>
+				Returns the baked normal/depth atlas [ImageTexture].
+			</description>
+		</method>
+		<method name="get_tile_size_px" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the pixel width and height of each octahedral cell.
+			</description>
+		</method>
+		<method name="is_hemisphere_only" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when upper-hemisphere octahedral mapping is active.
+			</description>
+		</method>
+		<method name="pack_instance_angles" qualifiers="const">
+			<return type="PackedColorArray" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="camera_pos" type="Vector3" />
+			<description>
+				Invokes [code]ImpostorAnglePackTransformLogic[/code] to pack camera-relative octahedral cell UVs for MultiMesh [code]INSTANCE_CUSTOM[/code] buffers.
+			</description>
+		</method>
+	</methods>
+</class>

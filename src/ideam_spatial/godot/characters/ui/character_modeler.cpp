@@ -67,11 +67,15 @@ CharacterModeler::CharacterModeler() {
 }
 
 CharacterModeler::~CharacterModeler() {
-    if (viewport_3d_host_ && !viewport_3d_host_->get_parent() && !viewport_3d_host_->is_inside_tree()) {
-        memdelete(viewport_3d_host_);
-        viewport_3d_host_ = nullptr;
-        preview_node_     = nullptr;
+    if (IdeamViewport3DHost *host = _resolve_viewport_host()) {
+        if (!host->get_parent() && !host->is_inside_tree()) {
+            memdelete(host);
+        }
     }
+    viewport_3d_host_    = nullptr;
+    viewport_3d_host_id_ = 0ULL;
+    preview_node_        = nullptr;
+    preview_node_id_     = 0ULL;
     gizmo_scaffold_.unref();
     gizmo_topology_.unref();
     gizmo_feature_.unref();
@@ -79,6 +83,28 @@ CharacterModeler::~CharacterModeler() {
         shared_instance_id_ = 0ULL;
         shared_window_id_   = 0ULL;
     }
+}
+
+IdeamViewport3DHost *CharacterModeler::_resolve_viewport_host() const {
+    if (viewport_3d_host_id_ == 0ULL) {
+        return nullptr;
+    }
+    return Object::cast_to<IdeamViewport3DHost>(ObjectDB::get_instance(viewport_3d_host_id_));
+}
+
+LoomisCharacterNode3D *CharacterModeler::_resolve_preview_node() const {
+    if (preview_node_id_ == 0ULL) {
+        return nullptr;
+    }
+    return Object::cast_to<LoomisCharacterNode3D>(ObjectDB::get_instance(preview_node_id_));
+}
+
+IdeamViewport3DHost *CharacterModeler::get_viewport_3d_host() const {
+    return _resolve_viewport_host();
+}
+
+LoomisCharacterNode3D *CharacterModeler::get_preview_node() const {
+    return _resolve_preview_node();
 }
 
 void CharacterModeler::_ensure_workspace_resources() {
@@ -167,14 +193,17 @@ void CharacterModeler::_setup_spatial_studio() {
     }
 
     // 2. Create reusable studio 3D SubViewport host with all 3 character gizmos
-    if (!viewport_3d_host_) {
-        viewport_3d_host_ = memnew(IdeamViewport3DHost);
+    IdeamViewport3DHost *live_host = _resolve_viewport_host();
+    if (!live_host) {
+        viewport_3d_host_    = memnew(IdeamViewport3DHost);
+        viewport_3d_host_id_ = viewport_3d_host_->get_instance_id();
         viewport_3d_host_->set_custom_minimum_size(Vector2(360.0f, 360.0f));
         viewport_3d_host_->set_h_size_flags(SIZE_EXPAND_FILL);
         viewport_3d_host_->set_v_size_flags(SIZE_EXPAND_FILL);
         viewport_3d_host_->set_tool_context(tool_context_);
 
-        preview_node_ = memnew(LoomisCharacterNode3D);
+        preview_node_    = memnew(LoomisCharacterNode3D);
+        preview_node_id_ = preview_node_->get_instance_id();
         preview_node_->set_name("StudioCharacterPreview");
         viewport_3d_host_->attach_preview_node(preview_node_, true);
 
@@ -199,10 +228,11 @@ void CharacterModeler::_setup_spatial_studio() {
 }
 
 void CharacterModeler::_sync_preview_character() {
-    if (!preview_node_) return;
+    LoomisCharacterNode3D *preview = _resolve_preview_node();
+    if (!preview) return;
 
     if (active_character_.is_valid()) {
-        preview_node_->set_character_resource(active_character_);
+        preview->set_character_resource(active_character_);
         if (spatial_toolbar_) {
             spatial_toolbar_->set_toggle_state(
                 StringName("details"),
@@ -215,16 +245,18 @@ void CharacterModeler::_sync_preview_character() {
         temp_inst.instantiate();
         temp_inst->set_body_plan(active_body_plan_);
         temp_inst->set_character_name(active_body_plan_->get_species_name() + String(" Preview"));
-        preview_node_->set_character_resource(temp_inst);
+        preview->set_character_resource(temp_inst);
     }
 
     if (active_apparel_.is_valid()) {
-        preview_node_->set_primary_apparel(active_apparel_);
+        preview->set_primary_apparel(active_apparel_);
     }
 
-    if (viewport_3d_host_ && viewport_3d_host_->get_gizmo_session()) {
-        viewport_3d_host_->get_gizmo_session()->set_target_node(preview_node_);
-        viewport_3d_host_->get_gizmo_session()->rebuild_gizmos_now();
+    if (IdeamViewport3DHost *host = _resolve_viewport_host()) {
+        if (host->get_gizmo_session()) {
+            host->get_gizmo_session()->set_target_node(preview);
+            host->get_gizmo_session()->rebuild_gizmos_now();
+        }
     }
 }
 
@@ -311,17 +343,22 @@ Control *CharacterModeler::_create_domain_control_for_asset(const Ref<Resource> 
         return ToolWorkspace::_create_domain_control_for_asset(p_asset);
     }
 
+    if (!_resolve_viewport_host()) {
+        _setup_spatial_studio();
+    }
+
     _sync_preview_character();
 
     // Wrap domain control beside the shared live 3D studio viewport
-    if (viewport_3d_host_ && domain_ctrl) {
-        if (Node *old_parent = viewport_3d_host_->get_parent()) {
-            old_parent->remove_child(viewport_3d_host_);
+    IdeamViewport3DHost *live_host = _resolve_viewport_host();
+    if (live_host && domain_ctrl) {
+        if (Node *old_parent = live_host->get_parent()) {
+            old_parent->remove_child(live_host);
         }
         auto *split = memnew(HSplitContainer);
         split->set_h_size_flags(SIZE_EXPAND_FILL);
         split->set_v_size_flags(SIZE_EXPAND_FILL);
-        split->add_child(viewport_3d_host_);
+        split->add_child(live_host);
         split->add_child(domain_ctrl);
         return split;
     }
@@ -410,8 +447,8 @@ void CharacterModeler::_rebuild_active_view() {
     if (!active_asset_.is_valid()) return;
     for (auto &entry : open_assets_) {
         if (entry.asset == active_asset_) {
-            if (viewport_3d_host_ && viewport_3d_host_->get_parent()) {
-                viewport_3d_host_->get_parent()->remove_child(viewport_3d_host_);
+            if (IdeamViewport3DHost *host = _resolve_viewport_host(); host && host->get_parent()) {
+                host->get_parent()->remove_child(host);
             }
             if (entry.domain_control) {
                 if (entry.domain_control->get_parent()) {
@@ -466,14 +503,17 @@ void CharacterModeler::_on_spatial_mode_changed(const StringName &p_mode_id) {
     if (gizmo_scaffold_.is_valid()) gizmo_scaffold_->set_active_tool_mode(p_mode_id);
     if (gizmo_topology_.is_valid()) gizmo_topology_->set_active_tool_mode(p_mode_id);
     if (gizmo_feature_.is_valid()) gizmo_feature_->set_active_tool_mode(p_mode_id);
-    if (viewport_3d_host_ && viewport_3d_host_->get_gizmo_session()) {
-        viewport_3d_host_->get_gizmo_session()->rebuild_gizmos_now();
+    if (IdeamViewport3DHost *host = _resolve_viewport_host()) {
+        if (host->get_gizmo_session()) {
+            host->get_gizmo_session()->rebuild_gizmos_now();
+        }
     }
 }
 
 void CharacterModeler::_on_spatial_toggle_changed(const StringName &p_toggle_id, bool p_pressed) {
-    if (p_toggle_id != StringName("details") || !preview_node_) return;
-    if (auto inst = preview_node_->get_character_resource(); inst.is_valid()) {
+    LoomisCharacterNode3D *preview = _resolve_preview_node();
+    if (p_toggle_id != StringName("details") || !preview) return;
+    if (auto inst = preview->get_character_resource(); inst.is_valid()) {
         Ref<IdeamUndoRedo> ur = (tool_context_.is_valid() && tool_context_->get_undo_redo().is_valid())
             ? tool_context_->get_undo_redo()
             : characters::detail::resolve_characters_undo_redo();
@@ -492,8 +532,8 @@ void CharacterModeler::_on_spatial_toggle_changed(const StringName &p_toggle_id,
 }
 
 void CharacterModeler::_on_preview_lod_changed(int p_lod_level) {
-    if (preview_node_) {
-        preview_node_->set_lod_level(p_lod_level);
+    if (LoomisCharacterNode3D *preview = _resolve_preview_node()) {
+        preview->set_lod_level(p_lod_level);
     }
 }
 

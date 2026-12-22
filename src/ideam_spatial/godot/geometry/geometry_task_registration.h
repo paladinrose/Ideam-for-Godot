@@ -50,7 +50,10 @@ enum class GeometryTransformLogicId : uint32_t {
     TENSOR_FIELD_EVALUATE_AND_EIGEN  = 8,
     TENSOR_HYPERSTREAMLINE_NETWORK   = 9,
     VORONOI_DELAUNAY_DUAL            = 10,
-    COUNT                            = 11
+    SDF_BYTECODE_EVAL                = 11,
+    VECTOR_TILE_DIRTY_EVAL           = 12,
+    SDF_DELTA_COMPACT                = 13,
+    COUNT                            = 14
 };
 
 /**

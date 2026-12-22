@@ -1,5 +1,8 @@
 #include "godot/lighting/data_oriented_lighting.h"
 
+#include "core/lighting/query_logic/light_importance_cull_query_logic.h"
+#include "core/lighting/transform_logic/light_std430_pack_transform_logic.h"
+
 #include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/directional_light3d.hpp>
 #include <godot_cpp/classes/rendering_server.hpp>
@@ -9,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace ideam::godot_ext {
 
@@ -90,6 +94,14 @@ void DataOrientedLighting::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_packed_gpu_light_count"), &DataOrientedLighting::get_packed_gpu_light_count);
     ClassDB::bind_method(D_METHOD("sample_sh_irradiance", "world_pos", "normal"), &DataOrientedLighting::sample_sh_irradiance);
     ClassDB::bind_method(D_METHOD("get_telemetry"), &DataOrientedLighting::get_telemetry);
+
+    ClassDB::bind_static_method(
+        "DataOrientedLighting",
+        D_METHOD("evaluate_hero_light_wave", "positions", "energies", "ranges", "group_masks", "viewer_pos", "max_distance", "min_importance"),
+        &DataOrientedLighting::evaluate_hero_light_wave,
+        DEFVAL(100.0f),
+        DEFVAL(0.05f)
+    );
 
     ADD_SIGNAL(MethodInfo(
         "batch_stepped",
@@ -570,6 +582,138 @@ godot::Dictionary DataOrientedLighting::get_telemetry() {
     d["avg_importance_score"]        = t.avg_importance_score;
     d["total_steps"]                 = static_cast<int64_t>(t.total_steps);
     return d;
+}
+
+godot::Dictionary DataOrientedLighting::evaluate_hero_light_wave(
+    const godot::PackedVector3Array &p_positions,
+    const godot::PackedFloat32Array &p_energies,
+    const godot::PackedFloat32Array &p_ranges,
+    const godot::PackedInt32Array &p_group_masks,
+    const godot::Vector3 &p_viewer_pos,
+    float p_max_distance,
+    float p_min_importance
+) {
+    using namespace ideam::core;
+
+    const int64_t n = p_positions.size();
+    godot::PackedInt32Array selected;
+    godot::PackedByteArray ssbo_bytes;
+    godot::Dictionary result;
+    if (n <= 0) {
+        result["selected_indices"] = selected;
+        result["hero_packed_count"] = 0;
+        result["packed_ssbo_bytes"] = ssbo_bytes;
+        return result;
+    }
+
+    std::vector<float> energies(static_cast<size_t>(n), 1.0f);
+    std::vector<float> ranges(static_cast<size_t>(n), 10.0f);
+    std::vector<uint32_t> masks(static_cast<size_t>(n), 0u);
+    for (int64_t i = 0; i < n; ++i) {
+        if (i < p_energies.size()) energies[static_cast<size_t>(i)] = p_energies[i];
+        if (i < p_ranges.size())   ranges[static_cast<size_t>(i)]   = p_ranges[i];
+        if (i < p_group_masks.size()) masks[static_cast<size_t>(i)] = static_cast<uint32_t>(p_group_masks[i]);
+    }
+
+    const size_t words = static_cast<size_t>((n + 63) / 64);
+    std::vector<uint64_t> bitset(words, 0ULL);
+
+    MemoryGrantPOD q_grant{};
+    q_grant.parts[0].buffer_id      = 1u;
+    q_grant.parts[0].raw_base_ptr   = reinterpret_cast<uint8_t *>(const_cast<godot::Vector3 *>(p_positions.ptr()));
+    q_grant.parts[0].capacity_bytes = static_cast<uint32_t>(n * static_cast<int64_t>(sizeof(godot::Vector3)));
+    q_grant.parts[0].element_stride = sizeof(godot::Vector3);
+    q_grant.parts[0].access_mode    = BufferAccessMode::READ;
+
+    q_grant.parts[1].buffer_id      = 2u;
+    q_grant.parts[1].raw_base_ptr   = reinterpret_cast<uint8_t *>(energies.data());
+    q_grant.parts[1].capacity_bytes = static_cast<uint32_t>(energies.size() * sizeof(float));
+    q_grant.parts[1].element_stride = sizeof(float);
+    q_grant.parts[1].access_mode    = BufferAccessMode::READ;
+
+    q_grant.parts[2].buffer_id      = 3u;
+    q_grant.parts[2].raw_base_ptr   = reinterpret_cast<uint8_t *>(ranges.data());
+    q_grant.parts[2].capacity_bytes = static_cast<uint32_t>(ranges.size() * sizeof(float));
+    q_grant.parts[2].element_stride = sizeof(float);
+    q_grant.parts[2].access_mode    = BufferAccessMode::READ;
+    q_grant.part_count              = 3u;
+    q_grant.active                  = true;
+
+    TaskContextPOD q_ctx{};
+    q_ctx.grant = &q_grant;
+
+    MemoryBufferSelectionPOD sel{};
+    sel.target_buffer_id = 1u;
+    sel.mode             = SelectionMode::DENSE;
+    sel.data.bitset      = bitset.data();
+    sel.capacity         = n;
+    sel.element_count    = 0;
+    sel.group_masks      = masks.data();
+
+    LightImportanceCullQueryLogic<godot::Vector3> cull;
+    cull.position_buffer_id = 1u;
+    cull.energy_buffer_id   = 2u;
+    cull.range_buffer_id    = 3u;
+    cull.max_distance       = p_max_distance;
+    cull.min_importance     = p_min_importance;
+    cull.viewer_x           = p_viewer_pos.x;
+    cull.viewer_y           = p_viewer_pos.y;
+    cull.viewer_z           = p_viewer_pos.z;
+    cull.respect_hero_group_mask = 1u;
+
+    SingleElementView<godot::Vector3, FlatStrategy> q_view{};
+    cull.execute<QueryOp::ADD, decltype(q_view), FlatStrategy>(sel, q_ctx, q_view);
+
+    for (int64_t i = 0; i < n; ++i) {
+        if (sel.is_selected(i)) {
+            selected.push_back(static_cast<int32_t>(i));
+        }
+    }
+
+    std::vector<LightGpuStd430POD> packed(static_cast<size_t>(std::max<int64_t>(1, selected.size())));
+    MemoryGrantPOD p_grant{};
+    p_grant.parts[0].buffer_id      = 1u;
+    p_grant.parts[0].raw_base_ptr   = reinterpret_cast<uint8_t *>(packed.data());
+    p_grant.parts[0].capacity_bytes = static_cast<uint32_t>(packed.size() * sizeof(LightGpuStd430POD));
+    p_grant.parts[0].element_stride = sizeof(LightGpuStd430POD);
+    p_grant.parts[0].access_mode    = BufferAccessMode::WRITE;
+
+    p_grant.parts[1].buffer_id      = 2u;
+    p_grant.parts[1].raw_base_ptr   = reinterpret_cast<uint8_t *>(const_cast<godot::Vector3 *>(p_positions.ptr()));
+    p_grant.parts[1].capacity_bytes = static_cast<uint32_t>(n * static_cast<int64_t>(sizeof(godot::Vector3)));
+    p_grant.parts[1].element_stride = sizeof(godot::Vector3);
+    p_grant.parts[1].access_mode    = BufferAccessMode::READ;
+    p_grant.parts[1].selection      = sel;
+    p_grant.part_count              = 2u;
+    p_grant.active                  = true;
+
+    TaskContextPOD p_ctx{};
+    p_ctx.grant = &p_grant;
+
+    LightStd430PackTransformLogic<godot::Vector4> packer;
+    packer.ssbo_output_buffer_id    = 1u;
+    packer.position_range_buffer_id = 2u;
+    packer.respect_selection        = 1u;
+
+    SingleElementView<godot::Vector4, FlatStrategy> p_view{};
+    packer.execute<decltype(p_view), FlatStrategy>(p_ctx, p_view);
+
+    int hero_packed = 0;
+    const size_t packed_count = static_cast<size_t>(selected.size());
+    for (size_t i = 0u; i < packed_count; ++i) {
+        if ((packed[i].meta_flags[0] & (light_instance_flags::HERO_PRIORITY << 8)) != 0u) {
+            ++hero_packed;
+        }
+    }
+    if (packed_count > 0u) {
+        ssbo_bytes.resize(static_cast<int64_t>(packed_count * sizeof(LightGpuStd430POD)));
+        std::memcpy(ssbo_bytes.ptrw(), packed.data(), static_cast<size_t>(ssbo_bytes.size()));
+    }
+
+    result["selected_indices"]  = selected;
+    result["hero_packed_count"] = hero_packed;
+    result["packed_ssbo_bytes"] = ssbo_bytes;
+    return result;
 }
 
 } // namespace ideam::godot_ext

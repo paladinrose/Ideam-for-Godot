@@ -539,7 +539,7 @@ ProportionContainer3D::~ProportionContainer3D() {
 }
 
 void ProportionContainer3D::_on_ruler_graph_changed() {
-    if (get_auto_refit_children()) {
+    if (get_auto_refit_children() && !is_refitting_) {
         refit_children_3d();
     }
 }
@@ -611,8 +611,16 @@ void ProportionContainer3D::refit_children_3d() {
         notify_layout_changed();
         return;
     }
+    if (is_refitting_) {
+        return;
+    }
+    struct RefitGuard {
+        bool &flag;
+        explicit RefitGuard(bool &p_flag) : flag(p_flag) { flag = true; }
+        ~RefitGuard() { flag = false; }
+    } guard(is_refitting_);
 
-    ruler_graph_->evaluate();
+    ruler_graph_->get_core_graph_mut().evaluate();
 
     const int n = get_child_count();
     for (int i = 0; i < n; ++i) {

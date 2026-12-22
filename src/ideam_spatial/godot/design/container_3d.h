@@ -231,6 +231,7 @@ private:
     godot::Ref<ProportionRulerGraphResource> ruler_graph_;
     godot::Dictionary child_bindings_;
     bool sync_child_scaffolds_ = true;
+    bool is_refitting_         = false;
 
     void _on_ruler_graph_changed();
 

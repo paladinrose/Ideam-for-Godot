@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ResponseCatalogResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dial-modulated catalog of reusable responses composing constraint matrices, weighted distributions, and modifier schemas.
+	</brief_description>
+	<description>
+		[ResponseCatalogResource] generalizes Commedia-style reusable reaction catalogs ("lazzi"). It composes [ConstraintMatrixResource] tag gates, [BudgetDistributionResource] category weighting, and [ParametricModifierSchema] normalized dial vectors (Gaussian affinity modulation) with acknowledgment-mode ([constant ACK_YES_AND], [constant ACK_NO_BECAUSE], [constant ACK_DEFLECT]) and register-tier ([constant REGISTER_GROUNDED] through [constant REGISTER_CARTOON]) filtering.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_response">
+			<return type="void" />
+			<param index="0" name="id" type="StringName" />
+			<param index="1" name="stimulus_category" type="StringName" />
+			<param index="2" name="archetype" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="3" name="acknowledgment_mode" type="int" default="1" />
+			<param index="4" name="register_level" type="int" default="0" />
+			<param index="5" name="base_weight" type="float" default="1.0" />
+			<param index="6" name="tags" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="7" name="dial_affinities" type="Dictionary" default="{}" />
+			<param index="8" name="payload" type="Dictionary" default="{}" />
+			<param index="9" name="budget_category" type="StringName" default="&amp;&quot;&quot;" />
+			<description>
+				Adds or updates a response entry. [param dial_affinities] maps modifier dial names to either [code]Vector2(target_0_to_1, gain)[/code] or a target [code]float[/code] (using default gain [code]3.0[/code]).
+			</description>
+		</method>
+		<method name="clear_responses">
+			<return type="void" />
+			<description>
+				Removes all response entries from this catalog.
+			</description>
+		</method>
+		<method name="get_response_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of response entries configured.
+			</description>
+		</method>
+		<method name="get_response_ids" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the ordered list of response entry IDs.
+			</description>
+		</method>
+		<method name="remove_response">
+			<return type="bool" />
+			<param index="0" name="id" type="StringName" />
+			<description>
+				Removes the response matching [param id] and returns [code]true[/code] if found.
+			</description>
+		</method>
+		<method name="score_candidates" qualifiers="const">
+			<return type="Array" />
+			<param index="0" name="stimulus_category" type="StringName" />
+			<param index="1" name="archetype" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="2" name="dial_overrides" type="Dictionary" default="{}" />
+			<param index="3" name="matrix_coords" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="4" name="required_ack_mode" type="int" default="-1" />
+			<param index="5" name="min_register" type="int" default="-1" />
+			<param index="6" name="max_register" type="int" default="-1" />
+			<description>
+				Filters entries by stimulus, archetype, acknowledgment mode, register range, and [member constraint_matrix] tag gates, then scores them using [member category_distribution] and [member modifier_schema] dial modulation. Returns candidate dictionaries sorted descending by [code]modulated_weight[/code].
+			</description>
+		</method>
+		<method name="select_response" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="stimulus_category" type="StringName" />
+			<param index="1" name="archetype" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="2" name="dial_overrides" type="Dictionary" default="{}" />
+			<param index="3" name="seed" type="int" default="0" />
+			<param index="4" name="matrix_coords" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="5" name="required_ack_mode" type="int" default="-1" />
+			<param index="6" name="min_register" type="int" default="-1" />
+			<param index="7" name="max_register" type="int" default="-1" />
+			<description>
+				Deterministically selects one matching response candidate using modulated weighted sampling seeded by [param seed]. Returns an empty [Dictionary] if no candidate matches.
+			</description>
+		</method>
+		<method name="select_response_id" qualifiers="const">
+			<return type="StringName" />
+			<param index="0" name="stimulus_category" type="StringName" />
+			<param index="1" name="archetype" type="StringName" default="&amp;&quot;&quot;" />
+			<param index="2" name="dial_overrides" type="Dictionary" default="{}" />
+			<param index="3" name="seed" type="int" default="0" />
+			<param index="4" name="matrix_coords" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="5" name="required_ack_mode" type="int" default="-1" />
+			<param index="6" name="min_register" type="int" default="-1" />
+			<param index="7" name="max_register" type="int" default="-1" />
+			<description>
+				Convenience wrapper around [method select_response] returning only the winning response's [code]id[/code], or an empty [StringName] if none matched.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="catalog_name" type="String" setter="set_catalog_name" getter="get_catalog_name" default="&quot;Default Response Catalog&quot;">
+			Human-readable label for this response catalog.
+		</member>
+		<member name="category_distribution" type="BudgetDistributionResource" setter="set_category_distribution" getter="get_category_distribution">
+			Optional [BudgetDistributionResource] supplying normalized weight multipliers keyed by each entry's [code]budget_category[/code].
+		</member>
+		<member name="constraint_matrix" type="ConstraintMatrixResource" setter="set_constraint_matrix" getter="get_constraint_matrix">
+			Optional [ConstraintMatrixResource] gating response entry tags against supplied matrix coordinates.
+		</member>
+		<member name="modifier_schema" type="ParametricModifierSchema" setter="set_modifier_schema" getter="get_modifier_schema">
+			Optional [ParametricModifierSchema] providing normalized baseline and overridden dial vectors.
+		</member>
+		<member name="responses" type="Array" setter="set_responses" getter="get_responses" default="[]">
+			Array of response entry dictionaries authored via [method add_response] or inspector serialization.
+		</member>
+	</members>
+	<constants>
+		<constant name="ACK_NONE" value="0">
+			Unfiltered or silent acknowledgment mode.
+		</constant>
+		<constant name="ACK_YES_AND" value="1">
+			Play-along / amplify acknowledgment stance.
+		</constant>
+		<constant name="ACK_NO_BECAUSE" value="2">
+			Grounded pushback anchored to character stakes or rules.
+		</constant>
+		<constant name="ACK_DEFLECT" value="3">
+			Deflect or redirect attention away from the disruption.
+		</constant>
+		<constant name="REGISTER_GROUNDED" value="0">
+			Realistic, low-key reaction register.
+		</constant>
+		<constant name="REGISTER_THEATRICAL" value="1">
+			Stagey, expressive reaction register.
+		</constant>
+		<constant name="REGISTER_CARTOON" value="2">
+			Full vaudeville / cartoon escalation register.
+		</constant>
+	</constants>
+</class>

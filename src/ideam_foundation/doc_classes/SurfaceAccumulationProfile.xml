@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SurfaceAccumulationProfile" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Multi-layer directional, contact-height, crevice, and edge-wear surface weathering profile.
+	</brief_description>
+	<description>
+		[SurfaceAccumulationProfile] defines physically grounded weathering layers (rain streaks, street splash grime, soot, snow, or edge wear) evaluated in pure C++26 or mirrored into shaders and procedural materials.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_layer">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="direction" type="Vector3" default="Vector3(0, -1, 0)" />
+			<param index="2" name="directional_power" type="float" default="1.0" />
+			<param index="3" name="contact_height_max" type="float" default="0.0" />
+			<param index="4" name="contact_height_falloff" type="float" default="1.0" />
+			<param index="5" name="crevice_bias" type="float" default="0.0" />
+			<param index="6" name="edge_wear_bias" type="float" default="0.0" />
+			<param index="7" name="intensity" type="float" default="1.0" />
+			<param index="8" name="min_threshold" type="float" default="0.0" />
+			<param index="9" name="max_mask" type="float" default="1.0" />
+			<param index="10" name="blend_mode" type="int" default="3" />
+			<param index="11" name="tint" type="Color" default="Color(0.2, 0.18, 0.15, 1)" />
+			<description>
+				Adds or updates a named surface accumulation layer.
+			</description>
+		</method>
+		<method name="clear_layers">
+			<return type="void" />
+			<description>
+				Removes all accumulation layers.
+			</description>
+		</method>
+		<method name="create_gravity_weathering_preset" qualifiers="static">
+			<return type="SurfaceAccumulationProfile" />
+			<description>
+				Creates a starter gravity-weathering preset combining top-down rain streaks and bottom-up street splash grime.
+			</description>
+		</method>
+		<method name="evaluate_combined_mask" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="normal" type="Vector3" />
+			<param index="1" name="contact_height" type="float" />
+			<param index="2" name="crevice_ao" type="float" default="0.0" />
+			<param index="3" name="edge_curvature" type="float" default="0.0" />
+			<description>
+				Evaluates and blends all active layers into a single mask value in [code][0.0, 1.0][/code].
+			</description>
+		</method>
+		<method name="evaluate_layer_mask" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="layer_index" type="int" />
+			<param index="1" name="normal" type="Vector3" />
+			<param index="2" name="contact_height" type="float" />
+			<param index="3" name="crevice_ao" type="float" default="0.0" />
+			<param index="4" name="edge_curvature" type="float" default="0.0" />
+			<description>
+				Evaluates one layer's mask value in [code][0.0, 1.0][/code] at the supplied surface normal, height, cavity AO, and curvature.
+			</description>
+		</method>
+		<method name="get_layer_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of configured accumulation layers.
+			</description>
+		</method>
+		<method name="remove_layer">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Removes the layer matching [param name] and returns [code]true[/code] if found.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="layers" type="Array" setter="set_layers" getter="get_layers" default="[]">
+			Array of layer configuration dictionaries defining direction, contact height, crevice/edge bias, intensity, blend mode, and tint.
+		</member>
+		<member name="profile_name" type="String" setter="set_profile_name" getter="get_profile_name" default="&quot;Default Accumulation&quot;">
+			Human-readable label for this accumulation profile.
+		</member>
+	</members>
+	<constants>
+		<constant name="BLEND_OVERLAY" value="0">
+			Soft screen-like layer union ([code]a + b - a * b[/code]).
+		</constant>
+		<constant name="BLEND_MULTIPLY" value="1">
+			Multiplicative masking ([code]a * b[/code]).
+		</constant>
+		<constant name="BLEND_ADD" value="2">
+			Additive accumulation clamped to [code][0.0, 1.0][/code].
+		</constant>
+		<constant name="BLEND_MAX_MASK" value="3">
+			Takes the maximum mask envelope ([code]max(a, b)[/code]).
+		</constant>
+	</constants>
+</class>

@@ -81,7 +81,9 @@ private:
     // Trans-environment 3D studio stage & spatial toolbar
     IdeamSpatialToolbar *spatial_toolbar_   = nullptr;
     IdeamViewport3DHost *viewport_3d_host_  = nullptr;
+    uint64_t viewport_3d_host_id_           = 0ULL;
     LoomisCharacterNode3D *preview_node_    = nullptr;
+    uint64_t preview_node_id_               = 0ULL;
     godot::Ref<CharacterScaffoldGizmo> gizmo_scaffold_;
     godot::Ref<CharacterTopologyGizmo> gizmo_topology_;
     godot::Ref<CharacterFeatureGizmo> gizmo_feature_;
@@ -90,6 +92,8 @@ private:
     void _setup_spatial_studio();
     void _sync_preview_character();
     void _rebuild_active_view();
+    [[nodiscard]] IdeamViewport3DHost *_resolve_viewport_host() const;
+    [[nodiscard]] LoomisCharacterNode3D *_resolve_preview_node() const;
 
 protected:
     static void _bind_methods();
@@ -120,8 +124,8 @@ public:
      */
     godot::Ref<BridgeHandoffReceipt> run_character_workflow();
 
-    [[nodiscard]] IdeamViewport3DHost *get_viewport_3d_host() const noexcept { return viewport_3d_host_; }
-    [[nodiscard]] LoomisCharacterNode3D *get_preview_node() const noexcept { return preview_node_; }
+    [[nodiscard]] IdeamViewport3DHost *get_viewport_3d_host() const;
+    [[nodiscard]] LoomisCharacterNode3D *get_preview_node() const;
 
     void _on_mode_pressed(int p_mode);
     void _on_new_body_plan_pressed();

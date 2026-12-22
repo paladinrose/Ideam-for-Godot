@@ -24,6 +24,9 @@
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/node_path.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/rid.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 
@@ -155,6 +158,20 @@ public:
 
     /** @brief Direct read access to the underlying `LightingDOD` instance. */
     [[nodiscard]] const LightingDOD &get_dod() const noexcept { return dod_; }
+
+    /**
+     * @brief Runs `LightImportanceCullQueryLogic` + `LightStd430PackTransformLogic` honoring
+     *        Tier 0 `HERO_LIGHT_PRIORITY` in `p_group_masks`.
+     */
+    [[nodiscard]] static godot::Dictionary evaluate_hero_light_wave(
+        const godot::PackedVector3Array &p_positions,
+        const godot::PackedFloat32Array &p_energies,
+        const godot::PackedFloat32Array &p_ranges,
+        const godot::PackedInt32Array &p_group_masks,
+        const godot::Vector3 &p_viewer_pos,
+        float p_max_distance = 100.0f,
+        float p_min_importance = 0.05f
+    );
 };
 
 } // namespace ideam::godot_ext

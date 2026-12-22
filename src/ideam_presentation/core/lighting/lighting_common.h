@@ -91,6 +91,7 @@ inline constexpr uint32_t CAST_SHADOW_REQUESTED = 1u << 1;
 inline constexpr uint32_t HAS_MODULATOR         = 1u << 2;
 inline constexpr uint32_t USE_KELVIN            = 1u << 3;
 inline constexpr uint32_t DIRTY                 = 1u << 4;
+inline constexpr uint32_t HERO_PRIORITY         = 1u << 5;
 } // namespace light_instance_flags
 
 namespace light_modulator_flags {

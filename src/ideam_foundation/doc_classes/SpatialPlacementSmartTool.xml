@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialPlacementSmartTool" inherits="SmartToolBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3 Smart Tool controller evaluating spatial reservations, quiet zones, stratification, and perturbation.
+	</brief_description>
+	<description>
+		[SpatialPlacementSmartTool] combines [SpatialInterferenceSolver], optional [SpatialStratificationResource], and optional [PerturbationProfileResource] using layered [SmartToolProfile] preferences ([code]channel_mask[/code], [code]priority[/code], [code]apply_perturbation[/code]). Kept intentionally lean so it can evolve during dogfooding.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="evaluate_placement" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="point" type="Vector3" />
+			<param index="1" name="solver" type="SpatialInterferenceSolver" />
+			<param index="2" name="stratification" type="SpatialStratificationResource" default="null" />
+			<param index="3" name="perturbation" type="PerturbationProfileResource" default="null" />
+			<param index="4" name="seed" type="int" default="0" />
+			<param index="5" name="context" type="ToolContext" default="null" />
+			<description>
+				Evaluates candidate placement at [param point] and returns a [Dictionary] with [code]reserved[/code], [code]density_multiplier[/code], [code]contrast_multiplier[/code], [code]band_role[/code], [code]scale_factor[/code], [code]perturbed_position[/code], and [code]accepted[/code].
+			</description>
+		</method>
+	</methods>
+</class>

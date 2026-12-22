@@ -3,6 +3,7 @@
 #include "core/physics/physics_common.h"
 #include "core/physics/physics_ops.h"
 #include "core/physics/physics_task_helpers.h"
+#include "core/physics/query_logic/sdf_collider_rebake_budget_query_logic.h"
 
 #include <godot_cpp/core/class_db.hpp>
 
@@ -148,6 +149,21 @@ void PhysicsSimBridge::_bind_methods() {
         ),
         &PhysicsSimBridge::hash_spatial_island_cell,
         DEFVAL(16.0f)
+    );
+
+    godot::ClassDB::bind_static_method(
+        "PhysicsSimBridge",
+        godot::D_METHOD(
+            "evaluate_sdf_rebake_budget",
+            "positions",
+            "group_masks",
+            "viewer_pos",
+            "max_rebakes_per_frame",
+            "clear_flag_on_admit"
+        ),
+        &PhysicsSimBridge::evaluate_sdf_rebake_budget,
+        DEFVAL(2),
+        DEFVAL(true)
     );
 }
 
@@ -395,6 +411,76 @@ int64_t PhysicsSimBridge::hash_spatial_island_cell(
     float p_cell_size
 ) {
     return core::hash_spatial_island_cell(phys_detail::to_glm_vec3(p_position), p_cell_size);
+}
+
+godot::Dictionary PhysicsSimBridge::evaluate_sdf_rebake_budget(
+    const godot::PackedVector3Array &p_positions,
+    const godot::PackedInt32Array &p_group_masks,
+    const godot::Vector3 &p_viewer_pos,
+    int p_max_rebakes_per_frame,
+    bool p_clear_flag_on_admit
+) {
+    using namespace ideam::core;
+
+    const int64_t n = p_positions.size();
+    godot::PackedInt32Array admitted;
+    godot::PackedInt32Array out_masks = p_group_masks;
+    godot::Dictionary result;
+    if (n <= 0) {
+        result["admitted_indices"] = admitted;
+        result["updated_group_masks"] = out_masks;
+        return result;
+    }
+
+    const size_t words = static_cast<size_t>((n + 63) / 64);
+    std::vector<uint64_t> bitset(words, 0ULL);
+    std::vector<uint32_t> masks(static_cast<size_t>(n), 0u);
+    for (int64_t i = 0; i < n && i < p_group_masks.size(); ++i) {
+        masks[static_cast<size_t>(i)] = static_cast<uint32_t>(p_group_masks[i]);
+    }
+
+    MemoryGrantPOD grant{};
+    grant.parts[0].buffer_id      = 1u;
+    grant.parts[0].raw_base_ptr   = reinterpret_cast<uint8_t *>(const_cast<godot::Vector3 *>(p_positions.ptr()));
+    grant.parts[0].capacity_bytes = static_cast<uint32_t>(n * static_cast<int64_t>(sizeof(godot::Vector3)));
+    grant.parts[0].element_stride = sizeof(godot::Vector3);
+    grant.parts[0].access_mode    = BufferAccessMode::READ;
+    grant.part_count              = 1u;
+    grant.active                  = true;
+
+    TaskContextPOD ctx{};
+    ctx.grant = &grant;
+
+    MemoryBufferSelectionPOD sel{};
+    sel.target_buffer_id = 1u;
+    sel.mode             = SelectionMode::DENSE;
+    sel.data.bitset      = bitset.data();
+    sel.capacity         = n;
+    sel.element_count    = 0;
+    sel.group_masks      = masks.data();
+
+    SDFColliderRebakeBudgetQueryLogic<> query;
+    query.position_buffer_id    = 1u;
+    query.max_rebakes_per_frame = static_cast<uint32_t>(std::max(1, p_max_rebakes_per_frame));
+    query.viewer_x              = p_viewer_pos.x;
+    query.viewer_y              = p_viewer_pos.y;
+    query.viewer_z              = p_viewer_pos.z;
+    query.clear_flag_on_admit   = p_clear_flag_on_admit ? 1u : 0u;
+
+    SingleElementView<godot::Vector3, FlatStrategy> dummy_view{};
+    query.execute<QueryOp::ADD, decltype(dummy_view), FlatStrategy>(sel, ctx, dummy_view);
+
+    out_masks.resize(n);
+    for (int64_t i = 0; i < n; ++i) {
+        if (sel.is_selected(i)) {
+            admitted.push_back(static_cast<int32_t>(i));
+        }
+        out_masks.set(i, static_cast<int32_t>(masks[static_cast<size_t>(i)]));
+    }
+
+    result["admitted_indices"]    = admitted;
+    result["updated_group_masks"] = out_masks;
+    return result;
 }
 
 } // namespace ideam::godot_ext

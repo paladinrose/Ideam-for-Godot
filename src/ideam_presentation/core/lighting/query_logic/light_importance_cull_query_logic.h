@@ -7,6 +7,7 @@
 #include "core/memory/memory_grant_pod.h"
 #include "core/memory/views/single_element_view.h"
 #include "core/memory/views/strategies.h"
+#include "core/primitives/render_tier_contract.h"
 #include "core/tasks/i_native_task.h"
 #include "core/tasks/query_logic/query_logic_traits.h"
 
@@ -70,7 +71,9 @@ struct alignas(64) LightImportanceCullQueryLogic {
     float viewer_x               = 0.0f;       // 4B -> 32B
     float viewer_y               = 0.0f;       // 4B
     float viewer_z               = 0.0f;       // 4B
-    uint8_t reserved_padding[24] = {0u};       // 24B -> Total = 64B
+    float hero_importance_boost  = 4.0f;       // 4B
+    uint8_t respect_hero_group_mask = 1u;      // 1B
+    uint8_t reserved_padding[19] = {0u};       // 19B -> Total = 64B
 
     static godot::Array get_ui_properties() {
         godot::Array props;
@@ -124,6 +127,8 @@ struct alignas(64) LightImportanceCullQueryLogic {
         if (p_props.has("viewer_x")) viewer_x = static_cast<float>(p_props["viewer_x"]);
         if (p_props.has("viewer_y")) viewer_y = static_cast<float>(p_props["viewer_y"]);
         if (p_props.has("viewer_z")) viewer_z = static_cast<float>(p_props["viewer_z"]);
+        if (p_props.has("hero_importance_boost")) hero_importance_boost = std::max(1.0f, static_cast<float>(p_props["hero_importance_boost"]));
+        if (p_props.has("respect_hero_group_mask")) respect_hero_group_mask = static_cast<bool>(p_props["respect_hero_group_mask"]) ? 1u : 0u;
     }
 
     template <QueryOp Op, typename T_ActiveView, typename T_ActiveStrategy>
@@ -172,8 +177,16 @@ struct alignas(64) LightImportanceCullQueryLogic {
                 const float dz = pos.z - viewer_z;
                 const float dist_sq = dx * dx + dy * dy + dz * dz;
 
-                const float importance = (energy * range * range) / std::max(1.0f, dist_sq);
-                const bool pass = (energy > 0.0f) && (dist_sq <= max_dist_sq) && (importance >= min_importance);
+                const bool is_hero = (respect_hero_group_mask != 0u) &&
+                    r_selection.group_masks &&
+                    i < r_selection.capacity &&
+                    ((r_selection.group_masks[i] & render_tier_flags::HERO_LIGHT_PRIORITY) != 0u);
+                const float eff_max_dist_sq = is_hero ? (max_dist_sq * 2.25f) : max_dist_sq;
+                float importance = (energy * range * range) / std::max(1.0f, dist_sq);
+                if (is_hero) {
+                    importance *= hero_importance_boost;
+                }
+                const bool pass = (energy > 0.0f) && (dist_sq <= eff_max_dist_sq) && (importance >= min_importance);
 
                 lighting::detail::apply_query_selection_match<Op>(r_selection, p_ctx, position_buffer_id, i, pass);
             }

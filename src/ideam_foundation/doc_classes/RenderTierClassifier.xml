@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RenderTierClassifier" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Wave 1 VR stereo multi-representation LOD classifier writing lod_levels and group_masks.
+	</brief_description>
+	<description>
+		[RenderTierClassifier] wraps [code]RenderTierClassifierMetadataLogic[/code] to classify batches of entities into 4 representation tiers ([code]0 = Impostor/HLOD[/code], [code]1 = LowPoly[/code], [code]2 = HighPoly + Vector Tile[/code], [code]3 = Live SDF Raymarch[/code]) using VR stereo minimum eye distance, screen-size hysteresis, and cross-domain damage/priority flags.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="classify_batch" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="positions" type="PackedVector3Array" />
+			<param index="1" name="radii" type="PackedFloat32Array" />
+			<param index="2" name="state_flags" type="PackedInt32Array" default="PackedInt32Array()" />
+			<param index="3" name="prev_tiers" type="PackedByteArray" default="PackedByteArray()" />
+			<description>
+				Runs the Wave 1 classifier over the input entity arrays and returns [code]{tiers: PackedByteArray, group_masks: PackedInt32Array}[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="eye_left" type="Vector3" setter="set_eye_left" getter="get_eye_left" default="Vector3(-0.032, 1.6, 0)">
+			World-space left VR eye position.
+		</member>
+		<member name="eye_right" type="Vector3" setter="set_eye_right" getter="get_eye_right" default="Vector3(0.032, 1.6, 0)">
+			World-space right VR eye position.
+		</member>
+		<member name="focal_scale" type="float" setter="set_focal_scale" getter="get_focal_scale" default="900.0">
+			Projected pixel focal length scale factor.
+		</member>
+		<member name="hysteresis_ratio" type="float" setter="set_hysteresis_ratio" getter="get_hysteresis_ratio" default="0.12">
+			Deadband ratio around tier thresholds preventing frame-to-frame LOD popping.
+		</member>
+		<member name="max_sdf_distance" type="float" setter="set_max_sdf_distance" getter="get_max_sdf_distance" default="12.0">
+			Maximum distance at which damaged or dirty entities promote to live SDF raymarching.
+		</member>
+		<member name="tier0_max_px" type="float" setter="set_tier0_max_px" getter="get_tier0_max_px" default="24.0">
+			Screen-diameter threshold separating impostor/HLOD (tier 0) from low-poly mesh (tier 1).
+		</member>
+		<member name="tier1_max_px" type="float" setter="set_tier1_max_px" getter="get_tier1_max_px" default="96.0">
+			Screen-diameter threshold separating low-poly mesh (tier 1) from high-poly + vector tile (tier 2).
+		</member>
+		<member name="tier2_max_px" type="float" setter="set_tier2_max_px" getter="get_tier2_max_px" default="280.0">
+			Screen-diameter threshold separating high-poly + vector tile (tier 2) from live SDF raymarch (tier 3).
+		</member>
+	</members>
+	<constants>
+		<constant name="TIER_IMPOSTOR_HLOD" value="0">
+			Far-field octahedral impostor / HLOD cluster proxy tier.
+		</constant>
+		<constant name="TIER_LOW_POLY" value="1">
+			Mid-field simplified polygonal mesh tier.
+		</constant>
+		<constant name="TIER_HIGH_POLY_VECTOR_TILE" value="2">
+			Near-field high-poly mesh with paged 2D vector tile cache tier.
+		</constant>
+		<constant name="TIER_LIVE_SDF" value="3">
+			Close-up or actively carved live SDF raymarch tier.
+		</constant>
+		<constant name="FLAG_DIRTY_SDF_DELTA" value="1">
+			Marks an entity with uncompacted CSG delta operations (auto-sets [constant FLAG_NEEDS_PHYSICS_REBAKE]).
+		</constant>
+		<constant name="FLAG_DIRTY_VECTOR_SURFACE" value="2">
+			Marks an entity whose paged 2D vector surface requires re-rasterization.
+		</constant>
+		<constant name="FLAG_NEEDS_PHYSICS_REBAKE" value="4">
+			Marks an entity queued for budgeted physics collider rebake.
+		</constant>
+		<constant name="FLAG_HERO_LIGHT_PRIORITY" value="8">
+			Boosts light importance culling and shadow eligibility for hero fixtures.
+		</constant>
+		<constant name="FLAG_FORCE_LIVE_SDF" value="16">
+			Pins an entity to [constant TIER_LIVE_SDF].
+		</constant>
+		<constant name="FLAG_HAS_ACTIVE_DAMAGE" value="32">
+			Marks an entity with active damage/carving promoting to live SDF within [member max_sdf_distance].
+		</constant>
+	</constants>
+</class>

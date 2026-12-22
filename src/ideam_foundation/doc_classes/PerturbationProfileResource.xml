@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PerturbationProfileResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Seeded bounded position, rotation, and scale jitter operator respecting spatial exclusion masks.
+	</brief_description>
+	<description>
+		[PerturbationProfileResource] breaks rigid procedural grid regularity (canted buildings, organic prop scatter, subtle leaning) using deterministic seeded offsets validated against an optional [SpatialInterferenceSolver].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_to_transform" qualifiers="const">
+			<return type="Transform3D" />
+			<param index="0" name="base_transform" type="Transform3D" />
+			<param index="1" name="seed" type="int" />
+			<param index="2" name="solver" type="SpatialInterferenceSolver" default="null" />
+			<description>
+				Applies a deterministically sampled perturbation directly to [param base_transform], respecting exclusions in [param solver] when provided.
+			</description>
+		</method>
+		<method name="sample_perturbation" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="base_position" type="Vector3" />
+			<param index="1" name="seed" type="int" />
+			<param index="2" name="solver" type="SpatialInterferenceSolver" default="null" />
+			<description>
+				Samples bounded [code]delta_position[/code], [code]delta_rotation_deg[/code], [code]scale_multiplier[/code], [code]accepted[/code], and [code]attempts_used[/code] relative to [param base_position].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="clearance_margin" type="float" setter="set_clearance_margin" getter="get_clearance_margin" default="0.0">
+			Horizontal probe clearance radius tested around each candidate perturbed position.
+		</member>
+		<member name="exclusion_channel_mask" type="int" setter="set_exclusion_channel_mask" getter="get_exclusion_channel_mask" default="8">
+			Channel bitmask checked against [SpatialInterferenceSolver] zones.
+		</member>
+		<member name="intensity" type="float" setter="set_intensity" getter="get_intensity" default="1.0">
+			Global multiplier applied to all jitter bounds.
+		</member>
+		<member name="max_attempts" type="int" setter="set_max_attempts" getter="get_max_attempts" default="4">
+			Maximum retry attempts before falling back to zero position offset.
+		</member>
+		<member name="position_jitter" type="Vector3" setter="set_position_jitter" getter="get_position_jitter" default="Vector3(0, 0, 0)">
+			Symmetric per-axis maximum translation offset.
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Requester priority passed to exclusion zone checks.
+		</member>
+		<member name="profile_name" type="String" setter="set_profile_name" getter="get_profile_name" default="&quot;Default Perturbation&quot;">
+			Human-readable label for this perturbation profile.
+		</member>
+		<member name="rotation_jitter_deg" type="Vector3" setter="set_rotation_jitter_deg" getter="get_rotation_jitter_deg" default="Vector3(0, 0, 0)">
+			Symmetric per-axis maximum Euler rotation offset in degrees.
+		</member>
+		<member name="scale_jitter" type="Vector3" setter="set_scale_jitter" getter="get_scale_jitter" default="Vector3(0, 0, 0)">
+			Symmetric per-axis fractional scale jitter used when [member uniform_scale_only] is [code]false[/code].
+		</member>
+		<member name="uniform_scale_jitter" type="float" setter="set_uniform_scale_jitter" getter="get_uniform_scale_jitter" default="0.0">
+			Symmetric fractional uniform scale jitter used when [member uniform_scale_only] is [code]true[/code].
+		</member>
+		<member name="uniform_scale_only" type="bool" setter="set_uniform_scale_only" getter="is_uniform_scale_only" default="true">
+			When [code]true[/code], scales uniformly using [member uniform_scale_jitter] instead of [member scale_jitter].
+		</member>
+	</members>
+</class>

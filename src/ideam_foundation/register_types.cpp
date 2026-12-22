@@ -5,6 +5,7 @@
 #include "godot/gizmos/gizmos_registration.h"
 #include "godot/graphs/graphs_registration.h"
 #include "godot/memory/memory_registration.h"
+#include "godot/primitives/primitives_registration.h"
 #include "godot/project_tools/project_tools_registration.h"
 #include "godot/tasks/tasks_registration.h"
 #include "godot/tools/tools_registration.h"
@@ -25,6 +26,7 @@ void initialize_ideam_foundation_module(godot::ModuleInitializationLevel p_level
     ideam::godot_ext::register_tasks_types(p_level);
     ideam::godot_ext::register_controls_types(p_level);
     ideam::godot_ext::register_tools_types(p_level);
+    ideam::godot_ext::register_primitives_types(p_level);
     ideam::godot_ext::register_gizmos_types(p_level);
     ideam::godot_ext::register_project_tools_types(p_level);
     ideam::godot_ext::register_vr_types(p_level);
@@ -37,6 +39,7 @@ void uninitialize_ideam_foundation_module(godot::ModuleInitializationLevel p_lev
     ideam::godot_ext::unregister_vr_types(p_level);
     ideam::godot_ext::unregister_project_tools_types(p_level);
     ideam::godot_ext::unregister_gizmos_types(p_level);
+    ideam::godot_ext::unregister_primitives_types(p_level);
     ideam::godot_ext::unregister_tools_types(p_level);
     ideam::godot_ext::unregister_controls_types(p_level);
     ideam::godot_ext::unregister_tasks_types(p_level);

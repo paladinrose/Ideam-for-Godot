@@ -3,6 +3,7 @@
 #include "core/physics/metadata_logic/physics_collision_layer_and_island_metadata_logic.h"
 #include "core/physics/query_logic/physics_broadphase_overlap_query_logic.h"
 #include "core/physics/query_logic/physics_kinetic_energy_and_sleep_query_logic.h"
+#include "core/physics/query_logic/sdf_collider_rebake_budget_query_logic.h"
 #include "core/physics/transform_logic/boundary_constraint_transform_logic.h"
 #include "core/physics/transform_logic/collision_shape_mesh_sync_transform_logic.h"
 #include "core/physics/transform_logic/euler_integration_transform_logic.h"
@@ -26,6 +27,9 @@ void generate_physics_query_ui(godot::Dictionary &r_out) {
     );
     detail::populate_logic_ui_entry<PhysicsKineticEnergyAndSleepQueryLogic<>, true>(
         r_out, static_cast<uint32_t>(PhysicsQueryLogicId::PHYSICS_KINETIC_ENERGY_AND_SLEEP)
+    );
+    detail::populate_logic_ui_entry<SDFColliderRebakeBudgetQueryLogic<>, true>(
+        r_out, static_cast<uint32_t>(PhysicsQueryLogicId::SDF_COLLIDER_REBAKE_BUDGET)
     );
 }
 
@@ -133,6 +137,8 @@ void generate_physics_metadata_ui(godot::Dictionary &r_out) {
             return detail::make_query_task<PhysicsBroadphaseOverlapQueryLogic<>>(p_op_id);
         case PhysicsQueryLogicId::PHYSICS_KINETIC_ENERGY_AND_SLEEP:
             return detail::make_query_task<PhysicsKineticEnergyAndSleepQueryLogic<>>(p_op_id);
+        case PhysicsQueryLogicId::SDF_COLLIDER_REBAKE_BUDGET:
+            return detail::make_query_task<SDFColliderRebakeBudgetQueryLogic<>>(p_op_id);
         default:
             return nullptr;
     }

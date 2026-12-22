@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PrimitiveConstraintInspectorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Lean Tier 1 Domain Tool control for inspecting [ConstraintMatrixResource], [ParametricModifierSchema], and [ResponseCatalogResource].
+	</brief_description>
+	<description>
+		[PrimitiveConstraintInspectorControl] provides a compact editor/runtime summary for constraint matrices, modifier dial schemas, and dial-modulated response catalogs.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_summary_text" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the currently displayed summary text.
+			</description>
+		</method>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Rebuilds summary text from [member target_resource].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="target_resource" type="Resource" setter="set_target_resource" getter="get_target_resource">
+			Bound [ConstraintMatrixResource], [ParametricModifierSchema], or [ResponseCatalogResource].
+		</member>
+	</members>
+	<signals>
+		<signal name="asset_modified">
+			<param index="0" name="resource" type="Resource" />
+			<description>
+				Emitted when the control modifies [member target_resource].
+			</description>
+		</signal>
+	</signals>
+</class>

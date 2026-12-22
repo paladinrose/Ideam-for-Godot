@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VectorIconEditorControl" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Lean Tier 1 DomainTool 16x16 snap-grid icon editor exporting clean geometric Godot SVG icons.
+	</brief_description>
+	<description>
+		[VectorIconEditorControl] implements [code]DomainToolInterface[/code] atop [VectorGraphicResource] to author pixel-aligned 16x16 geometric Godot editor icons with coordinate snapping, live [PaletteBudgetResource] recoloring, raster preview, and clean `.svg` subset import/export.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_snapped_circle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="fill_slot" type="int" default="0" />
+			<param index="3" name="stroke_slot" type="int" default="-1" />
+			<param index="4" name="stroke_width" type="float" default="0.0" />
+			<description>
+				Adds a circle snapped to the active icon grid.
+			</description>
+		</method>
+		<method name="add_snapped_line">
+			<return type="void" />
+			<param index="0" name="a" type="Vector2" />
+			<param index="1" name="b" type="Vector2" />
+			<param index="2" name="stroke_slot" type="int" default="0" />
+			<param index="3" name="stroke_width" type="float" default="1.0" />
+			<description>
+				Adds a line segment snapped to the active icon grid.
+			</description>
+		</method>
+		<method name="add_snapped_polygon">
+			<return type="void" />
+			<param index="0" name="points" type="PackedVector2Array" />
+			<param index="1" name="fill_slot" type="int" default="0" />
+			<param index="2" name="stroke_slot" type="int" default="-1" />
+			<param index="3" name="stroke_width" type="float" default="0.0" />
+			<description>
+				Adds a closed polygon with every vertex snapped to the active icon grid.
+			</description>
+		</method>
+		<method name="add_snapped_quadratic_bezier">
+			<return type="void" />
+			<param index="0" name="p0" type="Vector2" />
+			<param index="1" name="p1" type="Vector2" />
+			<param index="2" name="p2" type="Vector2" />
+			<param index="3" name="stroke_slot" type="int" default="0" />
+			<param index="4" name="stroke_width" type="float" default="1.0" />
+			<description>
+				Adds a quadratic Bézier curve snapped to the active icon grid.
+			</description>
+		</method>
+		<method name="add_snapped_rect">
+			<return type="void" />
+			<param index="0" name="min_pt" type="Vector2" />
+			<param index="1" name="max_pt" type="Vector2" />
+			<param index="2" name="rounding" type="float" default="0.0" />
+			<param index="3" name="fill_slot" type="int" default="0" />
+			<param index="4" name="stroke_slot" type="int" default="-1" />
+			<param index="5" name="stroke_width" type="float" default="0.0" />
+			<description>
+				Adds a rectangle defined by snapped corner points [param min_pt] and [param max_pt].
+			</description>
+		</method>
+		<method name="create_new_icon">
+			<return type="void" />
+			<param index="0" name="grid_size" type="int" default="16" />
+			<description>
+				Initializes a fresh [VectorGraphicResource] with a [code]grid_size x grid_size[/code] viewBox and 4 default style slots.
+			</description>
+		</method>
+		<method name="export_icon_svg_file" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Exports the icon as a snapped clean geometric `.svg` file at [param path].
+			</description>
+		</method>
+		<method name="export_icon_svg_string" qualifiers="const">
+			<return type="String" />
+			<description>
+				Exports the icon as a snapped clean geometric SVG 1.1 XML string.
+			</description>
+		</method>
+		<method name="get_domain_semantic_tags" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the semantic tags identifying this Tier 1 DomainTool control.
+			</description>
+		</method>
+		<method name="get_domain_tool_id" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns [code]&amp;"VectorIconEditor16x16"[/code].
+			</description>
+		</method>
+		<method name="import_icon_svg_string">
+			<return type="Dictionary" />
+			<param index="0" name="svg_xml" type="String" />
+			<description>
+				Imports a clean geometric SVG XML string into the active icon document.
+			</description>
+		</method>
+		<method name="render_preview_image" qualifiers="const">
+			<return type="Image" />
+			<param index="0" name="resolution" type="Vector2i" default="Vector2i(64, 64)" />
+			<description>
+				Rasterizes the current icon into an [code]Image.FORMAT_RGBAF[/code] preview.
+			</description>
+		</method>
+		<method name="snap_point" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Snaps [param point] to multiples of [member snap_step] clamped inside [code][0, grid_size][/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_fill_slot" type="int" setter="set_active_fill_slot" getter="get_active_fill_slot" default="0">
+			Active fill style slot used by interactive drawing tools.
+		</member>
+		<member name="active_stroke_slot" type="int" setter="set_active_stroke_slot" getter="get_active_stroke_slot" default="-1">
+			Active stroke style slot used by interactive drawing tools (`-1` disables stroke).
+		</member>
+		<member name="active_tool" type="int" setter="set_active_tool" getter="get_active_tool" enum="VectorIconEditorControl.IconDrawTool" default="1">
+			Active interactive drawing tool.
+		</member>
+		<member name="grid_size" type="int" setter="set_grid_size" getter="get_grid_size" default="16">
+			Square icon grid dimension in units (`8..64`).
+		</member>
+		<member name="palette_budget" type="PaletteBudgetResource" setter="set_palette_budget" getter="get_palette_budget">
+			Optional palette budget resource driving live icon swatch clamping and recoloring.
+		</member>
+		<member name="snap_enabled" type="bool" setter="set_snap_enabled" getter="is_snap_enabled" default="true">
+			Enables or disables coordinate snapping to [member snap_step].
+		</member>
+		<member name="snap_step" type="float" setter="set_snap_step" getter="get_snap_step" default="1.0">
+			Grid snapping increment in icon coordinates.
+		</member>
+		<member name="stroke_width" type="float" setter="set_stroke_width" getter="get_stroke_width" default="1.0">
+			Default stroke width for line and Bézier icon shapes.
+		</member>
+		<member name="vector_graphic" type="VectorGraphicResource" setter="set_vector_graphic" getter="get_vector_graphic">
+			Underlying [VectorGraphicResource] edited by this control.
+		</member>
+	</members>
+	<constants>
+		<constant name="TOOL_CIRCLE" value="0" enum="IconDrawTool">
+			Circle tool.
+		</constant>
+		<constant name="TOOL_RECT" value="1" enum="IconDrawTool">
+			Rectangle tool.
+		</constant>
+		<constant name="TOOL_POLYGON" value="2" enum="IconDrawTool">
+			Polygon tool.
+		</constant>
+		<constant name="TOOL_LINE" value="3" enum="IconDrawTool">
+			Line segment tool.
+		</constant>
+		<constant name="TOOL_QUADRATIC_BEZIER" value="4" enum="IconDrawTool">
+			Quadratic Bézier curve tool.
+		</constant>
+	</constants>
+</class>

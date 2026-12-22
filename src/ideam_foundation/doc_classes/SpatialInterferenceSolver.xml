@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialInterferenceSolver" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Solver evaluating priority spatial reservations, interference weights, quiet zones, sightlines, and aperture framing.
+	</brief_description>
+	<description>
+		[SpatialInterferenceSolver] aggregates [SpatialZone] volumes and dispatches fast pure C++26 geometric checks for placement reservations, multi-channel acoustic/visual interference, quiet-zone density/contrast falloff, line-of-sight clearance, and archway/window framing alignment.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_zone">
+			<return type="void" />
+			<param index="0" name="zone" type="SpatialZone" />
+			<description>
+				Registers or replaces [param zone] (deduplicated by non-zero [member SpatialZone.zone_id]).
+			</description>
+		</method>
+		<method name="clear_zones">
+			<return type="void" />
+			<description>
+				Removes all zones from the solver.
+			</description>
+		</method>
+		<method name="evaluate_aperture_framing" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="viewer" type="Vector3" />
+			<param index="1" name="aperture_center" type="Vector3" />
+			<param index="2" name="aperture_normal" type="Vector3" />
+			<param index="3" name="aperture_radius" type="float" />
+			<param index="4" name="focal_target" type="Vector3" />
+			<description>
+				Checks whether [param focal_target] is framed through a circular aperture from [param viewer]. Returns a [Dictionary] with keys [code]framed[/code] ([bool]) and [code]alignment_score[/code] ([float] in [code][0.0, 1.0][/code]).
+			</description>
+		</method>
+		<method name="evaluate_interference" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="point" type="Vector3" />
+			<param index="1" name="channel_mask" type="int" />
+			<param index="2" name="ignore_zone_id" type="int" default="0" />
+			<description>
+				Sums overlapping zone membership weights matching [param channel_mask] at [param point].
+			</description>
+		</method>
+		<method name="evaluate_quiet_zone_multipliers" qualifiers="const">
+			<return type="Vector2" />
+			<param index="0" name="point" type="Vector3" />
+			<description>
+				Returns [code]Vector2(density_multiplier, contrast_multiplier)[/code] produced by overlapping quiet zones at [param point].
+			</description>
+		</method>
+		<method name="get_zone_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of registered zones.
+			</description>
+		</method>
+		<method name="is_point_reserved" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="point" type="Vector3" />
+			<param index="1" name="channel_mask" type="int" default="8" />
+			<param index="2" name="requester_priority" type="int" default="0" />
+			<param index="3" name="ignore_zone_id" type="int" default="0" />
+			<description>
+				Returns [code]true[/code] if any active zone matching [param channel_mask] with priority [code]&gt;= requester_priority[/code] reserves [param point].
+			</description>
+		</method>
+		<method name="query_sightline_clear" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="origin" type="Vector3" />
+			<param index="1" name="target" type="Vector3" />
+			<param index="2" name="blocking_channels" type="int" default="10" />
+			<param index="3" name="min_priority" type="int" default="0" />
+			<param index="4" name="ignore_zone_id" type="int" default="0" />
+			<description>
+				Returns [code]true[/code] when the line segment from [param origin] to [param target] does not intersect any blocking zone.
+			</description>
+		</method>
+		<method name="remove_zone">
+			<return type="bool" />
+			<param index="0" name="zone_id" type="int" />
+			<description>
+				Removes zones matching [param zone_id] and returns [code]true[/code] if any were removed.
+			</description>
+		</method>
+	</methods>
+</class>

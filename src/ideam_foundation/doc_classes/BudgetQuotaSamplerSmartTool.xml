@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BudgetQuotaSamplerSmartTool" inherits="SmartToolBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 3 Smart Tool controller performing profile-driven stratified quota and weighted sampling.
+	</brief_description>
+	<description>
+		[BudgetQuotaSamplerSmartTool] resolves layered [SmartToolProfile] preferences ([code]stratified[/code], [code]shuffle[/code], [code]default_seed[/code]) to drive [BudgetDistributionResource] sampling with optional [ConstraintMatrixResource] tag filtering. Kept intentionally lean so it can evolve during dogfooding.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="filter_and_sample_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="budget" type="BudgetDistributionResource" />
+			<param index="1" name="matrix" type="ConstraintMatrixResource" />
+			<param index="2" name="matrix_coords" type="PackedStringArray" />
+			<param index="3" name="count" type="int" />
+			<param index="4" name="seed" type="int" default="-1" />
+			<param index="5" name="context" type="ToolContext" default="null" />
+			<description>
+				Filters categories in [param budget] against [param matrix] at [param matrix_coords] before sampling [param count] category names.
+			</description>
+		</method>
+		<method name="sample_batch" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="budget" type="BudgetDistributionResource" />
+			<param index="1" name="count" type="int" />
+			<param index="2" name="seed" type="int" default="-1" />
+			<param index="3" name="context" type="ToolContext" default="null" />
+			<description>
+				Samples [param count] category indices using the effective [SmartToolProfile] settings.
+			</description>
+		</method>
+	</methods>
+</class>

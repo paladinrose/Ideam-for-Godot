@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VectorGraphicResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Contiguous 2D vector IR Resource with palette-clamped style slots and appendable surface-mark overlays.
+	</brief_description>
+	<description>
+		[VectorGraphicResource] wraps [code]VectorGraphicCore[/code] (64-byte [code]VectorPathOpPod[/code] entries) to store 2D primitives, Bézier curves, circular arcs, polygons, [Spline2DResource] imports, and CSG2D booleans. Base authoring ops are separated from appendable per-instance surface-mark overlays (scratches, scorch marks, potion splashes) and support [PaletteBudgetResource] clamping, CPU rasterization, and [code]std430[/code] SSBO packing.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_arc">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="start_angle_rad" type="float" />
+			<param index="3" name="end_angle_rad" type="float" />
+			<param index="4" name="stroke_slot" type="int" default="0" />
+			<param index="5" name="stroke_width" type="float" default="0.02" />
+			<description>
+				Appends a circular arc stroke operation to the base vector layer.
+			</description>
+		</method>
+		<method name="add_circle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="fill_slot" type="int" default="0" />
+			<param index="3" name="stroke_slot" type="int" default="-1" />
+			<param index="4" name="stroke_width" type="float" default="0.0" />
+			<param index="5" name="csg_mode" type="int" default="1" />
+			<param index="6" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Appends a 2D circle primitive to the base vector layer.
+			</description>
+		</method>
+		<method name="add_csg_combine">
+			<return type="void" />
+			<param index="0" name="csg_mode" type="int" />
+			<param index="1" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Appends a CSG2D boolean combinator marker to the base vector layer.
+			</description>
+		</method>
+		<method name="add_cubic_bezier">
+			<return type="void" />
+			<param index="0" name="p0" type="Vector2" />
+			<param index="1" name="p1" type="Vector2" />
+			<param index="2" name="p2" type="Vector2" />
+			<param index="3" name="p3" type="Vector2" />
+			<param index="4" name="stroke_slot" type="int" default="0" />
+			<param index="5" name="stroke_width" type="float" default="0.02" />
+			<description>
+				Appends a cubic Bézier stroke segment to the base vector layer.
+			</description>
+		</method>
+		<method name="add_ellipse">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radii" type="Vector2" />
+			<param index="2" name="fill_slot" type="int" default="0" />
+			<param index="3" name="stroke_slot" type="int" default="-1" />
+			<param index="4" name="stroke_width" type="float" default="0.0" />
+			<param index="5" name="csg_mode" type="int" default="1" />
+			<description>
+				Appends a 2D ellipse primitive to the base vector layer.
+			</description>
+		</method>
+		<method name="add_polygon">
+			<return type="void" />
+			<param index="0" name="points" type="PackedVector2Array" />
+			<param index="1" name="fill_slot" type="int" default="0" />
+			<param index="2" name="stroke_slot" type="int" default="-1" />
+			<param index="3" name="stroke_width" type="float" default="0.0" />
+			<param index="4" name="csg_mode" type="int" default="1" />
+			<param index="5" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Appends a closed polygon primitive referencing contiguous payload vertices.
+			</description>
+		</method>
+		<method name="add_quadratic_bezier">
+			<return type="void" />
+			<param index="0" name="p0" type="Vector2" />
+			<param index="1" name="p1" type="Vector2" />
+			<param index="2" name="p2" type="Vector2" />
+			<param index="3" name="stroke_slot" type="int" default="0" />
+			<param index="4" name="stroke_width" type="float" default="0.02" />
+			<description>
+				Appends a quadratic Bézier stroke segment to the base vector layer.
+			</description>
+		</method>
+		<method name="add_rect">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="half_extents" type="Vector2" />
+			<param index="2" name="rounding" type="float" default="0.0" />
+			<param index="3" name="fill_slot" type="int" default="0" />
+			<param index="4" name="stroke_slot" type="int" default="-1" />
+			<param index="5" name="stroke_width" type="float" default="0.0" />
+			<param index="6" name="csg_mode" type="int" default="1" />
+			<param index="7" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Appends a rounded 2D rectangle primitive to the base vector layer.
+			</description>
+		</method>
+		<method name="add_segment">
+			<return type="void" />
+			<param index="0" name="a" type="Vector2" />
+			<param index="1" name="b" type="Vector2" />
+			<param index="2" name="stroke_slot" type="int" default="0" />
+			<param index="3" name="stroke_width" type="float" default="0.02" />
+			<description>
+				Appends a straight line segment stroke operation to the base vector layer.
+			</description>
+		</method>
+		<method name="add_spline_2d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline2DResource" />
+			<param index="1" name="fill_slot" type="int" default="0" />
+			<param index="2" name="stroke_slot" type="int" default="-1" />
+			<param index="3" name="stroke_width" type="float" default="0.02" />
+			<param index="4" name="fill_closed_polygon" type="bool" default="true" />
+			<param index="5" name="subdivisions" type="int" default="10" />
+			<description>
+				Converts a [Spline2DResource] into exact cubic Bézier segments or a closed polygon inside the base vector layer.
+			</description>
+		</method>
+		<method name="append_surface_mark_circle">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="fill_slot" type="int" default="0" />
+			<param index="3" name="opacity" type="float" default="1.0" />
+			<param index="4" name="feather" type="float" default="0.005" />
+			<description>
+				Appends a circular surface-mark overlay without mutating the immutable base layer.
+			</description>
+		</method>
+		<method name="append_surface_mark_scratch">
+			<return type="void" />
+			<param index="0" name="a" type="Vector2" />
+			<param index="1" name="b" type="Vector2" />
+			<param index="2" name="width" type="float" default="0.015" />
+			<param index="3" name="stroke_slot" type="int" default="0" />
+			<param index="4" name="opacity" type="float" default="1.0" />
+			<description>
+				Appends a linear scratch mark overlay without mutating the immutable base layer.
+			</description>
+		</method>
+		<method name="append_surface_mark_splash">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" default="0.08" />
+			<param index="2" name="seed" type="int" default="42" />
+			<param index="3" name="fill_slot" type="int" default="0" />
+			<param index="4" name="opacity" type="float" default="0.9" />
+			<description>
+				Appends a deterministic splash blob and satellite droplets to the per-instance overlay layer.
+			</description>
+		</method>
+		<method name="bind_style_slot">
+			<return type="void" />
+			<param index="0" name="slot_index" type="int" />
+			<param index="1" name="color" type="Color" />
+			<param index="2" name="palette_swatch_index" type="int" default="0" />
+			<param index="3" name="focus_tier" type="int" default="0" />
+			<param index="4" name="force_bypass" type="bool" default="false" />
+			<param index="5" name="roughness" type="float" default="0.5" />
+			<param index="6" name="metallic" type="float" default="0.0" />
+			<description>
+				Configures a fill/stroke style slot and associates it with a [PaletteBudgetResource] swatch index and focus tier.
+			</description>
+		</method>
+		<method name="clear_graphic">
+			<return type="void" />
+			<description>
+				Clears all base operations, overlay surface marks, payload vertices, and style slots.
+			</description>
+		</method>
+		<method name="clear_surface_marks">
+			<return type="void" />
+			<description>
+				Clears only per-instance overlay surface marks, leaving the base vector layer intact.
+			</description>
+		</method>
+		<method name="export_svg_string" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="snap_to_grid" type="bool" default="false" />
+			<param index="1" name="grid_step" type="float" default="1.0" />
+			<param index="2" name="include_overlays" type="bool" default="false" />
+			<description>
+				Exports the vector graphic into clean geometric SVG 1.1 XML, optionally snapping coordinates to multiples of [param grid_step].
+			</description>
+		</method>
+		<method name="import_svg_string">
+			<return type="Dictionary" />
+			<param index="0" name="svg_xml" type="String" />
+			<description>
+				Imports a clean geometric SVG subset ([code]viewBox[/code], [code]path[/code] M/L/H/V/Q/C/A/Z, [code]rect[/code], [code]circle[/code], [code]ellipse[/code], [code]polygon[/code], solid/gradient fills, strokes) returning [code]{ok, imported_ops, skipped_elements, warning}[/code].
+			</description>
+		</method>
+		<method name="load_svg_file">
+			<return type="Dictionary" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Reads and imports a clean geometric SVG file from [param path].
+			</description>
+		</method>
+		<method name="save_svg_file" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="path" type="String" />
+			<param index="1" name="snap_to_grid" type="bool" default="false" />
+			<param index="2" name="grid_step" type="float" default="1.0" />
+			<param index="3" name="include_overlays" type="bool" default="false" />
+			<description>
+				Exports and writes this vector graphic as a clean geometric SVG file at [param path].
+			</description>
+		</method>
+		<method name="get_base_op_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of immutable base vector operations.
+			</description>
+		</method>
+		<method name="get_overlay_op_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of appended per-instance surface-mark overlay operations.
+			</description>
+		</method>
+		<method name="get_revision" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the monotonically incremented document revision number.
+			</description>
+		</method>
+		<method name="get_style_slot_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="slot_index" type="int" />
+			<description>
+				Returns the resolved RGBA color for [param slot_index].
+			</description>
+		</method>
+		<method name="pack_ops_ssbo" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Packs the 32-byte header followed by contiguous 64-byte base and overlay [code]VectorPathOpPod[/code] entries for SSBO upload.
+			</description>
+		</method>
+		<method name="pack_style_slots_ssbo" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Packs style slots as contiguous 32-byte [code]VectorStyleSlotPOD[/code] entries for SSBO upload.
+			</description>
+		</method>
+		<method name="rasterize_to_image" qualifiers="const">
+			<return type="Image" />
+			<param index="0" name="resolution" type="Vector2i" default="Vector2i(128, 128)" />
+			<description>
+				Rasterizes both base ops and surface-mark overlays into an [code]Image.FORMAT_RGBAF[/code] image over [member view_box].
+			</description>
+		</method>
+		<method name="resolve_palette_slots">
+			<return type="void" />
+			<param index="0" name="force_bypass" type="bool" default="false" />
+			<description>
+				Re-clamps all bound style slots against [member palette_budget] using pure C++26 HSV/value envelopes.
+			</description>
+		</method>
+		<method name="sample_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="point" type="Vector2" />
+			<param index="1" name="aa_width" type="float" default="0.002" />
+			<description>
+				Evaluates the anti-aliased RGBA color at [param point], compositing overlays over the base graphic.
+			</description>
+		</method>
+		<method name="sample_distance" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="point" type="Vector2" />
+			<description>
+				Evaluates the combined signed distance at [param point].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="palette_budget" type="PaletteBudgetResource" setter="set_palette_budget" getter="get_palette_budget">
+			Optional [PaletteBudgetResource] governing swatch resolution and per-tier HSV/value clamping.
+		</member>
+		<member name="view_box" type="Rect2" setter="set_view_box" getter="get_view_box" default="Rect2(0, 0, 1, 1)">
+			Logical 2D coordinate frame mapped onto rasterized textures and SDF sampling.
+		</member>
+	</members>
+	<constants>
+		<constant name="OP_CIRCLE" value="0" enum="VectorOpType">
+			Circle primitive.
+		</constant>
+		<constant name="OP_RECT" value="1" enum="VectorOpType">
+			Rounded rectangle primitive.
+		</constant>
+		<constant name="OP_ELLIPSE" value="2" enum="VectorOpType">
+			Ellipse primitive.
+		</constant>
+		<constant name="OP_LINE_SEGMENT" value="3" enum="VectorOpType">
+			Line segment primitive.
+		</constant>
+		<constant name="OP_QUADRATIC_BEZ" value="4" enum="VectorOpType">
+			Quadratic Bézier curve segment.
+		</constant>
+		<constant name="OP_CUBIC_BEZ" value="5" enum="VectorOpType">
+			Cubic Bézier curve segment.
+		</constant>
+		<constant name="OP_ARC" value="6" enum="VectorOpType">
+			Circular arc segment.
+		</constant>
+		<constant name="OP_POLYGON_REF" value="7" enum="VectorOpType">
+			Closed polygon referencing payload vertices.
+		</constant>
+		<constant name="OP_CSG_COMBINE" value="8" enum="VectorOpType">
+			CSG2D combine instruction.
+		</constant>
+		<constant name="CSG_NONE" value="0" enum="VectorCSGMode">
+			No boolean combine.
+		</constant>
+		<constant name="CSG_UNION" value="1" enum="VectorCSGMode">
+			Sharp union.
+		</constant>
+		<constant name="CSG_SUBTRACTION" value="2" enum="VectorCSGMode">
+			Sharp subtraction.
+		</constant>
+		<constant name="CSG_INTERSECTION" value="3" enum="VectorCSGMode">
+			Sharp intersection.
+		</constant>
+		<constant name="CSG_XOR" value="4" enum="VectorCSGMode">
+			Exclusive-or difference.
+		</constant>
+		<constant name="CSG_SMOOTH_UNION" value="5" enum="VectorCSGMode">
+			Smooth polynomial union.
+		</constant>
+		<constant name="CSG_SMOOTH_SUBTRACTION" value="6" enum="VectorCSGMode">
+			Smooth polynomial subtraction.
+		</constant>
+	</constants>
+</class>

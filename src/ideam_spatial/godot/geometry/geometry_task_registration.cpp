@@ -8,7 +8,10 @@
 #include "core/geometry/transform_logic/csg_clip_and_seam_weld_transform_logic.h"
 #include "core/geometry/transform_logic/delaunay_nav_mesh_build_transform_logic.h"
 #include "core/geometry/transform_logic/polygon_triangulate_and_offset_transform_logic.h"
+#include "core/geometry/transform_logic/sdf_bytecode_eval_transform_logic.h"
+#include "core/geometry/transform_logic/sdf_delta_compact_transform_logic.h"
 #include "core/geometry/transform_logic/sdf_field_and_contour_transform_logic.h"
+#include "core/geometry/transform_logic/vector_tile_dirty_eval_transform_logic.h"
 #include "core/geometry/transform_logic/sdf_jump_flood_edt_transform_logic.h"
 #include "core/geometry/transform_logic/sdf_marching_cubes_extract_transform_logic.h"
 #include "core/geometry/transform_logic/spatial_voronoi_territory_control_transform_logic.h"
@@ -35,6 +38,9 @@ void generate_geometry_transform_ui(godot::Dictionary &r_out) {
     detail::populate_logic_ui_entry<TensorFieldEvaluateAndEigenTransformLogic<>>(r_out, static_cast<uint32_t>(GeometryTransformLogicId::TENSOR_FIELD_EVALUATE_AND_EIGEN));
     detail::populate_logic_ui_entry<TensorHyperstreamlineNetworkTransformLogic<>>(r_out, static_cast<uint32_t>(GeometryTransformLogicId::TENSOR_HYPERSTREAMLINE_NETWORK));
     detail::populate_logic_ui_entry<VoronoiDelaunayDualTransformLogic<>>(r_out, static_cast<uint32_t>(GeometryTransformLogicId::VORONOI_DELAUNAY_DUAL));
+    detail::populate_logic_ui_entry<SDFBytecodeEvalTransformLogic<>>(r_out, static_cast<uint32_t>(GeometryTransformLogicId::SDF_BYTECODE_EVAL));
+    detail::populate_logic_ui_entry<VectorTileDirtyEvalTransformLogic<>>(r_out, static_cast<uint32_t>(GeometryTransformLogicId::VECTOR_TILE_DIRTY_EVAL));
+    detail::populate_logic_ui_entry<SDFDeltaCompactTransformLogic<>>(r_out, static_cast<uint32_t>(GeometryTransformLogicId::SDF_DELTA_COMPACT));
 }
 
 void generate_geometry_query_ui(godot::Dictionary &r_out) {
@@ -69,6 +75,9 @@ void generate_geometry_metadata_ui(godot::Dictionary &r_out) {
         case GeometryTransformLogicId::TENSOR_FIELD_EVALUATE_AND_EIGEN:   return detail::make_transform_task<TensorFieldEvaluateAndEigenTransformLogic<>>();
         case GeometryTransformLogicId::TENSOR_HYPERSTREAMLINE_NETWORK:    return detail::make_transform_task<TensorHyperstreamlineNetworkTransformLogic<>>();
         case GeometryTransformLogicId::VORONOI_DELAUNAY_DUAL:             return detail::make_transform_task<VoronoiDelaunayDualTransformLogic<>>();
+        case GeometryTransformLogicId::SDF_BYTECODE_EVAL:                 return detail::make_transform_task<SDFBytecodeEvalTransformLogic<>>();
+        case GeometryTransformLogicId::VECTOR_TILE_DIRTY_EVAL:            return detail::make_transform_task<VectorTileDirtyEvalTransformLogic<>>();
+        case GeometryTransformLogicId::SDF_DELTA_COMPACT:                 return detail::make_transform_task<SDFDeltaCompactTransformLogic<>>();
         default:                                                          return nullptr;
     }
 }

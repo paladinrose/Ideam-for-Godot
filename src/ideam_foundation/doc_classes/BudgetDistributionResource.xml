@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BudgetDistributionResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Normalized N-category weighted distribution supporting exact stratified quotas and seeded sampling.
+	</brief_description>
+	<description>
+		[BudgetDistributionResource] stores an arbitrary number of named categories whose raw weights normalize to [code]100%[/code]. Each category carries a focus tier ([constant FOCUS_BACKGROUND] through [constant FOCUS_HERO_OUTLIER]), optional semantic tags, and min/max quota bounds. Supports both exact stratified batch quotas (Hamilton / largest-remainder method) and deterministic weighted seeded sampling.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_category">
+			<return type="void" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="weight" type="float" />
+			<param index="2" name="focus_tier" type="int" default="0" />
+			<param index="3" name="tags" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="4" name="min_quota" type="int" default="0" />
+			<param index="5" name="max_quota" type="int" default="-1" />
+			<description>
+				Adds or updates a named category entry. Negative [param max_quota] values represent an unbounded upper limit.
+			</description>
+		</method>
+		<method name="clear_categories">
+			<return type="void" />
+			<description>
+				Removes all category entries from this distribution.
+			</description>
+		</method>
+		<method name="compute_stratified_quotas" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="total_count" type="int" />
+			<param index="1" name="seed" type="int" default="0" />
+			<description>
+				Computes exact integer quotas per category summing to [param total_count] via the largest-remainder method while honoring min/max bounds.
+			</description>
+		</method>
+		<method name="create_70_20_10_preset" qualifiers="static">
+			<return type="BudgetDistributionResource" />
+			<description>
+				Creates a starter 70/20/10 ([code]Baseline[/code] / [code]Variance[/code] / [code]Outlier[/code]) cohesion preset.
+			</description>
+		</method>
+		<method name="generate_stratified_batch" qualifiers="const">
+			<return type="PackedInt32Array" />
+			<param index="0" name="total_count" type="int" />
+			<param index="1" name="seed" type="int" default="0" />
+			<param index="2" name="shuffle" type="bool" default="true" />
+			<description>
+				Returns an array of [param total_count] category indices matching exact stratified quotas, optionally shuffled deterministically with [param seed].
+			</description>
+		</method>
+		<method name="generate_stratified_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="total_count" type="int" />
+			<param index="1" name="seed" type="int" default="0" />
+			<param index="2" name="shuffle" type="bool" default="true" />
+			<description>
+				Returns an array of [param total_count] category names matching exact stratified quotas, optionally shuffled deterministically with [param seed].
+			</description>
+		</method>
+		<method name="get_category_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of categories currently defined.
+			</description>
+		</method>
+		<method name="get_category_focus_tier" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Returns the focus tier integer assigned to [param name], or [constant FOCUS_BACKGROUND] if not found.
+			</description>
+		</method>
+		<method name="get_category_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the ordered list of category names.
+			</description>
+		</method>
+		<method name="get_category_tags" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Returns the semantic tag array assigned to [param name].
+			</description>
+		</method>
+		<method name="get_normalized_percentages" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns normalized category percentages summing to [code]100.0[/code].
+			</description>
+		</method>
+		<method name="get_normalized_weights" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns normalized category weights summing to [code]1.0[/code].
+			</description>
+		</method>
+		<method name="remove_category">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<description>
+				Removes the category matching [param name] and returns [code]true[/code] if found.
+			</description>
+		</method>
+		<method name="sample_category" qualifiers="const">
+			<return type="StringName" />
+			<param index="0" name="seed" type="int" />
+			<description>
+				Draws a single category name via deterministic weighted seeded sampling.
+			</description>
+		</method>
+		<method name="sample_index" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="seed" type="int" />
+			<description>
+				Draws a single category index via deterministic weighted seeded sampling, or [code]-1[/code] if no active category exists.
+			</description>
+		</method>
+		<method name="set_category_weight">
+			<return type="bool" />
+			<param index="0" name="name" type="StringName" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Updates the raw weight of [param name] and returns [code]true[/code] if found.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="categories" type="Array" setter="set_categories" getter="get_categories" default="[]">
+			Array of category [Dictionary] entries containing [code]name[/code], [code]weight[/code], [code]focus_tier[/code], [code]tags[/code], [code]min_quota[/code], [code]max_quota[/code], and [code]enabled[/code].
+		</member>
+		<member name="distribution_name" type="String" setter="set_distribution_name" getter="get_distribution_name" default="&quot;Default Budget&quot;">
+			Human-readable label for this distribution budget.
+		</member>
+	</members>
+	<constants>
+		<constant name="FOCUS_BACKGROUND" value="0">
+			Background or baseline tier elements.
+		</constant>
+		<constant name="FOCUS_SECONDARY" value="1">
+			Secondary local variance and supporting detail elements.
+		</constant>
+		<constant name="FOCUS_FOCAL" value="2">
+			Focal landmarks, vignettes, and active stations.
+		</constant>
+		<constant name="FOCUS_HERO_OUTLIER" value="3">
+			Hero characters, quest-givers, and intentional outliers eligible for budget bypass.
+		</constant>
+	</constants>
+</class>

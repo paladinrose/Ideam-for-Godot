@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="StagedClusterNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 spatial staging node binding a [StagedClusterResource] to child [Socket3D] anchors.
+	</brief_description>
+	<description>
+		[StagedClusterNode3D] hosts a [StagedClusterResource] inside a 3D scene, resolving its ordered phases against child [Socket3D] nodes, cycle-safe [IdeamResourceLink] payloads, and a world-space translated copy of its reservation [SpatialZone].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="advance_phase">
+			<return type="bool" />
+			<param index="0" name="wrap" type="bool" default="false" />
+			<description>
+				Advances to the next causal phase. When already on the last phase, wraps to [code]0[/code] if [param wrap] is [code]true[/code]; otherwise emits [signal cluster_completed] and returns [code]false[/code].
+			</description>
+		</method>
+		<method name="apply_phase_visibility">
+			<return type="void" />
+			<description>
+				Updates child [Socket3D] visibility according to [member active_phase_index] and each phase's [code]hide_previous[/code] setting.
+			</description>
+		</method>
+		<method name="find_phase_socket" qualifiers="const">
+			<return type="Socket3D" />
+			<param index="0" name="phase_index" type="int" />
+			<description>
+				Finds the child [Socket3D] matching the phase's [code]socket_name[/code], falling back to positional child order.
+			</description>
+		</method>
+		<method name="get_active_phase_name" qualifiers="const">
+			<return type="StringName" />
+			<description>
+				Returns the name of the currently active phase, or an empty [StringName].
+			</description>
+		</method>
+		<method name="get_phase_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of phases defined on [member cluster_resource].
+			</description>
+		</method>
+		<method name="get_phase_payload" qualifiers="const">
+			<return type="Resource" />
+			<param index="0" name="phase_index" type="int" />
+			<description>
+				Resolves the [IdeamResourceLink] payload attached to phase [param phase_index].
+			</description>
+		</method>
+		<method name="get_world_spatial_zone" qualifiers="const">
+			<return type="SpatialZone" />
+			<description>
+				Returns a duplicate of [member StagedClusterResource.spatial_zone] translated into world space by this node's transform origin.
+			</description>
+		</method>
+		<method name="reset_cluster">
+			<return type="void" />
+			<description>
+				Resets [member active_phase_index] back to [code]0[/code].
+			</description>
+		</method>
+		<method name="set_active_phase_by_name">
+			<return type="bool" />
+			<param index="0" name="phase_name" type="StringName" />
+			<description>
+				Activates the phase matching [param phase_name] and returns [code]true[/code] if found.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_phase_index" type="int" setter="set_active_phase_index" getter="get_active_phase_index" default="0">
+			Zero-based index of the currently active causal phase.
+		</member>
+		<member name="auto_sync_sockets" type="bool" setter="set_auto_sync_sockets" getter="is_auto_sync_sockets" default="true">
+			When [code]true[/code], automatically calls [method apply_phase_visibility] whenever the resource or active phase changes.
+		</member>
+		<member name="cluster_resource" type="StagedClusterResource" setter="set_cluster_resource" getter="get_cluster_resource">
+			Backing [StagedClusterResource] defining causal phases, stage apron zone, and optional elastic cycle.
+		</member>
+	</members>
+	<signals>
+		<signal name="cluster_completed">
+			<description>
+				Emitted when [method advance_phase] is called on the final phase with [code]wrap = false[/code].
+			</description>
+		</signal>
+		<signal name="phase_changed">
+			<param index="0" name="from_index" type="int" />
+			<param index="1" name="to_index" type="int" />
+			<param index="2" name="phase_name" type="StringName" />
+			<description>
+				Emitted when [member active_phase_index] changes.
+			</description>
+		</signal>
+	</signals>
+</class>

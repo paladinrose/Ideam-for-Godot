@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialStratificationResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		N-band spatial stratification resource along X, Y, Z, Radial, or PathT axes with scale compression curves.
+	</brief_description>
+	<description>
+		[SpatialStratificationResource] partitions space into semantic bands along an arbitrary axis to drive forced-perspective upper stories, vertical street/mid/roofline architectural tiers, or radial macro/meso/micro readability rings. Embeds a [BudgetDistributionResource] to allocate normalized detail shares per band.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_band">
+			<return type="void" />
+			<param index="0" name="role" type="StringName" />
+			<param index="1" name="range_min" type="float" />
+			<param index="2" name="range_max" type="float" />
+			<param index="3" name="scale_start" type="float" default="1.0" />
+			<param index="4" name="scale_end" type="float" default="1.0" />
+			<param index="5" name="focus_tier" type="int" default="0" />
+			<param index="6" name="tags" type="PackedStringArray" default="PackedStringArray()" />
+			<param index="7" name="detail_weight" type="float" default="1.0" />
+			<description>
+				Adds or updates a named stratification band and synchronizes its [param detail_weight] into [member detail_distribution].
+			</description>
+		</method>
+		<method name="clear_bands">
+			<return type="void" />
+			<description>
+				Removes all bands and clears [member detail_distribution].
+			</description>
+		</method>
+		<method name="evaluate_band_index" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="path_t" type="float" default="0.0" />
+			<description>
+				Returns the active band index containing [param position] (or [param path_t]), or [code]-1[/code] if none match.
+			</description>
+		</method>
+		<method name="evaluate_band_role" qualifiers="const">
+			<return type="StringName" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="path_t" type="float" default="0.0" />
+			<description>
+				Returns the role name of the band containing [param position], or an empty [StringName].
+			</description>
+		</method>
+		<method name="evaluate_band_tags" qualifiers="const">
+			<return type="PackedStringArray" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="path_t" type="float" default="0.0" />
+			<description>
+				Returns the semantic tag array for the band containing [param position].
+			</description>
+		</method>
+		<method name="evaluate_scale_factor" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="position" type="Vector3" />
+			<param index="1" name="path_t" type="float" default="0.0" />
+			<description>
+				Returns the linearly interpolated scale compression multiplier for [param position], or [code]1.0[/code] outside all bands.
+			</description>
+		</method>
+		<method name="get_band_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of configured stratification bands.
+			</description>
+		</method>
+		<method name="remove_band">
+			<return type="bool" />
+			<param index="0" name="role" type="StringName" />
+			<description>
+				Removes the band matching [param role] and returns [code]true[/code] if found.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="axis" type="int" setter="set_axis" getter="get_axis" default="1">
+			Evaluation axis ([constant AXIS_X] through [constant AXIS_PATH_T]).
+		</member>
+		<member name="bands" type="Array" setter="set_bands" getter="get_bands" default="[]">
+			Array of band dictionaries containing [code]role[/code], [code]range_min[/code], [code]range_max[/code], [code]scale_start[/code], [code]scale_end[/code], [code]focus_tier[/code], [code]tags[/code], and [code]enabled[/code].
+		</member>
+		<member name="detail_distribution" type="BudgetDistributionResource" setter="set_detail_distribution" getter="get_detail_distribution">
+			Embedded [BudgetDistributionResource] tracking relative detail share weights across bands.
+		</member>
+		<member name="origin" type="Vector3" setter="set_origin" getter="get_origin" default="Vector3(0, 0, 0)">
+			Reference origin subtracted before projecting positions onto [member axis].
+		</member>
+		<member name="stratification_name" type="String" setter="set_stratification_name" getter="get_stratification_name" default="&quot;Default Stratification&quot;">
+			Human-readable label for this stratification resource.
+		</member>
+	</members>
+	<constants>
+		<constant name="AXIS_X" value="0">
+			Stratify along relative world X coordinate.
+		</constant>
+		<constant name="AXIS_Y" value="1">
+			Stratify along relative world Y height.
+		</constant>
+		<constant name="AXIS_Z" value="2">
+			Stratify along relative world Z coordinate.
+		</constant>
+		<constant name="AXIS_RADIAL" value="3">
+			Stratify by Euclidean radial distance from [member origin].
+		</constant>
+		<constant name="AXIS_PATH_T" value="4">
+			Stratify along explicit normalized path coordinate [code]path_t[/code].
+		</constant>
+	</constants>
+</class>

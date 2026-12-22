@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFVolumeNode3D" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Representation-tier-aware 3D node bridging octahedral impostors, baked meshes, paged vector tiles, and live SDF raymarching.
+	</brief_description>
+	<description>
+		[SDFVolumeNode3D] hosts an [SDFFieldResource] and seamlessly transitions between [code]IMPOSTOR[/code] (Tier 0), [code]BAKED_MESH[/code] (Tier 1), [code]BAKED_MESH_VECTOR_TILE[/code] (Tier 2), and [code]LIVE_SDF[/code] (Tier 3). Supports Marching Tetrahedra [ArrayMesh] and collider baking, [Theme3DResource]/[PaletteBudgetResource] semantic shading, and O(1) append-only CSG carving.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="apply_paged_vector_tile">
+			<return type="bool" />
+			<param index="0" name="tile_id" type="int" />
+			<description>
+				Requests and rasterizes [param tile_id] from [member vector_tile_cache], binding albedo and normal atlas textures onto the baked mesh material (Tier 2).
+			</description>
+		</method>
+		<method name="bake_array_mesh">
+			<return type="ArrayMesh" />
+			<param index="0" name="resolution" type="int" default="24" />
+			<description>
+				Extracts and caches a manifold Marching Tetrahedra [ArrayMesh] from [member sdf_field].
+			</description>
+		</method>
+		<method name="bake_collision_shape">
+			<return type="Shape3D" />
+			<param index="0" name="convex" type="bool" default="false" />
+			<param index="1" name="resolution" type="int" default="16" />
+			<description>
+				Extracts a [ConcavePolygonShape3D] or [ConvexPolygonShape3D] collider from [member sdf_field], clearing [code]NEEDS_PHYSICS_REBAKE[/code] and syncing the internal [StaticBody3D] when [member auto_sync_collider] is enabled.
+			</description>
+		</method>
+		<method name="carve_sphere">
+			<return type="void" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<param index="1" name="radius" type="float" default="0.25" />
+			<param index="2" name="smooth_k" type="float" default="0.04" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<description>
+				Appends a live spherical CSG carve delta to [member sdf_field], flags [code]DIRTY_SDF_DELTA | NEEDS_PHYSICS_REBAKE[/code], and promotes to [code]LIVE_SDF[/code] when [member render_mode] is [constant MODE_AUTO_TIER].
+			</description>
+		</method>
+		<method name="clear_entity_flags">
+			<return type="void" />
+			<param index="0" name="mask" type="int" />
+			<description>
+				Clears the specified bitmask bits from the node's internal render-tier sync flags.
+			</description>
+		</method>
+		<method name="get_active_representation_name" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the human-readable name of the currently active representation tier ([code]IMPOSTOR[/code], [code]BAKED_MESH[/code], [code]BAKED_MESH_VECTOR_TILE[/code], or [code]LIVE_SDF[/code]).
+			</description>
+		</method>
+		<method name="get_entity_flags" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the current [code]render_tier_flags[/code] bitmask for this node.
+			</description>
+		</method>
+		<method name="get_gpu_bridge" qualifiers="const">
+			<return type="SDFGpuBridge" />
+			<description>
+				Returns the owned [SDFGpuBridge] driving Forward+ raymarch textures and shader uniforms.
+			</description>
+		</method>
+		<method name="refresh_representation">
+			<return type="void" />
+			<description>
+				Synchronizes the internal [MeshInstance3D] geometry and material to match [member render_mode] and [member active_render_tier].
+			</description>
+		</method>
+		<method name="transition_to_baked_mesh">
+			<return type="void" />
+			<description>
+				Transitions immediately to baked [ArrayMesh] representation (Tier 1).
+			</description>
+		</method>
+		<method name="transition_to_live_sdf">
+			<return type="void" />
+			<description>
+				Transitions immediately to live Forward+ SDF raymarch preview (Tier 3).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_render_tier" type="int" setter="set_active_render_tier" getter="get_active_render_tier" default="1">
+			Current multi-representation tier index (`0..3`).
+		</member>
+		<member name="auto_sync_collider" type="bool" setter="set_auto_sync_collider" getter="get_auto_sync_collider" default="false">
+			When [code]true[/code], [method bake_collision_shape] updates an internal [StaticBody3D]/[CollisionShape3D].
+		</member>
+		<member name="bake_resolution" type="int" setter="set_bake_resolution" getter="get_bake_resolution" default="24">
+			Voxel resolution per axis used when baking [ArrayMesh] geometry (`8..64`).
+		</member>
+		<member name="focus_tier" type="int" setter="set_focus_tier" getter="get_focus_tier" default="0">
+			Focus tier index passed to [PaletteBudgetResource] clamping (`0..3`).
+		</member>
+		<member name="impostor_atlas" type="OctahedralImpostorAtlas" setter="set_impostor_atlas" getter="get_impostor_atlas">
+			Optional octahedral impostor atlas used for Tier 0 HLOD rendering.
+		</member>
+		<member name="palette_budget" type="PaletteBudgetResource" setter="set_palette_budget" getter="get_palette_budget">
+			Optional palette budget resource enforcing live color clamping.
+		</member>
+		<member name="render_mode" type="int" setter="set_render_mode" getter="get_render_mode" enum="SDFVolumeNode3D.RenderMode" default="0">
+			Controls whether tier switching is automatic or pinned to a single representation.
+		</member>
+		<member name="sdf_field" type="SDFFieldResource" setter="set_sdf_field" getter="get_sdf_field">
+			Compiled SDF bytecode resource driving mesh baking and live raymarching.
+		</member>
+		<member name="theme_3d" type="Theme3DResource" setter="set_theme_3d" getter="get_theme_3d">
+			Optional 3D theme cascade supplying 8 semantic material slots for fillet blending.
+		</member>
+		<member name="vector_tile_cache" type="PagedVectorTileCache" setter="set_vector_tile_cache" getter="get_vector_tile_cache">
+			Optional paged vector tile cache providing Tier 2 albedo and normal atlases.
+		</member>
+		<member name="weathering_profile" type="SurfaceAccumulationProfile" setter="set_weathering_profile" getter="get_weathering_profile">
+			Optional surface accumulation profile driving directional/crevice weathering in Live SDF mode.
+		</member>
+	</members>
+	<constants>
+		<constant name="MODE_AUTO_TIER" value="0" enum="RenderMode">
+			Follows [member active_render_tier] and promotes automatically to Live SDF on live carve ops.
+		</constant>
+		<constant name="MODE_BAKED_MESH" value="1" enum="RenderMode">
+			Pins representation to baked polygon mesh (Tier 1 or Tier 2).
+		</constant>
+		<constant name="MODE_LIVE_SDF" value="2" enum="RenderMode">
+			Pins representation to live Forward+ SDF raymarch proxy (Tier 3).
+		</constant>
+		<constant name="MODE_IMPOSTOR" value="3" enum="RenderMode">
+			Pins representation to octahedral impostor billboard (Tier 0).
+		</constant>
+	</constants>
+</class>

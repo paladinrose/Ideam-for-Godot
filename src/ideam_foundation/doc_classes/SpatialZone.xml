@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SpatialZone" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Analytic spatial reservation, interference, sightline, or quiet-zone volume ([code]SPHERE[/code], [code]BOX[/code], or [code]CONE[/code]).
+	</brief_description>
+	<description>
+		[SpatialZone] describes a prioritized spatial volume participating in one or more interference channels ([constant CHANNEL_ACOUSTIC], [constant CHANNEL_VISUAL], [constant CHANNEL_TRAFFIC], [constant CHANNEL_EXCLUSION], [constant CHANNEL_QUIET_ZONE]). Evaluated in pure C++26 by [SpatialInterferenceSolver] and [PerturbationProfileResource].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="contains_point" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="point" type="Vector3" />
+			<description>
+				Returns [code]true[/code] if [param point] falls within the zone core or falloff apron.
+			</description>
+		</method>
+		<method name="evaluate_membership" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="point" type="Vector3" />
+			<description>
+				Evaluates smooth membership in [code][0.0, 1.0][/code] at [param point] ([code]1.0[/code] inside the core, tapering smoothly across [member falloff_radius]).
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="center" type="Vector3" setter="set_center" getter="get_center" default="Vector3(0, 0, 0)">
+			Volume center (or cone apex when [member shape] is [constant SHAPE_CONE]).
+		</member>
+		<member name="channel_mask" type="int" setter="set_channel_mask" getter="get_channel_mask" default="8">
+			Bitmask of [code]CHANNEL_*[/code] flags specifying which interference/reservation channels this zone participates in.
+		</member>
+		<member name="cone_half_angle_deg" type="float" setter="set_cone_half_angle_deg" getter="get_cone_half_angle_deg" default="30.0">
+			Half-angle in degrees when [member shape] is [constant SHAPE_CONE].
+		</member>
+		<member name="contrast_multiplier" type="float" setter="set_contrast_multiplier" getter="get_contrast_multiplier" default="1.0">
+			Contrast damping multiplier applied by quiet zones ([constant CHANNEL_QUIET_ZONE]).
+		</member>
+		<member name="density_multiplier" type="float" setter="set_density_multiplier" getter="get_density_multiplier" default="1.0">
+			Density damping multiplier applied by quiet zones ([constant CHANNEL_QUIET_ZONE]).
+		</member>
+		<member name="direction" type="Vector3" setter="set_direction" getter="get_direction" default="Vector3(0, 0, -1)">
+			Forward unit direction axis for [constant SHAPE_CONE] zones.
+		</member>
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="true">
+			Toggles whether this zone participates in solver queries.
+		</member>
+		<member name="falloff_radius" type="float" setter="set_falloff_radius" getter="get_falloff_radius" default="0.0">
+			Smooth outer taper distance beyond the core shape boundary.
+		</member>
+		<member name="half_extents" type="Vector3" setter="set_half_extents" getter="get_half_extents" default="Vector3(1, 1, 1)">
+			Half-extents used when [member shape] is [constant SHAPE_BOX].
+		</member>
+		<member name="priority" type="int" setter="set_priority" getter="get_priority" default="0">
+			Reservation priority (higher priority zones block or override lower priority requests).
+		</member>
+		<member name="radius" type="float" setter="set_radius" getter="get_radius" default="2.0">
+			Radius for [constant SHAPE_SPHERE] or length for [constant SHAPE_CONE].
+		</member>
+		<member name="shape" type="int" setter="set_shape" getter="get_shape" default="0">
+			Volume geometry type ([constant SHAPE_SPHERE], [constant SHAPE_BOX], or [constant SHAPE_CONE]).
+		</member>
+		<member name="zone_id" type="int" setter="set_zone_id" getter="get_zone_id" default="0">
+			Optional unique identifier used for deduplication and self-exclusion during solver queries.
+		</member>
+		<member name="zone_name" type="String" setter="set_zone_name" getter="get_zone_name" default="&quot;Spatial Zone&quot;">
+			Human-readable zone label.
+		</member>
+	</members>
+	<constants>
+		<constant name="SHAPE_SPHERE" value="0">
+			Isotropic spherical volume.
+		</constant>
+		<constant name="SHAPE_BOX" value="1">
+			Axis-aligned bounding box volume.
+		</constant>
+		<constant name="SHAPE_CONE" value="2">
+			Directional sightline/attention cone volume.
+		</constant>
+		<constant name="CHANNEL_NONE" value="0">
+			No active channel flags.
+		</constant>
+		<constant name="CHANNEL_ACOUSTIC" value="1">
+			Audio/banter interference channel.
+		</constant>
+		<constant name="CHANNEL_VISUAL" value="2">
+			Visual/sightline blocking channel.
+		</constant>
+		<constant name="CHANNEL_TRAFFIC" value="4">
+			Foot-traffic and circulation reservation channel.
+		</constant>
+		<constant name="CHANNEL_EXCLUSION" value="8">
+			Hard placement exclusion apron channel.
+		</constant>
+		<constant name="CHANNEL_QUIET_ZONE" value="16">
+			Negative-space density/contrast damping channel.
+		</constant>
+		<constant name="CHANNEL_ALL" value="31">
+			Bitwise union of all spatial channels.
+		</constant>
+	</constants>
+</class>

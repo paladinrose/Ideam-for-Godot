@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PaletteBudgetResource" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Chromatic budget combining weighted swatch distribution with per-tier HSV clamp envelopes and hero bypass.
+	</brief_description>
+	<description>
+		[PaletteBudgetResource] implements the "Squint Test" chromatic budget contract. It embeds a [BudgetDistributionResource] for swatch/role weighting alongside per-focus-tier HSV saturation, value, contrast, and hue-shift clamp envelopes backed by pure C++26 math ([method clamp_color] / [method clamp_colors]). Hero and outlier tiers bypass clamping by default so key characters and focal props pop cleanly against damped backdrops.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_swatch">
+			<return type="void" />
+			<param index="0" name="role" type="StringName" />
+			<param index="1" name="color" type="Color" />
+			<param index="2" name="weight" type="float" default="1.0" />
+			<param index="3" name="focus_tier" type="int" default="0" />
+			<param index="4" name="is_accent" type="bool" default="false" />
+			<param index="5" name="hue_jitter" type="float" default="0.02" />
+			<param index="6" name="val_jitter" type="float" default="0.05" />
+			<description>
+				Adds or updates a palette swatch role and synchronizes its weight into [member swatch_distribution].
+			</description>
+		</method>
+		<method name="clamp_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="color" type="Color" />
+			<param index="1" name="focus_tier" type="int" default="0" />
+			<param index="2" name="force_bypass" type="bool" default="false" />
+			<description>
+				Clamps [param color] against the HSV/value/contrast envelope for [param focus_tier] unless bypassed by the tier or [param force_bypass].
+			</description>
+		</method>
+		<method name="clamp_colors" qualifiers="const">
+			<return type="PackedColorArray" />
+			<param index="0" name="colors" type="PackedColorArray" />
+			<param index="1" name="focus_tier" type="int" default="0" />
+			<param index="2" name="force_bypass" type="bool" default="false" />
+			<description>
+				Clamps an entire [PackedColorArray] batch against the envelope for [param focus_tier] unless bypassed.
+			</description>
+		</method>
+		<method name="clear_swatches">
+			<return type="void" />
+			<description>
+				Removes all swatches and clears categories inside [member swatch_distribution].
+			</description>
+		</method>
+		<method name="get_swatch_colors" qualifiers="const">
+			<return type="PackedColorArray" />
+			<description>
+				Returns the unjittered base [Color] array for all configured swatches.
+			</description>
+		</method>
+		<method name="get_swatch_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of swatches configured in this palette budget.
+			</description>
+		</method>
+		<method name="get_tier_clamp" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="focus_tier" type="int" />
+			<description>
+				Returns a copy of the HSV clamp envelope [Dictionary] for [param focus_tier].
+			</description>
+		</method>
+		<method name="remove_swatch">
+			<return type="bool" />
+			<param index="0" name="role" type="StringName" />
+			<description>
+				Removes the swatch matching [param role] and its distribution entry, returning [code]true[/code] if found.
+			</description>
+		</method>
+		<method name="sample_color" qualifiers="const">
+			<return type="Color" />
+			<param index="0" name="seed" type="int" />
+			<param index="1" name="focus_tier" type="int" default="0" />
+			<param index="2" name="force_bypass" type="bool" default="false" />
+			<description>
+				Samples a single weighted swatch color with deterministic jitter clamped to [param focus_tier].
+			</description>
+		</method>
+		<method name="sample_color_batch" qualifiers="const">
+			<return type="PackedColorArray" />
+			<param index="0" name="count" type="int" />
+			<param index="1" name="seed" type="int" />
+			<param index="2" name="focus_tier" type="int" default="0" />
+			<param index="3" name="stratified" type="bool" default="true" />
+			<param index="4" name="force_bypass" type="bool" default="false" />
+			<description>
+				Samples a batch of [param count] jittered swatch colors using stratified quotas (when [param stratified] is [code]true[/code]) or pure weighted sampling.
+			</description>
+		</method>
+		<method name="set_tier_clamp">
+			<return type="void" />
+			<param index="0" name="focus_tier" type="int" />
+			<param index="1" name="min_sat" type="float" />
+			<param index="2" name="max_sat" type="float" />
+			<param index="3" name="min_val" type="float" />
+			<param index="4" name="max_val" type="float" />
+			<param index="5" name="bypass_clamp" type="bool" default="false" />
+			<param index="6" name="contrast_scale" type="float" default="1.0" />
+			<param index="7" name="hue_shift_limit" type="float" default="0.08" />
+			<description>
+				Configures the HSV saturation, value, contrast, hue-shift, and bypass settings for [param focus_tier].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="palette_name" type="String" setter="set_palette_name" getter="get_palette_name" default="&quot;Default Palette Budget&quot;">
+			Human-readable label for this palette budget.
+		</member>
+		<member name="swatch_distribution" type="BudgetDistributionResource" setter="set_swatch_distribution" getter="get_swatch_distribution">
+			Embedded [BudgetDistributionResource] governing swatch role weights and stratified sampling.
+		</member>
+		<member name="swatches" type="Array" setter="set_swatches" getter="get_swatches" default="[]">
+			Array of swatch dictionaries containing [code]role[/code], [code]color[/code], [code]focus_tier[/code], [code]is_accent[/code], [code]hue_jitter[/code], and [code]val_jitter[/code].
+		</member>
+		<member name="tier_clamps" type="Dictionary" setter="set_tier_clamps" getter="get_tier_clamps" default="{}">
+			Dictionary mapping focus tier integers ([code]0..3[/code]) to HSV/value/contrast clamp dictionaries.
+		</member>
+	</members>
+</class>

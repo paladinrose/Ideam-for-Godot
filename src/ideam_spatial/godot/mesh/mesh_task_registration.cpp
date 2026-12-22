@@ -11,6 +11,7 @@
 #include "core/mesh/transform_logic/bounds_extraction_transform_logic.h"
 #include "core/mesh/transform_logic/edge_split_tear_transform_logic.h"
 #include "core/mesh/transform_logic/face_center_and_area_transform_logic.h"
+#include "core/mesh/transform_logic/impostor_angle_pack_transform_logic.h"
 #include "core/mesh/transform_logic/mesh_attribute_region_commit_transform_logic.h"
 #include "core/mesh/transform_logic/mesh_bounds_sync_transform_logic.h"
 #include "core/mesh/transform_logic/mesh_hole_punch_boolean_transform_logic.h"
@@ -69,6 +70,7 @@ void generate_mesh_transform_ui(godot::Dictionary &r_out) {
     detail::populate_logic_ui_entry<QuadricMeshDecimateTransformLogic<>>(r_out, static_cast<uint32_t>(MeshTransformLogicId::QUADRIC_MESH_DECIMATE));
     detail::populate_logic_ui_entry<TangentRecalcTransformLogic<>>(r_out, static_cast<uint32_t>(MeshTransformLogicId::TANGENT_RECALC));
     detail::populate_logic_ui_entry<VoronoiMeshFractureTransformLogic<>>(r_out, static_cast<uint32_t>(MeshTransformLogicId::VORONOI_MESH_FRACTURE));
+    detail::populate_logic_ui_entry<ImpostorAnglePackTransformLogic<>>(r_out, static_cast<uint32_t>(MeshTransformLogicId::IMPOSTOR_ANGLE_PACK));
 }
 
 void generate_mesh_query_ui(godot::Dictionary &r_out) {
@@ -119,6 +121,7 @@ void generate_mesh_metadata_ui(godot::Dictionary &r_out) {
         case MeshTransformLogicId::QUADRIC_MESH_DECIMATE:        return detail::make_transform_task<QuadricMeshDecimateTransformLogic<>>();
         case MeshTransformLogicId::TANGENT_RECALC:               return detail::make_transform_task<TangentRecalcTransformLogic<>>();
         case MeshTransformLogicId::VORONOI_MESH_FRACTURE:        return detail::make_transform_task<VoronoiMeshFractureTransformLogic<>>();
+        case MeshTransformLogicId::IMPOSTOR_ANGLE_PACK:          return detail::make_transform_task<ImpostorAnglePackTransformLogic<>>();
         default:                                                 return nullptr;
     }
 }

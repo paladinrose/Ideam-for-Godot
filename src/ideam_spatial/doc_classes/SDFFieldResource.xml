@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFFieldResource" inherits="GeometryResource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Unified 2D/3D SDF bytecode compiler Resource with appendable per-instance CSG deltas.
+	</brief_description>
+	<description>
+		[SDFFieldResource] wraps [code]SDFFieldCompiler[/code] and [code]SDFBytecodeStream[/code] to compile Geometry, Vector, Splines, Tiles, and Design inputs into a single 32-byte GPU-aligned [code]SDFInstructionPOD[/code] stream. Per-instance CSG delta carving/union operations append in O(1) without mutating or recompiling the immutable base stream.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_box_2d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="half_extents" type="Vector2" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<param index="3" name="combine" type="int" default="0" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 2D axis-aligned box primitive into the base stream.
+			</description>
+		</method>
+		<method name="add_box_3d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="half_extents" type="Vector3" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<param index="3" name="combine" type="int" default="0" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 3D axis-aligned box primitive into the base stream.
+			</description>
+		</method>
+		<method name="add_capsule_3d">
+			<return type="void" />
+			<param index="0" name="a" type="Vector3" />
+			<param index="1" name="b" type="Vector3" />
+			<param index="2" name="radius" type="float" default="0.1" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<param index="4" name="combine" type="int" default="0" />
+			<param index="5" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits an analytic 3D capsule primitive between [param a] and [param b].
+			</description>
+		</method>
+		<method name="add_circle_2d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector2" />
+			<param index="1" name="radius" type="float" default="0.5" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<param index="3" name="combine" type="int" default="0" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 2D circle primitive into the base stream.
+			</description>
+		</method>
+		<method name="add_cylinder_3d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="radius" type="float" default="0.3" />
+			<param index="2" name="half_height" type="float" default="0.5" />
+			<param index="3" name="rounding" type="float" default="0.0" />
+			<param index="4" name="style_slot" type="int" default="0" />
+			<param index="5" name="combine" type="int" default="0" />
+			<param index="6" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 3D vertical cylinder primitive with optional edge rounding.
+			</description>
+		</method>
+		<method name="add_ellipsoid_3d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="radii" type="Vector3" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<param index="3" name="combine" type="int" default="0" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 3D ellipsoid primitive into the base stream.
+			</description>
+		</method>
+		<method name="add_rounded_box_3d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="half_extents" type="Vector3" />
+			<param index="2" name="rounding" type="float" default="0.05" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<param index="4" name="combine" type="int" default="0" />
+			<param index="5" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a rounded 3D box primitive into the base stream.
+			</description>
+		</method>
+		<method name="add_sphere_3d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<param index="3" name="combine" type="int" default="0" />
+			<param index="4" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 3D sphere primitive into the base stream.
+			</description>
+		</method>
+		<method name="add_torus_3d">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="major_radius" type="float" default="0.5" />
+			<param index="2" name="minor_radius" type="float" default="0.15" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<param index="4" name="combine" type="int" default="0" />
+			<param index="5" name="smooth_k" type="float" default="0.0" />
+			<description>
+				Emits a 3D torus primitive into the base stream.
+			</description>
+		</method>
+		<method name="append_delta_carve_box">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="half_extents" type="Vector3" />
+			<param index="2" name="rounding" type="float" default="0.02" />
+			<param index="3" name="smooth_k" type="float" default="0.0" />
+			<param index="4" name="style_slot" type="int" default="0" />
+			<description>
+				Appends a subtractive box CSG delta without modifying the immutable base op stream.
+			</description>
+		</method>
+		<method name="append_delta_carve_capsule">
+			<return type="void" />
+			<param index="0" name="a" type="Vector3" />
+			<param index="1" name="b" type="Vector3" />
+			<param index="2" name="radius" type="float" default="0.15" />
+			<param index="3" name="smooth_k" type="float" default="0.04" />
+			<param index="4" name="style_slot" type="int" default="0" />
+			<description>
+				Appends a subtractive capsule CSG delta without modifying the immutable base op stream.
+			</description>
+		</method>
+		<method name="append_delta_carve_sphere">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="radius" type="float" default="0.25" />
+			<param index="2" name="smooth_k" type="float" default="0.04" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<description>
+				Appends a subtractive sphere CSG delta (carving/erosion/dent) without modifying the base op stream.
+			</description>
+		</method>
+		<method name="append_delta_union_sphere">
+			<return type="void" />
+			<param index="0" name="center" type="Vector3" />
+			<param index="1" name="radius" type="float" default="0.25" />
+			<param index="2" name="smooth_k" type="float" default="0.04" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<description>
+				Appends an additive sphere CSG delta without modifying the immutable base op stream.
+			</description>
+		</method>
+		<method name="bake_3d_distance_field_bytes" qualifiers="const">
+			<return type="PackedByteArray" />
+			<param index="0" name="resolution" type="Vector3i" default="Vector3i(16, 16, 16)" />
+			<param index="1" name="bounds" type="AABB" default="AABB(-1, -1, -1, 2, 2, 2)" />
+			<description>
+				Bakes a row-major 3D float32 signed distance volume into raw bytes suitable for [code]R32_SFLOAT[/code] [Texture3DRD] upload.
+			</description>
+		</method>
+		<method name="bake_array_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="resolution" type="int" default="24" />
+			<param index="1" name="bounds_override" type="AABB" default="AABB(0, 0, 0, 0, 0, 0)" />
+			<description>
+				Extracts a manifold Marching Tetrahedra [ArrayMesh] with smooth outward analytic SDF gradient normals and triplanar box-projected UVs.
+			</description>
+		</method>
+		<method name="bake_to_sdf_grid_2d" qualifiers="const">
+			<return type="SDFGrid2DResource" />
+			<param index="0" name="resolution" type="Vector2i" default="Vector2i(64, 64)" />
+			<param index="1" name="bounds" type="Rect2" default="Rect2(-2, -2, 4, 4)" />
+			<description>
+				Evaluates the compiled 2D SDF bytecode into a [SDFGrid2DResource].
+			</description>
+		</method>
+		<method name="build_instruction_texture_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Packs base and delta [code]SDFInstructionPOD[/code] entries into a 1D [code]Image.FORMAT_RGBAF[/code] texture (2 texels per instruction).
+			</description>
+		</method>
+		<method name="build_payload_texture_image" qualifiers="const">
+			<return type="Image" />
+			<description>
+				Packs auxiliary [code]SDFPayloadVec4POD[/code] entries into a 1D [code]Image.FORMAT_RGBAF[/code] texture.
+			</description>
+		</method>
+		<method name="clear_deltas">
+			<return type="void" />
+			<description>
+				Clears only the per-instance delta slice, restoring the immutable base SDF field.
+			</description>
+		</method>
+		<method name="clear_field">
+			<return type="void" />
+			<description>
+				Clears base instructions, delta instructions, payloads, and cached bounds.
+			</description>
+		</method>
+		<method name="combine_last">
+			<return type="void" />
+			<param index="0" name="combine" type="int" default="0" />
+			<param index="1" name="smooth_k" type="float" default="0.0" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<description>
+				Emits a binary CSG combinator operating on the top two stack items.
+			</description>
+		</method>
+		<method name="compile_from_blueprint">
+			<return type="void" />
+			<param index="0" name="blueprint" type="BlueprintResource" />
+			<param index="1" name="wall_style_slot" type="int" default="0" />
+			<description>
+				Compiles walls and subtracts door/window/archway apertures from a [BlueprintResource].
+			</description>
+		</method>
+		<method name="compile_from_csg_spline_node">
+			<return type="void" />
+			<param index="0" name="node" type="CSGSplineNode3D" />
+			<param index="1" name="style_slot" type="int" default="0" />
+			<description>
+				Compiles a [CSGSplineNode3D] hierarchy into unified SDF bytecode.
+			</description>
+		</method>
+		<method name="compile_from_form_scaffold">
+			<return type="void" />
+			<param index="0" name="scaffold" type="FormScaffoldResource" />
+			<param index="1" name="smooth_k" type="float" default="0.04" />
+			<description>
+				Compiles all evaluated Loomis volumes of a [FormScaffoldResource] into closed-form SDF primitives.
+			</description>
+		</method>
+		<method name="compile_from_metamorphic_scaffold">
+			<return type="void" />
+			<param index="0" name="scaffold" type="FormScaffoldResource" />
+			<param index="1" name="mutation" type="MetamorphicMutationResource" />
+			<param index="2" name="phase" type="float" default="1.0" />
+			<param index="3" name="smooth_k" type="float" default="0.04" />
+			<description>
+				Evaluates [MetamorphicMutationResource] phase rules over a [FormScaffoldResource] baseline and emits both mutated Loomis volumes and progressive CSG biomass, radial, chain, and branch eruptions.
+			</description>
+		</method>
+		<method name="subtract_aperture_cutout">
+			<return type="void" />
+			<param index="0" name="local_center" type="Vector3" />
+			<param index="1" name="half_extents" type="Vector3" />
+			<param index="2" name="wall_thickness" type="float" default="0.3" />
+			<param index="3" name="arch_crown_radius" type="float" default="0.0" />
+			<param index="4" name="wall_transform" type="Transform3D" default="Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)" />
+			<param index="5" name="style_slot" type="int" default="0" />
+			<description>
+				Subtracts a rectangular or arched [code]ApertureCutoutPod[/code] cutout oriented by [param wall_transform] from the active SDF volume stack.
+			</description>
+		</method>
+		<method name="compile_from_polygon_2d">
+			<return type="void" />
+			<param index="0" name="polygon" type="Polygon2DResource" />
+			<param index="1" name="rounding" type="float" default="0.0" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<description>
+				Compiles a [Polygon2DResource] contour into a 2D polygon SDF instruction.
+			</description>
+		</method>
+		<method name="compile_from_spline_2d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline2DResource" />
+			<param index="1" name="radius" type="float" default="0.05" />
+			<param index="2" name="closed_polygon" type="bool" default="true" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<param index="4" name="subdivisions" type="int" default="12" />
+			<description>
+				Compiles a [Spline2DResource] into a closed polygon or capsule-segment chain SDF.
+			</description>
+		</method>
+		<method name="compile_from_spline_3d">
+			<return type="void" />
+			<param index="0" name="spline" type="Spline3DResource" />
+			<param index="1" name="radius" type="float" default="0.1" />
+			<param index="2" name="style_slot" type="int" default="0" />
+			<param index="3" name="subdivisions" type="int" default="12" />
+			<param index="4" name="smooth_k" type="float" default="0.02" />
+			<description>
+				Compiles a [Spline3DResource] as a smoothly unioned analytic capsule chain.
+			</description>
+		</method>
+		<method name="compile_from_vector_graphic">
+			<return type="void" />
+			<param index="0" name="graphic" type="VectorGraphicResource" />
+			<description>
+				Lowers a [VectorGraphicResource] (base + overlays) into 2D SDF bytecode.
+			</description>
+		</method>
+		<method name="compile_from_wallpaper_tiling">
+			<return type="void" />
+			<param index="0" name="tiling" type="WallpaperTilingResource" />
+			<param index="1" name="style_slot" type="int" default="0" />
+			<param index="2" name="subdivisions" type="int" default="8" />
+			<param index="3" name="with_wallpaper_fold" type="bool" default="true" />
+			<description>
+				Compiles a [WallpaperTilingResource] prototile with optional Euclidean wallpaper domain folding.
+			</description>
+		</method>
+		<method name="evaluate_gradient_3d" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="pos" type="Vector3" />
+			<param index="1" name="epsilon" type="float" default="0.001" />
+			<description>
+				Evaluates the normalized 4-tap tetrahedron SDF surface normal at [param pos].
+			</description>
+		</method>
+		<method name="evaluate_sample_3d" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="pos" type="Vector3" />
+			<description>
+				Evaluates the 3D SDF sample returning [code]{distance, style_a, style_b, blend}[/code].
+			</description>
+		</method>
+		<method name="evaluate_sdf_2d" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="pos" type="Vector2" />
+			<description>
+				Evaluates the compiled 2D signed distance at [param pos].
+			</description>
+		</method>
+		<method name="evaluate_sdf_3d" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="pos" type="Vector3" />
+			<description>
+				Evaluates the compiled 3D signed distance (base + deltas) at [param pos].
+			</description>
+		</method>
+		<method name="get_base_op_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of immutable base instructions.
+			</description>
+		</method>
+		<method name="get_bounds_3d" qualifiers="const">
+			<return type="AABB" />
+			<description>
+				Returns the evaluated local 3D bounding box covering compiled base and additive delta ops.
+			</description>
+		</method>
+		<method name="get_delta_op_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of appended per-instance CSG delta instructions.
+			</description>
+		</method>
+		<method name="get_payload_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of auxiliary [code]SDFPayloadVec4POD[/code] entries.
+			</description>
+		</method>
+		<method name="get_revision" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the monotonically incremented stream revision number.
+			</description>
+		</method>
+		<method name="pack_instructions_ssbo" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Packs the 32-byte slice header followed by base and delta [code]SDFInstructionPOD[/code] entries for SSBO upload.
+			</description>
+		</method>
+		<method name="pack_payloads_ssbo" qualifiers="const">
+			<return type="PackedByteArray" />
+			<description>
+				Packs auxiliary payload vectors as raw [code]std430[/code] bytes.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="COMBINE_UNION" value="0" enum="SDFCombineMode">
+			Sharp union.
+		</constant>
+		<constant name="COMBINE_SUBTRACTION" value="1" enum="SDFCombineMode">
+			Sharp subtraction.
+		</constant>
+		<constant name="COMBINE_INTERSECTION" value="2" enum="SDFCombineMode">
+			Sharp intersection.
+		</constant>
+		<constant name="COMBINE_XOR" value="3" enum="SDFCombineMode">
+			Exclusive-or difference.
+		</constant>
+		<constant name="COMBINE_SMOOTH_UNION" value="4" enum="SDFCombineMode">
+			Smooth polynomial union.
+		</constant>
+		<constant name="COMBINE_SMOOTH_SUBTRACTION" value="5" enum="SDFCombineMode">
+			Smooth polynomial subtraction.
+		</constant>
+		<constant name="COMBINE_SMOOTH_INTERSECTION" value="6" enum="SDFCombineMode">
+			Smooth polynomial intersection.
+		</constant>
+	</constants>
+</class>
