@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="OctahedralImpostorTurntablePreview" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive click-drag turntable preview sampling baked OctahedralImpostorAtlas cells.
+	</brief_description>
+	<description>
+		[OctahedralImpostorTurntablePreview] lets users orbit yaw and pitch with mouse drag to inspect the baked albedo or normal/depth octahedral impostor cell for any viewing direction, complete with an active cell locator mini-grid.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_view_direction" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Returns the normalized 3D viewing direction computed from [member yaw_deg] and [member pitch_deg].
+			</description>
+		</method>
+		<method name="reset_view">
+			<return type="void" />
+			<description>
+				Resets [member yaw_deg] and [member pitch_deg] to the default preview angle.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="atlas" type="OctahedralImpostorAtlas" setter="set_atlas" getter="get_atlas">
+			Bound [OctahedralImpostorAtlas] supplying baked textures and mapping config.
+		</member>
+		<member name="pitch_deg" type="float" setter="set_pitch_deg" getter="get_pitch_deg" default="25.0">
+			Elevation angle in degrees (clamped to `[0, 88]` for hemisphere atlases).
+		</member>
+		<member name="preview_channel" type="int" setter="set_preview_channel" getter="get_preview_channel" enum="OctahedralImpostorTurntablePreview.PreviewChannel" default="0">
+			Selects whether the turntable renders the Albedo or Normal/Depth atlas sheet.
+		</member>
+		<member name="yaw_deg" type="float" setter="set_yaw_deg" getter="get_yaw_deg" default="35.0">
+			Horizontal orbit angle in degrees (`0..360`).
+		</member>
+	</members>
+	<signals>
+		<signal name="angle_changed">
+			<param index="0" name="yaw_deg" type="float" />
+			<param index="1" name="pitch_deg" type="float" />
+			<description>
+				Emitted when the user orbits or resets the turntable view angle.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="CHANNEL_ALBEDO" value="0" enum="PreviewChannel">
+			Displays the albedo atlas cell.
+		</constant>
+		<constant name="CHANNEL_NORMAL_DEPTH" value="1" enum="PreviewChannel">
+			Displays the normal/depth atlas cell.
+		</constant>
+	</constants>
+</class>

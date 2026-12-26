@@ -22,6 +22,7 @@
 #include <godot_cpp/variant/packed_byte_array.hpp>
 #include <godot_cpp/variant/packed_vector2_array.hpp>
 #include <godot_cpp/variant/rect2.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 #include <godot_cpp/variant/vector2.hpp>
 #include <godot_cpp/variant/vector2i.hpp>
 
@@ -160,6 +161,24 @@ public:
         bool p_fill_closed_polygon = true,
         int p_subdivisions = 10
     );
+    bool add_spline_2d_fitted(
+        const godot::Ref<Spline2DResource> &p_spline,
+        int p_fill_slot = 0,
+        int p_stroke_slot = -1,
+        float p_stroke_width = 0.02f,
+        bool p_fill_closed_polygon = true,
+        int p_subdivisions = 10,
+        bool p_fit_to_view_box = true
+    );
+    bool import_spline_2d_file(
+        const godot::String &p_path,
+        int p_fill_slot = 0,
+        int p_stroke_slot = -1,
+        float p_stroke_width = 0.02f,
+        bool p_fill_closed_polygon = true,
+        int p_subdivisions = 10,
+        bool p_fit_to_view_box = true
+    );
     void add_csg_combine(int p_csg_mode, float p_smooth_k = 0.0f);
 
     // --- Appendable Per-Instance Surface Marks ---
@@ -203,6 +222,7 @@ public:
     [[nodiscard]] int get_base_op_count() const;
     [[nodiscard]] int get_overlay_op_count() const;
     [[nodiscard]] int get_revision() const;
+    [[nodiscard]] godot::TypedArray<godot::Dictionary> get_op_summaries() const;
     [[nodiscard]] float sample_distance(const godot::Vector2 &p_point) const;
     [[nodiscard]] godot::Color sample_color(const godot::Vector2 &p_point, float p_aa_width = 0.002f) const;
     [[nodiscard]] godot::Ref<godot::Image> rasterize_to_image(const godot::Vector2i &p_resolution = godot::Vector2i(128, 128)) const;
@@ -226,6 +246,11 @@ public:
         bool p_snap_to_grid = false,
         float p_grid_step = 1.0f,
         bool p_include_overlays = false
+    ) const;
+    /** @brief Rasterizes this vector graphic to `FORMAT_RGBA8` and saves it as a PNG file at `p_path`. */
+    bool export_png_file(
+        const godot::String &p_path,
+        const godot::Vector2i &p_resolution = godot::Vector2i(256, 256)
     ) const;
 };
 

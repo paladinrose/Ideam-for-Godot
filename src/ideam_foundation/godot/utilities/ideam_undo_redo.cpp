@@ -2,11 +2,40 @@
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/core/object.hpp>
 #include <godot_cpp/variant/array.hpp>
 
 #include <algorithm>
 
 namespace ideam::godot_ext {
+
+namespace {
+
+void execute_runtime_op(
+        uint8_t p_kind,
+        uint64_t p_target_id,
+        const godot::StringName &p_name,
+        const godot::Array &p_args,
+        const godot::Variant &p_value,
+        const godot::Callable &p_raw) {
+    if (p_kind == 2u) { // RAW_CALLABLE
+        if (p_raw.is_valid()) {
+            p_raw.callv(godot::Array());
+        }
+        return;
+    }
+    godot::Object *obj = godot::ObjectDB::get_instance(p_target_id);
+    if (!obj) {
+        return;
+    }
+    if (p_kind == 0u) { // METHOD
+        obj->callv(p_name, p_args);
+    } else if (p_kind == 1u) { // PROPERTY
+        obj->set(p_name, p_value);
+    }
+}
+
+} // namespace
 
 #ifdef TOOLS_ENABLED
 namespace {
@@ -62,16 +91,9 @@ void IdeamUndoRedo::clear_commit_observers() {
     commit_observers_().clear();
 }
 
-IdeamUndoRedo::IdeamUndoRedo() {
-    runtime_undo_redo_ = memnew(godot::UndoRedo);
-}
+IdeamUndoRedo::IdeamUndoRedo() = default;
 
-IdeamUndoRedo::~IdeamUndoRedo() {
-    if (runtime_undo_redo_) {
-        memdelete(runtime_undo_redo_);
-        runtime_undo_redo_ = nullptr;
-    }
-}
+IdeamUndoRedo::~IdeamUndoRedo() = default;
 
 void IdeamUndoRedo::_bind_methods() {
     ADD_SIGNAL(godot::MethodInfo(
@@ -137,9 +159,8 @@ void IdeamUndoRedo::create_action(
 #else
     (void)p_custom_context;
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->create_action(p_name, p_merge_mode);
-    }
+    pending_runtime_action_ = RuntimeAction{ p_name, p_merge_mode, {}, {} };
+    has_pending_runtime_action_ = true;
 }
 
 void IdeamUndoRedo::add_do_method(const godot::Callable &p_callable) {
@@ -149,8 +170,27 @@ void IdeamUndoRedo::add_do_method(const godot::Callable &p_callable) {
         return;
     }
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->add_do_method(p_callable);
+    if (!has_pending_runtime_action_) {
+        return;
+    }
+    if (p_callable.is_valid() && p_callable.get_object() != nullptr && !p_callable.get_method().is_empty()) {
+        pending_runtime_action_.do_ops.push_back(RuntimeOp{
+            RuntimeOp::METHOD,
+            p_callable.get_object()->get_instance_id(),
+            p_callable.get_method(),
+            p_callable.get_bound_arguments(),
+            godot::Variant(),
+            godot::Callable()
+        });
+    } else {
+        pending_runtime_action_.do_ops.push_back(RuntimeOp{
+            RuntimeOp::RAW_CALLABLE,
+            0u,
+            godot::StringName(),
+            godot::Array(),
+            godot::Variant(),
+            p_callable
+        });
     }
 }
 
@@ -161,8 +201,27 @@ void IdeamUndoRedo::add_undo_method(const godot::Callable &p_callable) {
         return;
     }
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->add_undo_method(p_callable);
+    if (!has_pending_runtime_action_) {
+        return;
+    }
+    if (p_callable.is_valid() && p_callable.get_object() != nullptr && !p_callable.get_method().is_empty()) {
+        pending_runtime_action_.undo_ops.push_back(RuntimeOp{
+            RuntimeOp::METHOD,
+            p_callable.get_object()->get_instance_id(),
+            p_callable.get_method(),
+            p_callable.get_bound_arguments(),
+            godot::Variant(),
+            godot::Callable()
+        });
+    } else {
+        pending_runtime_action_.undo_ops.push_back(RuntimeOp{
+            RuntimeOp::RAW_CALLABLE,
+            0u,
+            godot::StringName(),
+            godot::Array(),
+            godot::Variant(),
+            p_callable
+        });
     }
 }
 
@@ -176,8 +235,15 @@ void IdeamUndoRedo::add_do_property(
         return;
     }
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->add_do_property(p_object, p_property, p_value);
+    if (has_pending_runtime_action_ && p_object) {
+        pending_runtime_action_.do_ops.push_back(RuntimeOp{
+            RuntimeOp::PROPERTY,
+            p_object->get_instance_id(),
+            p_property,
+            godot::Array(),
+            p_value,
+            godot::Callable()
+        });
     }
 }
 
@@ -191,8 +257,15 @@ void IdeamUndoRedo::add_undo_property(
         return;
     }
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->add_undo_property(p_object, p_property, p_value);
+    if (has_pending_runtime_action_ && p_object) {
+        pending_runtime_action_.undo_ops.push_back(RuntimeOp{
+            RuntimeOp::PROPERTY,
+            p_object->get_instance_id(),
+            p_property,
+            godot::Array(),
+            p_value,
+            godot::Callable()
+        });
     }
 }
 
@@ -207,8 +280,39 @@ void IdeamUndoRedo::commit_action(bool p_execute) {
         return;
     }
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->commit_action(p_execute);
+    if (has_pending_runtime_action_) {
+        has_pending_runtime_action_ = false;
+        if (runtime_current_index_ + 1 < static_cast<int>(runtime_actions_.size())) {
+            runtime_actions_.resize(static_cast<size_t>(runtime_current_index_ + 1));
+        }
+        if (p_execute) {
+            for (const RuntimeOp &op : pending_runtime_action_.do_ops) {
+                execute_runtime_op(static_cast<uint8_t>(op.kind), op.target_id, op.name, op.args, op.value, op.raw);
+            }
+        }
+        const bool can_merge =
+                pending_runtime_action_.merge_mode != godot::UndoRedo::MERGE_DISABLE &&
+                runtime_current_index_ >= 0 &&
+                runtime_actions_[static_cast<size_t>(runtime_current_index_)].name == pending_runtime_action_.name;
+        if (can_merge) {
+            RuntimeAction &top = runtime_actions_[static_cast<size_t>(runtime_current_index_)];
+            if (pending_runtime_action_.merge_mode == godot::UndoRedo::MERGE_ENDS) {
+                top.do_ops = std::move(pending_runtime_action_.do_ops);
+            } else if (pending_runtime_action_.merge_mode == godot::UndoRedo::MERGE_ALL) {
+                top.do_ops.insert(
+                        top.do_ops.end(),
+                        std::make_move_iterator(pending_runtime_action_.do_ops.begin()),
+                        std::make_move_iterator(pending_runtime_action_.do_ops.end()));
+                top.undo_ops.insert(
+                        top.undo_ops.end(),
+                        std::make_move_iterator(pending_runtime_action_.undo_ops.begin()),
+                        std::make_move_iterator(pending_runtime_action_.undo_ops.end()));
+            }
+        } else {
+            runtime_actions_.push_back(std::move(pending_runtime_action_));
+            runtime_current_index_ = static_cast<int>(runtime_actions_.size()) - 1;
+        }
+        pending_runtime_action_ = RuntimeAction{};
     }
     notify_commit_(committed_name, p_execute);
 }
@@ -226,14 +330,16 @@ bool IdeamUndoRedo::undo() {
         return false;
     }
 #endif
-    if (runtime_undo_redo_) {
-        const bool ok = runtime_undo_redo_->undo();
-        if (ok) {
-            emit_signal("history_changed");
-        }
-        return ok;
+    if (runtime_current_index_ < 0) {
+        return false;
     }
-    return false;
+    const auto &ops = runtime_actions_[static_cast<size_t>(runtime_current_index_)].undo_ops;
+    for (auto it = ops.rbegin(); it != ops.rend(); ++it) {
+        execute_runtime_op(static_cast<uint8_t>(it->kind), it->target_id, it->name, it->args, it->value, it->raw);
+    }
+    --runtime_current_index_;
+    emit_signal("history_changed");
+    return true;
 }
 
 bool IdeamUndoRedo::redo() {
@@ -249,14 +355,16 @@ bool IdeamUndoRedo::redo() {
         return false;
     }
 #endif
-    if (runtime_undo_redo_) {
-        const bool ok = runtime_undo_redo_->redo();
-        if (ok) {
-            emit_signal("history_changed");
-        }
-        return ok;
+    if (runtime_current_index_ + 1 >= static_cast<int>(runtime_actions_.size())) {
+        return false;
     }
-    return false;
+    ++runtime_current_index_;
+    const auto &ops = runtime_actions_[static_cast<size_t>(runtime_current_index_)].do_ops;
+    for (const RuntimeOp &op : ops) {
+        execute_runtime_op(static_cast<uint8_t>(op.kind), op.target_id, op.name, op.args, op.value, op.raw);
+    }
+    emit_signal("history_changed");
+    return true;
 }
 
 bool IdeamUndoRedo::has_undo() const {
@@ -268,7 +376,7 @@ bool IdeamUndoRedo::has_undo() const {
         return false;
     }
 #endif
-    return runtime_undo_redo_ ? runtime_undo_redo_->has_undo() : false;
+    return runtime_current_index_ >= 0;
 }
 
 bool IdeamUndoRedo::has_redo() const {
@@ -280,7 +388,7 @@ bool IdeamUndoRedo::has_redo() const {
         return false;
     }
 #endif
-    return runtime_undo_redo_ ? runtime_undo_redo_->has_redo() : false;
+    return runtime_current_index_ + 1 < static_cast<int>(runtime_actions_.size());
 }
 
 void IdeamUndoRedo::clear_history(bool p_increase_version) {
@@ -291,10 +399,12 @@ void IdeamUndoRedo::clear_history(bool p_increase_version) {
         return;
     }
 #endif
-    if (runtime_undo_redo_) {
-        runtime_undo_redo_->clear_history(p_increase_version);
-        emit_signal("history_changed");
-    }
+    (void)p_increase_version;
+    runtime_actions_.clear();
+    runtime_current_index_ = -1;
+    has_pending_runtime_action_ = false;
+    pending_runtime_action_ = RuntimeAction{};
+    emit_signal("history_changed");
 }
 
 godot::String IdeamUndoRedo::get_current_action_name() const {
@@ -306,7 +416,9 @@ godot::String IdeamUndoRedo::get_current_action_name() const {
         return godot::String();
     }
 #endif
-    return runtime_undo_redo_ ? runtime_undo_redo_->get_current_action_name() : godot::String();
+    return (runtime_current_index_ >= 0 && runtime_current_index_ < static_cast<int>(runtime_actions_.size()))
+            ? runtime_actions_[static_cast<size_t>(runtime_current_index_)].name
+            : godot::String();
 }
 
 } // namespace ideam::godot_ext

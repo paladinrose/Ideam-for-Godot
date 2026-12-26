@@ -52,6 +52,12 @@ public:
         MODE_IMPOSTOR   = 3
     };
 
+    enum SliceAxis : int32_t {
+        SLICE_AXIS_Y = 0,
+        SLICE_AXIS_X = 1,
+        SLICE_AXIS_Z = 2
+    };
+
 private:
     godot::Ref<SDFFieldResource> sdf_field_;
     godot::Ref<OctahedralImpostorAtlas> impostor_atlas_;
@@ -60,23 +66,29 @@ private:
     godot::Ref<PaletteBudgetResource> palette_budget_;
     godot::Ref<SurfaceAccumulationProfile> weathering_profile_;
 
-    int render_mode_         = MODE_AUTO_TIER;
-    int active_render_tier_  = static_cast<int>(core::RenderTier::TIER_1_LOW_POLY);
-    int bake_resolution_     = 24;
-    int focus_tier_          = 0;
-    int active_vector_tile_  = -1;
-    bool auto_sync_collider_ = false;
-    uint32_t entity_flags_   = core::render_tier_flags::NONE;
+    int render_mode_           = MODE_AUTO_TIER;
+    int active_render_tier_    = static_cast<int>(core::RenderTier::TIER_1_LOW_POLY);
+    int bake_resolution_       = 24;
+    int focus_tier_            = 0;
+    int active_vector_tile_    = -1;
+    bool auto_sync_collider_   = false;
+    bool slice_preview_enabled_ = false;
+    int slice_axis_            = SLICE_AXIS_Y;
+    float slice_offset_        = 0.0f;
+    int selected_layer_index_  = -1;
+    uint32_t entity_flags_     = core::render_tier_flags::NONE;
 
-    godot::MeshInstance3D *display_mesh_instance_ = nullptr;
-    godot::StaticBody3D *collider_body_           = nullptr;
-    godot::CollisionShape3D *collider_shape_node_ = nullptr;
+    godot::MeshInstance3D *display_mesh_instance_       = nullptr;
+    godot::MeshInstance3D *slice_preview_mesh_instance_ = nullptr;
+    godot::StaticBody3D *collider_body_                 = nullptr;
+    godot::CollisionShape3D *collider_shape_node_       = nullptr;
 
     godot::Ref<godot::ArrayMesh> cached_baked_mesh_;
     int64_t cached_baked_revision_ = -1;
 
     godot::Ref<godot::ShaderMaterial> raymarch_material_;
     godot::Ref<godot::ShaderMaterial> impostor_material_;
+    godot::Ref<godot::ShaderMaterial> slice_preview_material_;
     godot::Ref<godot::StandardMaterial3D> baked_mesh_material_;
     godot::Ref<SDFGpuBridge> gpu_bridge_;
 
@@ -85,6 +97,10 @@ private:
     void _sync_baked_material_tint();
     void _sync_raymarch_material();
     void _sync_impostor_material();
+    void _sync_slice_preview();
+    void _connect_field_signals(const godot::Ref<SDFFieldResource> &p_field);
+    void _disconnect_field_signals(const godot::Ref<SDFFieldResource> &p_field);
+    void _on_sdf_field_changed();
     void _apply_collider_shape(const godot::Ref<godot::Shape3D> &p_shape);
 
 protected:
@@ -129,6 +145,18 @@ public:
     void set_auto_sync_collider(bool p_enable);
     [[nodiscard]] bool get_auto_sync_collider() const noexcept { return auto_sync_collider_; }
 
+    void set_slice_preview_enabled(bool p_enabled);
+    [[nodiscard]] bool is_slice_preview_enabled() const noexcept { return slice_preview_enabled_; }
+
+    void set_slice_axis(int p_axis);
+    [[nodiscard]] int get_slice_axis() const noexcept { return slice_axis_; }
+
+    void set_slice_offset(float p_offset);
+    [[nodiscard]] float get_slice_offset() const noexcept { return slice_offset_; }
+
+    void set_selected_layer_index(int p_index);
+    [[nodiscard]] int get_selected_layer_index() const noexcept { return selected_layer_index_; }
+
     // --- Representation Transitions & Baking ---
     /** @brief Synchronizes child mesh/material to match the active representation tier and mode. */
     void refresh_representation();
@@ -140,10 +168,23 @@ public:
     [[nodiscard]] godot::Ref<godot::ArrayMesh> bake_array_mesh(int p_resolution = 24);
     /** @brief Extracts a `ConcavePolygonShape3D` or `ConvexPolygonShape3D` collider from `sdf_field`. */
     [[nodiscard]] godot::Ref<godot::Shape3D> bake_collision_shape(bool p_convex = false, int p_resolution = 16);
+    /** @brief Bakes an `OctahedralImpostorAtlas` from `sdf_field`, assigns it, and returns it. */
+    [[nodiscard]] godot::Ref<OctahedralImpostorAtlas> bake_impostor_atlas(
+        int p_grid_dim = 8,
+        int p_tile_size_px = 32,
+        bool p_hemisphere_only = true
+    );
 
     // --- Live Authoring & Paged Vector Surface Sync ---
     /** @brief Appends a live spherical CSG carve delta, flags dirty/rebake, and auto-promotes to LiveSDF. */
     void carve_sphere(
+        const godot::Vector3 &p_local_pos,
+        float p_radius = 0.25f,
+        float p_smooth_k = 0.04f,
+        int p_style_slot = 0
+    );
+    /** @brief Appends a live spherical CSG union delta, flags dirty/rebake, and auto-promotes to LiveSDF. */
+    void add_delta_sphere(
         const godot::Vector3 &p_local_pos,
         float p_radius = 0.25f,
         float p_smooth_k = 0.04f,
@@ -162,3 +203,4 @@ public:
 } // namespace ideam::godot_ext
 
 VARIANT_ENUM_CAST(ideam::godot_ext::SDFVolumeNode3D::RenderMode);
+VARIANT_ENUM_CAST(ideam::godot_ext::SDFVolumeNode3D::SliceAxis);

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PagedVectorTileSlotGrid" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive atlas slot grid displaying PagedVectorTileCache tiles and residency status badges.
+	</brief_description>
+	<description>
+		[PagedVectorTileSlotGrid] draws an [code]atlas_cols x atlas_rows[/code] grid over [PagedVectorTileCache] with live tile previews, green/gold/amber status dots (resident, pinned, dirty), single-click selection, and double-click launch into [GeometryComposer].
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="cache" type="PagedVectorTileCache" setter="set_cache" getter="get_cache">
+			Bound [PagedVectorTileCache] resource visualized by the slot grid.
+		</member>
+		<member name="selected_slot" type="int" setter="set_selected_slot" getter="get_selected_slot" default="-1">
+			Index of the currently selected atlas slot, or [code]-1[/code] if none is selected.
+		</member>
+	</members>
+	<signals>
+		<signal name="edit_tile_requested">
+			<param index="0" name="tile_id" type="int" />
+			<description>
+				Emitted when the user double-clicks an occupied tile cell.
+			</description>
+		</signal>
+		<signal name="slot_selected">
+			<param index="0" name="slot_index" type="int" />
+			<description>
+				Emitted when the user clicks an atlas slot cell.
+			</description>
+		</signal>
+	</signals>
+</class>

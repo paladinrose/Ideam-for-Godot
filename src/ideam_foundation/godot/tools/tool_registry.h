@@ -124,6 +124,7 @@ private:
     std::vector<godot::Ref<ToolDescriptor>> tool_descriptors_;
     std::vector<ToolHelpHandler> help_handlers_;
     std::vector<ToolServiceHook> service_hooks_;
+    std::vector<uint64_t> dirty_external_resource_ids_;
 
     ToolRegistry() = default;
 
@@ -243,6 +244,15 @@ public:
 
     /** @brief Unregisters controls, tool descriptors, help handlers, and service hooks owned by `p_plugin_id`. */
     void unregister_all_for_plugin(const godot::StringName &p_plugin_id);
+
+    // --- Dirty External Resource Auto-Save Tracking (Editor Only) ---
+
+    /** @brief Records a standalone external resource (`res://` / `user://`, no `::`) as dirty for `_save_external_data()`. */
+    void mark_external_resource_dirty(const godot::Ref<godot::Resource> &p_resource);
+    /** @brief Clears a previously marked external resource from the dirty set (e.g. after explicit save). */
+    void clear_external_resource_dirty(const godot::Ref<godot::Resource> &p_resource);
+    /** @brief Saves all live dirty external resources via `ResourceSaver` and clears the dirty set. */
+    int save_dirty_external_resources();
 
     /** @brief Clears all registry tables during module teardown. */
     void clear();

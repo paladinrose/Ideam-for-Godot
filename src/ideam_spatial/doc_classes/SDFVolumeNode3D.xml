@@ -78,6 +78,38 @@
 				Transitions immediately to baked [ArrayMesh] representation (Tier 1).
 			</description>
 		</method>
+		<method name="add_delta_sphere">
+			<return type="void" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<param index="1" name="radius" type="float" default="0.25" />
+			<param index="2" name="smooth_k" type="float" default="0.04" />
+			<param index="3" name="style_slot" type="int" default="0" />
+			<description>
+				Appends a live spherical CSG union delta to [member sdf_field], flags [code]DIRTY_SDF_DELTA | NEEDS_PHYSICS_REBAKE[/code], and promotes to [code]LIVE_SDF[/code] when [member render_mode] is [constant MODE_AUTO_TIER].
+			</description>
+		</method>
+		<method name="bake_impostor_atlas">
+			<return type="OctahedralImpostorAtlas" />
+			<param index="0" name="grid_dim" type="int" default="8" />
+			<param index="1" name="tile_size_px" type="int" default="32" />
+			<param index="2" name="hemisphere_only" type="bool" default="true" />
+			<description>
+				Bakes an [OctahedralImpostorAtlas] from [member sdf_field], assigns it to [member impostor_atlas], refreshes the display representation, and returns the baked atlas.
+			</description>
+		</method>
+		<method name="get_selected_layer_index" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the index of the layer currently selected for 3D gizmo editing, or [code]-1[/code] if none is selected.
+			</description>
+		</method>
+		<method name="set_selected_layer_index">
+			<return type="void" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Selects the active CSG layer index for 3D gizmo editing and emits [signal selected_layer_changed].
+			</description>
+		</method>
 		<method name="transition_to_live_sdf">
 			<return type="void" />
 			<description>
@@ -110,6 +142,15 @@
 		<member name="sdf_field" type="SDFFieldResource" setter="set_sdf_field" getter="get_sdf_field">
 			Compiled SDF bytecode resource driving mesh baking and live raymarching.
 		</member>
+		<member name="slice_axis" type="int" setter="set_slice_axis" getter="get_slice_axis" enum="SDFVolumeNode3D.SliceAxis" default="0">
+			Axis perpendicular to the diagnostic 2D signed-distance isoline slice plane.
+		</member>
+		<member name="slice_offset" type="float" setter="set_slice_offset" getter="get_slice_offset" default="0.0">
+			Local-space offset of the diagnostic slice plane along [member slice_axis].
+		</member>
+		<member name="slice_preview_enabled" type="bool" setter="set_slice_preview_enabled" getter="is_slice_preview_enabled" default="false">
+			When [code]true[/code], displays a diagnostic 2D signed-distance isoline slice plane through the volume.
+		</member>
 		<member name="theme_3d" type="Theme3DResource" setter="set_theme_3d" getter="get_theme_3d">
 			Optional 3D theme cascade supplying 8 semantic material slots for fillet blending.
 		</member>
@@ -120,7 +161,24 @@
 			Optional surface accumulation profile driving directional/crevice weathering in Live SDF mode.
 		</member>
 	</members>
+	<signals>
+		<signal name="selected_layer_changed">
+			<param index="0" name="layer_index" type="int" />
+			<description>
+				Emitted when the active CSG layer selection changes.
+			</description>
+		</signal>
+	</signals>
 	<constants>
+		<constant name="SLICE_AXIS_Y" value="0" enum="SliceAxis">
+			Horizontal XZ slice plane offset along Y.
+		</constant>
+		<constant name="SLICE_AXIS_X" value="1" enum="SliceAxis">
+			Vertical YZ slice plane offset along X.
+		</constant>
+		<constant name="SLICE_AXIS_Z" value="2" enum="SliceAxis">
+			Vertical XY slice plane offset along Z.
+		</constant>
 		<constant name="MODE_AUTO_TIER" value="0" enum="RenderMode">
 			Follows [member active_render_tier] and promotes automatically to Live SDF on live carve ops.
 		</constant>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VectorGraphicResourceInspector" inherits="GeometryEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin embedding VectorGraphicEditorControl inline for VectorGraphicResource assets.
+	</brief_description>
+	<description>
+		[VectorGraphicResourceInspector] mounts [VectorGraphicEditorControl] inside Godot's Inspector when inspecting a [VectorGraphicResource] and provides a one-click launcher into [GeometryComposer].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

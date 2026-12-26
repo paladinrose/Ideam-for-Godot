@@ -19,6 +19,7 @@
 #include "core/splines/csg_spline_3d.h"
 #include "core/splines/spline_2d.h"
 #include "core/splines/spline_3d.h"
+#include "core/splines/spline_4d.h"
 #include "core/tiles/isohedral_tiling_2d.h"
 
 #include <glm/glm.hpp>
@@ -181,11 +182,57 @@ public:
     );
 
     void emit_combine(SDFOpCode p_op, float p_smooth_k = 0.0f, uint8_t p_style_slot = 0u);
+    void emit_onion(float p_thickness, uint8_t p_style_slot = 0u);
+    void emit_round(float p_radius, uint8_t p_style_slot = 0u);
     void emit_domain_transform_push(const glm::mat4 &p_local_to_world);
     void emit_domain_repeat_2d(const glm::vec2 &p_period, bool p_xz_plane = false);
     void emit_domain_repeat_3d(const glm::vec3 &p_period);
     void emit_domain_mirror(bool p_x, bool p_y, bool p_z, const glm::vec3 &p_origin = glm::vec3(0.0f));
+    void emit_domain_revolve(
+        float p_radial_offset = 0.0f,
+        uint8_t p_axis = 0u,
+        float p_flute_count = 0.0f,
+        float p_flute_depth = 0.0f
+    );
     void emit_domain_pop();
+
+    void emit_polyline_2d(
+        std::span<const glm::vec2> p_points,
+        float p_radius = 0.04f,
+        uint8_t p_style_slot = 0u,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    );
+    void emit_variable_polyline_2d(
+        std::span<const glm::vec4> p_points_rz,
+        uint8_t p_style_slot = 0u,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    );
+    void emit_lathe_profile_2d(
+        std::span<const glm::vec2> p_profile,
+        bool p_closed_solid = false,
+        float p_wall_thickness = 0.045f,
+        float p_radial_offset = 0.0f,
+        uint8_t p_axis = 0u,
+        float p_flute_count = 0.0f,
+        float p_flute_depth = 0.0f,
+        uint8_t p_style_slot = 0u,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    );
+    void emit_lathe_profile_variable(
+        std::span<const glm::vec4> p_profile_rz,
+        bool p_closed_solid = false,
+        float p_fallback_thickness = 0.045f,
+        float p_radial_offset = 0.0f,
+        uint8_t p_axis = 0u,
+        float p_flute_count = 0.0f,
+        float p_flute_depth = 0.0f,
+        uint8_t p_style_slot = 0u,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    );
 
     /** @brief Lowers a `VectorGraphicCore` (primitives, Bézier/arc segments, polygons) into 2D SDF bytecode. */
     void emit_vector_graphic(const VectorGraphicCore &p_graphic);
@@ -220,6 +267,108 @@ public:
         for (size_t i = 0; i + 1u < pts.size(); ++i) {
             emit_segment_2d(pts[i], pts[i + 1u], p_radius, p_style_slot, SDFOpCode::OP_UNION, 0.0f);
         }
+    }
+
+    /** @brief Emits a `Spline2D<T>` as a 3D lathed SDF volume via `OP_DOMAIN_REVOLVE`. */
+    template <typename T>
+    void emit_spline_2d_lathe(
+        const Spline2D<T> &p_spline,
+        bool p_closed_solid = false,
+        float p_wall_thickness = 0.045f,
+        float p_radial_offset = 0.0f,
+        uint8_t p_axis = 0u,
+        float p_flute_count = 0.0f,
+        float p_flute_depth = 0.0f,
+        uint8_t p_style_slot = 0u,
+        int p_subdivisions = 6,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    ) {
+        const auto raw = p_spline.get_smoothed_points(std::max(1, p_subdivisions));
+        if (raw.size() < 2u) {
+            return;
+        }
+        std::vector<glm::vec2> pts;
+        pts.reserve(raw.size());
+        for (const auto &v : raw) {
+            pts.emplace_back(static_cast<float>(v.x), static_cast<float>(v.y));
+        }
+        emit_lathe_profile_2d(
+            pts, p_closed_solid, p_wall_thickness, p_radial_offset,
+            p_axis, p_flute_count, p_flute_depth, p_style_slot, p_combine, p_smooth_k
+        );
+    }
+
+    /** @brief Emits a `Spline3D<T>` as a 3D lathed SDF volume using `Z` as variable wall thickness. */
+    template <typename T>
+    void emit_spline_3d_lathe(
+        const Spline3D<T> &p_spline,
+        bool p_closed_solid = false,
+        float p_fallback_thickness = 0.045f,
+        float p_radial_offset = 0.0f,
+        uint8_t p_axis = 0u,
+        float p_flute_count = 0.0f,
+        float p_flute_depth = 0.0f,
+        uint8_t p_style_slot = 0u,
+        int p_subdivisions = 6,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    ) {
+        const auto raw = p_spline.get_smoothed_points(std::max(1, p_subdivisions));
+        if (raw.size() < 2u) {
+            return;
+        }
+        std::vector<glm::vec4> pts;
+        pts.reserve(raw.size());
+        for (const auto &v : raw) {
+            const float z = static_cast<float>(v.z);
+            pts.emplace_back(
+                static_cast<float>(v.x),
+                static_cast<float>(v.y),
+                (z > 1.0e-4f) ? z : p_fallback_thickness,
+                0.0f
+            );
+        }
+        emit_lathe_profile_variable(
+            pts, p_closed_solid, p_fallback_thickness, p_radial_offset,
+            p_axis, p_flute_count, p_flute_depth, p_style_slot, p_combine, p_smooth_k
+        );
+    }
+
+    /** @brief Emits a `Spline4D<T>` as a 3D lathed SDF volume using `Z` as wall thickness and `W` as extra metadata. */
+    template <typename T>
+    void emit_spline_4d_lathe(
+        const Spline4D<T> &p_spline,
+        bool p_closed_solid = false,
+        float p_fallback_thickness = 0.045f,
+        float p_radial_offset = 0.0f,
+        uint8_t p_axis = 0u,
+        float p_flute_count = 0.0f,
+        float p_flute_depth = 0.0f,
+        uint8_t p_style_slot = 0u,
+        int p_subdivisions = 6,
+        SDFOpCode p_combine = SDFOpCode::OP_UNION,
+        float p_smooth_k = 0.0f
+    ) {
+        const auto raw = p_spline.get_smoothed_points(std::max(1, p_subdivisions));
+        if (raw.size() < 2u) {
+            return;
+        }
+        std::vector<glm::vec4> pts;
+        pts.reserve(raw.size());
+        for (const auto &v : raw) {
+            const float z = static_cast<float>(v.z);
+            pts.emplace_back(
+                static_cast<float>(v.x),
+                static_cast<float>(v.y),
+                (z > 1.0e-4f) ? z : p_fallback_thickness,
+                static_cast<float>(v.w)
+            );
+        }
+        emit_lathe_profile_variable(
+            pts, p_closed_solid, p_fallback_thickness, p_radial_offset,
+            p_axis, p_flute_count, p_flute_depth, p_style_slot, p_combine, p_smooth_k
+        );
     }
 
     /** @brief Emits a `Spline3D<T>` swept tube as an analytic capsule chain with smooth union fillets. */

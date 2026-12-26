@@ -110,6 +110,29 @@ def _tool_godot_status(_args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _read_last_session_logs(limit: int = 100, only_errors: bool = False) -> dict[str, Any]:
+    logs_file = SCRATCH_DIR / "last_session_logs.json"
+    if not logs_file.exists():
+        return {"exists": False, "path": str(logs_file), "entries": []}
+    try:
+        data = json.loads(logs_file.read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        return {"exists": True, "path": str(logs_file), "error": "Failed to parse last_session_logs.json"}
+    entries_wrap = data.get("entries", {})
+    raw_entries = entries_wrap.get("entries", []) if isinstance(entries_wrap, dict) else []
+    if only_errors:
+        raw_entries = [e for e in raw_entries if isinstance(e, dict) and e.get("is_error")]
+    return {
+        "exists": True,
+        "path": str(logs_file),
+        "timestamp_iso": data.get("timestamp_iso", ""),
+        "reason": data.get("reason", ""),
+        "error_count": data.get("error_count", 0),
+        "total_error_count": data.get("total_error_count", 0),
+        "entries": raw_entries[-max(1, limit):],
+    }
+
+
 def _tool_godot_get_logs(args: dict[str, Any]) -> dict[str, Any]:
     target = str(args.get("target", "editor"))
     limit = int(args.get("limit", 100))
@@ -119,6 +142,7 @@ def _tool_godot_get_logs(args: dict[str, Any]) -> dict[str, Any]:
         return {"ok": True, "source": "godot_live.log", **_read_live_log_tail(limit, only_errors)}
     res = _rpc_godot(target, "get_logs", {"since_seq": since_seq, "limit": limit, "only_errors": only_errors})
     if res.get("offline"):
+        res["fallback_last_session_logs"] = _read_last_session_logs(limit, only_errors)
         res["fallback_live_log"] = _read_live_log_tail(limit, only_errors)
     return res
 

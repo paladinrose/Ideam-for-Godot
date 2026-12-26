@@ -1,0 +1,28 @@
+[gd_resource type="SDFFieldResource" format=3 uid="uid://coe2c7uja06wg"]
+
+[ext_resource type="Spline2DResource" uid="uid://ckkibgf8x0d5" path="res://tests/resources/splines/new_spline_2d_resource.tres" id="1_krloj"]
+
+[resource]
+layers = Array[Dictionary]([{
+"combine": 4,
+"kind": 14,
+"lathe_axis": 0,
+"lathe_closed": false,
+"lathe_flute_count": 0,
+"lathe_flute_depth": 0.0,
+"lathe_subdivisions": 6,
+"locked": false,
+"mirror_axes": Vector3i(1, 0, 0),
+"name": "Spline Lathe 1",
+"point_a": Vector3(0, -0.35, 0),
+"point_b": Vector3(0, 0.35, 0),
+"position": Vector3(0, 0, 0),
+"radius": 0.01,
+"rotation_deg": Vector3(0, 0, 0),
+"secondary_radius": 0.0,
+"size": Vector3(0.51, 0.51, 0.51),
+"smooth_k": 0.06,
+"source_resource": ExtResource("1_krloj"),
+"style_slot": 0,
+"visible": true
+}])

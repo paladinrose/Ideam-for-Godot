@@ -146,6 +146,19 @@
 			Underlying [VectorGraphicResource] edited by this control.
 		</member>
 	</members>
+	<signals>
+		<signal name="eyedropper_picked">
+			<param index="0" name="slot_index" type="int" />
+			<description>
+				Emitted when the eyedropper tool matches a sampled color to a style slot index.
+			</description>
+		</signal>
+		<signal name="graphic_modified">
+			<description>
+				Emitted after interactive canvas drawing modifies the underlying [VectorGraphicResource].
+			</description>
+		</signal>
+	</signals>
 	<constants>
 		<constant name="TOOL_CIRCLE" value="0" enum="IconDrawTool">
 			Circle tool.
@@ -161,6 +174,12 @@
 		</constant>
 		<constant name="TOOL_QUADRATIC_BEZIER" value="4" enum="IconDrawTool">
 			Quadratic Bézier curve tool.
+		</constant>
+		<constant name="TOOL_SELECT" value="5" enum="IconDrawTool">
+			Select/inspect cursor mode.
+		</constant>
+		<constant name="TOOL_EYEDROPPER" value="6" enum="IconDrawTool">
+			Eyedropper tool sampling the nearest style slot color from the canvas.
 		</constant>
 	</constants>
 </class>

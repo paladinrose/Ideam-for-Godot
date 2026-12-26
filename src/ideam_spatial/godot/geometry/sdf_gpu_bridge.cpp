@@ -206,47 +206,14 @@ godot::Ref<godot::Texture2D> SDFGpuBridge::sync_sdf_instruction_texture_2d(const
     }
     last_synced_revision_ = static_cast<int64_t>(p_field->get_revision());
 
-    godot::RenderingDevice *rd = get_active_rd();
-    if (!rd) {
-        if (inst_texture_fallback_.is_null() || inst_texture_fallback_->get_size() != img->get_size()) {
-            inst_texture_fallback_ = godot::ImageTexture::create_from_image(img);
-        } else {
-            inst_texture_fallback_->update(img);
-        }
-        return inst_texture_fallback_;
-    }
-
-    const godot::Vector2i sz(img->get_width(), img->get_height());
-    const godot::PackedByteArray data = img->get_data();
-    if (!inst_tex_rid_.is_valid() || inst_tex_size_ != sz) {
-        if (inst_tex_rid_.is_valid()) {
-            rd->free_rid(inst_tex_rid_);
-        }
-        godot::Ref<godot::RDTextureFormat> fmt;
-        fmt.instantiate();
-        fmt->set_texture_type(godot::RenderingDevice::TEXTURE_TYPE_2D);
-        fmt->set_format(godot::RenderingDevice::DATA_FORMAT_R32G32B32A32_SFLOAT);
-        fmt->set_width(static_cast<uint32_t>(sz.x));
-        fmt->set_height(static_cast<uint32_t>(sz.y));
-        fmt->set_usage_bits(
-            godot::RenderingDevice::TEXTURE_USAGE_SAMPLING_BIT |
-            godot::RenderingDevice::TEXTURE_USAGE_CAN_UPDATE_BIT |
-            godot::RenderingDevice::TEXTURE_USAGE_CAN_COPY_TO_BIT
-        );
-        godot::Ref<godot::RDTextureView> view;
-        view.instantiate();
-        godot::TypedArray<godot::PackedByteArray> init_arr;
-        init_arr.push_back(data);
-        inst_tex_rid_  = rd->texture_create(fmt, view, init_arr);
-        inst_tex_size_ = sz;
-        if (inst_texture_rd_.is_null()) {
-            inst_texture_rd_.instantiate();
-        }
-        inst_texture_rd_->set_texture_rd_rid(inst_tex_rid_);
+    if (inst_texture_fallback_.is_null()) {
+        inst_texture_fallback_ = godot::ImageTexture::create_from_image(img);
+    } else if (inst_texture_fallback_->get_size() != img->get_size()) {
+        inst_texture_fallback_->set_image(img);
     } else {
-        _upload_via_rd_texture_task(inst_tex_rid_, data, sz.x, 0);
+        inst_texture_fallback_->update(img);
     }
-    return inst_texture_rd_;
+    return inst_texture_fallback_;
 }
 
 godot::Ref<godot::Texture2D> SDFGpuBridge::sync_sdf_payload_texture_2d(const godot::Ref<SDFFieldResource> &p_field) {
@@ -258,47 +225,14 @@ godot::Ref<godot::Texture2D> SDFGpuBridge::sync_sdf_payload_texture_2d(const god
         return {};
     }
 
-    godot::RenderingDevice *rd = get_active_rd();
-    if (!rd) {
-        if (payload_texture_fallback_.is_null() || payload_texture_fallback_->get_size() != img->get_size()) {
-            payload_texture_fallback_ = godot::ImageTexture::create_from_image(img);
-        } else {
-            payload_texture_fallback_->update(img);
-        }
-        return payload_texture_fallback_;
-    }
-
-    const godot::Vector2i sz(img->get_width(), img->get_height());
-    const godot::PackedByteArray data = img->get_data();
-    if (!payload_tex_rid_.is_valid() || payload_tex_size_ != sz) {
-        if (payload_tex_rid_.is_valid()) {
-            rd->free_rid(payload_tex_rid_);
-        }
-        godot::Ref<godot::RDTextureFormat> fmt;
-        fmt.instantiate();
-        fmt->set_texture_type(godot::RenderingDevice::TEXTURE_TYPE_2D);
-        fmt->set_format(godot::RenderingDevice::DATA_FORMAT_R32G32B32A32_SFLOAT);
-        fmt->set_width(static_cast<uint32_t>(sz.x));
-        fmt->set_height(static_cast<uint32_t>(sz.y));
-        fmt->set_usage_bits(
-            godot::RenderingDevice::TEXTURE_USAGE_SAMPLING_BIT |
-            godot::RenderingDevice::TEXTURE_USAGE_CAN_UPDATE_BIT |
-            godot::RenderingDevice::TEXTURE_USAGE_CAN_COPY_TO_BIT
-        );
-        godot::Ref<godot::RDTextureView> view;
-        view.instantiate();
-        godot::TypedArray<godot::PackedByteArray> init_arr;
-        init_arr.push_back(data);
-        payload_tex_rid_  = rd->texture_create(fmt, view, init_arr);
-        payload_tex_size_ = sz;
-        if (payload_texture_rd_.is_null()) {
-            payload_texture_rd_.instantiate();
-        }
-        payload_texture_rd_->set_texture_rd_rid(payload_tex_rid_);
+    if (payload_texture_fallback_.is_null()) {
+        payload_texture_fallback_ = godot::ImageTexture::create_from_image(img);
+    } else if (payload_texture_fallback_->get_size() != img->get_size()) {
+        payload_texture_fallback_->set_image(img);
     } else {
-        _upload_via_rd_texture_task(payload_tex_rid_, data, sz.x, 0);
+        payload_texture_fallback_->update(img);
     }
-    return payload_texture_rd_;
+    return payload_texture_fallback_;
 }
 
 godot::Ref<godot::Texture3D> SDFGpuBridge::sync_sdf_volume_texture_3d(
@@ -323,10 +257,14 @@ godot::Ref<godot::Texture3D> SDFGpuBridge::sync_sdf_volume_texture_3d(
         return {};
     }
 
-    if (!volume_tex_3d_rid_.is_valid() || volume_tex_3d_size_ != sz) {
-        if (volume_tex_3d_rid_.is_valid()) {
+    if (!volume_tex_3d_rid_.is_valid() || !rd->texture_is_valid(volume_tex_3d_rid_) || volume_tex_3d_size_ != sz) {
+        if (volume_texture_3d_rd_.is_valid()) {
+            volume_texture_3d_rd_->set_texture_rd_rid(godot::RID());
+        }
+        if (volume_tex_3d_rid_.is_valid() && rd->texture_is_valid(volume_tex_3d_rid_)) {
             rd->free_rid(volume_tex_3d_rid_);
         }
+        volume_tex_3d_rid_ = godot::RID();
         godot::Ref<godot::RDTextureFormat> fmt;
         fmt.instantiate();
         fmt->set_texture_type(godot::RenderingDevice::TEXTURE_TYPE_3D);
@@ -380,10 +318,14 @@ godot::Ref<godot::Texture2D> SDFGpuBridge::sync_vector_graphic_texture_2d(
 
     const godot::Vector2i sz(img->get_width(), img->get_height());
     const godot::PackedByteArray data = img->get_data();
-    if (!vector_tex_rid_.is_valid() || vector_tex_size_ != sz) {
-        if (vector_tex_rid_.is_valid()) {
+    if (!vector_tex_rid_.is_valid() || !rd->texture_is_valid(vector_tex_rid_) || vector_tex_size_ != sz) {
+        if (vector_texture_rd_.is_valid()) {
+            vector_texture_rd_->set_texture_rd_rid(godot::RID());
+        }
+        if (vector_tex_rid_.is_valid() && rd->texture_is_valid(vector_tex_rid_)) {
             rd->free_rid(vector_tex_rid_);
         }
+        vector_tex_rid_ = godot::RID();
         godot::Ref<godot::RDTextureFormat> fmt;
         fmt.instantiate();
         fmt->set_texture_type(godot::RenderingDevice::TEXTURE_TYPE_2D);
@@ -630,31 +572,36 @@ bool SDFGpuBridge::bind_theme_3d_to_shader_material(
 }
 
 void SDFGpuBridge::release_gpu_resources() {
+    // Always detach Texture2DRD / Texture3DRD wrappers BEFORE freeing underlying RD RIDs.
+    if (inst_texture_rd_.is_valid())      inst_texture_rd_->set_texture_rd_rid(godot::RID());
+    if (payload_texture_rd_.is_valid())   payload_texture_rd_->set_texture_rd_rid(godot::RID());
+    if (volume_texture_3d_rd_.is_valid()) volume_texture_3d_rd_->set_texture_rd_rid(godot::RID());
+    if (vector_texture_rd_.is_valid())    vector_texture_rd_->set_texture_rd_rid(godot::RID());
+
     godot::RenderingDevice *rd = get_active_rd();
     if (rd) {
         if (instruction_ssbo_rid_.is_valid()) rd->free_rid(instruction_ssbo_rid_);
         if (payload_ssbo_rid_.is_valid())     rd->free_rid(payload_ssbo_rid_);
         if (vector_ssbo_rid_.is_valid())      rd->free_rid(vector_ssbo_rid_);
-        if (inst_tex_rid_.is_valid())         rd->free_rid(inst_tex_rid_);
-        if (payload_tex_rid_.is_valid())      rd->free_rid(payload_tex_rid_);
-        if (volume_tex_3d_rid_.is_valid())    rd->free_rid(volume_tex_3d_rid_);
-        if (vector_tex_rid_.is_valid())       rd->free_rid(vector_tex_rid_);
+        if (inst_tex_rid_.is_valid() && rd->texture_is_valid(inst_tex_rid_))           rd->free_rid(inst_tex_rid_);
+        if (payload_tex_rid_.is_valid() && rd->texture_is_valid(payload_tex_rid_))     rd->free_rid(payload_tex_rid_);
+        if (volume_tex_3d_rid_.is_valid() && rd->texture_is_valid(volume_tex_3d_rid_)) rd->free_rid(volume_tex_3d_rid_);
+        if (vector_tex_rid_.is_valid() && rd->texture_is_valid(vector_tex_rid_))       rd->free_rid(vector_tex_rid_);
     }
-    instruction_ssbo_rid_ = godot::RID();
-    payload_ssbo_rid_     = godot::RID();
-    vector_ssbo_rid_      = godot::RID();
-    inst_tex_rid_         = godot::RID();
-    payload_tex_rid_      = godot::RID();
-    volume_tex_3d_rid_    = godot::RID();
-    vector_tex_rid_       = godot::RID();
+    instruction_ssbo_rid_   = godot::RID();
+    payload_ssbo_rid_       = godot::RID();
+    vector_ssbo_rid_        = godot::RID();
+    inst_tex_rid_           = godot::RID();
+    payload_tex_rid_        = godot::RID();
+    volume_tex_3d_rid_      = godot::RID();
+    vector_tex_rid_         = godot::RID();
+    inst_tex_size_          = godot::Vector2i();
+    payload_tex_size_       = godot::Vector2i();
+    volume_tex_3d_size_     = godot::Vector3i();
+    vector_tex_size_        = godot::Vector2i();
     instruction_ssbo_bytes_ = 0u;
     payload_ssbo_bytes_     = 0u;
     vector_ssbo_bytes_      = 0u;
-
-    if (inst_texture_rd_.is_valid())      inst_texture_rd_->set_texture_rd_rid(godot::RID());
-    if (payload_texture_rd_.is_valid())   payload_texture_rd_->set_texture_rd_rid(godot::RID());
-    if (volume_texture_3d_rd_.is_valid()) volume_texture_3d_rd_->set_texture_rd_rid(godot::RID());
-    if (vector_texture_rd_.is_valid())    vector_texture_rd_->set_texture_rd_rid(godot::RID());
 }
 
 } // namespace ideam::godot_ext

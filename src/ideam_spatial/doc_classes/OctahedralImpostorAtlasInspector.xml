@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="OctahedralImpostorAtlasInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting OctahedralImpostorEditorControl for OctahedralImpostorAtlas assets.
+	</brief_description>
+	<description>
+		[OctahedralImpostorAtlasInspector] renders the bake button, click-drag turntable preview, and side-by-side Albedo / Normal+Depth atlas previews above the exported properties of [OctahedralImpostorAtlas].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

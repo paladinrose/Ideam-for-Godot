@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PaletteProportionBar" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Interactive horizontal stacked proportion bar for editing PaletteBudgetResource swatch weights.
+	</brief_description>
+	<description>
+		[PaletteProportionBar] renders normalized swatch segments proportional to [method PaletteBudgetResource.get_swatch_percentages] with draggable dividers between adjacent swatches, Rec.709 Squint Test grayscale preview, and click-to-select feedback.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="palette" type="PaletteBudgetResource" setter="set_palette" getter="get_palette">
+			Bound [PaletteBudgetResource] supplying swatch colors and normalized percentages.
+		</member>
+		<member name="selected_index" type="int" setter="set_selected_index" getter="get_selected_index" default="-1">
+			Index of the highlighted swatch segment, or [code]-1[/code] if none is selected.
+		</member>
+		<member name="squint_mode" type="bool" setter="set_squint_mode" getter="is_squint_mode" default="false">
+			When [code]true[/code], converts rendered swatches to Rec.709 grayscale luminance.
+		</member>
+	</members>
+	<signals>
+		<signal name="swatch_clicked">
+			<param index="0" name="index" type="int" />
+			<description>
+				Emitted when the user clicks a swatch segment.
+			</description>
+		</signal>
+		<signal name="weights_changed">
+			<description>
+				Emitted continuously while dragging a divider between two swatches.
+			</description>
+		</signal>
+		<signal name="weights_committed">
+			<description>
+				Emitted when a divider drag ends.
+			</description>
+		</signal>
+	</signals>
+</class>

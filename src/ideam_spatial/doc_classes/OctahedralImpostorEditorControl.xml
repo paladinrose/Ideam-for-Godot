@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="OctahedralImpostorEditorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Visual baker, turntable preview, and side-by-side sheet inspector for OctahedralImpostorAtlas.
+	</brief_description>
+	<description>
+		[OctahedralImpostorEditorControl] implements [code]DomainToolInterface[/code] with a one-click Bake Atlas button, an interactive [OctahedralImpostorTurntablePreview], and side-by-side Albedo and Normal/Depth atlas previews.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bake_now">
+			<return type="bool" />
+			<description>
+				Bakes [member atlas] from its [member OctahedralImpostorAtlas.source_sdf_field], refreshes previews, and emits [signal atlas_baked] on success.
+			</description>
+		</method>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Updates status text, bake button state, turntable, and sheet preview textures from [member atlas].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="atlas" type="OctahedralImpostorAtlas" setter="set_atlas" getter="get_atlas">
+			The [OctahedralImpostorAtlas] inspected and baked by this control.
+		</member>
+	</members>
+	<signals>
+		<signal name="atlas_baked">
+			<param index="0" name="atlas" type="Resource" />
+			<description>
+				Emitted after [method bake_now] successfully bakes the atlas.
+			</description>
+		</signal>
+	</signals>
+</class>

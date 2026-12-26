@@ -17,6 +17,7 @@ namespace ideam::godot_ext {
 namespace {
 constexpr const char *kRaymarchShaderPath = "res://addons/ideam/shaders/sdf/ideam_sdf_raymarch_pbr.gdshader";
 constexpr const char *kImpostorShaderPath = "res://addons/ideam/shaders/sdf/ideam_octahedral_impostor.gdshader";
+constexpr const char *kSliceShaderPath    = "res://addons/ideam/shaders/sdf/ideam_sdf_slice_preview.gdshader";
 } // namespace
 
 SDFVolumeNode3D::SDFVolumeNode3D() {
@@ -24,6 +25,7 @@ SDFVolumeNode3D::SDFVolumeNode3D() {
 }
 
 SDFVolumeNode3D::~SDFVolumeNode3D() {
+    _disconnect_field_signals(sdf_field_);
     if (gpu_bridge_.is_valid()) {
         gpu_bridge_->release_gpu_resources();
     }
@@ -36,6 +38,12 @@ void SDFVolumeNode3D::_bind_methods() {
     BIND_ENUM_CONSTANT(MODE_BAKED_MESH);
     BIND_ENUM_CONSTANT(MODE_LIVE_SDF);
     BIND_ENUM_CONSTANT(MODE_IMPOSTOR);
+
+    BIND_ENUM_CONSTANT(SLICE_AXIS_Y);
+    BIND_ENUM_CONSTANT(SLICE_AXIS_X);
+    BIND_ENUM_CONSTANT(SLICE_AXIS_Z);
+
+    ADD_SIGNAL(MethodInfo("selected_layer_changed", PropertyInfo(Variant::INT, "layer_index")));
 
     ClassDB::bind_method(D_METHOD("set_sdf_field", "field"), &SDFVolumeNode3D::set_sdf_field);
     ClassDB::bind_method(D_METHOD("get_sdf_field"), &SDFVolumeNode3D::get_sdf_field);
@@ -81,6 +89,22 @@ void SDFVolumeNode3D::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_auto_sync_collider"), &SDFVolumeNode3D::get_auto_sync_collider);
     ADD_PROPERTY(PropertyInfo(Variant::BOOL, "auto_sync_collider"), "set_auto_sync_collider", "get_auto_sync_collider");
 
+    ClassDB::bind_method(D_METHOD("set_slice_preview_enabled", "enabled"), &SDFVolumeNode3D::set_slice_preview_enabled);
+    ClassDB::bind_method(D_METHOD("is_slice_preview_enabled"), &SDFVolumeNode3D::is_slice_preview_enabled);
+    ADD_PROPERTY(PropertyInfo(Variant::BOOL, "slice_preview_enabled"), "set_slice_preview_enabled", "is_slice_preview_enabled");
+
+    ClassDB::bind_method(D_METHOD("set_slice_axis", "axis"), &SDFVolumeNode3D::set_slice_axis);
+    ClassDB::bind_method(D_METHOD("get_slice_axis"), &SDFVolumeNode3D::get_slice_axis);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "slice_axis", PROPERTY_HINT_ENUM, "Y (XZ Plane),X (YZ Plane),Z (XY Plane)"), "set_slice_axis", "get_slice_axis");
+
+    ClassDB::bind_method(D_METHOD("set_slice_offset", "offset"), &SDFVolumeNode3D::set_slice_offset);
+    ClassDB::bind_method(D_METHOD("get_slice_offset"), &SDFVolumeNode3D::get_slice_offset);
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "slice_offset", PROPERTY_HINT_RANGE, "-5.0,5.0,0.01,or_greater,or_less"), "set_slice_offset", "get_slice_offset");
+
+    ClassDB::bind_method(D_METHOD("set_selected_layer_index", "index"), &SDFVolumeNode3D::set_selected_layer_index);
+    ClassDB::bind_method(D_METHOD("get_selected_layer_index"), &SDFVolumeNode3D::get_selected_layer_index);
+    ClassDB::bind_method(D_METHOD("_on_sdf_field_changed"), &SDFVolumeNode3D::_on_sdf_field_changed);
+
     ClassDB::bind_method(D_METHOD("refresh_representation"), &SDFVolumeNode3D::refresh_representation);
     ClassDB::bind_method(D_METHOD("transition_to_live_sdf"), &SDFVolumeNode3D::transition_to_live_sdf);
     ClassDB::bind_method(D_METHOD("transition_to_baked_mesh"), &SDFVolumeNode3D::transition_to_baked_mesh);
@@ -95,8 +119,18 @@ void SDFVolumeNode3D::_bind_methods() {
         DEFVAL(false), DEFVAL(16)
     );
     ClassDB::bind_method(
+        D_METHOD("bake_impostor_atlas", "grid_dim", "tile_size_px", "hemisphere_only"),
+        &SDFVolumeNode3D::bake_impostor_atlas,
+        DEFVAL(8), DEFVAL(32), DEFVAL(true)
+    );
+    ClassDB::bind_method(
         D_METHOD("carve_sphere", "local_pos", "radius", "smooth_k", "style_slot"),
         &SDFVolumeNode3D::carve_sphere,
+        DEFVAL(0.25f), DEFVAL(0.04f), DEFVAL(0)
+    );
+    ClassDB::bind_method(
+        D_METHOD("add_delta_sphere", "local_pos", "radius", "smooth_k", "style_slot"),
+        &SDFVolumeNode3D::add_delta_sphere,
         DEFVAL(0.25f), DEFVAL(0.04f), DEFVAL(0)
     );
     ClassDB::bind_method(D_METHOD("apply_paged_vector_tile", "tile_id"), &SDFVolumeNode3D::apply_paged_vector_tile);
@@ -109,11 +143,39 @@ void SDFVolumeNode3D::_bind_methods() {
 void SDFVolumeNode3D::_notification(int p_what) {
     if (p_what == NOTIFICATION_READY) {
         _ensure_child_nodes();
+        _connect_field_signals(sdf_field_);
         refresh_representation();
     } else if (p_what == NOTIFICATION_EXIT_TREE) {
+        _disconnect_field_signals(sdf_field_);
         if (gpu_bridge_.is_valid()) {
             gpu_bridge_->release_gpu_resources();
         }
+    }
+}
+
+void SDFVolumeNode3D::_connect_field_signals(const godot::Ref<SDFFieldResource> &p_field) {
+    if (p_field.is_valid()) {
+        const godot::Callable cb(this, "_on_sdf_field_changed");
+        if (!p_field->is_connected("changed", cb)) {
+            p_field->connect("changed", cb);
+        }
+    }
+}
+
+void SDFVolumeNode3D::_disconnect_field_signals(const godot::Ref<SDFFieldResource> &p_field) {
+    if (p_field.is_valid()) {
+        const godot::Callable cb(this, "_on_sdf_field_changed");
+        if (p_field->is_connected("changed", cb)) {
+            p_field->disconnect("changed", cb);
+        }
+    }
+}
+
+void SDFVolumeNode3D::_on_sdf_field_changed() {
+    cached_baked_revision_ = -1;
+    if (is_inside_tree()) {
+        refresh_representation();
+        update_gizmos();
     }
 }
 
@@ -122,6 +184,12 @@ void SDFVolumeNode3D::_ensure_child_nodes() {
         display_mesh_instance_ = memnew(godot::MeshInstance3D);
         display_mesh_instance_->set_name("SDFDisplayMesh");
         add_child(display_mesh_instance_, false, godot::Node::INTERNAL_MODE_BACK);
+    }
+    if (!slice_preview_mesh_instance_) {
+        slice_preview_mesh_instance_ = memnew(godot::MeshInstance3D);
+        slice_preview_mesh_instance_->set_name("SDFSlicePreviewMesh");
+        slice_preview_mesh_instance_->set_visible(false);
+        add_child(slice_preview_mesh_instance_, false, godot::Node::INTERNAL_MODE_BACK);
     }
 }
 
@@ -155,6 +223,70 @@ void SDFVolumeNode3D::_ensure_materials() {
             }
         }
     }
+    if (slice_preview_material_.is_null()) {
+        slice_preview_material_.instantiate();
+        godot::ResourceLoader *rl = godot::ResourceLoader::get_singleton();
+        if (rl && rl->exists(kSliceShaderPath)) {
+            godot::Ref<godot::Shader> sh = rl->load(kSliceShaderPath);
+            if (sh.is_valid()) {
+                slice_preview_material_->set_shader(sh);
+            }
+        }
+    }
+}
+
+void SDFVolumeNode3D::_sync_slice_preview() {
+    if (!slice_preview_mesh_instance_) {
+        return;
+    }
+    const bool show = slice_preview_enabled_ && sdf_field_.is_valid() &&
+        (sdf_field_->get_base_op_count() + sdf_field_->get_delta_op_count()) > 0;
+    slice_preview_mesh_instance_->set_visible(show);
+    if (!show || slice_preview_material_.is_null() || gpu_bridge_.is_null()) {
+        return;
+    }
+
+    const godot::AABB bounds = sdf_field_->get_bounds_3d().grow(0.35f);
+    const godot::Vector3 center = bounds.get_center();
+    const godot::Vector3 sz = bounds.size;
+
+    godot::Vector3 origin = center;
+    godot::Vector3 axis_u(1.0f, 0.0f, 0.0f);
+    godot::Vector3 axis_v(0.0f, 0.0f, 1.0f);
+    godot::Vector2 quad_size(std::max(1.0f, sz.x), std::max(1.0f, sz.z));
+    godot::Basis basis;
+
+    if (slice_axis_ == SLICE_AXIS_X) {
+        origin = godot::Vector3(slice_offset_, center.y, center.z);
+        axis_u = godot::Vector3(0.0f, 0.0f, -1.0f);
+        axis_v = godot::Vector3(0.0f, 1.0f, 0.0f);
+        quad_size = godot::Vector2(std::max(1.0f, sz.z), std::max(1.0f, sz.y));
+        basis = godot::Basis::from_euler(godot::Vector3(0.0f, static_cast<real_t>(1.5707963), 0.0f));
+    } else if (slice_axis_ == SLICE_AXIS_Z) {
+        origin = godot::Vector3(center.x, center.y, slice_offset_);
+        axis_u = godot::Vector3(1.0f, 0.0f, 0.0f);
+        axis_v = godot::Vector3(0.0f, 1.0f, 0.0f);
+        quad_size = godot::Vector2(std::max(1.0f, sz.x), std::max(1.0f, sz.y));
+        basis = godot::Basis();
+    } else {
+        origin = godot::Vector3(center.x, slice_offset_, center.z);
+        axis_u = godot::Vector3(1.0f, 0.0f, 0.0f);
+        axis_v = godot::Vector3(0.0f, 0.0f, -1.0f);
+        quad_size = godot::Vector2(std::max(1.0f, sz.x), std::max(1.0f, sz.z));
+        basis = godot::Basis::from_euler(godot::Vector3(static_cast<real_t>(-1.5707963), 0.0f, 0.0f));
+    }
+
+    godot::Ref<godot::QuadMesh> quad;
+    quad.instantiate();
+    quad->set_size(quad_size);
+    slice_preview_mesh_instance_->set_mesh(quad);
+    slice_preview_mesh_instance_->set_transform(godot::Transform3D(basis, origin));
+
+    gpu_bridge_->bind_sdf_to_shader_material(slice_preview_material_, sdf_field_, weathering_profile_, palette_budget_, focus_tier_);
+    slice_preview_material_->set_shader_parameter("slice_origin", origin);
+    slice_preview_material_->set_shader_parameter("slice_axis_u", axis_u);
+    slice_preview_material_->set_shader_parameter("slice_axis_v", axis_v);
+    slice_preview_mesh_instance_->set_material_override(slice_preview_material_);
 }
 
 void SDFVolumeNode3D::_sync_baked_material_tint() {
@@ -213,6 +345,7 @@ void SDFVolumeNode3D::_sync_impostor_material() {
     if (impostor_material_.is_valid()) {
         impostor_material_->set_shader_parameter("albedo_atlas", impostor_atlas_->get_albedo_texture());
         impostor_material_->set_shader_parameter("normal_depth_atlas", impostor_atlas_->get_normal_depth_texture());
+        impostor_material_->set_shader_parameter("impostor_radius", impostor_atlas_->get_bounding_radius());
         impostor_material_->set_shader_parameter("grid_dim", impostor_atlas_->get_grid_dim());
     }
 }
@@ -232,10 +365,19 @@ void SDFVolumeNode3D::_apply_collider_shape(const godot::Ref<godot::Shape3D> &p_
 }
 
 void SDFVolumeNode3D::set_sdf_field(const godot::Ref<SDFFieldResource> &p_field) {
+    if (sdf_field_ == p_field) {
+        return;
+    }
+    _disconnect_field_signals(sdf_field_);
     sdf_field_ = p_field;
+    _connect_field_signals(sdf_field_);
     cached_baked_revision_ = -1;
     cached_baked_mesh_.unref();
+    if (sdf_field_.is_null() || selected_layer_index_ >= sdf_field_->get_layer_count()) {
+        selected_layer_index_ = -1;
+    }
     refresh_representation();
+    update_gizmos();
 }
 
 void SDFVolumeNode3D::set_impostor_atlas(const godot::Ref<OctahedralImpostorAtlas> &p_atlas) {
@@ -286,6 +428,35 @@ void SDFVolumeNode3D::set_focus_tier(int p_focus_tier) {
 
 void SDFVolumeNode3D::set_auto_sync_collider(bool p_enable) {
     auto_sync_collider_ = p_enable;
+}
+
+void SDFVolumeNode3D::set_slice_preview_enabled(bool p_enabled) {
+    slice_preview_enabled_ = p_enabled;
+    _sync_slice_preview();
+    update_gizmos();
+}
+
+void SDFVolumeNode3D::set_slice_axis(int p_axis) {
+    slice_axis_ = std::clamp<int>(p_axis, SLICE_AXIS_Y, SLICE_AXIS_Z);
+    _sync_slice_preview();
+    update_gizmos();
+}
+
+void SDFVolumeNode3D::set_slice_offset(float p_offset) {
+    slice_offset_ = p_offset;
+    _sync_slice_preview();
+    update_gizmos();
+}
+
+void SDFVolumeNode3D::set_selected_layer_index(int p_index) {
+    const int max_idx = sdf_field_.is_valid() ? (sdf_field_->get_layer_count() - 1) : -1;
+    const int clamped = (p_index < 0 || max_idx < 0) ? -1 : std::clamp(p_index, 0, max_idx);
+    if (selected_layer_index_ == clamped) {
+        return;
+    }
+    selected_layer_index_ = clamped;
+    emit_signal("selected_layer_changed", selected_layer_index_);
+    update_gizmos();
 }
 
 void SDFVolumeNode3D::refresh_representation() {
@@ -352,6 +523,8 @@ void SDFVolumeNode3D::refresh_representation() {
         display_mesh_instance_->set_material_override(baked_mesh_material_);
         display_mesh_instance_->set_position(godot::Vector3());
     }
+
+    _sync_slice_preview();
 }
 
 void SDFVolumeNode3D::transition_to_live_sdf() {
@@ -399,9 +572,13 @@ godot::Ref<godot::Shape3D> SDFVolumeNode3D::bake_collision_shape(bool p_convex, 
         convex->set_points(verts);
         shape = convex;
     } else {
+        const godot::PackedVector3Array faces = mesh->get_faces();
+        if (faces.is_empty() || (faces.size() % 3) != 0) {
+            return {};
+        }
         godot::Ref<godot::ConcavePolygonShape3D> concave;
         concave.instantiate();
-        concave->set_faces(verts);
+        concave->set_faces(faces);
         shape = concave;
     }
 
@@ -410,6 +587,23 @@ godot::Ref<godot::Shape3D> SDFVolumeNode3D::bake_collision_shape(bool p_convex, 
     }
     entity_flags_ &= ~core::render_tier_flags::NEEDS_PHYSICS_REBAKE;
     return shape;
+}
+
+godot::Ref<OctahedralImpostorAtlas> SDFVolumeNode3D::bake_impostor_atlas(
+    int p_grid_dim,
+    int p_tile_size_px,
+    bool p_hemisphere_only
+) {
+    if (sdf_field_.is_null()) {
+        return {};
+    }
+    if (impostor_atlas_.is_null()) {
+        impostor_atlas_.instantiate();
+    }
+    impostor_atlas_->bake_from_sdf_field(sdf_field_, p_grid_dim, p_tile_size_px, p_hemisphere_only);
+    impostor_material_.unref();
+    refresh_representation();
+    return impostor_atlas_;
 }
 
 void SDFVolumeNode3D::carve_sphere(
@@ -421,12 +615,27 @@ void SDFVolumeNode3D::carve_sphere(
     if (sdf_field_.is_null()) {
         return;
     }
-    sdf_field_->append_delta_carve_sphere(p_local_pos, p_radius, p_smooth_k, p_style_slot);
     entity_flags_ |= (core::render_tier_flags::DIRTY_SDF_DELTA | core::render_tier_flags::NEEDS_PHYSICS_REBAKE);
     if (render_mode_ == MODE_AUTO_TIER) {
         active_render_tier_ = static_cast<int>(core::RenderTier::TIER_3_LIVE_SDF_RAYMARCH);
     }
-    refresh_representation();
+    sdf_field_->append_delta_carve_sphere(p_local_pos, p_radius, p_smooth_k, p_style_slot);
+}
+
+void SDFVolumeNode3D::add_delta_sphere(
+    const godot::Vector3 &p_local_pos,
+    float p_radius,
+    float p_smooth_k,
+    int p_style_slot
+) {
+    if (sdf_field_.is_null()) {
+        return;
+    }
+    entity_flags_ |= (core::render_tier_flags::DIRTY_SDF_DELTA | core::render_tier_flags::NEEDS_PHYSICS_REBAKE);
+    if (render_mode_ == MODE_AUTO_TIER) {
+        active_render_tier_ = static_cast<int>(core::RenderTier::TIER_3_LIVE_SDF_RAYMARCH);
+    }
+    sdf_field_->append_delta_union_sphere(p_local_pos, p_radius, p_smooth_k, p_style_slot);
 }
 
 bool SDFVolumeNode3D::apply_paged_vector_tile(int p_tile_id) {

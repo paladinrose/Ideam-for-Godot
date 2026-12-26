@@ -6,6 +6,7 @@ const SCRATCH_DIR_RES := "res://.agent_tmp"
 const STATE_FILE_RES := "res://.agent_tmp/bridge_state.json"
 const NOTES_FILE_RES := "res://.agent_tmp/user_notes.jsonl"
 const SNAPSHOT_FILE_RES := "res://.agent_tmp/user_snapshot.json"
+const LAST_LOGS_FILE_RES := "res://.agent_tmp/last_session_logs.json"
 const MAX_LINE_BYTES := 1048576
 
 const UNIFIED_EXTENSION := "res://addons/ideam/ideam.gdextension"
@@ -228,6 +229,14 @@ static func read_user_snapshot() -> Dictionary:
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SNAPSHOT_FILE_RES))
 	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+
+
+static func write_last_session_logs(payload: Dictionary) -> void:
+	ensure_scratch_dir()
+	var f := FileAccess.open(LAST_LOGS_FILE_RES, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(payload, "\t"))
+		f.close()
 
 
 static func serialize_variant(val: Variant, depth: int = 0) -> Variant:

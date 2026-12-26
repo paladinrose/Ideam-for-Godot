@@ -4,6 +4,8 @@
 #include "core/memory/memory_grant_pod.h"
 #include "core/tasks/i_native_task.h"
 
+#include <godot_cpp/classes/dir_access.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/rd_texture_format.hpp>
 #include <godot_cpp/classes/rd_texture_view.hpp>
 #include <godot_cpp/classes/rendering_device.hpp>
@@ -33,6 +35,36 @@ PagedVectorTileCache::~PagedVectorTileCache() {
 
 void PagedVectorTileCache::_bind_methods() {
     using namespace godot;
+
+    ClassDB::bind_method(D_METHOD("set_tile_size_px", "size"), &PagedVectorTileCache::set_tile_size_px);
+    ClassDB::bind_method(D_METHOD("get_tile_size_px"), &PagedVectorTileCache::get_tile_size_px);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "tile_size_px", PROPERTY_HINT_RANGE, "8,512,1"), "set_tile_size_px", "get_tile_size_px");
+
+    ClassDB::bind_method(D_METHOD("set_atlas_cols", "cols"), &PagedVectorTileCache::set_atlas_cols);
+    ClassDB::bind_method(D_METHOD("get_atlas_cols"), &PagedVectorTileCache::get_atlas_cols);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "atlas_cols", PROPERTY_HINT_RANGE, "1,16,1"), "set_atlas_cols", "get_atlas_cols");
+
+    ClassDB::bind_method(D_METHOD("set_atlas_rows", "rows"), &PagedVectorTileCache::set_atlas_rows);
+    ClassDB::bind_method(D_METHOD("get_atlas_rows"), &PagedVectorTileCache::get_atlas_rows);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "atlas_rows", PROPERTY_HINT_RANGE, "1,16,1"), "set_atlas_rows", "get_atlas_rows");
+
+    ClassDB::bind_method(D_METHOD("set_max_resident_pages", "max_pages"), &PagedVectorTileCache::set_max_resident_pages);
+    ClassDB::bind_method(D_METHOD("get_max_resident_pages"), &PagedVectorTileCache::get_max_resident_pages);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "max_resident_pages", PROPERTY_HINT_RANGE, "1,256,1"), "set_max_resident_pages", "get_max_resident_pages");
+
+    ClassDB::bind_method(D_METHOD("set_palette_budget", "palette"), &PagedVectorTileCache::set_palette_budget);
+    ClassDB::bind_method(D_METHOD("get_palette_budget"), &PagedVectorTileCache::get_palette_budget);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "palette_budget", PROPERTY_HINT_RESOURCE_TYPE, "PaletteBudgetResource"), "set_palette_budget", "get_palette_budget");
+
+    ClassDB::bind_method(D_METHOD("set_tile_entries", "entries"), &PagedVectorTileCache::set_tile_entries);
+    ClassDB::bind_method(D_METHOD("get_tile_entries"), &PagedVectorTileCache::get_tile_entries);
+    ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "tile_entries", PROPERTY_HINT_ARRAY_TYPE, "Dictionary"), "set_tile_entries", "get_tile_entries");
+
+    ClassDB::bind_method(D_METHOD("unregister_tile", "tile_id"), &PagedVectorTileCache::unregister_tile);
+    ClassDB::bind_method(D_METHOD("get_slot_info", "slot_index"), &PagedVectorTileCache::get_slot_info);
+    ClassDB::bind_method(D_METHOD("rasterize_all_registered"), &PagedVectorTileCache::rasterize_all_registered);
+    ClassDB::bind_method(D_METHOD("rebuild_from_entries"), &PagedVectorTileCache::rebuild_from_entries);
+    ClassDB::bind_method(D_METHOD("export_pbr_png_set", "base_path"), &PagedVectorTileCache::export_pbr_png_set);
 
     ClassDB::bind_method(
         D_METHOD("configure_atlas", "tile_size_px", "atlas_cols", "atlas_rows", "max_resident_pages"),
@@ -170,7 +202,221 @@ bool PagedVectorTileCache::register_tile(
     }
 
     tiles_[tid] = std::move(entry);
+    if (!rebuilding_entries_) {
+        _upsert_tile_entry_dict(p_tile_id, p_graphic, p_uv_rect, p_tiling, p_derive_pbr, p_bump_strength, p_base_roughness);
+        emit_changed();
+    }
     return true;
+}
+
+void PagedVectorTileCache::_ensure_configured() {
+    if (!memory_mgr_) {
+        configure_atlas(
+            static_cast<int>(tile_size_px_),
+            static_cast<int>(atlas_cols_),
+            static_cast<int>(atlas_rows_),
+            static_cast<int>(max_resident_pages_)
+        );
+    }
+}
+
+void PagedVectorTileCache::_upsert_tile_entry_dict(
+    int p_tile_id,
+    const godot::Ref<VectorGraphicResource> &p_graphic,
+    const godot::Rect2 &p_uv_rect,
+    const godot::Ref<WallpaperTilingResource> &p_tiling,
+    bool p_derive_pbr,
+    float p_bump_strength,
+    float p_base_roughness
+) {
+    godot::Dictionary d;
+    d["tile_id"]        = p_tile_id;
+    d["graphic"]        = p_graphic;
+    d["uv_rect"]        = p_uv_rect;
+    d["tiling"]         = p_tiling;
+    d["derive_pbr"]     = p_derive_pbr;
+    d["bump_strength"]  = p_bump_strength;
+    d["base_roughness"] = p_base_roughness;
+    for (int i = 0; i < tile_entries_.size(); ++i) {
+        if (tile_entries_[i].get_type() == godot::Variant::DICTIONARY &&
+            static_cast<int>(godot::Dictionary(tile_entries_[i]).get("tile_id", -1)) == p_tile_id) {
+            tile_entries_[i] = d;
+            return;
+        }
+    }
+    tile_entries_.push_back(d);
+}
+
+void PagedVectorTileCache::_remove_tile_entry_dict(int p_tile_id) {
+    for (int i = 0; i < tile_entries_.size(); ++i) {
+        if (tile_entries_[i].get_type() == godot::Variant::DICTIONARY &&
+            static_cast<int>(godot::Dictionary(tile_entries_[i]).get("tile_id", -1)) == p_tile_id) {
+            tile_entries_.remove_at(i);
+            return;
+        }
+    }
+}
+
+void PagedVectorTileCache::set_tile_size_px(int p_size) {
+    tile_size_px_ = static_cast<uint32_t>(std::clamp(p_size, 8, 512));
+    emit_changed();
+}
+
+void PagedVectorTileCache::set_atlas_cols(int p_cols) {
+    atlas_cols_ = static_cast<uint32_t>(std::clamp(p_cols, 1, 16));
+    emit_changed();
+}
+
+void PagedVectorTileCache::set_atlas_rows(int p_rows) {
+    atlas_rows_ = static_cast<uint32_t>(std::clamp(p_rows, 1, 16));
+    emit_changed();
+}
+
+void PagedVectorTileCache::set_max_resident_pages(int p_max) {
+    max_resident_pages_ = static_cast<uint32_t>(std::clamp(p_max, 1, 256));
+    if (memory_mgr_ && paged_buffer_id_ != core::INVALID_ID) {
+        const uint32_t clamped = std::min(max_resident_pages_, atlas_cols_ * atlas_rows_);
+        memory_mgr_->configure_paged_pool(paged_buffer_id_, std::max(1u, clamped));
+    }
+    emit_changed();
+}
+
+void PagedVectorTileCache::set_palette_budget(const godot::Ref<PaletteBudgetResource> &p_palette) {
+    palette_budget_ = p_palette;
+    if (palette_budget_.is_valid() && memory_mgr_) {
+        recolor_all_with_palette(palette_budget_, false);
+    }
+    emit_changed();
+}
+
+void PagedVectorTileCache::set_tile_entries(const godot::TypedArray<godot::Dictionary> &p_entries) {
+    tile_entries_.clear();
+    for (int i = 0; i < p_entries.size(); ++i) {
+        if (p_entries[i].get_type() == godot::Variant::DICTIONARY) {
+            tile_entries_.push_back(godot::Dictionary(p_entries[i]).duplicate(true));
+        }
+    }
+    rebuild_from_entries();
+}
+
+godot::TypedArray<godot::Dictionary> PagedVectorTileCache::get_tile_entries() const {
+    godot::TypedArray<godot::Dictionary> out;
+    for (int i = 0; i < tile_entries_.size(); ++i) {
+        if (tile_entries_[i].get_type() == godot::Variant::DICTIONARY) {
+            out.push_back(godot::Dictionary(tile_entries_[i]).duplicate(true));
+        }
+    }
+    return out;
+}
+
+bool PagedVectorTileCache::unregister_tile(int p_tile_id) {
+    if (p_tile_id < 0) return false;
+    const uint32_t tid = static_cast<uint32_t>(p_tile_id);
+    bool removed = false;
+    auto it = tiles_.find(tid);
+    if (it != tiles_.end()) {
+        const uint32_t slot = it->second.desc.page_index;
+        if (memory_mgr_ && memory_mgr_->is_page_resident(paged_buffer_id_, slot)) {
+            if ((it->second.desc.flags & core::TILE_FLAG_PINNED) != 0u) {
+                memory_mgr_->unpin_page(paged_buffer_id_, slot);
+            }
+            memory_mgr_->evict_page(paged_buffer_id_, slot, true);
+        }
+        if (slot < slot_to_tile_id_.size()) {
+            slot_to_tile_id_[slot] = core::INVALID_ID;
+        }
+        tiles_.erase(it);
+        removed = true;
+    }
+    _remove_tile_entry_dict(p_tile_id);
+    emit_changed();
+    return removed;
+}
+
+godot::Dictionary PagedVectorTileCache::get_slot_info(int p_slot_index) const {
+    godot::Dictionary d;
+    const int total = static_cast<int>(atlas_cols_ * atlas_rows_);
+    d["slot_index"] = p_slot_index;
+    d["col"]        = (atlas_cols_ > 0u && p_slot_index >= 0) ? (p_slot_index % static_cast<int>(atlas_cols_)) : 0;
+    d["row"]        = (atlas_cols_ > 0u && p_slot_index >= 0) ? (p_slot_index / static_cast<int>(atlas_cols_)) : 0;
+    d["occupied"]   = false;
+    d["tile_id"]    = -1;
+    d["resident"]   = false;
+    d["pinned"]     = false;
+    d["dirty"]      = false;
+    d["graphic"]    = godot::Variant();
+    d["uv_rect"]    = godot::Rect2();
+
+    if (p_slot_index < 0 || p_slot_index >= total || static_cast<size_t>(p_slot_index) >= slot_to_tile_id_.size()) {
+        return d;
+    }
+    const uint32_t tid = slot_to_tile_id_[static_cast<size_t>(p_slot_index)];
+    if (tid == core::INVALID_ID) {
+        return d;
+    }
+    auto it = tiles_.find(tid);
+    if (it == tiles_.end()) {
+        return d;
+    }
+    const TileEntry &entry = it->second;
+    d["occupied"] = true;
+    d["tile_id"]  = static_cast<int>(tid);
+    d["resident"] = memory_mgr_ && memory_mgr_->is_page_resident(paged_buffer_id_, entry.desc.page_index);
+    d["pinned"]   = (entry.desc.flags & core::TILE_FLAG_PINNED) != 0u;
+    d["dirty"]    = (entry.desc.flags & core::TILE_FLAG_DIRTY) != 0u;
+    d["graphic"]  = entry.graphic;
+    d["uv_rect"]  = get_tile_uv_rect(static_cast<int>(tid));
+    return d;
+}
+
+int PagedVectorTileCache::rasterize_all_registered() {
+    _ensure_configured();
+    int requested = 0;
+    const int limit = static_cast<int>(max_resident_pages_);
+    for (auto &[tid, entry] : tiles_) {
+        (void)entry;
+        if (requested >= limit) break;
+        if (request_tile(static_cast<int>(tid), false)) {
+            ++requested;
+        }
+    }
+    const int done = step_dirty_rasterize(std::max(1, requested));
+    emit_changed();
+    return done;
+}
+
+void PagedVectorTileCache::rebuild_from_entries() {
+    rebuilding_entries_ = true;
+    configure_atlas(
+        static_cast<int>(tile_size_px_),
+        static_cast<int>(atlas_cols_),
+        static_cast<int>(atlas_rows_),
+        static_cast<int>(max_resident_pages_)
+    );
+    for (int i = 0; i < tile_entries_.size(); ++i) {
+        if (tile_entries_[i].get_type() != godot::Variant::DICTIONARY) continue;
+        const godot::Dictionary d = tile_entries_[i];
+        const int tid = static_cast<int>(d.get("tile_id", i));
+        godot::Ref<VectorGraphicResource> vg;
+        if (d.has("graphic") && d["graphic"].get_type() == godot::Variant::OBJECT) {
+            vg = d["graphic"];
+        }
+        if (vg.is_null()) continue;
+        godot::Ref<WallpaperTilingResource> tiling;
+        if (d.has("tiling") && d["tiling"].get_type() == godot::Variant::OBJECT) {
+            tiling = d["tiling"];
+        }
+        const godot::Rect2 uv = d.has("uv_rect") ? godot::Rect2(d["uv_rect"]) : godot::Rect2(0, 0, 1, 1);
+        const bool derive_pbr = static_cast<bool>(d.get("derive_pbr", true));
+        const float bump      = static_cast<float>(static_cast<double>(d.get("bump_strength", 2.0)));
+        const float rough     = static_cast<float>(static_cast<double>(d.get("base_roughness", 0.55)));
+        register_tile(tid, vg, uv, tiling, derive_pbr, bump, rough);
+    }
+    if (palette_budget_.is_valid()) {
+        recolor_all_with_palette(palette_budget_, false);
+    }
+    rebuilding_entries_ = false;
+    emit_changed();
 }
 
 bool PagedVectorTileCache::_evict_one_lru_unlocked(bool p_allow_dirty) {
@@ -396,6 +642,13 @@ void PagedVectorTileCache::_upload_rd_rgba(
     bytes.resize(static_cast<int64_t>(p_rgba.size() * sizeof(float)));
     std::memcpy(bytes.ptrw(), p_rgba.data(), p_rgba.size() * sizeof(float));
 
+    if (r_rid.is_valid() && !rd->texture_is_valid(r_rid)) {
+        if (r_tex_rd.is_valid()) {
+            r_tex_rd->set_texture_rd_rid(godot::RID());
+        }
+        r_rid = godot::RID();
+    }
+
     if (!r_rid.is_valid()) {
         godot::Ref<godot::RDTextureFormat> fmt;
         fmt.instantiate();
@@ -528,18 +781,102 @@ godot::Dictionary PagedVectorTileCache::get_cache_stats() const {
 }
 
 void PagedVectorTileCache::release_gpu_resources() {
+    // Always detach Texture2DRD wrappers BEFORE freeing underlying RD RIDs.
+    if (albedo_tex_rd_.is_valid())    albedo_tex_rd_->set_texture_rd_rid(godot::RID());
+    if (normal_tex_rd_.is_valid())    normal_tex_rd_->set_texture_rd_rid(godot::RID());
+    if (roughness_tex_rd_.is_valid()) roughness_tex_rd_->set_texture_rd_rid(godot::RID());
+
     godot::RenderingDevice *rd = get_active_rd_tile();
     if (rd) {
-        if (albedo_tex_rid_.is_valid())    rd->free_rid(albedo_tex_rid_);
-        if (normal_tex_rid_.is_valid())    rd->free_rid(normal_tex_rid_);
-        if (roughness_tex_rid_.is_valid()) rd->free_rid(roughness_tex_rid_);
+        if (albedo_tex_rid_.is_valid() && rd->texture_is_valid(albedo_tex_rid_))       rd->free_rid(albedo_tex_rid_);
+        if (normal_tex_rid_.is_valid() && rd->texture_is_valid(normal_tex_rid_))       rd->free_rid(normal_tex_rid_);
+        if (roughness_tex_rid_.is_valid() && rd->texture_is_valid(roughness_tex_rid_)) rd->free_rid(roughness_tex_rid_);
     }
     albedo_tex_rid_    = godot::RID();
     normal_tex_rid_    = godot::RID();
     roughness_tex_rid_ = godot::RID();
-    if (albedo_tex_rd_.is_valid())    albedo_tex_rd_->set_texture_rd_rid(godot::RID());
-    if (normal_tex_rd_.is_valid())    normal_tex_rd_->set_texture_rd_rid(godot::RID());
-    if (roughness_tex_rd_.is_valid()) roughness_tex_rd_->set_texture_rd_rid(godot::RID());
+}
+
+godot::Dictionary PagedVectorTileCache::export_pbr_png_set(const godot::String &p_base_path) {
+    godot::Dictionary result;
+    result["ok"]             = false;
+    result["albedo_path"]    = godot::String();
+    result["normal_path"]    = godot::String();
+    result["roughness_path"] = godot::String();
+    result["width"]          = 0;
+    result["height"]         = 0;
+
+    godot::String base = p_base_path.strip_edges();
+    if (base.is_empty()) {
+        return result;
+    }
+    if (base.to_lower().ends_with(".png")) {
+        base = base.substr(0, base.length() - 4);
+    }
+
+    if (albedo_atlas_rgba_.empty()) {
+        rasterize_all_registered();
+    }
+    const int32_t aw = static_cast<int32_t>(atlas_cols_ * tile_size_px_);
+    const int32_t ah = static_cast<int32_t>(atlas_rows_ * tile_size_px_);
+    const size_t px_count = static_cast<size_t>(aw) * static_cast<size_t>(ah);
+    if (px_count == 0u || albedo_atlas_rgba_.size() < px_count * 4u) {
+        return result;
+    }
+
+    const godot::String base_dir = base.get_base_dir();
+    if (!base_dir.is_empty()) {
+        auto *ps = godot::ProjectSettings::get_singleton();
+        const godot::String abs_dir = ps ? ps->globalize_path(base_dir) : base_dir;
+        godot::DirAccess::make_dir_recursive_absolute(abs_dir);
+    }
+
+    auto to_u8 = [](float v) -> uint8_t {
+        return static_cast<uint8_t>(std::lround(std::clamp(v, 0.0f, 1.0f) * 255.0f));
+    };
+
+    auto save_rgba8_png = [&](const godot::String &p_out_path, auto &&p_fill_fn) -> bool {
+        godot::PackedByteArray bytes;
+        bytes.resize(static_cast<int64_t>(px_count * 4u));
+        uint8_t *dst = bytes.ptrw();
+        for (size_t i = 0; i < px_count; ++i) {
+            p_fill_fn(i, dst + i * 4u);
+        }
+        godot::Ref<godot::Image> img = godot::Image::create_from_data(aw, ah, false, godot::Image::FORMAT_RGBA8, bytes);
+        return img.is_valid() && img->save_png(p_out_path) == godot::OK;
+    };
+
+    const godot::String albedo_path    = base + "_albedo.png";
+    const godot::String normal_path    = base + "_normal.png";
+    const godot::String roughness_path = base + "_roughness.png";
+
+    const bool ok_a = save_rgba8_png(albedo_path, [&](size_t i, uint8_t *o) {
+        o[0] = to_u8(albedo_atlas_rgba_[i * 4u + 0u]);
+        o[1] = to_u8(albedo_atlas_rgba_[i * 4u + 1u]);
+        o[2] = to_u8(albedo_atlas_rgba_[i * 4u + 2u]);
+        o[3] = to_u8(albedo_atlas_rgba_[i * 4u + 3u]);
+    });
+    const bool ok_n = save_rgba8_png(normal_path, [&](size_t i, uint8_t *o) {
+        o[0] = to_u8(normal_atlas_rgba_[i * 4u + 0u]);
+        o[1] = to_u8(normal_atlas_rgba_[i * 4u + 1u]);
+        o[2] = to_u8(normal_atlas_rgba_[i * 4u + 2u]);
+        o[3] = 255u;
+    });
+    const bool ok_r = save_rgba8_png(roughness_path, [&](size_t i, uint8_t *o) {
+        const uint8_t g = to_u8(roughness_atlas_r32_[i]);
+        o[0] = g;
+        o[1] = g;
+        o[2] = g;
+        o[3] = 255u;
+    });
+
+    result["ok"]             = ok_a && ok_n && ok_r;
+    result["albedo_path"]    = albedo_path;
+    result["normal_path"]    = normal_path;
+    result["roughness_path"] = roughness_path;
+    result["width"]          = aw;
+    result["height"]         = ah;
+    return result;
 }
 
 } // namespace ideam::godot_ext

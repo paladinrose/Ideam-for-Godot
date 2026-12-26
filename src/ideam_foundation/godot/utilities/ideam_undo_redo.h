@@ -16,6 +16,7 @@
 #include <godot_cpp/classes/object.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/classes/undo_redo.hpp>
+#include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/callable.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/string_name.hpp>
@@ -25,6 +26,7 @@
 #include <godot_cpp/classes/editor_undo_redo_manager.hpp>
 #endif
 
+#include <cstdint>
 #include <functional>
 #include <utility>
 #include <vector>
@@ -46,7 +48,27 @@ class IDEAM_FOUNDATION_API IdeamUndoRedo : public godot::RefCounted {
     GDCLASS(IdeamUndoRedo, godot::RefCounted);
 
 private:
-    godot::UndoRedo *runtime_undo_redo_ = nullptr;
+    struct RuntimeOp {
+        enum Kind : uint8_t { METHOD = 0, PROPERTY = 1, RAW_CALLABLE = 2 };
+        Kind kind          = METHOD;
+        uint64_t target_id = 0u;
+        godot::StringName name;
+        godot::Array args;
+        godot::Variant value;
+        godot::Callable raw;
+    };
+
+    struct RuntimeAction {
+        godot::String name;
+        godot::UndoRedo::MergeMode merge_mode = godot::UndoRedo::MERGE_DISABLE;
+        std::vector<RuntimeOp> do_ops;
+        std::vector<RuntimeOp> undo_ops;
+    };
+
+    std::vector<RuntimeAction> runtime_actions_;
+    int runtime_current_index_       = -1;
+    RuntimeAction pending_runtime_action_;
+    bool has_pending_runtime_action_ = false;
     godot::String pending_action_name_;
 
 #ifdef TOOLS_ENABLED

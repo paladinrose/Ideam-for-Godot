@@ -74,6 +74,10 @@ void IdeamResourceLinkControl::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_expected_class"), &IdeamResourceLinkControl::get_expected_class);
     ADD_PROPERTY(PropertyInfo(Variant::STRING_NAME, "expected_class"), "set_expected_class", "get_expected_class");
 
+    ClassDB::bind_method(D_METHOD("set_allowed_classes", "classes"), &IdeamResourceLinkControl::set_allowed_classes);
+    ClassDB::bind_method(D_METHOD("get_allowed_classes"), &IdeamResourceLinkControl::get_allowed_classes);
+    ADD_PROPERTY(PropertyInfo(Variant::PACKED_STRING_ARRAY, "allowed_classes"), "set_allowed_classes", "get_allowed_classes");
+
     ClassDB::bind_method(D_METHOD("set_read_only", "read_only"), &IdeamResourceLinkControl::set_read_only);
     ClassDB::bind_method(D_METHOD("is_read_only"), &IdeamResourceLinkControl::is_read_only);
     ADD_PROPERTY(PropertyInfo(Variant::BOOL, "read_only"), "set_read_only", "is_read_only");
@@ -206,6 +210,27 @@ void IdeamResourceLinkControl::set_expected_class(const StringName &p_expected_c
     _refresh_display();
 }
 
+void IdeamResourceLinkControl::set_allowed_classes(const PackedStringArray &p_classes) {
+    allowed_classes_ = p_classes;
+    _refresh_display();
+}
+
+bool IdeamResourceLinkControl::_matches_allowed_class(const Ref<Resource> &p_res) const {
+    if (p_res.is_null()) {
+        return false;
+    }
+    if (!allowed_classes_.is_empty()) {
+        for (int64_t i = 0; i < allowed_classes_.size(); ++i) {
+            if (p_res->is_class(allowed_classes_[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+    const String expected_str(expected_class_);
+    return expected_str.is_empty() || p_res->is_class(expected_str);
+}
+
 void IdeamResourceLinkControl::set_read_only(bool p_read_only) {
     if (read_only_ == p_read_only) {
         return;
@@ -289,12 +314,12 @@ Ref<Resource> IdeamResourceLinkControl::_extract_drop_resource(const Variant &p_
         }
         if (auto *other_link = Object::cast_to<IdeamResourceLink>(p_res.ptr())) {
             const Ref<Resource> target = other_link->resolve();
-            if (target.is_valid() && (expected_str.is_empty() || target->is_class(expected_str))) {
+            if (target.is_valid() && _matches_allowed_class(target)) {
                 return target;
             }
             return Ref<Resource>();
         }
-        if (expected_str.is_empty() || p_res->is_class(expected_str)) {
+        if (_matches_allowed_class(p_res)) {
             return p_res;
         }
         return Ref<Resource>();
@@ -369,10 +394,12 @@ void IdeamResourceLinkControl::_apply_picked_resource(const Ref<Resource> &p_res
         return;
     }
     const String expected_str(expected_class_);
-    if (!expected_str.is_empty() && !p_res->is_class(expected_str)) {
+    if (!_matches_allowed_class(p_res)) {
         UtilityFunctions::push_warning(
                 String("IdeamResourceLinkControl: Selected resource '") + p_res->get_class() +
-                String("' does not match expected type '") + expected_str + String("'."));
+                String("' does not match expected type '") +
+                (allowed_classes_.is_empty() ? expected_str : String(", ").join(allowed_classes_)) +
+                String("'."));
         return;
     }
 
@@ -399,6 +426,9 @@ void IdeamResourceLinkControl::_open_picker() {
 
     const StringName target_cls = String(expected_class_).is_empty() ? StringName("Resource") : expected_class_;
     picker->configure_for_resource_type(target_cls);
+    if (!allowed_classes_.is_empty()) {
+        picker->set_allowed_resource_classes(allowed_classes_);
+    }
     picker->set_selection_mode(IdeamAssetPicker::SELECT_SINGLE_ASSET);
     picker->set_preview_mode(IdeamAssetPicker::PREVIEW_METADATA_ONLY);
     picker->set_enabled_sources(IdeamAssetPicker::SOURCE_ALL_VIRTUAL);

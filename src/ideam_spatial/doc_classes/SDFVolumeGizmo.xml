@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFVolumeGizmo" inherits="IdeamGizmo" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Trans-environment IdeamGizmo for editing SDFVolumeNode3D CSG layers and slice preview offset.
+	</brief_description>
+	<description>
+		[SDFVolumeGizmo] renders bounding boxes, always-visible wireframe cages for subtracted carve layers, highlighted selected-layer silhouettes, 3-axis move handles, shape dimension and smooth-blend handles, unselected layer click-to-select diamond handles, and the diagnostic slice plane offset handle with [IdeamUndoRedo] integration.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

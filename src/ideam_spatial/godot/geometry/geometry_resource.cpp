@@ -102,10 +102,11 @@ void GeometryResource::commit_snapshot_action(
     const godot::Dictionary &p_after_state
 ) {
     godot::Ref<IdeamUndoRedo> ur = _resolve_undo_redo();
-    ur->create_action(p_action_name, godot::UndoRedo::MERGE_DISABLE, this);
+    ur->create_action(p_action_name, godot::UndoRedo::MERGE_DISABLE, nullptr);
     ur->add_do_method(godot::Callable(this, "apply_snapshot_state").bind(p_after_state));
     ur->add_undo_method(godot::Callable(this, "apply_snapshot_state").bind(p_before_state));
     ur->commit_action(true);
+    ToolRegistry::get_singleton().mark_external_resource_dirty(godot::Ref<godot::Resource>(this));
 }
 
 } // namespace ideam::godot_ext

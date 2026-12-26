@@ -383,6 +383,48 @@ template <bool Is3D>
                 push_sample(SDFMath<float>::evaluate_chladni_wave_2d(uv, op.p0, op.p1, op.p2, op.p3), style);
                 break;
             }
+            case SDFOpCode::PRIM_POLYLINE_2D_REF: {
+                const uint32_t vcount = std::min<uint32_t>(static_cast<uint32_t>(std::max(0.0f, op.p0)), 64u);
+                if (op.payload_index == kSDFInvalidPayloadIndex || vcount < 2u) {
+                    push_sample(1.0e6f, style);
+                    break;
+                }
+                const glm::vec2 q(cur_pos.x, cur_pos.y);
+                float min_d = 1.0e6f;
+                if (op.aux_tag() == 1u) {
+                    if (op.payload_index + vcount > p_payloads.size()) {
+                        push_sample(1.0e6f, style);
+                        break;
+                    }
+                    for (uint32_t i = 0u; i + 1u < vcount; ++i) {
+                        const SDFPayloadVec4POD &va = p_payloads[op.payload_index + i];
+                        const SDFPayloadVec4POD &vb = p_payloads[op.payload_index + i + 1u];
+                        const glm::vec2 a(va.x, va.y);
+                        const glm::vec2 b(vb.x, vb.y);
+                        const glm::vec2 pa = q - a;
+                        const glm::vec2 ba = b - a;
+                        const float h = std::clamp(glm::dot(pa, ba) / std::max(glm::dot(ba, ba), 1.0e-8f), 0.0f, 1.0f);
+                        const float r_seg = glm::mix(va.z, vb.z, h);
+                        min_d = std::min(min_d, glm::length(pa - ba * h) - r_seg);
+                    }
+                } else {
+                    const uint32_t needed_vec4 = (vcount + 1u) / 2u;
+                    if (op.payload_index + needed_vec4 > p_payloads.size()) {
+                        push_sample(1.0e6f, style);
+                        break;
+                    }
+                    auto get_vert = [&](uint32_t vi) noexcept -> glm::vec2 {
+                        const SDFPayloadVec4POD &pv = p_payloads[op.payload_index + (vi >> 1u)];
+                        return ((vi & 1u) == 0u) ? glm::vec2(pv.x, pv.y) : glm::vec2(pv.z, pv.w);
+                    };
+                    for (uint32_t i = 0u; i + 1u < vcount; ++i) {
+                        min_d = std::min(min_d, SDFMath<float>::sd_segment_2d(q, get_vert(i), get_vert(i + 1u), 0.0f));
+                    }
+                    min_d -= std::max(0.0f, op.p1);
+                }
+                push_sample(min_d, style);
+                break;
+            }
 
             // --- 3D Primitives ---
             case SDFOpCode::PRIM_SPHERE_3D:
@@ -518,6 +560,38 @@ template <bool Is3D>
                         cur_pos.x = f.x;
                         cur_pos.y = f.y;
                     }
+                }
+                break;
+            case SDFOpCode::OP_DOMAIN_REVOLVE:
+                if (dp < kSDFEvalMaxDomainDepth) {
+                    pos_stack[dp]   = cur_pos;
+                    scale_stack[dp] = cur_scale;
+                    ++dp;
+                }
+                {
+                    float r = 0.0f;
+                    float h = 0.0f;
+                    float ang = 0.0f;
+                    const uint8_t axis = op.aux_tag();
+                    if (axis == 1u) {
+                        r   = glm::length(glm::vec2(cur_pos.y, cur_pos.z));
+                        h   = cur_pos.x;
+                        ang = std::atan2(cur_pos.z, cur_pos.y);
+                    } else if (axis == 2u) {
+                        r   = glm::length(glm::vec2(cur_pos.x, cur_pos.y));
+                        h   = cur_pos.z;
+                        ang = std::atan2(cur_pos.y, cur_pos.x);
+                    } else {
+                        r   = glm::length(glm::vec2(cur_pos.x, cur_pos.z));
+                        h   = cur_pos.y;
+                        ang = std::atan2(cur_pos.z, cur_pos.x);
+                    }
+                    if (op.p1 >= 0.5f && std::abs(op.p2) > 1.0e-5f) {
+                        const float n = std::round(op.p1);
+                        r += std::cos(ang * n) * op.p2;
+                        cur_scale *= std::clamp(1.0f / (1.0f + std::abs(n * op.p2) * 2.0f), 0.25f, 1.0f);
+                    }
+                    cur_pos = glm::vec3(r - op.p0, h, 0.0f);
                 }
                 break;
             case SDFOpCode::OP_DOMAIN_POP:
@@ -783,6 +857,14 @@ void SDFBytecodeStream::append_delta_circle_2d(
 
 void SDFBytecodeStream::clear_deltas() noexcept {
     if (!delta_ops_.empty()) {
+        delta_ops_.clear();
+        ++revision_;
+    }
+}
+
+void SDFBytecodeStream::bake_deltas_into_base() {
+    if (!delta_ops_.empty()) {
+        base_ops_.insert(base_ops_.end(), delta_ops_.begin(), delta_ops_.end());
         delta_ops_.clear();
         ++revision_;
     }

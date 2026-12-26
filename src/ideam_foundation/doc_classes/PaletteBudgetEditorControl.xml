@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PaletteBudgetEditorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Visual swatch, proportion bar, and per-tier HSV clamp editor for PaletteBudgetResource.
+	</brief_description>
+	<description>
+		[PaletteBudgetEditorControl] implements [code]DomainToolInterface[/code] with a draggable [PaletteProportionBar], inline swatch cards, starter presets, dual-thumb [DualRangeGradientSlider] controls for per-tier Saturation and Value clamps, a Rec.709 Squint Test toggle, and a live [PaletteClampPreviewStrip].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Rebuilds swatch cards and synchronizes the proportion bar, clamp sliders, and preview strip from [member palette].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_focus_tier" type="int" setter="set_active_focus_tier" getter="get_active_focus_tier" default="0">
+			Focus tier ([code]0..3[/code]) currently selected in the clamp editor.
+		</member>
+		<member name="palette" type="PaletteBudgetResource" setter="set_palette" getter="get_palette">
+			The [PaletteBudgetResource] edited by this control.
+		</member>
+		<member name="squint_mode" type="bool" setter="set_squint_mode" getter="is_squint_mode" default="false">
+			When [code]true[/code], displays swatches, gradients, and preview strip in Rec.709 grayscale luminance.
+		</member>
+	</members>
+	<signals>
+		<signal name="palette_modified">
+			<param index="0" name="palette" type="Resource" />
+			<description>
+				Emitted whenever swatches, weights, presets, or tier clamps are modified.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,6 +1,7 @@
 #ifdef TOOLS_ENABLED
 
 #include "godot/editor/ideam_editor_plugin.h"
+#include "godot/tools/tool_registry.h"
 
 #include <godot_cpp/classes/config_file.hpp>
 #include <godot_cpp/classes/dir_access.hpp>
@@ -75,6 +76,10 @@ void IdeamEditorPlugin::_exit_tree() {
     cleanup_ideam_spatial_registrations();
 }
 
+void IdeamEditorPlugin::_save_external_data() {
+    ToolRegistry::get_singleton().save_dirty_external_resources();
+}
+
 Ref<ToolContext> IdeamEditorPlugin::get_or_create_plugin_tool_context() {
     if (plugin_tool_context_.is_null()) {
         plugin_tool_context_.instantiate();
@@ -82,6 +87,14 @@ Ref<ToolContext> IdeamEditorPlugin::get_or_create_plugin_tool_context() {
     if (is_inside_tree()) {
         if (EditorUndoRedoManager *ed_ur = get_undo_redo()) {
             plugin_tool_context_->set_editor_undo_redo(ed_ur);
+            if (!ToolRegistry::get_singleton().find_service("ideam.editor_undo_redo")) {
+                ToolServiceHook ur_hook;
+                ur_hook.service_id  = StringName("ideam.editor_undo_redo");
+                ur_hook.provider_id = StringName("IdeamFoundation");
+                ur_hook.priority    = 10;
+                ur_hook.service_ptr = ed_ur;
+                ToolRegistry::get_singleton().register_service(std::move(ur_hook));
+            }
         }
     }
     return plugin_tool_context_;

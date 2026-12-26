@@ -45,6 +45,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	_persist_session_logs("editor_exit")
 	if _protocol != null:
 		_protocol.stop()
 		_protocol = null
@@ -93,6 +94,18 @@ func _on_clear_logs_requested() -> void:
 		_dock.log_activity("Cleared live error buffer.")
 
 
+func _persist_session_logs(reason: String) -> void:
+	if _logger == null:
+		return
+	IdeamAgentBridgeProtocol.write_last_session_logs({
+		"timestamp_iso": Time.get_datetime_string_from_system(false, true),
+		"reason": reason,
+		"error_count": _logger.get_error_count(),
+		"total_error_count": _logger.get_total_error_count(),
+		"entries": _logger.get_entries(0, 200, false),
+	})
+
+
 func _on_note_submitted(note_text: String) -> void:
 	var scene_root := EditorInterface.get_edited_scene_root()
 	var scene_path := scene_root.scene_file_path if scene_root != null else ""
@@ -105,6 +118,7 @@ func _on_note_submitted(note_text: String) -> void:
 		"selected_nodes": sel_paths,
 		"error_count": _logger.get_error_count() if _logger != null else 0,
 	})
+	_persist_session_logs("note_submitted")
 	if _dock != null:
 		_dock.log_activity("Saved note for Gemini: \"%s\"" % note_text)
 

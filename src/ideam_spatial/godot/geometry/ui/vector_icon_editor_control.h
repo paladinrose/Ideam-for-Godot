@@ -40,7 +40,9 @@ public:
         TOOL_RECT             = 1,
         TOOL_POLYGON          = 2,
         TOOL_LINE             = 3,
-        TOOL_QUADRATIC_BEZIER = 4
+        TOOL_QUADRATIC_BEZIER = 4,
+        TOOL_SELECT           = 5,
+        TOOL_EYEDROPPER       = 6
     };
 
 private:

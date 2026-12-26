@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://dl24xo5sp7abq"]
+
+[ext_resource type="SDFFieldResource" uid="uid://coe2c7uja06wg" path="res://tests/resources/new_sdf_field_resource.tres" id="1_s7uc3"]
+[ext_resource type="OctahedralImpostorAtlas" uid="uid://bnpie214cp0vw" path="res://tests/resources/new_octahedral_impostor_atlas.res" id="2_s7uc3"]
+
+[sub_resource type="PagedVectorTileCache" id="PagedVectorTileCache_h88im"]
+
+[sub_resource type="BudgetDistributionResource" id="BudgetDistributionResource_kkjw3"]
+distribution_name = "Palette Swatch Weights"
+categories = [{
+"enabled": true,
+"focus_tier": 0,
+"max_quota": -1,
+"min_quota": 0,
+"name": &"Charcoal",
+"tags": PackedStringArray(),
+"weight": 60.0
+}, {
+"enabled": true,
+"focus_tier": 1,
+"max_quota": -1,
+"min_quota": 0,
+"name": &"Indigo",
+"tags": PackedStringArray(),
+"weight": 22.0
+}, {
+"enabled": true,
+"focus_tier": 2,
+"max_quota": -1,
+"min_quota": 0,
+"name": &"Cyan",
+"tags": PackedStringArray("accent"),
+"weight": 10.0
+}, {
+"enabled": true,
+"focus_tier": 3,
+"max_quota": -1,
+"min_quota": 0,
+"name": &"Magenta",
+"tags": PackedStringArray("accent"),
+"weight": 8.0
+}]
+
+[sub_resource type="PaletteBudgetResource" id="PaletteBudgetResource_wik1d"]
+palette_name = "High-Contrast Noir"
+swatch_distribution = SubResource("BudgetDistributionResource_kkjw3")
+swatches = [{
+"color": Color(0.14, 0.15, 0.18, 1),
+"focus_tier": 0,
+"hue_jitter": 0.01,
+"is_accent": false,
+"role": &"Charcoal",
+"val_jitter": 0.03
+}, {
+"color": Color(0.22, 0.24, 0.42, 1),
+"focus_tier": 1,
+"hue_jitter": 0.02,
+"is_accent": false,
+"role": &"Indigo",
+"val_jitter": 0.04
+}, {
+"color": Color(0.12, 0.86, 0.95, 1),
+"focus_tier": 2,
+"hue_jitter": 0.02,
+"is_accent": true,
+"role": &"Cyan",
+"val_jitter": 0.04
+}, {
+"color": Color(0.96, 0.2, 0.62, 1),
+"focus_tier": 3,
+"hue_jitter": 0.02,
+"is_accent": true,
+"role": &"Magenta",
+"val_jitter": 0.04
+}]
+tier_clamps = {
+0: {
+"bypass_clamp": false,
+"contrast_scale": 1.1,
+"hue_shift_limit": 0.03,
+"max_saturation": 0.3,
+"max_value": 0.42,
+"min_saturation": 0.0,
+"min_value": 0.08
+},
+1: {
+"bypass_clamp": false,
+"contrast_scale": 1.15,
+"hue_shift_limit": 0.05,
+"max_saturation": 0.55,
+"max_value": 0.6,
+"min_saturation": 0.05,
+"min_value": 0.12
+},
+2: {
+"bypass_clamp": false,
+"contrast_scale": 1.2,
+"hue_shift_limit": 0.06,
+"max_saturation": 1.0,
+"max_value": 1.0,
+"min_saturation": 0.25,
+"min_value": 0.45
+},
+3: {
+"bypass_clamp": true,
+"contrast_scale": 1.0,
+"hue_shift_limit": 0.5,
+"max_saturation": 1.0,
+"max_value": 1.0,
+"min_saturation": 0.0,
+"min_value": 0.0
+}
+}
+
+[node name="Test Bed" type="Node3D" unique_id=1318584697]
+
+[node name="SDFVolumeNode3D" type="SDFVolumeNode3D" parent="." unique_id=1437636993]
+sdf_field = ExtResource("1_s7uc3")
+impostor_atlas = ExtResource("2_s7uc3")
+vector_tile_cache = SubResource("PagedVectorTileCache_h88im")
+palette_budget = SubResource("PaletteBudgetResource_wik1d")
+render_mode = 2
+auto_sync_collider = true
+slice_axis = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18774748, -0.042124063, 0)

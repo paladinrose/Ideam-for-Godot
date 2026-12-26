@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFFieldEditorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Non-destructive CSG outliner and layer panel for authoring SDFFieldResource stacks and runtime deltas.
+	</brief_description>
+	<description>
+		[SDFFieldEditorControl] implements [code]DomainToolInterface[/code] as a Tier 1 visual editor for [SDFFieldResource]. Provides quick-add primitive, domain-fold, and emitter buttons, a reorderable layer list with visibility toggles, combine badges, and style-slot swatches, a contextual mini-inspector for the selected layer, and a collapsible Live Runtime Deltas drawer supporting bake-to-base and clear actions.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_volume_node">
+			<return type="void" />
+			<param index="0" name="volume_node" type="Object" />
+			<description>
+				Links this editor to an [SDFVolumeNode3D] so layer selection stays synchronized between the outliner and 3D gizmos.
+			</description>
+		</method>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Rebuilds the layer stack list and synchronizes the mini-inspector and delta stats.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="sdf_field" type="SDFFieldResource" setter="set_sdf_field" getter="get_sdf_field">
+			The [SDFFieldResource] whose CSG layer stack and live runtime deltas are edited.
+		</member>
+		<member name="selected_layer_index" type="int" setter="set_selected_layer_index" getter="get_selected_layer_index" default="-1">
+			Index of the currently selected layer inside [member sdf_field], or [code]-1[/code] if none is selected.
+		</member>
+	</members>
+	<signals>
+		<signal name="layer_selected">
+			<param index="0" name="layer_index" type="int" />
+			<description>
+				Emitted when the user selects a layer row in the outliner.
+			</description>
+		</signal>
+	</signals>
+</class>

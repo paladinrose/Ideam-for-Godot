@@ -419,6 +419,34 @@ void SDFFieldCompiler::emit_combine(SDFOpCode p_op, float p_smooth_k, uint8_t p_
     }
 }
 
+void SDFFieldCompiler::emit_onion(float p_thickness, uint8_t p_style_slot) {
+    if (stack_depth_ == 0u) {
+        return;
+    }
+    const float t = std::max(0.001f, p_thickness);
+    SDFInstructionPOD op;
+    op.header = SDFInstructionPOD::pack_header(SDFOpCode::OP_ONION, 0u, p_style_slot, 0u);
+    op.p0     = t;
+    stream_.append_base_op(op);
+    if (stream_.has_bounds()) {
+        stream_.expand_bounds(stream_.bounds_min() - glm::vec3(t), stream_.bounds_max() + glm::vec3(t));
+    }
+}
+
+void SDFFieldCompiler::emit_round(float p_radius, uint8_t p_style_slot) {
+    if (stack_depth_ == 0u) {
+        return;
+    }
+    const float r = std::max(0.0f, p_radius);
+    SDFInstructionPOD op;
+    op.header = SDFInstructionPOD::pack_header(SDFOpCode::OP_ROUND, 0u, p_style_slot, 0u);
+    op.p0     = r;
+    stream_.append_base_op(op);
+    if (stream_.has_bounds() && r > 0.0f) {
+        stream_.expand_bounds(stream_.bounds_min() - glm::vec3(r), stream_.bounds_max() + glm::vec3(r));
+    }
+}
+
 void SDFFieldCompiler::emit_domain_transform_push(const glm::mat4 &p_local_to_world) {
     const float det = glm::determinant(p_local_to_world);
     const glm::mat4 inv = (std::abs(det) > 1.0e-8f) ? glm::inverse(p_local_to_world) : glm::mat4(1.0f);
@@ -466,10 +494,292 @@ void SDFFieldCompiler::emit_domain_mirror(bool p_x, bool p_y, bool p_z, const gl
     stream_.append_base_op(op);
 }
 
+void SDFFieldCompiler::emit_domain_revolve(
+    float p_radial_offset,
+    uint8_t p_axis,
+    float p_flute_count,
+    float p_flute_depth
+) {
+    SDFInstructionPOD op;
+    op.header = SDFInstructionPOD::pack_header(SDFOpCode::OP_DOMAIN_REVOLVE, 0u, 0u, static_cast<uint8_t>(std::min<uint8_t>(p_axis, 2u)));
+    op.p0 = p_radial_offset;
+    op.p1 = std::max(0.0f, p_flute_count);
+    op.p2 = p_flute_depth;
+    stream_.append_base_op(op);
+}
+
 void SDFFieldCompiler::emit_domain_pop() {
     SDFInstructionPOD op;
     op.header = SDFInstructionPOD::pack_header(SDFOpCode::OP_DOMAIN_POP, 0u, 0u, 0u);
     stream_.append_base_op(op);
+}
+
+namespace {
+
+template <typename VecT>
+[[nodiscard]] std::vector<VecT> resample_profile_capped(std::span<const VecT> p_in, size_t p_max_count) {
+    std::vector<VecT> out;
+    if (p_in.empty() || p_max_count == 0u) {
+        return out;
+    }
+    if (p_in.size() <= p_max_count) {
+        out.assign(p_in.begin(), p_in.end());
+        return out;
+    }
+    out.reserve(p_max_count);
+    for (size_t i = 0; i < p_max_count; ++i) {
+        const float t = static_cast<float>(i) / static_cast<float>(p_max_count - 1u);
+        const size_t idx = std::min<size_t>(
+            p_in.size() - 1u,
+            static_cast<size_t>(std::lround(t * static_cast<float>(p_in.size() - 1u)))
+        );
+        out.push_back(p_in[idx]);
+    }
+    return out;
+}
+
+[[nodiscard]] std::vector<glm::vec2> mirror_profile_for_solid(std::span<const glm::vec2> p_in) {
+    const std::vector<glm::vec2> capped = resample_profile_capped(p_in, 32u);
+    std::vector<glm::vec2> poly;
+    poly.reserve(capped.size() * 2u);
+    for (const glm::vec2 &p : capped) {
+        poly.emplace_back(std::max(0.0f, p.x), p.y);
+    }
+    for (size_t i = capped.size(); i-- > 0u;) {
+        const float r = std::max(0.0f, capped[i].x);
+        if (r > 1.0e-4f) {
+            poly.emplace_back(-r, capped[i].y);
+        }
+    }
+    return poly;
+}
+
+void expand_revolved_bounds(
+    SDFBytecodeStream &r_stream,
+    uint8_t p_axis,
+    float p_max_r,
+    float p_min_h,
+    float p_max_h
+) noexcept {
+    if (p_axis == 1u) {
+        r_stream.expand_bounds(glm::vec3(p_min_h, -p_max_r, -p_max_r), glm::vec3(p_max_h, p_max_r, p_max_r));
+    } else if (p_axis == 2u) {
+        r_stream.expand_bounds(glm::vec3(-p_max_r, -p_max_r, p_min_h), glm::vec3(p_max_r, p_max_r, p_max_h));
+    } else {
+        r_stream.expand_bounds(glm::vec3(-p_max_r, p_min_h, -p_max_r), glm::vec3(p_max_r, p_max_h, p_max_r));
+    }
+}
+
+} // namespace
+
+void SDFFieldCompiler::emit_polyline_2d(
+    std::span<const glm::vec2> p_points,
+    float p_radius,
+    uint8_t p_style_slot,
+    SDFOpCode p_combine,
+    float p_smooth_k
+) {
+    if (p_points.size() < 2u) {
+        return;
+    }
+    stream_.set_is_2d(true);
+    const std::vector<glm::vec2> pts = resample_profile_capped(p_points, 64u);
+    const float r = std::max(0.0f, p_radius);
+    glm::vec2 bmin = pts[0];
+    glm::vec2 bmax = pts[0];
+    const uint32_t start_idx = static_cast<uint32_t>(stream_.payload_count());
+    for (size_t i = 0; i < pts.size(); i += 2u) {
+        const glm::vec2 a = pts[i];
+        bmin = glm::min(bmin, a);
+        bmax = glm::max(bmax, a);
+        const glm::vec2 b = (i + 1u < pts.size()) ? pts[i + 1u] : glm::vec2(0.0f);
+        if (i + 1u < pts.size()) {
+            bmin = glm::min(bmin, b);
+            bmax = glm::max(bmax, b);
+        }
+        stream_.append_payload({a.x, a.y, b.x, b.y});
+    }
+    SDFInstructionPOD prim;
+    prim.header        = SDFInstructionPOD::pack_header(SDFOpCode::PRIM_POLYLINE_2D_REF, 0u, p_style_slot, 0u);
+    prim.payload_index = start_idx;
+    prim.p0            = static_cast<float>(pts.size());
+    prim.p1            = r;
+    _emit_primitive_and_combine(
+        prim, p_combine, p_smooth_k, p_style_slot,
+        glm::vec3(bmin - glm::vec2(r), -0.5f),
+        glm::vec3(bmax + glm::vec2(r), 0.5f)
+    );
+}
+
+void SDFFieldCompiler::emit_variable_polyline_2d(
+    std::span<const glm::vec4> p_points_rz,
+    uint8_t p_style_slot,
+    SDFOpCode p_combine,
+    float p_smooth_k
+) {
+    if (p_points_rz.size() < 2u) {
+        return;
+    }
+    stream_.set_is_2d(true);
+    const std::vector<glm::vec4> pts = resample_profile_capped(p_points_rz, 64u);
+    glm::vec2 bmin(pts[0].x, pts[0].y);
+    glm::vec2 bmax = bmin;
+    float max_r = 0.0f;
+    const uint32_t start_idx = static_cast<uint32_t>(stream_.payload_count());
+    for (const glm::vec4 &v : pts) {
+        const float rad = std::max(0.0f, v.z);
+        bmin = glm::min(bmin, glm::vec2(v.x, v.y));
+        bmax = glm::max(bmax, glm::vec2(v.x, v.y));
+        max_r = std::max(max_r, rad);
+        stream_.append_payload({v.x, v.y, rad, v.w});
+    }
+    SDFInstructionPOD prim;
+    prim.header        = SDFInstructionPOD::pack_header(SDFOpCode::PRIM_POLYLINE_2D_REF, 0u, p_style_slot, 1u);
+    prim.payload_index = start_idx;
+    prim.p0            = static_cast<float>(pts.size());
+    prim.p1            = 0.0f;
+    _emit_primitive_and_combine(
+        prim, p_combine, p_smooth_k, p_style_slot,
+        glm::vec3(bmin - glm::vec2(max_r), -0.5f),
+        glm::vec3(bmax + glm::vec2(max_r), 0.5f)
+    );
+}
+
+void SDFFieldCompiler::emit_lathe_profile_2d(
+    std::span<const glm::vec2> p_profile,
+    bool p_closed_solid,
+    float p_wall_thickness,
+    float p_radial_offset,
+    uint8_t p_axis,
+    float p_flute_count,
+    float p_flute_depth,
+    uint8_t p_style_slot,
+    SDFOpCode p_combine,
+    float p_smooth_k
+) {
+    if (p_profile.size() < 2u) {
+        return;
+    }
+    stream_.set_is_2d(false);
+    const float wall = std::max(0.0f, p_wall_thickness);
+
+    emit_domain_revolve(p_radial_offset, p_axis, p_flute_count, p_flute_depth);
+
+    if (p_closed_solid) {
+        const std::vector<glm::vec2> poly = mirror_profile_for_solid(p_profile);
+        if (poly.size() >= 3u) {
+            const uint32_t start_idx = static_cast<uint32_t>(stream_.payload_count());
+            for (size_t i = 0; i < poly.size(); i += 2u) {
+                const glm::vec2 a = poly[i];
+                const glm::vec2 b = (i + 1u < poly.size()) ? poly[i + 1u] : glm::vec2(0.0f);
+                stream_.append_payload({a.x, a.y, b.x, b.y});
+            }
+            SDFInstructionPOD prim;
+            prim.header        = SDFInstructionPOD::pack_header(SDFOpCode::PRIM_POLYGON_2D_REF, 0u, p_style_slot, 0u);
+            prim.payload_index = start_idx;
+            prim.p0            = static_cast<float>(poly.size());
+            prim.p1            = wall;
+            stream_.append_base_op(prim);
+            ++stack_depth_;
+        }
+    } else {
+        const std::vector<glm::vec2> pts = resample_profile_capped(p_profile, 64u);
+        const uint32_t start_idx = static_cast<uint32_t>(stream_.payload_count());
+        for (size_t i = 0; i < pts.size(); i += 2u) {
+            const glm::vec2 a = pts[i];
+            const glm::vec2 b = (i + 1u < pts.size()) ? pts[i + 1u] : glm::vec2(0.0f);
+            stream_.append_payload({a.x, a.y, b.x, b.y});
+        }
+        SDFInstructionPOD prim;
+        prim.header        = SDFInstructionPOD::pack_header(SDFOpCode::PRIM_POLYLINE_2D_REF, 0u, p_style_slot, 0u);
+        prim.payload_index = start_idx;
+        prim.p0            = static_cast<float>(pts.size());
+        prim.p1            = wall;
+        stream_.append_base_op(prim);
+        ++stack_depth_;
+    }
+
+    emit_domain_pop();
+
+    if (stack_depth_ >= 2u && p_combine != SDFOpCode::NOP) {
+        emit_combine(p_combine, p_smooth_k, p_style_slot);
+    }
+
+    float max_r = 0.0f;
+    float min_h = p_profile[0].y;
+    float max_h = p_profile[0].y;
+    for (const glm::vec2 &p : p_profile) {
+        max_r = std::max(max_r, std::abs(p.x) + p_radial_offset);
+        min_h = std::min(min_h, p.y);
+        max_h = std::max(max_h, p.y);
+    }
+    max_r += wall + std::abs(p_flute_depth);
+    expand_revolved_bounds(stream_, static_cast<uint8_t>(std::min<uint8_t>(p_axis, 2u)), max_r, min_h - wall, max_h + wall);
+}
+
+void SDFFieldCompiler::emit_lathe_profile_variable(
+    std::span<const glm::vec4> p_profile_rz,
+    bool p_closed_solid,
+    float p_fallback_thickness,
+    float p_radial_offset,
+    uint8_t p_axis,
+    float p_flute_count,
+    float p_flute_depth,
+    uint8_t p_style_slot,
+    SDFOpCode p_combine,
+    float p_smooth_k
+) {
+    if (p_profile_rz.size() < 2u) {
+        return;
+    }
+    stream_.set_is_2d(false);
+
+    if (p_closed_solid) {
+        std::vector<glm::vec2> prof2;
+        prof2.reserve(p_profile_rz.size());
+        for (const glm::vec4 &v : p_profile_rz) {
+            prof2.emplace_back(v.x, v.y);
+        }
+        emit_lathe_profile_2d(
+            prof2, true, p_fallback_thickness, p_radial_offset,
+            p_axis, p_flute_count, p_flute_depth, p_style_slot, p_combine, p_smooth_k
+        );
+        return;
+    }
+
+    const std::vector<glm::vec4> pts = resample_profile_capped(p_profile_rz, 64u);
+    emit_domain_revolve(p_radial_offset, p_axis, p_flute_count, p_flute_depth);
+
+    const uint32_t start_idx = static_cast<uint32_t>(stream_.payload_count());
+    float max_r = 0.0f;
+    float max_w = 0.0f;
+    float min_h = pts[0].y;
+    float max_h = pts[0].y;
+    for (const glm::vec4 &v : pts) {
+        const float w = (v.z > 1.0e-4f) ? v.z : std::max(0.0f, p_fallback_thickness);
+        stream_.append_payload({v.x, v.y, w, v.w});
+        max_r = std::max(max_r, std::abs(v.x) + p_radial_offset);
+        max_w = std::max(max_w, w);
+        min_h = std::min(min_h, v.y);
+        max_h = std::max(max_h, v.y);
+    }
+
+    SDFInstructionPOD prim;
+    prim.header        = SDFInstructionPOD::pack_header(SDFOpCode::PRIM_POLYLINE_2D_REF, 0u, p_style_slot, 1u);
+    prim.payload_index = start_idx;
+    prim.p0            = static_cast<float>(pts.size());
+    prim.p1            = 0.0f;
+    stream_.append_base_op(prim);
+    ++stack_depth_;
+
+    emit_domain_pop();
+
+    if (stack_depth_ >= 2u && p_combine != SDFOpCode::NOP) {
+        emit_combine(p_combine, p_smooth_k, p_style_slot);
+    }
+
+    max_r += max_w + std::abs(p_flute_depth);
+    expand_revolved_bounds(stream_, static_cast<uint8_t>(std::min<uint8_t>(p_axis, 2u)), max_r, min_h - max_w, max_h + max_w);
 }
 
 void SDFFieldCompiler::emit_vector_graphic(const VectorGraphicCore &p_graphic) {

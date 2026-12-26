@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PagedVectorTileCacheInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting PagedVectorTileAtlasEditorControl for PagedVectorTileCache resources.
+	</brief_description>
+	<description>
+		[PagedVectorTileCacheInspector] renders the visual atlas slot grid and residency controls above the exported properties of [PagedVectorTileCache], hiding raw [member PagedVectorTileCache.tile_entries] dictionaries.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

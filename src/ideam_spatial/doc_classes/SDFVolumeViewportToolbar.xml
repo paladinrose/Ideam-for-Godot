@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFVolumeViewportToolbar" inherits="HBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		3D editor viewport toolbar for sculpting, quick-adding layers, diagnostics, and baking SDFVolumeNode3D.
+	</brief_description>
+	<description>
+		[SDFVolumeViewportToolbar] mounts in [code]CONTAINER_SPATIAL_EDITOR_MENU[/code] whenever an [SDFVolumeNode3D] is selected, exposing [code]Select[/code]/[code]Carve[/code]/[code]Add[/code] modes, quick-add primitives and domain modifiers, combine mode, smooth-k and brush radius controls, representation switching, diagnostic slice toggle, and a bake/deltas menu.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="bind_volume">
+			<return type="void" />
+			<param index="0" name="volume" type="Object" />
+			<description>
+				Binds the toolbar to the currently selected [SDFVolumeNode3D] (or clears the target if [code]null[/code]).
+			</description>
+		</method>
+		<method name="get_brush_radius" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the active live sculpt/carve brush radius.
+			</description>
+		</method>
+		<method name="get_selected_combine" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the active [enum SDFFieldResource.SDFCombineMode] selected for newly added layers.
+			</description>
+		</method>
+		<method name="get_smooth_k" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns the active smooth blend fillet parameter [code]k[/code].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="active_mode" type="StringName" setter="set_active_mode" getter="get_active_mode" default="&amp;&quot;select&quot;">
+			Active viewport interaction mode ([code]"select"[/code], [code]"sculpt_carve"[/code], or [code]"sculpt_add"[/code]).
+		</member>
+	</members>
+	<signals>
+		<signal name="mode_changed">
+			<param index="0" name="mode_id" type="StringName" />
+			<description>
+				Emitted when the user switches between Select, Carve, and Add viewport modes.
+			</description>
+		</signal>
+	</signals>
+</class>

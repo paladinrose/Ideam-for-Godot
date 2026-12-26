@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PaletteClampPreviewStrip" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Live before/after strip comparing raw colors against PaletteBudgetResource clamping.
+	</brief_description>
+	<description>
+		[PaletteClampPreviewStrip] renders a split band comparing 12 vivid hue samples plus configured palette swatches (top row) against their exact [method PaletteBudgetResource.clamp_color] outputs for [member focus_tier] (bottom row), supporting Rec.709 Squint Test grayscale preview.
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="focus_tier" type="int" setter="set_focus_tier" getter="get_focus_tier" default="0">
+			Focus tier ([code]0..3[/code]) evaluated for the clamped output row.
+		</member>
+		<member name="palette" type="PaletteBudgetResource" setter="set_palette" getter="get_palette">
+			Bound [PaletteBudgetResource] supplying swatches and clamp envelopes.
+		</member>
+		<member name="squint_mode" type="bool" setter="set_squint_mode" getter="is_squint_mode" default="false">
+			When [code]true[/code], converts both input and output rows to Rec.709 grayscale luminance.
+		</member>
+	</members>
+</class>

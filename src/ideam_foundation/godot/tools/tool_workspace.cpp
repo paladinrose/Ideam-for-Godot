@@ -864,6 +864,7 @@ bool ToolWorkspace::save_asset(const Ref<Resource> &p_asset) {
                     String("' (err=") + String::num_int64(err) + String(")."));
             return false;
         }
+        ToolRegistry::get_singleton().clear_external_resource_dirty(p_asset);
         if (tool_context_.is_valid()) {
             tool_context_->mark_asset_dirty(p_asset, false);
         }

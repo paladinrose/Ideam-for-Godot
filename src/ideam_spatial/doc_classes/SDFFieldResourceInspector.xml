@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFFieldResourceInspector" inherits="GeometryEditorInspectorBase" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin embedding SDFFieldEditorControl inline for SDFFieldResource assets.
+	</brief_description>
+	<description>
+		[SDFFieldResourceInspector] mounts [SDFFieldEditorControl] directly inside Godot's Inspector when inspecting an [SDFFieldResource], hiding the raw serialized [member SDFFieldResource.layers] array while providing one-click launch into [GeometryComposer].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

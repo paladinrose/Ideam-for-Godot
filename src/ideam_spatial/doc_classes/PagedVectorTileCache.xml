@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<class name="PagedVectorTileCache" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+<class name="PagedVectorTileCache" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
 		On-demand 2D vector tile atlas cache backed by MemoryManagerDOD PAGED buffers.
 	</brief_description>
@@ -24,6 +24,13 @@
 			<param index="0" name="target_resident" type="int" />
 			<description>
 				Evicts unpinned least-recently-used pages until resident count is at or below [param target_resident]. Returns the number of evicted tiles.
+			</description>
+		</method>
+		<method name="export_pbr_png_set">
+			<return type="Dictionary" />
+			<param index="0" name="base_path" type="String" />
+			<description>
+				Rasterizes the atlas if needed and writes [code]FORMAT_RGBA8[/code] PNG files to [code]&lt;base&gt;_albedo.png[/code], [code]&lt;base&gt;_normal.png[/code], and [code]&lt;base&gt;_roughness.png[/code]. Returns a dictionary containing [code]ok[/code], paths, and atlas dimensions.
 			</description>
 		</method>
 		<method name="evict_tile">
@@ -114,6 +121,32 @@
 				SVT visibility-feedback stepping-stone hook: touches LRU timestamps and commits requested tiles, evicting unpinned LRU tiles if at budget.
 			</description>
 		</method>
+		<method name="get_slot_info" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="slot_index" type="int" />
+			<description>
+				Returns residency, pin, dirty, tile ID, UV rectangle, and [VectorGraphicResource] metadata for [param slot_index].
+			</description>
+		</method>
+		<method name="rasterize_all_registered">
+			<return type="int" />
+			<description>
+				Ensures the atlas is configured, requests registered tiles up to [member max_resident_pages], and rasterizes them.
+			</description>
+		</method>
+		<method name="rebuild_from_entries">
+			<return type="void" />
+			<description>
+				Re-initializes the transient [code]PAGED[/code] buffer pool and re-registers all valid entries from [member tile_entries].
+			</description>
+		</method>
+		<method name="unregister_tile">
+			<return type="bool" />
+			<param index="0" name="tile_id" type="int" />
+			<description>
+				Evicts, unregisters, and removes [param tile_id] from [member tile_entries].
+			</description>
+		</method>
 		<method name="unpin_tile">
 			<return type="bool" />
 			<param index="0" name="tile_id" type="int" />
@@ -122,4 +155,24 @@
 			</description>
 		</method>
 	</methods>
+	<members>
+		<member name="atlas_cols" type="int" setter="set_atlas_cols" getter="get_atlas_cols" default="4">
+			Number of tile columns in the paged atlas (`1..16`).
+		</member>
+		<member name="atlas_rows" type="int" setter="set_atlas_rows" getter="get_atlas_rows" default="4">
+			Number of tile rows in the paged atlas (`1..16`).
+		</member>
+		<member name="max_resident_pages" type="int" setter="set_max_resident_pages" getter="get_max_resident_pages" default="8">
+			Maximum number of physical pages kept resident simultaneously (`1..256`).
+		</member>
+		<member name="palette_budget" type="PaletteBudgetResource" setter="set_palette_budget" getter="get_palette_budget">
+			Optional [PaletteBudgetResource] used to recolor and clamp registered vector tiles.
+		</member>
+		<member name="tile_entries" type="Dictionary[]" setter="set_tile_entries" getter="get_tile_entries" default="[]">
+			Serialized list of registered vector tile entry dictionaries.
+		</member>
+		<member name="tile_size_px" type="int" setter="set_tile_size_px" getter="get_tile_size_px" default="64">
+			Pixel width and height of each square vector tile cell (`8..512`).
+		</member>
+	</members>
 </class>

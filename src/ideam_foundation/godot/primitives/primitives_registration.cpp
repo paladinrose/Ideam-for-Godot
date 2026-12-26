@@ -19,9 +19,15 @@
 #include "godot/primitives/spatial_zone.h"
 #include "godot/primitives/staged_cluster_resource.h"
 #include "godot/primitives/surface_accumulation_profile.h"
+#include "godot/primitives/ui/palette_budget_editor_control.h"
+#include "godot/primitives/ui/palette_budget_widgets.h"
 #include "godot/primitives/ui/primitive_budget_inspector_control.h"
 #include "godot/primitives/ui/primitive_constraint_inspector_control.h"
 #include "godot/primitives/ui/primitive_staging_inspector_control.h"
+
+#ifdef TOOLS_ENABLED
+#include "godot/primitives/editor/palette_budget_resource_inspector.h"
+#endif
 
 namespace ideam::godot_ext {
 
@@ -42,7 +48,11 @@ void register_primitives_types(godot::ModuleInitializationLevel p_level) {
         GDREGISTER_CLASS(StagedClusterResource);
         GDREGISTER_CLASS(RenderTierClassifier);
 
-        // Lean Tier 1 Domain Tool controls (M1.4)
+        // Lean Tier 1 Domain Tool controls (M1.4 & M2.5.2)
+        GDREGISTER_CLASS(PaletteProportionBar);
+        GDREGISTER_CLASS(DualRangeGradientSlider);
+        GDREGISTER_CLASS(PaletteClampPreviewStrip);
+        GDREGISTER_CLASS(PaletteBudgetEditorControl);
         GDREGISTER_CLASS(PrimitiveBudgetInspectorControl);
         GDREGISTER_CLASS(PrimitiveConstraintInspectorControl);
         GDREGISTER_CLASS(PrimitiveStagingInspectorControl);
@@ -57,6 +67,12 @@ void register_primitives_types(godot::ModuleInitializationLevel p_level) {
         register_primitives_task_domain();
         register_primitives_project_contribution();
     }
+
+#ifdef TOOLS_ENABLED
+    if (p_level == godot::MODULE_INITIALIZATION_LEVEL_EDITOR) {
+        GDREGISTER_CLASS(PaletteBudgetResourceInspector);
+    }
+#endif
 }
 
 void unregister_primitives_types(godot::ModuleInitializationLevel p_level) {

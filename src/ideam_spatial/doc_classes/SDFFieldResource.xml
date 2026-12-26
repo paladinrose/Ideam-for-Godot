@@ -155,6 +155,31 @@
 				Appends an additive sphere CSG delta without modifying the immutable base op stream.
 			</description>
 		</method>
+		<method name="begin_undo_transaction">
+			<return type="void" />
+			<param index="0" name="action_name" type="String" default="&quot;Edit SDF Field&quot;" />
+			<description>
+				Opens an atomic undo/redo transaction grouping subsequent layer and delta mutations into a single [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="cancel_undo_transaction">
+			<return type="void" />
+			<description>
+				Cancels the active undo transaction and restores the snapshot captured when it began.
+			</description>
+		</method>
+		<method name="commit_undo_transaction">
+			<return type="void" />
+			<description>
+				Closes the active undo transaction and commits all grouped edits as a single [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="is_undo_transaction_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] when an atomic undo transaction is currently open.
+			</description>
+		</method>
 		<method name="bake_3d_distance_field_bytes" qualifiers="const">
 			<return type="PackedByteArray" />
 			<param index="0" name="resolution" type="Vector3i" default="Vector3i(16, 16, 16)" />
@@ -289,6 +314,23 @@
 				Compiles a [Spline3DResource] as a smoothly unioned analytic capsule chain.
 			</description>
 		</method>
+		<method name="compile_from_spline_lathe">
+			<return type="void" />
+			<param index="0" name="spline" type="Resource" />
+			<param index="1" name="closed_solid" type="bool" default="false" />
+			<param index="2" name="wall_thickness" type="float" default="0.045" />
+			<param index="3" name="radial_offset" type="float" default="0.0" />
+			<param index="4" name="axis" type="int" default="0" />
+			<param index="5" name="flute_count" type="int" default="0" />
+			<param index="6" name="flute_depth" type="float" default="0.0" />
+			<param index="7" name="style_slot" type="int" default="0" />
+			<param index="8" name="subdivisions" type="int" default="6" />
+			<param index="9" name="combine" type="int" default="4" />
+			<param index="10" name="smooth_k" type="float" default="0.04" />
+			<description>
+				Revolves a [Spline2DResource], [Spline3DResource] (variable wall thickness via Z), or [Spline4DResource] (variable wall thickness via Z and extra metadata via W) around the chosen axis using [code]OP_DOMAIN_REVOLVE[/code].
+			</description>
+		</method>
 		<method name="compile_from_vector_graphic">
 			<return type="void" />
 			<param index="0" name="graphic" type="VectorGraphicResource" />
@@ -365,6 +407,110 @@
 				Returns the monotonically incremented stream revision number.
 			</description>
 		</method>
+		<method name="add_layer">
+			<return type="int" />
+			<param index="0" name="layer" type="Dictionary" />
+			<description>
+				Appends a normalized CSG layer dictionary to [member layers], recompiles the stream, and returns the new layer index.
+			</description>
+		</method>
+		<method name="add_primitive_layer">
+			<return type="int" />
+			<param index="0" name="kind" type="int" />
+			<param index="1" name="pos" type="Vector3" default="Vector3(0, 0, 0)" />
+			<param index="2" name="combine" type="int" default="4" />
+			<param index="3" name="smooth_k" type="float" default="0.05" />
+			<param index="4" name="style_slot" type="int" default="0" />
+			<description>
+				Creates and appends a default layer of [param kind] at [param pos] with the given combine mode, smoothness [param smooth_k], and [param style_slot], returning its index.
+			</description>
+		</method>
+		<method name="bake_deltas_into_base">
+			<return type="void" />
+			<description>
+				Promotes all live runtime deltas into base layers (or appends directly into [code]base_ops_[/code] when no layers exist), clears the delta slice, and emits [code]changed[/code].
+			</description>
+		</method>
+		<method name="duplicate_layer">
+			<return type="int" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Duplicates the layer at [param index], inserts it immediately after, recompiles, and returns the new index (or [code]-1[/code] if out of range).
+			</description>
+		</method>
+		<method name="get_layer" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Returns a deep copy of the layer dictionary at [param index], or an empty [Dictionary] if out of range.
+			</description>
+		</method>
+		<method name="get_layer_count" qualifiers="const">
+			<return type="int" />
+			<description>
+				Returns the number of authored layers in [member layers].
+			</description>
+		</method>
+		<method name="make_default_layer" qualifiers="static">
+			<return type="Dictionary" />
+			<param index="0" name="kind" type="int" />
+			<param index="1" name="name" type="String" default="&quot;&quot;" />
+			<description>
+				Constructs a normalized canonical layer dictionary for [param kind] with optional display [param name].
+			</description>
+		</method>
+		<method name="make_lathe_profile_preset" qualifiers="static">
+			<return type="Spline2DResource" />
+			<param index="0" name="preset_name" type="String" default="&quot;flask&quot;" />
+			<description>
+				Creates a starter Catmull-Rom [Spline2DResource] lathe profile preset ([code]flask[/code], [code]cauldron[/code], [code]chalice[/code], or [code]bottle[/code]).
+			</description>
+		</method>
+		<method name="move_layer">
+			<return type="bool" />
+			<param index="0" name="from_index" type="int" />
+			<param index="1" name="to_index" type="int" />
+			<description>
+				Reorders the layer at [param from_index] to [param to_index] and recompiles the SDF stream.
+			</description>
+		</method>
+		<method name="pick_layer_at_point" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="local_pos" type="Vector3" />
+			<description>
+				Evaluates visible primitive layers individually (accounting for preceding mirror/repeat folds and local rotations) and returns the index of the layer closest to [param local_pos].
+			</description>
+		</method>
+		<method name="raycast_local" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="origin" type="Vector3" />
+			<param index="1" name="dir" type="Vector3" />
+			<param index="2" name="max_dist" type="float" default="20.0" />
+			<description>
+				Sphere-traces the compiled 3D SDF field in local space and returns a dictionary containing [code]hit[/code], [code]position[/code], [code]normal[/code], [code]distance[/code], and [code]layer_index[/code].
+			</description>
+		</method>
+		<method name="recompile_layers">
+			<return type="void" />
+			<description>
+				Recompiles all visible entries of [member layers] into the base bytecode stream while preserving and replaying recorded live runtime deltas.
+			</description>
+		</method>
+		<method name="remove_layer">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<description>
+				Removes the layer at [param index] and recompiles the stream.
+			</description>
+		</method>
+		<method name="update_layer">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="layer" type="Dictionary" />
+			<description>
+				Replaces the layer at [param index] with a normalized copy of [param layer] and recompiles the stream.
+			</description>
+		</method>
 		<method name="pack_instructions_ssbo" qualifiers="const">
 			<return type="PackedByteArray" />
 			<description>
@@ -378,7 +524,57 @@
 			</description>
 		</method>
 	</methods>
+	<members>
+		<member name="layers" type="Dictionary[]" setter="set_layers" getter="get_layers" default="[]">
+			Serialized non-destructive CSG layer stack auto-compiled into the base bytecode stream on modification.
+		</member>
+	</members>
 	<constants>
+		<constant name="LAYER_SPHERE" value="0" enum="SDFLayerKind">
+			3D sphere primitive layer.
+		</constant>
+		<constant name="LAYER_BOX" value="1" enum="SDFLayerKind">
+			3D sharp box primitive layer.
+		</constant>
+		<constant name="LAYER_ROUNDED_BOX" value="2" enum="SDFLayerKind">
+			3D rounded box primitive layer.
+		</constant>
+		<constant name="LAYER_CAPSULE" value="3" enum="SDFLayerKind">
+			3D endpoint capsule primitive layer.
+		</constant>
+		<constant name="LAYER_CYLINDER" value="4" enum="SDFLayerKind">
+			3D rounded cylinder primitive layer.
+		</constant>
+		<constant name="LAYER_TORUS" value="5" enum="SDFLayerKind">
+			3D torus primitive layer.
+		</constant>
+		<constant name="LAYER_ELLIPSOID" value="6" enum="SDFLayerKind">
+			3D ellipsoid primitive layer.
+		</constant>
+		<constant name="LAYER_DOMAIN_MIRROR" value="7" enum="SDFLayerKind">
+			Mirror symmetry domain fold applied to subsequent layers.
+		</constant>
+		<constant name="LAYER_DOMAIN_REPEAT" value="8" enum="SDFLayerKind">
+			3D periodic repetition domain fold applied to subsequent layers.
+		</constant>
+		<constant name="LAYER_UNARY_SHELL" value="9" enum="SDFLayerKind">
+			Unary onion/shell thickness modifier applied to the current stack result.
+		</constant>
+		<constant name="LAYER_SOURCE_FORM_SCAFFOLD" value="10" enum="SDFLayerKind">
+			Domain emitter layer referencing a [FormScaffoldResource].
+		</constant>
+		<constant name="LAYER_SOURCE_BLUEPRINT" value="11" enum="SDFLayerKind">
+			Domain emitter layer referencing a [BlueprintResource].
+		</constant>
+		<constant name="LAYER_SOURCE_SPLINE_3D" value="12" enum="SDFLayerKind">
+			Domain emitter layer referencing a [Spline3DResource].
+		</constant>
+		<constant name="LAYER_SOURCE_VECTOR_GRAPHIC" value="13" enum="SDFLayerKind">
+			Domain emitter layer referencing a [VectorGraphicResource].
+		</constant>
+		<constant name="LAYER_SOURCE_SPLINE_LATHE" value="14" enum="SDFLayerKind">
+			Revolved 3D SDF lathe layer referencing a [Spline2DResource], [Spline3DResource], or [Spline4DResource] profile.
+		</constant>
 		<constant name="COMBINE_UNION" value="0" enum="SDFCombineMode">
 			Sharp union.
 		</constant>

@@ -1,5 +1,12 @@
 #include "godot/tools/tool_registry.h"
 
+#ifdef TOOLS_ENABLED
+#include <godot_cpp/classes/editor_interface.hpp>
+#endif
+#include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/resource_saver.hpp>
+#include <godot_cpp/core/object.hpp>
+
 #include <algorithm>
 #include <utility>
 
@@ -368,12 +375,75 @@ void ToolRegistry::unregister_all_for_plugin(const godot::StringName &p_plugin_i
     unregister_provider_services(p_plugin_id);
 }
 
+void ToolRegistry::mark_external_resource_dirty(const godot::Ref<godot::Resource> &p_resource) {
+    if (p_resource.is_null()) {
+        return;
+    }
+    if (auto *eng = godot::Engine::get_singleton(); !eng || !eng->is_editor_hint()) {
+        return;
+    }
+    const godot::String path = p_resource->get_path();
+    if (path.is_empty() || path.contains("::")) {
+        return;
+    }
+    const uint64_t id = p_resource->get_instance_id();
+    if (std::find(dirty_external_resource_ids_.begin(), dirty_external_resource_ids_.end(), id) ==
+        dirty_external_resource_ids_.end()) {
+        dirty_external_resource_ids_.push_back(id);
+    }
+#ifdef TOOLS_ENABLED
+    if (auto *ei = godot::EditorInterface::get_singleton()) {
+        ei->mark_scene_as_unsaved();
+    }
+#endif
+}
+
+void ToolRegistry::clear_external_resource_dirty(const godot::Ref<godot::Resource> &p_resource) {
+    if (p_resource.is_null()) {
+        return;
+    }
+    const uint64_t id = p_resource->get_instance_id();
+    std::erase(dirty_external_resource_ids_, id);
+}
+
+int ToolRegistry::save_dirty_external_resources() {
+    if (dirty_external_resource_ids_.empty()) {
+        return 0;
+    }
+    auto *saver = godot::ResourceSaver::get_singleton();
+    if (!saver) {
+        dirty_external_resource_ids_.clear();
+        return 0;
+    }
+    std::vector<uint64_t> pending;
+    pending.swap(dirty_external_resource_ids_);
+    int saved = 0;
+    for (uint64_t id : pending) {
+        auto *res = godot::Object::cast_to<godot::Resource>(godot::ObjectDB::get_instance(id));
+        if (!res) {
+            continue;
+        }
+        const godot::String path = res->get_path();
+        if (path.is_empty() || path.contains("::")) {
+            continue;
+        }
+        const uint32_t flags = path.to_lower().ends_with(".res")
+            ? static_cast<uint32_t>(godot::ResourceSaver::FLAG_COMPRESS)
+            : 0u;
+        if (saver->save(godot::Ref<godot::Resource>(res), path, flags) == godot::OK) {
+            ++saved;
+        }
+    }
+    return saved;
+}
+
 void ToolRegistry::clear() {
     domain_descriptors_.clear();
     bridge_launchers_.clear();
     tool_descriptors_.clear();
     help_handlers_.clear();
     service_hooks_.clear();
+    dirty_external_resource_ids_.clear();
 }
 
 } // namespace ideam::godot_ext

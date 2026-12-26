@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PagedVectorTileAtlasEditorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Tier 1 DomainTool managing PagedVectorTileCache slots, residency, rasterization, and tile editing.
+	</brief_description>
+	<description>
+		[PagedVectorTileAtlasEditorControl] implements [code]DomainToolInterface[/code] atop [PagedVectorTileSlotGrid], exposing residency stats, starter tile creation, batch rasterization, palette recoloring, pin/request/evict/remove actions, and one-click editing inside [GeometryComposer].
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_starter_tile">
+			<return type="int" />
+			<description>
+				Creates a starter [VectorGraphicResource], registers it in the next free tile ID, rasterizes it, and returns its ID (or [code]-1[/code] on failure).
+			</description>
+		</method>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Synchronizes the slot grid, residency readout, and footer action buttons from [member cache].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="cache" type="PagedVectorTileCache" setter="set_cache" getter="get_cache">
+			The [PagedVectorTileCache] resource managed by this editor.
+		</member>
+	</members>
+</class>

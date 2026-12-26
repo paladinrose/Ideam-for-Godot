@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VectorGraphicEditorControl" inherits="VBoxContainer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		2D Vector and Icon Studio wrapping VectorIconEditorControl with tools, swatches, and SVG I/O.
+	</brief_description>
+	<description>
+		[VectorGraphicEditorControl] implements [code]DomainToolInterface[/code] as a compact mini-Illustrator workspace featuring a left drawing tool strip, central snap-grid [VectorIconEditorControl] canvas, right palette swatch picker and base/overlay op list, surface-mark tools, and clean geometric `.svg` subset import/export.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_canvas" qualifiers="const">
+			<return type="VectorIconEditorControl" />
+			<description>
+				Returns the embedded [VectorIconEditorControl] drawing canvas.
+			</description>
+		</method>
+		<method name="refresh_view">
+			<return type="void" />
+			<description>
+				Synchronizes the tool strip, swatch buttons, canvas, and ops list from [member graphic].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="graphic" type="VectorGraphicResource" setter="set_graphic" getter="get_graphic">
+			The [VectorGraphicResource] edited inside this studio control.
+		</member>
+		<member name="palette_budget" type="PaletteBudgetResource" setter="set_palette_budget" getter="get_palette_budget">
+			Optional [PaletteBudgetResource] driving swatch resolution and live clamping.
+		</member>
+	</members>
+</class>

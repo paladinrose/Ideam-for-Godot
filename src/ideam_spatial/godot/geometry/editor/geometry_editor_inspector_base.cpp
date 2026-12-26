@@ -6,15 +6,19 @@
 #include "godot/geometry/ideam_geometry_plugin.h"
 #include "godot/geometry/ui/geometry_canvas_2d_base.h"
 #include "godot/geometry/ui/geometry_composer.h"
+#include "godot/geometry/ui/paged_vector_tile_atlas_editor_control.h"
 #include "godot/geometry/ui/polygon_2d_control.h"
+#include "godot/geometry/ui/sdf_field_editor_control.h"
 #include "godot/geometry/ui/sdf_grid_2d_canvas.h"
 #include "godot/geometry/ui/tensor_field_2d_canvas.h"
+#include "godot/geometry/ui/vector_graphic_editor_control.h"
 #include "godot/geometry/ui/voronoi_2d_canvas.h"
 #include "godot/tools/tool_registry.h"
 
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/label.hpp>
+#include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/callable.hpp>
 
@@ -256,6 +260,229 @@ bool TensorField2DResourceInspector::_is_managed_property(
 ) const {
     (void)p_object;
     (void)p_name;
+    return false;
+}
+
+// ============================================================================
+// SDFFieldResourceInspector Implementation
+// ============================================================================
+
+SDFFieldResourceInspector::SDFFieldResourceInspector() {
+    set_embed_full_control_in_inspector(true);
+    set_hide_managed_geometry_properties(true);
+}
+
+bool SDFFieldResourceInspector::_can_handle(godot::Object *p_object) const {
+    return p_object != nullptr && godot::Object::cast_to<SDFFieldResource>(p_object) != nullptr;
+}
+
+godot::Control *SDFFieldResourceInspector::_create_inspector_control(godot::Object *p_object) {
+    SDFFieldResource *field = godot::Object::cast_to<SDFFieldResource>(p_object);
+    if (!field) return nullptr;
+
+    SDFFieldEditorControl *ctrl = memnew(SDFFieldEditorControl);
+    ctrl->set_custom_minimum_size(godot::Vector2(0.0f, 320.0f));
+    ctrl->set_sdf_field(godot::Ref<SDFFieldResource>(field));
+    return ctrl;
+}
+
+bool SDFFieldResourceInspector::_is_managed_property(
+    godot::Object *p_object,
+    const godot::String &p_name
+) const {
+    (void)p_object;
+    return p_name == "layers";
+}
+
+// ============================================================================
+// SDFVolumeNode3DInspector Implementation
+// ============================================================================
+
+void SDFVolumeNode3DInspector::_bind_methods() {
+    using namespace godot;
+    ClassDB::bind_method(D_METHOD("_on_create_starter_field", "node_id"), &SDFVolumeNode3DInspector::_on_create_starter_field);
+    ClassDB::bind_method(D_METHOD("_on_open_field_in_composer", "node_id"), &SDFVolumeNode3DInspector::_on_open_field_in_composer);
+    ClassDB::bind_method(D_METHOD("_on_toggle_slice", "node_id"), &SDFVolumeNode3DInspector::_on_toggle_slice);
+    ClassDB::bind_method(D_METHOD("_on_bake_mesh", "node_id"), &SDFVolumeNode3DInspector::_on_bake_mesh);
+    ClassDB::bind_method(D_METHOD("_on_bake_collider", "node_id"), &SDFVolumeNode3DInspector::_on_bake_collider);
+    ClassDB::bind_method(D_METHOD("_on_bake_impostor", "node_id"), &SDFVolumeNode3DInspector::_on_bake_impostor);
+}
+
+bool SDFVolumeNode3DInspector::_can_handle(godot::Object *p_object) const {
+    return p_object != nullptr && godot::Object::cast_to<SDFVolumeNode3D>(p_object) != nullptr;
+}
+
+void SDFVolumeNode3DInspector::_parse_begin(godot::Object *p_object) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(p_object);
+    if (!vol) return;
+    const uint64_t nid = vol->get_instance_id();
+
+    auto *box = memnew(godot::VBoxContainer);
+    box->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+
+    if (vol->get_sdf_field().is_null()) {
+        auto *btn = memnew(godot::Button);
+        btn->set_text("Create Starter SDF Field");
+        btn->set_tooltip_text("Creates an SDFFieldResource with a starter Sphere layer and switches to Live SDF mode.");
+        btn->connect("pressed", godot::Callable(this, "_on_create_starter_field").bind(nid));
+        box->add_child(btn);
+    } else {
+        auto *row1 = memnew(godot::HBoxContainer);
+        box->add_child(row1);
+        auto *open_btn = memnew(godot::Button);
+        open_btn->set_text("Edit in Composer");
+        open_btn->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+        open_btn->connect("pressed", godot::Callable(this, "_on_open_field_in_composer").bind(nid));
+        row1->add_child(open_btn);
+
+        auto *slice_btn = memnew(godot::Button);
+        slice_btn->set_text(vol->is_slice_preview_enabled() ? "Hide Slice" : "Slice Plane");
+        slice_btn->connect("pressed", godot::Callable(this, "_on_toggle_slice").bind(nid));
+        row1->add_child(slice_btn);
+
+        auto *row2 = memnew(godot::HBoxContainer);
+        box->add_child(row2);
+        auto *mesh_btn = memnew(godot::Button);
+        mesh_btn->set_text("Bake Mesh");
+        mesh_btn->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+        mesh_btn->connect("pressed", godot::Callable(this, "_on_bake_mesh").bind(nid));
+        row2->add_child(mesh_btn);
+
+        auto *col_btn = memnew(godot::Button);
+        col_btn->set_text("Bake Collider");
+        col_btn->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+        col_btn->connect("pressed", godot::Callable(this, "_on_bake_collider").bind(nid));
+        row2->add_child(col_btn);
+
+        auto *imp_btn = memnew(godot::Button);
+        imp_btn->set_text("Bake Impostor");
+        imp_btn->set_h_size_flags(godot::Control::SIZE_EXPAND_FILL);
+        imp_btn->connect("pressed", godot::Callable(this, "_on_bake_impostor").bind(nid));
+        row2->add_child(imp_btn);
+    }
+
+    add_custom_control(box);
+}
+
+void SDFVolumeNode3DInspector::_on_create_starter_field(uint64_t p_node_id) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(godot::ObjectDB::get_instance(p_node_id));
+    if (!vol) return;
+    godot::Ref<SDFFieldResource> field;
+    field.instantiate();
+    field->add_primitive_layer(SDFFieldResource::LAYER_SPHERE);
+    vol->set_sdf_field(field);
+    vol->set_selected_layer_index(0);
+    vol->transition_to_live_sdf();
+    vol->notify_property_list_changed();
+}
+
+void SDFVolumeNode3DInspector::_on_open_field_in_composer(uint64_t p_node_id) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(godot::ObjectDB::get_instance(p_node_id));
+    if (vol && vol->get_sdf_field().is_valid()) {
+        GeometryComposer::open_geometry_resource(vol->get_sdf_field());
+    }
+}
+
+void SDFVolumeNode3DInspector::_on_toggle_slice(uint64_t p_node_id) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(godot::ObjectDB::get_instance(p_node_id));
+    if (vol) {
+        vol->set_slice_preview_enabled(!vol->is_slice_preview_enabled());
+    }
+}
+
+void SDFVolumeNode3DInspector::_on_bake_mesh(uint64_t p_node_id) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(godot::ObjectDB::get_instance(p_node_id));
+    if (vol) {
+        (void)vol->bake_array_mesh(vol->get_bake_resolution());
+        vol->transition_to_baked_mesh();
+    }
+}
+
+void SDFVolumeNode3DInspector::_on_bake_collider(uint64_t p_node_id) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(godot::ObjectDB::get_instance(p_node_id));
+    if (vol) {
+        vol->set_auto_sync_collider(true);
+        (void)vol->bake_collision_shape(false, 16);
+    }
+}
+
+void SDFVolumeNode3DInspector::_on_bake_impostor(uint64_t p_node_id) {
+    auto *vol = godot::Object::cast_to<SDFVolumeNode3D>(godot::ObjectDB::get_instance(p_node_id));
+    if (vol) {
+        (void)vol->bake_impostor_atlas(8, 32, true);
+        if (vol->get_impostor_atlas().is_valid()) {
+            ToolRegistry::get_singleton().mark_external_resource_dirty(vol->get_impostor_atlas());
+        }
+    }
+}
+
+// ============================================================================
+// VectorGraphicResourceInspector Implementation
+// ============================================================================
+
+VectorGraphicResourceInspector::VectorGraphicResourceInspector() {
+    set_embed_full_control_in_inspector(true);
+}
+
+bool VectorGraphicResourceInspector::_can_handle(godot::Object *p_object) const {
+    return p_object != nullptr && godot::Object::cast_to<VectorGraphicResource>(p_object) != nullptr;
+}
+
+godot::Control *VectorGraphicResourceInspector::_create_inspector_control(godot::Object *p_object) {
+    VectorGraphicResource *vg = godot::Object::cast_to<VectorGraphicResource>(p_object);
+    if (!vg) return nullptr;
+
+    VectorGraphicEditorControl *ctrl = memnew(VectorGraphicEditorControl);
+    ctrl->set_custom_minimum_size(godot::Vector2(0.0f, 340.0f));
+    ctrl->set_graphic(godot::Ref<VectorGraphicResource>(vg));
+    return ctrl;
+}
+
+bool VectorGraphicResourceInspector::_is_managed_property(
+    godot::Object *p_object,
+    const godot::String &p_name
+) const {
+    (void)p_object;
+    (void)p_name;
+    return false;
+}
+
+// ============================================================================
+// PagedVectorTileCacheInspector Implementation
+// ============================================================================
+
+bool PagedVectorTileCacheInspector::_can_handle(godot::Object *p_object) const {
+    return p_object != nullptr && godot::Object::cast_to<PagedVectorTileCache>(p_object) != nullptr;
+}
+
+void PagedVectorTileCacheInspector::_parse_begin(godot::Object *p_object) {
+    auto *cache = godot::Object::cast_to<PagedVectorTileCache>(p_object);
+    if (!cache) return;
+    IdeamEditorInspectorPlugin::_parse_begin(p_object);
+
+    auto *ctrl = memnew(PagedVectorTileAtlasEditorControl);
+    ctrl->set_custom_minimum_size(godot::Vector2(0.0f, 290.0f));
+    ctrl->bind_domain_asset(godot::Ref<PagedVectorTileCache>(cache), get_tool_context());
+    add_custom_control(ctrl);
+}
+
+bool PagedVectorTileCacheInspector::_parse_property(
+    godot::Object *p_object,
+    godot::Variant::Type p_type,
+    const godot::String &p_name,
+    godot::PropertyHint p_hint_type,
+    const godot::String &p_hint_string,
+    godot::BitField<godot::PropertyUsageFlags> p_usage_flags,
+    bool p_wide
+) {
+    (void)p_type;
+    (void)p_hint_type;
+    (void)p_hint_string;
+    (void)p_usage_flags;
+    (void)p_wide;
+    if (p_object && godot::Object::cast_to<PagedVectorTileCache>(p_object) != nullptr && p_name == "tile_entries") {
+        return true;
+    }
     return false;
 }
 

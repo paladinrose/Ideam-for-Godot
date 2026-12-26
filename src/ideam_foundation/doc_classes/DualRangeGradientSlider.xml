@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="DualRangeGradientSlider" inherits="Control" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Dual-thumb min/max range slider rendered over a live Saturation, Value, or Hue gradient strip.
+	</brief_description>
+	<description>
+		[DualRangeGradientSlider] displays a smooth HSV gradient strip, dims excluded regions outside [[member min_value], [member max_value]], and supports dragging either thumb or sliding the entire window span.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="set_range_values">
+			<return type="void" />
+			<param index="0" name="min_val" type="float" />
+			<param index="1" name="max_val" type="float" />
+			<param index="2" name="emit_signal" type="bool" default="false" />
+			<description>
+				Sets both [member min_value] and [member max_value] atomically, clamping them to [code][0.0, 1.0][/code] and optionally emitting [signal range_changed].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="disabled" type="bool" setter="set_disabled" getter="is_disabled" default="false">
+			When [code]true[/code], disables thumb interaction and dims the slider.
+		</member>
+		<member name="gradient_mode" type="int" setter="set_gradient_mode" getter="get_gradient_mode" enum="DualRangeGradientSlider.GradientMode" default="0">
+			Selects whether the gradient strip sweeps Saturation, Value, or Hue.
+		</member>
+		<member name="max_value" type="float" setter="set_max_value" getter="get_max_value" default="1.0">
+			Upper bound of the allowed range ([code]0.0..1.0[/code]).
+		</member>
+		<member name="min_value" type="float" setter="set_min_value" getter="get_min_value" default="0.0">
+			Lower bound of the allowed range ([code]0.0..1.0[/code]).
+		</member>
+		<member name="reference_hue" type="float" setter="set_reference_hue" getter="get_reference_hue" default="0.05">
+			Reference hue used when rendering Saturation or Value gradients.
+		</member>
+		<member name="reference_sat" type="float" setter="set_reference_sat" getter="get_reference_sat" default="0.75">
+			Reference saturation used when rendering Value or Hue gradients.
+		</member>
+		<member name="reference_val" type="float" setter="set_reference_val" getter="get_reference_val" default="0.85">
+			Reference value used when rendering Saturation or Hue gradients.
+		</member>
+		<member name="squint_mode" type="bool" setter="set_squint_mode" getter="is_squint_mode" default="false">
+			When [code]true[/code], converts the gradient strip to Rec.709 grayscale luminance.
+		</member>
+	</members>
+	<signals>
+		<signal name="range_changed">
+			<param index="0" name="min_val" type="float" />
+			<param index="1" name="max_val" type="float" />
+			<description>
+				Emitted continuously while dragging the range thumbs or window.
+			</description>
+		</signal>
+		<signal name="range_committed">
+			<param index="0" name="min_val" type="float" />
+			<param index="1" name="max_val" type="float" />
+			<description>
+				Emitted when the user releases the mouse after adjusting the range.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="GRADIENT_SATURATION" value="0" enum="GradientMode">
+			Sweeps HSV saturation from 0 to 1.
+		</constant>
+		<constant name="GRADIENT_VALUE" value="1" enum="GradientMode">
+			Sweeps HSV value (luminance) from 0 to 1.
+		</constant>
+		<constant name="GRADIENT_HUE" value="2" enum="GradientMode">
+			Sweeps HSV hue across the spectrum.
+		</constant>
+	</constants>
+</class>

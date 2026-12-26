@@ -1,7 +1,10 @@
 #include "godot/geometry/resources/vector_graphic_resource.h"
 #include "core/geometry/svg_subset_io.h"
 
+#include <godot_cpp/classes/dir_access.hpp>
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
 #include <algorithm>
@@ -102,6 +105,16 @@ void VectorGraphicResource::_bind_methods() {
         DEFVAL(0), DEFVAL(-1), DEFVAL(0.02f), DEFVAL(true), DEFVAL(10)
     );
     ClassDB::bind_method(
+        D_METHOD("add_spline_2d_fitted", "spline", "fill_slot", "stroke_slot", "stroke_width", "fill_closed_polygon", "subdivisions", "fit_to_view_box"),
+        &VectorGraphicResource::add_spline_2d_fitted,
+        DEFVAL(0), DEFVAL(-1), DEFVAL(0.02f), DEFVAL(true), DEFVAL(10), DEFVAL(true)
+    );
+    ClassDB::bind_method(
+        D_METHOD("import_spline_2d_file", "path", "fill_slot", "stroke_slot", "stroke_width", "fill_closed_polygon", "subdivisions", "fit_to_view_box"),
+        &VectorGraphicResource::import_spline_2d_file,
+        DEFVAL(0), DEFVAL(-1), DEFVAL(0.02f), DEFVAL(true), DEFVAL(10), DEFVAL(true)
+    );
+    ClassDB::bind_method(
         D_METHOD("add_csg_combine", "csg_mode", "smooth_k"),
         &VectorGraphicResource::add_csg_combine,
         DEFVAL(0.0f)
@@ -139,6 +152,7 @@ void VectorGraphicResource::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_base_op_count"), &VectorGraphicResource::get_base_op_count);
     ClassDB::bind_method(D_METHOD("get_overlay_op_count"), &VectorGraphicResource::get_overlay_op_count);
     ClassDB::bind_method(D_METHOD("get_revision"), &VectorGraphicResource::get_revision);
+    ClassDB::bind_method(D_METHOD("get_op_summaries"), &VectorGraphicResource::get_op_summaries);
     ClassDB::bind_method(D_METHOD("sample_distance", "point"), &VectorGraphicResource::sample_distance);
     ClassDB::bind_method(
         D_METHOD("sample_color", "point", "aa_width"),
@@ -161,6 +175,11 @@ void VectorGraphicResource::_bind_methods() {
         D_METHOD("save_svg_file", "path", "snap_to_grid", "grid_step", "include_overlays"),
         &VectorGraphicResource::save_svg_file,
         DEFVAL(false), DEFVAL(1.0f), DEFVAL(false)
+    );
+    ClassDB::bind_method(
+        D_METHOD("export_png_file", "path", "resolution"),
+        &VectorGraphicResource::export_png_file,
+        DEFVAL(Vector2i(256, 256))
     );
     ClassDB::bind_method(D_METHOD("pack_ops_ssbo"), &VectorGraphicResource::pack_ops_ssbo);
     ClassDB::bind_method(D_METHOD("pack_style_slots_ssbo"), &VectorGraphicResource::pack_style_slots_ssbo);
@@ -388,6 +407,90 @@ void VectorGraphicResource::add_spline_2d(
     emit_changed();
 }
 
+bool VectorGraphicResource::add_spline_2d_fitted(
+    const godot::Ref<Spline2DResource> &p_spline,
+    int p_fill_slot,
+    int p_stroke_slot,
+    float p_stroke_width,
+    bool p_fill_closed_polygon,
+    int p_subdivisions,
+    bool p_fit_to_view_box
+) {
+    if (p_spline.is_null()) {
+        return false;
+    }
+    const godot::PackedVector2Array raw = p_spline->get_smoothed_points(std::max(1, p_subdivisions));
+    if (raw.size() < 2) {
+        return false;
+    }
+
+    godot::PackedVector2Array pts = raw;
+    if (p_fit_to_view_box) {
+        const godot::Rect2 vb = get_view_box();
+        if (vb.size.x > 1.0e-4f && vb.size.y > 1.0e-4f) {
+            godot::Vector2 pmin = raw[0];
+            godot::Vector2 pmax = raw[0];
+            for (int64_t i = 1; i < raw.size(); ++i) {
+                pmin.x = std::min(pmin.x, raw[i].x);
+                pmin.y = std::min(pmin.y, raw[i].y);
+                pmax.x = std::max(pmax.x, raw[i].x);
+                pmax.y = std::max(pmax.y, raw[i].y);
+            }
+            const godot::Vector2 span = pmax - pmin;
+            const godot::Vector2 target = vb.size * static_cast<real_t>(0.8);
+            const real_t sx = (span.x > 1.0e-4f) ? (target.x / span.x) : static_cast<real_t>(1e9);
+            const real_t sy = (span.y > 1.0e-4f) ? (target.y / span.y) : static_cast<real_t>(1e9);
+            const real_t scale = std::min(sx, sy);
+            const real_t safe_scale = (scale > 1.0e6f) ? static_cast<real_t>(1.0) : scale;
+            const godot::Vector2 src_c = (pmin + pmax) * static_cast<real_t>(0.5);
+            const godot::Vector2 dst_c = vb.position + vb.size * static_cast<real_t>(0.5);
+            for (int64_t i = 0; i < pts.size(); ++i) {
+                pts.set(i, dst_c + (raw[i] - src_c) * safe_scale);
+            }
+        }
+    }
+
+    if (p_fill_closed_polygon && pts.size() >= 3) {
+        add_polygon(pts, p_fill_slot, p_stroke_slot, p_stroke_width);
+    } else {
+        const uint16_t stroke_slot = to_slot_u16(p_stroke_slot >= 0 ? p_stroke_slot : p_fill_slot);
+        const float w = std::max(0.01f, p_stroke_width);
+        for (int64_t i = 0; i + 1 < pts.size(); ++i) {
+            core_graphic_.add_segment(
+                glm::vec2(pts[i].x, pts[i].y),
+                glm::vec2(pts[i + 1].x, pts[i + 1].y),
+                stroke_slot,
+                w
+            );
+        }
+        emit_changed();
+    }
+    return true;
+}
+
+bool VectorGraphicResource::import_spline_2d_file(
+    const godot::String &p_path,
+    int p_fill_slot,
+    int p_stroke_slot,
+    float p_stroke_width,
+    bool p_fill_closed_polygon,
+    int p_subdivisions,
+    bool p_fit_to_view_box
+) {
+    auto *rl = godot::ResourceLoader::get_singleton();
+    if (!rl || p_path.is_empty() || !rl->exists(p_path)) {
+        return false;
+    }
+    godot::Ref<Spline2DResource> sp(rl->load(p_path));
+    if (sp.is_null()) {
+        return false;
+    }
+    return add_spline_2d_fitted(
+        sp, p_fill_slot, p_stroke_slot, p_stroke_width,
+        p_fill_closed_polygon, p_subdivisions, p_fit_to_view_box
+    );
+}
+
 void VectorGraphicResource::add_csg_combine(int p_csg_mode, float p_smooth_k) {
     core_graphic_.add_csg_combine(to_csg_mode(p_csg_mode), p_smooth_k);
     emit_changed();
@@ -482,6 +585,50 @@ int VectorGraphicResource::get_revision() const {
     return static_cast<int>(core_graphic_.revision());
 }
 
+godot::TypedArray<godot::Dictionary> VectorGraphicResource::get_op_summaries() const {
+    auto type_label = [](core::VectorPathOpType t) -> const char * {
+        switch (t) {
+            case core::VectorPathOpType::PRIM_CIRCLE:        return "Circle";
+            case core::VectorPathOpType::PRIM_RECT:          return "Rect";
+            case core::VectorPathOpType::PRIM_ELLIPSE:       return "Ellipse";
+            case core::VectorPathOpType::PRIM_LINE_SEGMENT:  return "Line";
+            case core::VectorPathOpType::PRIM_QUADRATIC_BEZ: return "Quad Bezier";
+            case core::VectorPathOpType::PRIM_CUBIC_BEZ:     return "Cubic Bezier";
+            case core::VectorPathOpType::PRIM_ARC:           return "Arc";
+            case core::VectorPathOpType::PRIM_POLYGON_REF:   return "Polygon";
+            case core::VectorPathOpType::CSG_COMBINE:        return "CSG Combine";
+            default:                                         return "Op";
+        }
+    };
+
+    godot::TypedArray<godot::Dictionary> out;
+    const auto &base = core_graphic_.base_ops();
+    for (size_t i = 0; i < base.size(); ++i) {
+        const auto &op = base[i];
+        godot::Dictionary d;
+        d["index"]       = static_cast<int>(i);
+        d["type"]        = static_cast<int>(op.op_type());
+        d["type_name"]   = godot::String(type_label(op.op_type()));
+        d["fill_slot"]   = (op.fill_style_slot() == core::kVectorStyleNone) ? -1 : static_cast<int>(op.fill_style_slot());
+        d["stroke_slot"] = (op.stroke_style_slot() == core::kVectorStyleNone) ? -1 : static_cast<int>(op.stroke_style_slot());
+        d["is_overlay"]  = false;
+        out.push_back(d);
+    }
+    const auto &ov = core_graphic_.overlay_ops();
+    for (size_t i = 0; i < ov.size(); ++i) {
+        const auto &op = ov[i];
+        godot::Dictionary d;
+        d["index"]       = static_cast<int>(i);
+        d["type"]        = static_cast<int>(op.op_type());
+        d["type_name"]   = godot::String(type_label(op.op_type()));
+        d["fill_slot"]   = (op.fill_style_slot() == core::kVectorStyleNone) ? -1 : static_cast<int>(op.fill_style_slot());
+        d["stroke_slot"] = (op.stroke_style_slot() == core::kVectorStyleNone) ? -1 : static_cast<int>(op.stroke_style_slot());
+        d["is_overlay"]  = true;
+        out.push_back(d);
+    }
+    return out;
+}
+
 float VectorGraphicResource::sample_distance(const godot::Vector2 &p_point) const {
     return core_graphic_.evaluate_sdf_2d(glm::vec2(p_point.x, p_point.y));
 }
@@ -572,6 +719,15 @@ bool VectorGraphicResource::save_svg_file(
     float p_grid_step,
     bool p_include_overlays
 ) const {
+    if (p_path.is_empty()) {
+        return false;
+    }
+    const godot::String base_dir = p_path.get_base_dir();
+    if (!base_dir.is_empty()) {
+        auto *ps = godot::ProjectSettings::get_singleton();
+        const godot::String abs_dir = ps ? ps->globalize_path(base_dir) : base_dir;
+        godot::DirAccess::make_dir_recursive_absolute(abs_dir);
+    }
     godot::Ref<godot::FileAccess> f = godot::FileAccess::open(p_path, godot::FileAccess::WRITE);
     if (f.is_null()) {
         return false;
@@ -579,6 +735,28 @@ bool VectorGraphicResource::save_svg_file(
     f->store_string(export_svg_string(p_snap_to_grid, p_grid_step, p_include_overlays));
     f->close();
     return true;
+}
+
+bool VectorGraphicResource::export_png_file(
+    const godot::String &p_path,
+    const godot::Vector2i &p_resolution
+) const {
+    if (p_path.is_empty()) {
+        return false;
+    }
+    godot::Ref<godot::Image> img = rasterize_to_image(p_resolution);
+    if (img.is_null() || img->is_empty()) {
+        return false;
+    }
+    img->convert(godot::Image::FORMAT_RGBA8);
+
+    const godot::String base_dir = p_path.get_base_dir();
+    if (!base_dir.is_empty()) {
+        auto *ps = godot::ProjectSettings::get_singleton();
+        const godot::String abs_dir = ps ? ps->globalize_path(base_dir) : base_dir;
+        godot::DirAccess::make_dir_recursive_absolute(abs_dir);
+    }
+    return img->save_png(p_path) == godot::OK;
 }
 
 } // namespace ideam::godot_ext

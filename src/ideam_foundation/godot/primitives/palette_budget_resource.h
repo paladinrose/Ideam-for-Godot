@@ -13,6 +13,7 @@
 #include "export.h"
 #include "core/primitives/palette_budget_core.h"
 #include "godot/primitives/budget_distribution_resource.h"
+#include "godot/utilities/ideam_undo_redo.h"
 
 #include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -20,6 +21,7 @@
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_color_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/string_name.hpp>
 
@@ -40,6 +42,20 @@ private:
     godot::Array swatches_;
     godot::Dictionary tier_clamps_;
 
+    mutable godot::Ref<IdeamUndoRedo> undo_redo_;
+    bool applying_undo_redo_ = false;
+    bool undo_tx_active_     = false;
+    bool undo_tx_dirty_      = false;
+    godot::String undo_tx_name_;
+    godot::Dictionary undo_tx_before_;
+
+    [[nodiscard]] godot::Ref<IdeamUndoRedo> _resolve_undo_redo() const;
+    [[nodiscard]] bool _should_record_undo() const;
+    void _commit_mutation(
+            const godot::String &p_action_name,
+            const godot::Dictionary &p_before,
+            godot::UndoRedo::MergeMode p_merge = godot::UndoRedo::MERGE_DISABLE);
+
 protected:
     static void _bind_methods();
 
@@ -51,6 +67,23 @@ public:
     void set_palette_name(const godot::String &p_name);
     /** @brief Returns the human-readable palette budget label. */
     [[nodiscard]] godot::String get_palette_name() const { return palette_name_; }
+
+    /** @brief Injects a custom `IdeamUndoRedo` instance (editor inspector or runtime test). */
+    void set_undo_redo(const godot::Ref<IdeamUndoRedo> &p_undo_redo);
+    /** @brief Resolves and returns the active `IdeamUndoRedo` instance. */
+    [[nodiscard]] godot::Ref<IdeamUndoRedo> get_undo_redo() const;
+
+    /** @brief Captures a serializable snapshot of palette name, swatches, distribution categories, and clamps. */
+    [[nodiscard]] godot::Dictionary get_snapshot_state() const;
+    /** @brief Restores a previously captured snapshot state without recording an undo entry. */
+    void apply_snapshot_state(const godot::Dictionary &p_state);
+
+    /** @brief Begins an atomic undo transaction grouping subsequent mutations into one step. */
+    void begin_undo_transaction(const godot::String &p_action_name = "Edit Palette Budget");
+    /** @brief Commits the active undo transaction as a single `IdeamUndoRedo` action. */
+    void commit_undo_transaction();
+    /** @brief Cancels the active undo transaction and restores the snapshot captured at begin. */
+    void cancel_undo_transaction();
 
     /** @brief Sets the embedded swatch weight distribution resource. */
     void set_swatch_distribution(const godot::Ref<BudgetDistributionResource> &p_dist);
@@ -85,6 +118,22 @@ public:
     [[nodiscard]] int get_swatch_count() const;
     /** @brief Returns base RGBA colors for all configured swatches. */
     [[nodiscard]] godot::PackedColorArray get_swatch_colors() const;
+    /** @brief Returns normalized percentages summing to `100.0` aligned with `swatches`. */
+    [[nodiscard]] godot::PackedFloat32Array get_swatch_percentages() const;
+    /** @brief Updates the raw weight for swatch `p_index` inside `swatch_distribution`. */
+    bool set_swatch_weight_at(int p_index, float p_weight);
+    /** @brief Updates swatch `p_index` in-place and synchronizes `swatch_distribution`. */
+    bool update_swatch_at(
+            int p_index,
+            const godot::StringName &p_role,
+            const godot::Color &p_color,
+            float p_weight,
+            int p_focus_tier,
+            bool p_is_accent,
+            float p_hue_jitter = 0.02f,
+            float p_val_jitter = 0.05f);
+    /** @brief Populates a curated starter palette preset (`0..3`). */
+    void apply_starter_preset(int p_preset_id = 0);
 
     /** @brief Configures the HSV/value/contrast clamp envelope for `p_focus_tier`. */
     void set_tier_clamp(

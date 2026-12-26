@@ -18,11 +18,17 @@
 #include "godot/editor/ideam_editor_plugin.h"
 #include "godot/geometry/editor/geometry_editor_inspector_base.h"
 #include "godot/geometry/geometry_projector_gizmo.h"
+#include "godot/geometry/sdf_volume_gizmo.h"
+#include "godot/geometry/ui/sdf_volume_viewport_toolbar.h"
+#include "godot/mesh/editor/octahedral_impostor_atlas_inspector.h"
 #include "godot/utilities/ideam_undo_redo.h"
 
+#include <godot_cpp/classes/camera3d.hpp>
 #include <godot_cpp/classes/editor_undo_redo_manager.hpp>
+#include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/string_name.hpp>
+#include <godot_cpp/variant/vector3.hpp>
 
 #include <string_view>
 
@@ -44,7 +50,17 @@ private:
     godot::Ref<VoronoiDiagram2DResourceInspector> voronoi_2d_inspector;
     godot::Ref<SDFGrid2DResourceInspector> sdf_grid_2d_inspector;
     godot::Ref<TensorField2DResourceInspector> tensor_field_2d_inspector;
+    godot::Ref<SDFFieldResourceInspector> sdf_field_inspector_;
+    godot::Ref<SDFVolumeNode3DInspector> sdf_volume_inspector_;
+    godot::Ref<OctahedralImpostorAtlasInspector> impostor_atlas_inspector_;
+    godot::Ref<VectorGraphicResourceInspector> vector_graphic_inspector_;
+    godot::Ref<PagedVectorTileCacheInspector> paged_vector_tile_inspector_;
     godot::Ref<GeometryProjectorGizmo> projector_gizmo_;
+    godot::Ref<SDFVolumeGizmo> sdf_volume_gizmo_;
+    SDFVolumeViewportToolbar *sdf_volume_toolbar_ = nullptr;
+    uint64_t selected_sdf_volume_id_              = 0u;
+    bool brush_stroke_active_                     = false;
+    godot::Vector3 last_brush_hit_local_;
 
 public:
     IdeamGeometryPlugin();
@@ -55,6 +71,13 @@ public:
     // --- EditorPlugin Lifecycle ---
     void _enter_tree() override;
     void _exit_tree() override;
+    bool _handles(godot::Object *p_object) const override;
+    void _edit(godot::Object *p_object) override;
+    void _make_visible(bool p_visible) override;
+    int32_t _forward_3d_gui_input(
+        godot::Camera3D *p_viewport_camera,
+        const godot::Ref<godot::InputEvent> &p_event
+    ) override;
 
     // --- Cross-Plugin Ecosystem & TaskDomainPack Handshake ---
     [[nodiscard]] godot::StringName get_plugin_domain_name() const {

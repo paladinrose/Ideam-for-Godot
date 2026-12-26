@@ -24,6 +24,11 @@ void VectorIconEditorControl::_bind_methods() {
     BIND_ENUM_CONSTANT(TOOL_POLYGON);
     BIND_ENUM_CONSTANT(TOOL_LINE);
     BIND_ENUM_CONSTANT(TOOL_QUADRATIC_BEZIER);
+    BIND_ENUM_CONSTANT(TOOL_SELECT);
+    BIND_ENUM_CONSTANT(TOOL_EYEDROPPER);
+
+    ADD_SIGNAL(MethodInfo("graphic_modified"));
+    ADD_SIGNAL(MethodInfo("eyedropper_picked", PropertyInfo(Variant::INT, "slot_index")));
 
     ClassDB::bind_method(D_METHOD("get_domain_tool_id"), &VectorIconEditorControl::get_domain_tool_id);
     ClassDB::bind_method(D_METHOD("get_domain_semantic_tags"), &VectorIconEditorControl::get_domain_semantic_tags);
@@ -51,7 +56,7 @@ void VectorIconEditorControl::_bind_methods() {
 
     ClassDB::bind_method(D_METHOD("set_active_tool", "tool"), &VectorIconEditorControl::set_active_tool);
     ClassDB::bind_method(D_METHOD("get_active_tool"), &VectorIconEditorControl::get_active_tool);
-    ADD_PROPERTY(PropertyInfo(Variant::INT, "active_tool", PROPERTY_HINT_ENUM, "Circle,Rect,Polygon,Line,QuadraticBezier"), "set_active_tool", "get_active_tool");
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "active_tool", PROPERTY_HINT_ENUM, "Circle,Rect,Polygon,Line,QuadraticBezier,Select,Eyedropper"), "set_active_tool", "get_active_tool");
 
     ClassDB::bind_method(D_METHOD("set_active_fill_slot", "slot"), &VectorIconEditorControl::set_active_fill_slot);
     ClassDB::bind_method(D_METHOD("get_active_fill_slot"), &VectorIconEditorControl::get_active_fill_slot);
@@ -183,6 +188,22 @@ void VectorIconEditorControl::_draw() {
         draw_line(godot::Vector2(0.0f, p), godot::Vector2(side, p), line_col, 1.0f);
     }
 
+    // Live drag rubber-band preview
+    if (dragging_) {
+        const godot::Vector2 a = _grid_to_screen(drag_start_);
+        const godot::Vector2 b = _grid_to_screen(hover_grid_pos_);
+        const godot::Color prev_col(0.35f, 0.85f, 1.0f, 0.85f);
+        if (active_tool_ == TOOL_RECT) {
+            const godot::Vector2 lo(std::min(a.x, b.x), std::min(a.y, b.y));
+            const godot::Vector2 hi(std::max(a.x, b.x), std::max(a.y, b.y));
+            draw_rect(godot::Rect2(lo, hi - lo), prev_col, false, 1.5f);
+        } else if (active_tool_ == TOOL_CIRCLE) {
+            draw_arc(a, std::max(2.0f, a.distance_to(b)), 0.0f, 6.283185f, 24, prev_col, 1.5f);
+        } else if (active_tool_ == TOOL_LINE || active_tool_ == TOOL_QUADRATIC_BEZIER || active_tool_ == TOOL_POLYGON) {
+            draw_line(a, b, prev_col, 1.5f);
+        }
+    }
+
     // Snapped hover cursor
     const godot::Vector2 hs = _grid_to_screen(hover_grid_pos_);
     draw_circle(hs, std::max(2.0f, cell * 0.2f), godot::Color(0.35f, 0.85f, 1.0f, 0.9f));
@@ -199,6 +220,30 @@ void VectorIconEditorControl::_gui_input(const godot::Ref<godot::InputEvent> &p_
     if (mb.is_valid() && mb->get_button_index() == godot::MOUSE_BUTTON_LEFT) {
         const godot::Vector2 gp = _screen_to_grid(mb->get_position());
         if (mb->is_pressed()) {
+            if (active_tool_ == TOOL_EYEDROPPER && graphic_.is_valid()) {
+                const godot::Color sampled = graphic_->sample_color(gp);
+                int best_slot = 0;
+                float best_dist = 1e9f;
+                for (int s = 0; s < 8; ++s) {
+                    const godot::Color sc = graphic_->get_style_slot_color(s);
+                    const float dr = sc.r - sampled.r;
+                    const float dg = sc.g - sampled.g;
+                    const float db = sc.b - sampled.b;
+                    const float d = dr * dr + dg * dg + db * db;
+                    if (d < best_dist) {
+                        best_dist = d;
+                        best_slot = s;
+                    }
+                }
+                active_fill_slot_ = best_slot;
+                emit_signal("eyedropper_picked", best_slot);
+                queue_redraw();
+                accept_event();
+                return;
+            }
+            if (active_tool_ == TOOL_SELECT) {
+                return;
+            }
             dragging_ = true;
             drag_start_ = gp;
         } else if (dragging_) {
@@ -208,8 +253,25 @@ void VectorIconEditorControl::_gui_input(const godot::Ref<godot::InputEvent> &p_
             } else if (active_tool_ == TOOL_CIRCLE) {
                 add_snapped_circle(drag_start_, std::max(0.5f, drag_start_.distance_to(gp)), active_fill_slot_, active_stroke_slot_, stroke_width_);
             } else if (active_tool_ == TOOL_LINE) {
-                add_snapped_line(drag_start_, gp, active_fill_slot_, stroke_width_);
+                const int slot = (active_stroke_slot_ >= 0) ? active_stroke_slot_ : active_fill_slot_;
+                add_snapped_line(drag_start_, gp, slot, stroke_width_);
+            } else if (active_tool_ == TOOL_POLYGON) {
+                const float r = std::max(1.0f, drag_start_.distance_to(gp));
+                godot::PackedVector2Array pts;
+                for (int k = 0; k < 3; ++k) {
+                    const float a = static_cast<float>(k) * 2.0943951f - 1.5707963f;
+                    pts.push_back(drag_start_ + godot::Vector2(std::cos(a), std::sin(a)) * r);
+                }
+                add_snapped_polygon(pts, active_fill_slot_, active_stroke_slot_, stroke_width_);
+            } else if (active_tool_ == TOOL_QUADRATIC_BEZIER) {
+                const godot::Vector2 mid = (drag_start_ + gp) * 0.5f;
+                const godot::Vector2 delta = gp - drag_start_;
+                const godot::Vector2 perp(-delta.y, delta.x);
+                const godot::Vector2 ctrl = mid + perp * 0.35f;
+                const int slot = (active_stroke_slot_ >= 0) ? active_stroke_slot_ : active_fill_slot_;
+                add_snapped_quadratic_bezier(drag_start_, ctrl, gp, slot, stroke_width_);
             }
+            emit_signal("graphic_modified");
             queue_redraw();
         }
     }
@@ -265,7 +327,7 @@ void VectorIconEditorControl::set_snap_enabled(bool p_enabled) {
 }
 
 void VectorIconEditorControl::set_active_tool(int p_tool) {
-    active_tool_ = std::clamp<int>(p_tool, TOOL_CIRCLE, TOOL_QUADRATIC_BEZIER);
+    active_tool_ = std::clamp<int>(p_tool, TOOL_CIRCLE, TOOL_EYEDROPPER);
 }
 
 void VectorIconEditorControl::set_active_fill_slot(int p_slot) {

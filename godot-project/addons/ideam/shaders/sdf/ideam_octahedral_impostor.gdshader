@@ -7,6 +7,7 @@ render_mode cull_disabled, depth_draw_opaque;
 uniform sampler2D albedo_atlas : filter_linear, repeat_disable;
 uniform sampler2D normal_depth_atlas : filter_linear, repeat_disable;
 uniform float impostor_radius = 1.0;
+uniform int grid_dim = 8;
 uniform float alpha_scissor_threshold = 0.5;
 uniform float roughness_value = 0.65;
 
@@ -22,7 +23,7 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(billboard_world, 1.0));
 
 	vec2 cell_origin = INSTANCE_CUSTOM.xy;
-	float cell_scale = (INSTANCE_CUSTOM.z > 0.0001) ? INSTANCE_CUSTOM.z : 0.125;
+	float cell_scale = (INSTANCE_CUSTOM.z > 0.0001) ? INSTANCE_CUSTOM.z : (1.0 / float(max(grid_dim, 1)));
 	v_atlas_uv = cell_origin + UV * cell_scale;
 }
 

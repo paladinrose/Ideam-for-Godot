@@ -16,7 +16,27 @@
 			<param index="2" name="tile_size_px" type="int" default="32" />
 			<param index="3" name="hemisphere_only" type="bool" default="true" />
 			<description>
-				Bakes [param field] into paired RGBA32F albedo and normal/depth atlas images and textures.
+				Bakes [param field] into paired RGBA8 albedo and normal/depth atlas images and textures.
+			</description>
+		</method>
+		<method name="bake_from_source">
+			<return type="bool" />
+			<description>
+				Bakes [member source_sdf_field] using the configured [member grid_dim], [member tile_size_px], and [member hemisphere_only] settings.
+			</description>
+		</method>
+		<method name="save_binary_res">
+			<return type="bool" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Saves this atlas as a compressed binary [code].res[/code] resource (normalizing [code].tres[/code] extensions to [code].res[/code]) and adopts the saved path on success.
+			</description>
+		</method>
+		<method name="get_cell_rect_for_direction" qualifiers="const">
+			<return type="Rect2" />
+			<param index="0" name="view_dir" type="Vector3" />
+			<description>
+				Returns the pixel-space rectangle inside the baked atlas corresponding to [param view_dir].
 			</description>
 		</method>
 		<method name="create_shader_material" qualifiers="const">
@@ -42,7 +62,7 @@
 		<method name="get_albedo_image" qualifiers="const">
 			<return type="Image" />
 			<description>
-				Returns the baked RGBA32F albedo atlas [Image].
+				Returns the baked RGBA8 albedo atlas [Image].
 			</description>
 		</method>
 		<method name="get_albedo_texture" qualifiers="const">
@@ -66,7 +86,7 @@
 		<method name="get_normal_depth_image" qualifiers="const">
 			<return type="Image" />
 			<description>
-				Returns the baked RGBA32F normal/depth atlas [Image].
+				Returns the baked RGBA8 normal/depth atlas [Image].
 			</description>
 		</method>
 		<method name="get_normal_depth_texture" qualifiers="const">
@@ -96,4 +116,24 @@
 			</description>
 		</method>
 	</methods>
+	<members>
+		<member name="albedo_image" type="Image" setter="set_albedo_image" getter="get_albedo_image">
+			Serialized RGBA8 albedo atlas [Image]; assigning rebuilds the runtime texture.
+		</member>
+		<member name="grid_dim" type="int" setter="set_grid_dim" getter="get_grid_dim" default="8">
+			Number of octahedral view cells along each atlas axis (`2..32`).
+		</member>
+		<member name="hemisphere_only" type="bool" setter="set_hemisphere_only" getter="is_hemisphere_only" default="true">
+			When [code]true[/code], uses upper-hemisphere (`y &gt;= 0`) octahedral mapping.
+		</member>
+		<member name="normal_depth_image" type="Image" setter="set_normal_depth_image" getter="get_normal_depth_image">
+			Serialized RGBA8 normal and depth atlas [Image]; assigning rebuilds the runtime texture.
+		</member>
+		<member name="source_sdf_field" type="SDFFieldResource" setter="set_source_sdf_field" getter="get_source_sdf_field">
+			Source [SDFFieldResource] baked when invoking [method bake_from_source].
+		</member>
+		<member name="tile_size_px" type="int" setter="set_tile_size_px" getter="get_tile_size_px" default="32">
+			Pixel width and height of each octahedral cell (`8..256`).
+		</member>
+	</members>
 </class>

@@ -59,7 +59,8 @@ public:
     enum SelectionMode : int32_t {
         SELECT_SINGLE_ASSET = 0,
         SELECT_MULTI_ASSET  = 1,
-        SELECT_DIRECTORY    = 2
+        SELECT_DIRECTORY    = 2,
+        SELECT_SAVE_FILE    = 3
     };
 
     enum SourceFlag : uint32_t {
@@ -115,6 +116,9 @@ private:
     godot::String root_directory_ = "res://";
     int64_t max_preview_image_bytes_ = 2 * 1024 * 1024;
     godot::StringName context_tag_;
+    godot::String save_default_filename_ = "untitled";
+    godot::String save_default_extension_;
+    godot::String save_extension_hint_;
 
     // Active runtime state
     bool ui_built_ = false;
@@ -150,6 +154,10 @@ private:
     godot::HSplitContainer *browser_split_ = nullptr;
     godot::Tree *folder_tree_ = nullptr;
     godot::ItemList *browser_item_list_ = nullptr;
+
+    godot::HBoxContainer *save_name_bar_ = nullptr;
+    godot::LineEdit *save_filename_edit_ = nullptr;
+    godot::Label *save_extension_lbl_ = nullptr;
 
     godot::PanelContainer *detail_panel_ = nullptr;
     godot::TextureRect *preview_rect_ = nullptr;
@@ -193,6 +201,7 @@ private:
     void _open_external_file_dialog();
     void _configure_external_file_dialog();
     void _update_preview_for_entry(const IndexedEntry *p_entry);
+    void _update_save_preview();
     void _clear_preview();
 
     [[nodiscard]] godot::Dictionary _entry_to_result(const IndexedEntry &p_entry) const;
@@ -216,6 +225,8 @@ private:
     void _on_external_file_selected(const godot::String &p_path);
     void _on_external_files_selected(const godot::PackedStringArray &p_paths);
     void _on_external_dir_selected(const godot::String &p_dir);
+    void _on_save_filename_changed(const godot::String &p_text);
+    void _on_save_filename_submitted(const godot::String &p_text);
     void _on_dialog_confirmed();
     void _on_dialog_canceled();
 
@@ -261,12 +272,39 @@ public:
     void set_context_tag(const godot::StringName &p_tag) { context_tag_ = p_tag; }
     [[nodiscard]] godot::StringName get_context_tag() const { return context_tag_; }
 
+    void set_save_default_filename(const godot::String &p_name);
+    [[nodiscard]] godot::String get_save_default_filename() const { return save_default_filename_; }
+
+    void set_save_default_extension(const godot::String &p_ext);
+    [[nodiscard]] godot::String get_save_default_extension() const { return save_default_extension_; }
+
+    void set_save_extension_hint(const godot::String &p_hint);
+    [[nodiscard]] godot::String get_save_extension_hint() const { return save_extension_hint_; }
+
     /**
      * @brief Convenience preset configuring filters and preview defaults for a Godot Resource class.
      */
     void configure_for_resource_type(
             const godot::StringName &p_resource_class,
             const godot::StringName &p_context_tag = godot::StringName());
+
+    /**
+     * @brief Convenience preset configuring this picker as a Save-File location dialog where
+     *        the user chooses a directory and types only the base file name.
+     */
+    void configure_for_save_file(
+            const godot::String &p_default_filename,
+            const godot::String &p_default_extension = godot::String(),
+            const godot::String &p_extension_hint = godot::String(),
+            const godot::StringName &p_context_tag = godot::StringName(),
+            const godot::String &p_start_directory = godot::String("res://"));
+
+    /**
+     * @brief Resolves a normalized target file path from directory + raw filename using active save extension rules.
+     */
+    [[nodiscard]] godot::String resolve_save_path(
+            const godot::String &p_directory,
+            const godot::String &p_raw_name) const;
 
     /**
      * @brief Refreshes enabled sources/indexes and displays the picker dialog centered.

@@ -17,6 +17,7 @@ const uint IDEAM_OP_ORIENTED_BOX_2D = 4u;
 const uint IDEAM_OP_SEGMENT_2D = 5u;
 const uint IDEAM_OP_POLYGON_2D_REF = 6u;
 const uint IDEAM_OP_CHLADNI_2D = 7u;
+const uint IDEAM_OP_POLYLINE_2D_REF = 8u;
 
 const uint IDEAM_OP_SPHERE_3D = 16u;
 const uint IDEAM_OP_BOX_3D = 17u;
@@ -33,6 +34,7 @@ const uint IDEAM_OP_DOMAIN_REPEAT_2D = 41u;
 const uint IDEAM_OP_DOMAIN_REPEAT_3D = 42u;
 const uint IDEAM_OP_DOMAIN_MIRROR = 43u;
 const uint IDEAM_OP_DOMAIN_WALLPAPER_FOLD = 44u;
+const uint IDEAM_OP_DOMAIN_REVOLVE = 45u;
 const uint IDEAM_OP_DOMAIN_POP = 47u;
 
 const uint IDEAM_OP_NEGATE = 48u;
@@ -433,6 +435,79 @@ IdeamSDFSample ideam_eval_sdf_stream(
 			if (sp < IDEAM_SDF_MAX_STACK) {
 				stack[sp++] = IdeamSDFSample(ideam_sd_rounded_box_2d(cur_pos.xy, vec2(p0, p1), vec2(p2, p3), p4) * cur_scale, style_slot, style_slot, 0.0);
 			}
+		} else if (op_code == IDEAM_OP_ORIENTED_BOX_2D) {
+			if (sp < IDEAM_SDF_MAX_STACK) {
+				stack[sp++] = IdeamSDFSample(ideam_sd_oriented_box_2d(cur_pos.xy, vec2(p0, p1), vec2(p2, p3), p4) * cur_scale, style_slot, style_slot, 0.0);
+			}
+		} else if (op_code == IDEAM_OP_SEGMENT_2D) {
+			if (sp < IDEAM_SDF_MAX_STACK) {
+				stack[sp++] = IdeamSDFSample(ideam_sd_segment_2d(cur_pos.xy, vec2(p0, p1), vec2(p2, p3), p4) * cur_scale, style_slot, style_slot, 0.0);
+			}
+		} else if (op_code == IDEAM_OP_POLYGON_2D_REF) {
+			int vcount = clamp(int(p0), 0, 64);
+			float d = 1e6;
+			if (payload_idx != IDEAM_SDF_INVALID_PAYLOAD && vcount >= 3) {
+				vec2 q = cur_pos.xy;
+				vec4 pv0 = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx);
+				vec2 d0 = q - pv0.xy;
+				float d_sq = dot(d0, d0);
+				float sgn = 1.0;
+				for (int vi = 0; vi < 64; vi++) {
+					if (vi >= vcount) { break; }
+					int vj_idx = (vi == 0) ? (vcount - 1) : (vi - 1);
+					vec4 pvi = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx + uint(vi >> 1));
+					vec4 pvj = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx + uint(vj_idx >> 1));
+					vec2 vi_p = ((vi & 1) == 0) ? pvi.xy : pvi.zw;
+					vec2 vj_p = ((vj_idx & 1) == 0) ? pvj.xy : pvj.zw;
+					vec2 e = vj_p - vi_p;
+					vec2 w = q - vi_p;
+					float ee = dot(e, e);
+					float ht = (ee > 1e-12) ? clamp(dot(w, e) / ee, 0.0, 1.0) : 0.0;
+					vec2 b = w - e * ht;
+					d_sq = min(d_sq, dot(b, b));
+					bool c0 = (q.y >= vi_p.y);
+					bool c1 = (q.y < vj_p.y);
+					bool c2 = (e.x * w.y > e.y * w.x);
+					if ((c0 && c1 && c2) || (!c0 && !c1 && !c2)) {
+						sgn = -sgn;
+					}
+				}
+				d = sgn * sqrt(d_sq) - p1;
+			}
+			if (sp < IDEAM_SDF_MAX_STACK) {
+				stack[sp++] = IdeamSDFSample(d * cur_scale, style_slot, style_slot, 0.0);
+			}
+		} else if (op_code == IDEAM_OP_POLYLINE_2D_REF) {
+			int vcount = clamp(int(p0), 0, 64);
+			float d = 1e6;
+			if (payload_idx != IDEAM_SDF_INVALID_PAYLOAD && vcount >= 2) {
+				vec2 q = cur_pos.xy;
+				if (aux_tag == 1u) {
+					for (int vi = 0; vi < 63; vi++) {
+						if (vi + 1 >= vcount) { break; }
+						vec4 va = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx + uint(vi));
+						vec4 vb = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx + uint(vi + 1));
+						vec2 pa = q - va.xy;
+						vec2 ba = vb.xy - va.xy;
+						float ht = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0.0, 1.0);
+						float r_seg = mix(va.z, vb.z, ht);
+						d = min(d, length(pa - ba * ht) - r_seg);
+					}
+				} else {
+					for (int vi = 0; vi < 63; vi++) {
+						if (vi + 1 >= vcount) { break; }
+						vec4 pva = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx + uint(vi >> 1));
+						vec4 pvb = ideam_fetch_payload(payload_tex, payload_tex_width, payload_idx + uint((vi + 1) >> 1));
+						vec2 a = ((vi & 1) == 0) ? pva.xy : pva.zw;
+						vec2 b = (((vi + 1) & 1) == 0) ? pvb.xy : pvb.zw;
+						d = min(d, ideam_sd_segment_2d(q, a, b, 0.0));
+					}
+					d -= max(0.0, p1);
+				}
+			}
+			if (sp < IDEAM_SDF_MAX_STACK) {
+				stack[sp++] = IdeamSDFSample(d * cur_scale, style_slot, style_slot, 0.0);
+			}
 		} else if (op_code == IDEAM_OP_CHLADNI_2D) {
 			if (sp < IDEAM_SDF_MAX_STACK) {
 				float sc = (abs(p4) > 1e-6) ? p4 : 1.0;
@@ -496,6 +571,34 @@ IdeamSDFSample ideam_eval_sdf_stream(
 					cur_pos.xy = ideam_op_wallpaper_fold_2d(cur_pos.xy, payload_tex, payload_tex_width, payload_idx);
 				}
 			}
+		} else if (op_code == IDEAM_OP_DOMAIN_REVOLVE) {
+			if (dp < IDEAM_SDF_MAX_DOMAIN) {
+				pos_stack[dp] = cur_pos;
+				scale_stack[dp] = cur_scale;
+				dp++;
+			}
+			float r = 0.0;
+			float h = 0.0;
+			float ang = 0.0;
+			if (aux_tag == 1u) {
+				r = length(cur_pos.yz);
+				h = cur_pos.x;
+				ang = atan(cur_pos.z, cur_pos.y);
+			} else if (aux_tag == 2u) {
+				r = length(cur_pos.xy);
+				h = cur_pos.z;
+				ang = atan(cur_pos.y, cur_pos.x);
+			} else {
+				r = length(cur_pos.xz);
+				h = cur_pos.y;
+				ang = atan(cur_pos.z, cur_pos.x);
+			}
+			if (p1 >= 0.5 && abs(p2) > 1e-5) {
+				float n = round(p1);
+				r += cos(ang * n) * p2;
+				cur_scale *= clamp(1.0 / (1.0 + abs(n * p2) * 2.0), 0.25, 1.0);
+			}
+			cur_pos = vec3(r - p0, h, 0.0);
 		} else if (op_code == IDEAM_OP_DOMAIN_POP) {
 			if (dp > 0) {
 				dp--;

@@ -185,6 +185,7 @@ void IdeamAssetPicker::_bind_methods() {
     BIND_ENUM_CONSTANT(SELECT_SINGLE_ASSET);
     BIND_ENUM_CONSTANT(SELECT_MULTI_ASSET);
     BIND_ENUM_CONSTANT(SELECT_DIRECTORY);
+    BIND_ENUM_CONSTANT(SELECT_SAVE_FILE);
 
     BIND_BITFIELD_FLAG(SOURCE_PROJECT_RES);
     BIND_BITFIELD_FLAG(SOURCE_MOUNTED_PACKS);
@@ -212,7 +213,7 @@ void IdeamAssetPicker::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_selection_mode", "mode"), &IdeamAssetPicker::set_selection_mode);
     ClassDB::bind_method(D_METHOD("get_selection_mode"), &IdeamAssetPicker::get_selection_mode);
     ADD_PROPERTY(
-            PropertyInfo(Variant::INT, "selection_mode", PROPERTY_HINT_ENUM, "Single Asset,Multi Asset,Directory"),
+            PropertyInfo(Variant::INT, "selection_mode", PROPERTY_HINT_ENUM, "Single Asset,Multi Asset,Directory,Save File"),
             "set_selection_mode",
             "get_selection_mode");
 
@@ -268,10 +269,32 @@ void IdeamAssetPicker::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_context_tag"), &IdeamAssetPicker::get_context_tag);
     ADD_PROPERTY(PropertyInfo(Variant::STRING_NAME, "context_tag"), "set_context_tag", "get_context_tag");
 
+    ClassDB::bind_method(D_METHOD("set_save_default_filename", "name"), &IdeamAssetPicker::set_save_default_filename);
+    ClassDB::bind_method(D_METHOD("get_save_default_filename"), &IdeamAssetPicker::get_save_default_filename);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "save_default_filename"), "set_save_default_filename", "get_save_default_filename");
+
+    ClassDB::bind_method(D_METHOD("set_save_default_extension", "extension"), &IdeamAssetPicker::set_save_default_extension);
+    ClassDB::bind_method(D_METHOD("get_save_default_extension"), &IdeamAssetPicker::get_save_default_extension);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "save_default_extension"), "set_save_default_extension", "get_save_default_extension");
+
+    ClassDB::bind_method(D_METHOD("set_save_extension_hint", "hint"), &IdeamAssetPicker::set_save_extension_hint);
+    ClassDB::bind_method(D_METHOD("get_save_extension_hint"), &IdeamAssetPicker::get_save_extension_hint);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "save_extension_hint"), "set_save_extension_hint", "get_save_extension_hint");
+
     ClassDB::bind_method(
             D_METHOD("configure_for_resource_type", "resource_class", "context_tag"),
             &IdeamAssetPicker::configure_for_resource_type,
             DEFVAL(StringName()));
+    ClassDB::bind_method(
+            D_METHOD("configure_for_save_file", "default_filename", "default_extension", "extension_hint", "context_tag", "start_directory"),
+            &IdeamAssetPicker::configure_for_save_file,
+            DEFVAL(String()),
+            DEFVAL(String()),
+            DEFVAL(StringName()),
+            DEFVAL(String("res://")));
+    ClassDB::bind_method(
+            D_METHOD("resolve_save_path", "directory", "raw_name"),
+            &IdeamAssetPicker::resolve_save_path);
     ClassDB::bind_method(D_METHOD("open_picker"), &IdeamAssetPicker::open_picker);
     ClassDB::bind_method(D_METHOD("refresh_sources"), &IdeamAssetPicker::refresh_sources);
     ClassDB::bind_method(D_METHOD("mount_resource_pack", "pack_path"), &IdeamAssetPicker::mount_resource_pack);
@@ -292,6 +315,8 @@ void IdeamAssetPicker::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_external_file_selected", "path"), &IdeamAssetPicker::_on_external_file_selected);
     ClassDB::bind_method(D_METHOD("_on_external_files_selected", "paths"), &IdeamAssetPicker::_on_external_files_selected);
     ClassDB::bind_method(D_METHOD("_on_external_dir_selected", "dir"), &IdeamAssetPicker::_on_external_dir_selected);
+    ClassDB::bind_method(D_METHOD("_on_save_filename_changed", "text"), &IdeamAssetPicker::_on_save_filename_changed);
+    ClassDB::bind_method(D_METHOD("_on_save_filename_submitted", "text"), &IdeamAssetPicker::_on_save_filename_submitted);
     ClassDB::bind_method(D_METHOD("_on_dialog_confirmed"), &IdeamAssetPicker::_on_dialog_confirmed);
     ClassDB::bind_method(D_METHOD("_on_dialog_canceled"), &IdeamAssetPicker::_on_dialog_canceled);
 }
@@ -418,6 +443,25 @@ void IdeamAssetPicker::_build_ui() {
     browser_item_list_->set_v_size_flags(Control::SIZE_EXPAND_FILL);
     browser_split_->add_child(browser_item_list_);
 
+    // Save-File name bar (shown only in SELECT_SAVE_FILE mode)
+    save_name_bar_ = memnew(HBoxContainer);
+    save_name_bar_->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+    save_name_bar_->set_visible(false);
+    content_vbox_->add_child(save_name_bar_);
+
+    auto *save_lbl = memnew(Label);
+    save_lbl->set_text("File Name:");
+    save_name_bar_->add_child(save_lbl);
+
+    save_filename_edit_ = memnew(LineEdit);
+    save_filename_edit_->set_placeholder("Enter file name...");
+    save_filename_edit_->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+    save_name_bar_->add_child(save_filename_edit_);
+
+    save_extension_lbl_ = memnew(Label);
+    save_extension_lbl_->set_modulate(Color(0.55f, 0.85f, 1.0f));
+    save_name_bar_->add_child(save_extension_lbl_);
+
     // Preview footer
     detail_panel_ = memnew(PanelContainer);
     detail_panel_->set_custom_minimum_size(Vector2(0.0f, 72.0f));
@@ -490,6 +534,8 @@ void IdeamAssetPicker::_connect_signals() {
     external_file_dialog_->connect("file_selected", Callable(this, "_on_external_file_selected"));
     external_file_dialog_->connect("files_selected", Callable(this, "_on_external_files_selected"));
     external_file_dialog_->connect("dir_selected", Callable(this, "_on_external_dir_selected"));
+    save_filename_edit_->connect("text_changed", Callable(this, "_on_save_filename_changed"));
+    save_filename_edit_->connect("text_submitted", Callable(this, "_on_save_filename_submitted"));
 
     connect("confirmed", Callable(this, "_on_dialog_confirmed"));
     connect("canceled", Callable(this, "_on_dialog_canceled"));
@@ -565,6 +611,92 @@ void IdeamAssetPicker::set_max_preview_image_bytes(int64_t p_bytes) {
     max_preview_image_bytes_ = std::max<int64_t>(0, p_bytes);
 }
 
+void IdeamAssetPicker::set_save_default_filename(const String &p_name) {
+    save_default_filename_ = p_name.strip_edges().is_empty() ? String("untitled") : p_name.strip_edges();
+}
+
+void IdeamAssetPicker::set_save_default_extension(const String &p_ext) {
+    String norm = p_ext.strip_edges().to_lower();
+    if (!norm.is_empty() && !norm.begins_with(".")) {
+        norm = String(".") + norm;
+    }
+    save_default_extension_ = norm;
+    if (ui_built_) {
+        _sync_filter_badge_and_controls();
+    }
+}
+
+void IdeamAssetPicker::set_save_extension_hint(const String &p_hint) {
+    save_extension_hint_ = p_hint;
+    if (ui_built_) {
+        _sync_filter_badge_and_controls();
+    }
+}
+
+void IdeamAssetPicker::configure_for_save_file(
+        const String &p_default_filename,
+        const String &p_default_extension,
+        const String &p_extension_hint,
+        const StringName &p_context_tag,
+        const String &p_start_directory) {
+    _ensure_ui_built();
+    selection_mode_ = SELECT_SAVE_FILE;
+    view_style_ = VIEW_FILE_BROWSER;
+    preview_mode_ = PREVIEW_METADATA_ONLY;
+    context_tag_ = p_context_tag;
+    set_save_default_filename(p_default_filename);
+    set_save_default_extension(p_default_extension);
+    save_extension_hint_ = p_extension_hint;
+
+    allowed_resource_classes_.clear();
+    allowed_extensions_.clear();
+    if (!save_default_extension_.is_empty()) {
+        allowed_extensions_.push_back(normalize_ext_token(save_default_extension_));
+    } else if (save_extension_hint_.to_lower().contains(".png")) {
+        allowed_extensions_.push_back("png");
+    }
+
+    enabled_sources_ = SOURCE_PROJECT_RES | SOURCE_USER_DATA | SOURCE_EXTERNAL_OS;
+    const String start_norm = normalize_dir_path(p_start_directory);
+    root_directory_ = start_norm;
+    const bool in_editor = Engine::get_singleton() && Engine::get_singleton()->is_editor_hint();
+    if (in_editor && start_norm.begins_with("res://")) {
+        default_source_ = SOURCE_KIND_PROJECT_RES;
+    } else if (start_norm.begins_with("user://")) {
+        default_source_ = SOURCE_KIND_USER_DATA;
+    } else {
+        default_source_ = SOURCE_KIND_USER_DATA;
+        root_directory_ = "user://";
+    }
+
+    set_title("Save File");
+    _sync_filter_badge_and_controls();
+}
+
+String IdeamAssetPicker::resolve_save_path(const String &p_directory, const String &p_raw_name) const {
+    String name = p_raw_name.strip_edges().replace("\\", "/");
+    while (name.begins_with("/")) {
+        name = name.substr(1);
+    }
+    if (name.is_empty()) {
+        name = save_default_filename_.is_empty() ? String("untitled") : save_default_filename_;
+    }
+
+    if (!save_default_extension_.is_empty()) {
+        String norm_ext = save_default_extension_.strip_edges().to_lower();
+        if (!norm_ext.begins_with(".")) {
+            norm_ext = String(".") + norm_ext;
+        }
+        if (!name.to_lower().ends_with(norm_ext)) {
+            name += norm_ext;
+        }
+    } else if (save_extension_hint_.to_lower().contains(".png") && name.to_lower().ends_with(".png")) {
+        name = name.substr(0, name.length() - 4);
+    }
+
+    return normalize_dir_path(p_directory).path_join(name);
+}
+
 void IdeamAssetPicker::configure_for_resource_type(const StringName &p_resource_class, const StringName &p_context_tag) {
     _ensure_ui_built();
     context_tag_ = p_context_tag;
@@ -607,8 +739,16 @@ void IdeamAssetPicker::open_picker() {
     _scan_active_source();
     _refresh_active_view();
 
+    if (selection_mode_ == SELECT_SAVE_FILE && save_filename_edit_) {
+        save_filename_edit_->set_text(save_default_filename_);
+        _update_save_preview();
+    }
+
     popup_centered();
-    if (!_is_using_browser_view()) {
+    if (selection_mode_ == SELECT_SAVE_FILE && save_filename_edit_) {
+        save_filename_edit_->grab_focus();
+        save_filename_edit_->select_all();
+    } else if (!_is_using_browser_view()) {
         search_input_->grab_focus();
     }
 }
@@ -709,7 +849,7 @@ IdeamAssetPicker::SourceKind IdeamAssetPicker::_resolve_initial_source() const {
 }
 
 bool IdeamAssetPicker::_is_using_browser_view() const {
-    if (selection_mode_ == SELECT_DIRECTORY) {
+    if (selection_mode_ == SELECT_DIRECTORY || selection_mode_ == SELECT_SAVE_FILE) {
         return true;
     }
     if (active_source_ == SOURCE_KIND_LIVE_INSTANCE) {
@@ -795,6 +935,9 @@ void IdeamAssetPicker::_sync_filter_badge_and_controls() {
         PackedStringArray parts;
         if (selection_mode_ == SELECT_DIRECTORY) {
             parts.push_back("Directories");
+        } else if (selection_mode_ == SELECT_SAVE_FILE) {
+            const String hint = save_extension_hint_.is_empty() ? save_default_extension_ : save_extension_hint_;
+            parts.push_back(hint.is_empty() ? String("Save File") : (String("Save ") + hint));
         } else {
             for (int64_t i = 0; i < allowed_resource_classes_.size(); ++i) {
                 parts.push_back(allowed_resource_classes_[i]);
@@ -806,8 +949,19 @@ void IdeamAssetPicker::_sync_filter_badge_and_controls() {
         filter_badge_lbl_->set_text(parts.is_empty() ? String("All Assets") : String(", ").join(parts));
     }
 
+    if (save_name_bar_) {
+        save_name_bar_->set_visible(selection_mode_ == SELECT_SAVE_FILE);
+    }
+    if (save_extension_lbl_) {
+        const String hint = save_extension_hint_.is_empty() ? save_default_extension_ : save_extension_hint_;
+        save_extension_lbl_->set_text(hint);
+        save_extension_lbl_->set_visible(!hint.is_empty());
+    }
+    set_ok_button_text(selection_mode_ == SELECT_SAVE_FILE ? "Save" : "Select");
+
     if (view_toggle_btn_) {
         const bool can_toggle = (selection_mode_ != SELECT_DIRECTORY) &&
+                (selection_mode_ != SELECT_SAVE_FILE) &&
                 (view_style_ == VIEW_AUTO) &&
                 (active_source_ == SOURCE_KIND_PROJECT_RES || active_source_ == SOURCE_KIND_USER_DATA);
         view_toggle_btn_->set_visible(can_toggle);
@@ -873,7 +1027,7 @@ void IdeamAssetPicker::_scan_editor_fs_dir(
         return;
     }
 
-    if (selection_mode_ == SELECT_DIRECTORY && !dir_path.is_empty() && dir_path.begins_with(p_prefix)) {
+    if ((selection_mode_ == SELECT_DIRECTORY || selection_mode_ == SELECT_SAVE_FILE) && !dir_path.is_empty() && dir_path.begins_with(p_prefix)) {
         IndexedEntry dir_entry;
         dir_entry.path = dir_path;
         dir_entry.display_name = dir_path == "res://" ? String("res://") : dir_path.get_file();
@@ -915,7 +1069,7 @@ void IdeamAssetPicker::_scan_dir_recursive(
         SourceKind p_source,
         std::vector<IndexedEntry> &r_out) const {
     const String norm_dir = normalize_dir_path(p_dir_path);
-    if (selection_mode_ == SELECT_DIRECTORY) {
+    if (selection_mode_ == SELECT_DIRECTORY || selection_mode_ == SELECT_SAVE_FILE) {
         IndexedEntry dir_entry;
         dir_entry.path = norm_dir;
         dir_entry.display_name = (norm_dir == "res://" || norm_dir == "user://") ? norm_dir : norm_dir.get_file();
@@ -1045,6 +1199,16 @@ bool IdeamAssetPicker::_matches_class_filter(const String &p_detected_class) con
 bool IdeamAssetPicker::_matches_entry_filters(const IndexedEntry &p_entry) const {
     if (selection_mode_ == SELECT_DIRECTORY) {
         return p_entry.is_dir;
+    }
+    if (selection_mode_ == SELECT_SAVE_FILE) {
+        if (p_entry.is_dir) {
+            return true;
+        }
+        if (allowed_extensions_.is_empty()) {
+            return true;
+        }
+        const String ext = p_entry.path.get_extension().to_lower();
+        return !ext.is_empty() && allowed_extensions_.has(ext);
     }
     if (p_entry.is_dir) {
         return false;
@@ -1254,6 +1418,10 @@ void IdeamAssetPicker::_clear_preview() {
     if (preview_rect_) {
         preview_rect_->set_texture(Ref<Texture2D>());
     }
+    if (selection_mode_ == SELECT_SAVE_FILE) {
+        _update_save_preview();
+        return;
+    }
     if (selected_name_lbl_) {
         selected_name_lbl_->set_text(selection_mode_ == SELECT_DIRECTORY ? current_folder_ : String("No selection"));
     }
@@ -1262,6 +1430,28 @@ void IdeamAssetPicker::_clear_preview() {
     }
     if (selected_meta_lbl_) {
         selected_meta_lbl_->set_text("Type: -");
+    }
+}
+
+void IdeamAssetPicker::_update_save_preview() {
+    const String raw = save_filename_edit_ ? save_filename_edit_->get_text() : save_default_filename_;
+    const String resolved = resolve_save_path(current_folder_, raw);
+    if (selected_name_lbl_) {
+        selected_name_lbl_->set_text(resolved.get_file());
+    }
+    if (selected_path_lbl_) {
+        const String suffix = (save_default_extension_.is_empty() && !save_extension_hint_.is_empty())
+                ? save_extension_hint_
+                : String();
+        selected_path_lbl_->set_text(String("Target: ") + resolved + suffix);
+    }
+    if (selected_meta_lbl_) {
+        if (!save_default_extension_.is_empty() && FileAccess::file_exists(resolved)) {
+            selected_meta_lbl_->set_text("File already exists (will overwrite)");
+        } else {
+            const String hint = save_extension_hint_.is_empty() ? save_default_extension_ : save_extension_hint_;
+            selected_meta_lbl_->set_text(hint.is_empty() ? String("Ready to save") : (String("Format: ") + hint));
+        }
     }
 }
 
@@ -1403,6 +1593,15 @@ void IdeamAssetPicker::_configure_external_file_dialog() {
             external_file_dialog_->set_file_mode(FileDialog::FILE_MODE_OPEN_DIR);
             external_file_dialog_->set_title("Select External Directory");
             return;
+        case SELECT_SAVE_FILE:
+            external_file_dialog_->set_file_mode(FileDialog::FILE_MODE_SAVE_FILE);
+            external_file_dialog_->set_title("Save External File");
+            if (!save_default_extension_.is_empty()) {
+                external_file_dialog_->add_filter(String("*") + save_default_extension_, save_default_extension_);
+            } else {
+                external_file_dialog_->add_filter("*.*", "All Files");
+            }
+            return;
     }
 
     PackedStringArray globs;
@@ -1517,7 +1716,13 @@ void IdeamAssetPicker::_on_browser_item_selected(int p_index) {
     if (p_index < 0 || p_index >= static_cast<int>(visible_browser_entries_.size())) {
         return;
     }
-    _update_preview_for_entry(&visible_browser_entries_[p_index]);
+    const IndexedEntry &entry = visible_browser_entries_[p_index];
+    if (selection_mode_ == SELECT_SAVE_FILE && !entry.is_dir && save_filename_edit_) {
+        save_filename_edit_->set_text(entry.display_name.get_basename());
+        _update_save_preview();
+        return;
+    }
+    _update_preview_for_entry(&entry);
 }
 
 void IdeamAssetPicker::_on_browser_multi_selected(int p_index, bool p_selected) {
@@ -1536,6 +1741,12 @@ void IdeamAssetPicker::_on_browser_item_activated(int p_index) {
         _populate_browser_tree();
         _populate_browser_list();
         _clear_preview();
+        return;
+    }
+    if (selection_mode_ == SELECT_SAVE_FILE && save_filename_edit_) {
+        save_filename_edit_->set_text(entry.display_name.get_basename());
+        _update_save_preview();
+        _on_dialog_confirmed();
         return;
     }
     Array results;
@@ -1562,6 +1773,16 @@ void IdeamAssetPicker::_on_external_file_selected(const String &p_path) {
     if (p_path.is_empty()) {
         return;
     }
+    if (selection_mode_ == SELECT_SAVE_FILE) {
+        const String resolved = resolve_save_path(p_path.get_base_dir(), p_path.get_file());
+        Dictionary res = _external_path_to_result(resolved, false);
+        res["directory"] = resolved.get_base_dir();
+        res["file_name"] = resolved.get_file();
+        Array results;
+        results.push_back(res);
+        _emit_results_and_close(results);
+        return;
+    }
     Array results;
     results.push_back(_external_path_to_result(p_path, false));
     _emit_results_and_close(results);
@@ -1586,7 +1807,38 @@ void IdeamAssetPicker::_on_external_dir_selected(const String &p_dir) {
     _emit_results_and_close(results);
 }
 
+void IdeamAssetPicker::_on_save_filename_changed(const String & /*p_text*/) {
+    if (selection_mode_ == SELECT_SAVE_FILE) {
+        _update_save_preview();
+    }
+}
+
+void IdeamAssetPicker::_on_save_filename_submitted(const String & /*p_text*/) {
+    if (selection_mode_ == SELECT_SAVE_FILE) {
+        _on_dialog_confirmed();
+    }
+}
+
 void IdeamAssetPicker::_on_dialog_confirmed() {
+    if (selection_mode_ == SELECT_SAVE_FILE) {
+        const String raw = save_filename_edit_ ? save_filename_edit_->get_text() : save_default_filename_;
+        const String resolved = resolve_save_path(current_folder_, raw);
+        Dictionary res;
+        res["source"] = static_cast<int32_t>(active_source_);
+        res["path"] = resolved;
+        res["directory"] = normalize_dir_path(current_folder_);
+        res["file_name"] = resolved.get_file();
+        res["resource_class"] = StringName();
+        res["stable_id"] = static_cast<int64_t>(0);
+        res["resource"] = Variant();
+        res["is_directory"] = false;
+        res["context_tag"] = context_tag_;
+        Array results;
+        results.push_back(res);
+        _emit_results_and_close(results);
+        return;
+    }
+
     if (selection_mode_ == SELECT_DIRECTORY) {
         IndexedEntry dir_entry;
         dir_entry.path = normalize_dir_path(current_folder_);

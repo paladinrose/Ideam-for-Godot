@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="PaletteBudgetResourceInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin mounting PaletteBudgetEditorControl inline for PaletteBudgetResource assets.
+	</brief_description>
+	<description>
+		[PaletteBudgetResourceInspector] replaces the raw [member PaletteBudgetResource.swatches] and [member PaletteBudgetResource.tier_clamps] inspector fields with the visual [PaletteBudgetEditorControl].
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

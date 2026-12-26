@@ -76,6 +76,9 @@ public:
     /** @brief Cleans up registered gizmo adapters and spatial toolbars on tree exit. */
     void _exit_tree() override;
 
+    /** @brief Flushes dirty standalone external Ideam resources when the editor saves the scene/project. */
+    void _save_external_data() override;
+
     // --- Shared Plugin ToolContext ---
 
     /**

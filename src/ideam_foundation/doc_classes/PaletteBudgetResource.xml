@@ -40,6 +40,73 @@
 				Clamps an entire [PackedColorArray] batch against the envelope for [param focus_tier] unless bypassed.
 			</description>
 		</method>
+		<method name="apply_snapshot_state">
+			<return type="void" />
+			<param index="0" name="state" type="Dictionary" />
+			<description>
+				Restores palette name, swatches, distribution categories, and tier clamps from a previously captured snapshot without recording an undo entry.
+			</description>
+		</method>
+		<method name="apply_starter_preset">
+			<return type="void" />
+			<param index="0" name="preset_id" type="int" default="0" />
+			<description>
+				Populates a curated starter palette preset ([code]0[/code]=70/20/10 Studio, [code]1[/code]=Alchemist Workshop, [code]2[/code]=Pastel Storybook, [code]3[/code]=High-Contrast Noir) with matching swatch weights and tier clamp envelopes.
+			</description>
+		</method>
+		<method name="get_swatch_percentages" qualifiers="const">
+			<return type="PackedFloat32Array" />
+			<description>
+				Returns normalized swatch percentages summing to [code]100.0[/code], aligned with [member swatches].
+			</description>
+		</method>
+		<method name="set_swatch_weight_at">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="weight" type="float" />
+			<description>
+				Updates the raw distribution weight of the swatch at [param index] inside [member swatch_distribution].
+			</description>
+		</method>
+		<method name="update_swatch_at">
+			<return type="bool" />
+			<param index="0" name="index" type="int" />
+			<param index="1" name="role" type="StringName" />
+			<param index="2" name="color" type="Color" />
+			<param index="3" name="weight" type="float" />
+			<param index="4" name="focus_tier" type="int" />
+			<param index="5" name="is_accent" type="bool" />
+			<param index="6" name="hue_jitter" type="float" default="0.02" />
+			<param index="7" name="val_jitter" type="float" default="0.05" />
+			<description>
+				Updates the swatch at [param index] in place and synchronizes its role name, weight, tier, and accent tags with [member swatch_distribution].
+			</description>
+		</method>
+		<method name="begin_undo_transaction">
+			<return type="void" />
+			<param index="0" name="action_name" type="String" default="&quot;Edit Palette Budget&quot;" />
+			<description>
+				Opens an atomic undo/redo transaction grouping subsequent swatch, weight, and clamp mutations into a single [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="cancel_undo_transaction">
+			<return type="void" />
+			<description>
+				Cancels the active undo transaction and restores the snapshot captured when it began.
+			</description>
+		</method>
+		<method name="commit_undo_transaction">
+			<return type="void" />
+			<description>
+				Closes the active undo transaction and commits all grouped edits as a single [IdeamUndoRedo] action.
+			</description>
+		</method>
+		<method name="get_snapshot_state" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Captures a serializable snapshot of the palette name, swatches, distribution categories, and tier clamp envelopes.
+			</description>
+		</method>
 		<method name="clear_swatches">
 			<return type="void" />
 			<description>
@@ -119,6 +186,9 @@
 		</member>
 		<member name="tier_clamps" type="Dictionary" setter="set_tier_clamps" getter="get_tier_clamps" default="{}">
 			Dictionary mapping focus tier integers ([code]0..3[/code]) to HSV/value/contrast clamp dictionaries.
+		</member>
+		<member name="undo_redo" type="IdeamUndoRedo" setter="set_undo_redo" getter="get_undo_redo">
+			Hidden runtime/editor [IdeamUndoRedo] facade used for data-owned undo/redo recording.
 		</member>
 	</members>
 </class>

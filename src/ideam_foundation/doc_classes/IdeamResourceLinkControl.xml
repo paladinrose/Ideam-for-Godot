@@ -9,6 +9,9 @@
 	<tutorials>
 	</tutorials>
 	<members>
+		<member name="allowed_classes" type="PackedStringArray" setter="set_allowed_classes" getter="get_allowed_classes" default="PackedStringArray()">
+			Optional list of accepted resource class names overriding [member expected_class] when non-empty.
+		</member>
 		<member name="expected_class" type="StringName" setter="set_expected_class" getter="get_expected_class" default="&amp;&quot;&quot;">
 			Expected target class filter enforced on drops and pickers.
 		</member>

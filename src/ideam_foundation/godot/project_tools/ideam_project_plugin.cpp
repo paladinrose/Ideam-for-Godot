@@ -174,6 +174,11 @@ void IdeamProjectPlugin::_enter_tree() {
         link_inspector_plugin_.instantiate();
         add_inspector_plugin(link_inspector_plugin_);
     }
+    if (palette_budget_inspector_plugin_.is_null()) {
+        palette_budget_inspector_plugin_.instantiate();
+        palette_budget_inspector_plugin_->set_tool_context(get_or_create_plugin_tool_context());
+        add_inspector_plugin(palette_budget_inspector_plugin_);
+    }
 
     if (SceneTree *tree = get_tree()) {
         if (!tree->is_connected("node_added", Callable(this, "_on_tree_node_added"))) {
@@ -189,6 +194,10 @@ void IdeamProjectPlugin::_exit_tree() {
     remove_tool_menu_item("Ideam/Project Workspace");
     remove_tool_menu_item("Ideam/Audit Plugin Dependencies");
 
+    if (palette_budget_inspector_plugin_.is_valid()) {
+        remove_inspector_plugin(palette_budget_inspector_plugin_);
+        palette_budget_inspector_plugin_.unref();
+    }
     if (link_inspector_plugin_.is_valid()) {
         remove_inspector_plugin(link_inspector_plugin_);
         link_inspector_plugin_.unref();

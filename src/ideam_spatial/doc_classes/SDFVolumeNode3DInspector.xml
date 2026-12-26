@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SDFVolumeNode3DInspector" inherits="IdeamEditorInspectorPlugin" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		EditorInspectorPlugin adding quick starter-field, slice preview, and bake actions to SDFVolumeNode3D.
+	</brief_description>
+	<description>
+		[SDFVolumeNode3DInspector] renders a compact action bar at the top of the Inspector for [SDFVolumeNode3D] nodes, offering one-click starter field creation when empty and shortcuts to open in [GeometryComposer], toggle the 2D isoline slice plane, and bake meshes, colliders, or octahedral impostors.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

@@ -1,0 +1,9 @@
+[gd_resource type="Spline2DResource" format=3 uid="uid://ckkibgf8x0d5"]
+
+[resource]
+points = PackedVector2Array(-0.14459419, 34.539547, -25.493683, 34.70093, -24.935959, 30.529179, -13.723965, 17.752535, -11.051304, -26.332346, -7.132923, -26.501614, -9.251471, 18.223324, -17.254879, 28.816072, -0.7772713, 29.051466)
+back_handles = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+fore_handles = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+handle_flags = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0)
+section_types = PackedByteArray(0, 1, 1, 1, 0, 1, 1, 0)
+section_weights = PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.25, 0.25)

@@ -59,6 +59,7 @@ enum class SDFOpCode : uint8_t {
     PRIM_SEGMENT_2D      = 5,  ///< `p0,p1`: a, `p2,p3`: b, `p4`: radius
     PRIM_POLYGON_2D_REF  = 6,  ///< `payload_index`: start vec4 (each stores `(x, y)` pair in xy/zw), `p0`: count, `p1`: rounding
     PRIM_CHLADNI_2D      = 7,  ///< `p0`: mode_n, `p1`: mode_m, `p2`: amp_a, `p3`: amp_b, `p4`: scale
+    PRIM_POLYLINE_2D_REF = 8,  ///< `payload_index`: start vec4; `p0`: vertex count (>=2); `p1`: uniform radius when `aux_tag==0`; when `aux_tag==1`, each vec4 is `(x, y, radius, extra)`
 
     // --- 3D Primitives ---
     PRIM_SPHERE_3D       = 16, ///< `p0,p1,p2`: center, `p3`: radius
@@ -77,6 +78,7 @@ enum class SDFOpCode : uint8_t {
     OP_DOMAIN_REPEAT_3D      = 42, ///< `p0,p1,p2`: cell period `(px, py, pz)`
     OP_DOMAIN_MIRROR         = 43, ///< `aux_tag`: bit0=X, bit1=Y, bit2=Z; `p0,p1,p2`: mirror origin offset
     OP_DOMAIN_WALLPAPER_FOLD = 44, ///< Payload `[t1.xy, t2.xy], [origin.xy, inv_b00, inv_b01], [inv_b10, inv_b11, group_id, xz_flag]`
+    OP_DOMAIN_REVOLVE        = 45, ///< `p0`: radial offset, `p1`: flute count, `p2`: flute depth; `aux_tag`: axis `0=Y, 1=X, 2=Z`
     OP_DOMAIN_POP            = 47, ///< Pops domain stack back to parent query coordinate
 
     // --- Unary Distance Modifiers ---
@@ -300,6 +302,8 @@ public:
     );
     /** @brief Clears only the per-instance delta slice, restoring the immutable base field. */
     void clear_deltas() noexcept;
+    /** @brief Appends `delta_ops_` onto `base_ops_`, clears `delta_ops_`, and bumps `revision_`. */
+    void bake_deltas_into_base();
 
     // --- Zero-Allocation CPU Evaluation ---
     [[nodiscard]] SDFSamplePOD evaluate_sample_3d(const glm::vec3 &p_pos) const noexcept;

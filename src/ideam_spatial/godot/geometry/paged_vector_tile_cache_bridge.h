@@ -17,13 +17,14 @@
 
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/image_texture.hpp>
-#include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/resource.hpp>
 #include <godot_cpp/classes/texture2d.hpp>
 #include <godot_cpp/classes/texture2drd.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/rect2.hpp>
 #include <godot_cpp/variant/rid.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -33,10 +34,11 @@
 namespace ideam::godot_ext {
 
 /**
- * @brief On-demand paged 2D vector tile atlas with PBR normal/roughness derivation and LRU eviction.
+ * @brief Editor-creatable on-demand paged 2D vector tile atlas `Resource` with PBR
+ *        normal/roughness derivation and LRU eviction (DOD/RD runtime state is transient).
  */
-class IDEAM_SPATIAL_API PagedVectorTileCache : public godot::RefCounted {
-    GDCLASS(PagedVectorTileCache, godot::RefCounted)
+class IDEAM_SPATIAL_API PagedVectorTileCache : public godot::Resource {
+    GDCLASS(PagedVectorTileCache, godot::Resource)
 
 private:
     struct TileEntry {
@@ -52,6 +54,10 @@ private:
     uint32_t atlas_rows_         = 4u;
     uint32_t max_resident_pages_ = 8u;
     uint64_t frame_counter_      = 1ULL;
+    bool rebuilding_entries_     = false;
+
+    godot::Ref<PaletteBudgetResource> palette_budget_;
+    godot::TypedArray<godot::Dictionary> tile_entries_;
 
     std::unique_ptr<core::MemoryManagerDOD> memory_mgr_;
     uint32_t paged_buffer_id_ = core::INVALID_ID;
@@ -74,6 +80,17 @@ private:
     godot::Ref<godot::ImageTexture> normal_tex_fallback_;
     godot::Ref<godot::ImageTexture> roughness_tex_fallback_;
 
+    void _ensure_configured();
+    void _upsert_tile_entry_dict(
+        int p_tile_id,
+        const godot::Ref<VectorGraphicResource> &p_graphic,
+        const godot::Rect2 &p_uv_rect,
+        const godot::Ref<WallpaperTilingResource> &p_tiling,
+        bool p_derive_pbr,
+        float p_bump_strength,
+        float p_base_roughness
+    );
+    void _remove_tile_entry_dict(int p_tile_id);
     bool _evict_one_lru_unlocked(bool p_allow_dirty);
     void _upload_atlas_textures();
     static void _upload_rd_rgba(
@@ -90,6 +107,31 @@ protected:
 public:
     PagedVectorTileCache() = default;
     ~PagedVectorTileCache() override;
+
+    // --- Serialized Resource Properties ---
+    void set_tile_size_px(int p_size);
+    [[nodiscard]] int get_tile_size_px() const noexcept { return static_cast<int>(tile_size_px_); }
+
+    void set_atlas_cols(int p_cols);
+    [[nodiscard]] int get_atlas_cols() const noexcept { return static_cast<int>(atlas_cols_); }
+
+    void set_atlas_rows(int p_rows);
+    [[nodiscard]] int get_atlas_rows() const noexcept { return static_cast<int>(atlas_rows_); }
+
+    void set_max_resident_pages(int p_max);
+    [[nodiscard]] int get_max_resident_pages() const noexcept { return static_cast<int>(max_resident_pages_); }
+
+    void set_palette_budget(const godot::Ref<PaletteBudgetResource> &p_palette);
+    [[nodiscard]] godot::Ref<PaletteBudgetResource> get_palette_budget() const { return palette_budget_; }
+
+    void set_tile_entries(const godot::TypedArray<godot::Dictionary> &p_entries);
+    [[nodiscard]] godot::TypedArray<godot::Dictionary> get_tile_entries() const;
+
+    bool unregister_tile(int p_tile_id);
+    [[nodiscard]] godot::Dictionary get_slot_info(int p_slot_index) const;
+    int rasterize_all_registered();
+    void rebuild_from_entries();
+    godot::Dictionary export_pbr_png_set(const godot::String &p_base_path);
 
     bool configure_atlas(int p_tile_size_px = 64, int p_atlas_cols = 4, int p_atlas_rows = 4, int p_max_resident_pages = 8);
     bool register_tile(
